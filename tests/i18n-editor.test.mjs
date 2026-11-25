@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import BlockHtml from "../components/BlockHtml.jsx";
 import MenuSlash, { getSlashItems } from "../components/MenuSlash.jsx";
 import NavLinks from "../components/NavLinks.jsx";
+import TableCampaignLinksBody from "../components/TableCampaignLinksBody.jsx";
 import TableDnsRecords from "../components/TableDnsRecords.jsx";
 import { ContentMergeTag } from "../components/TooltipMergeTag.jsx";
 import { TooltipProvider } from "../components/ui/tooltip.jsx";
@@ -93,6 +94,12 @@ test("an HTML block, the navigation and the DNS records in Spanish", () => {
 		createElement(TooltipProvider, null, createElement(TableDnsRecords, { records: [{ type: "TXT", host: "@", value: "v=spf1" }], locale: "es" }))
 	);
 	assert.match(records, />Tipo<\/th><th[^>]*>Host<\/th><th[^>]*>Valor</);
+
+	const link = { key: "post", url: "https://example.com/post", shownUrl: "example.com/post", host: "example.com", label: null, clickers: 1200, clicks: 1500 };
+	const clicks = renderEs(createElement(TableCampaignLinksBody, { links: [link], total: 2400, countedSince: new Date("2026-10-01T12:00:00Z") }));
+	assert.match(clicks, />Enlace<\/th>.*>Clics<\/th>/);
+	assert.match(clicks, />1\.200</);
+	assert.match(clicks, /Contados desde el 1 oct 2026\./);
 });
 
 test("the editor's toasts and problems in Spanish", () => {
