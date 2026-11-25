@@ -4,7 +4,15 @@
 		"billing": "Billing",
 		"help": "Help",
 		"signOut": "Sign out",
-		"language": "Idioma / Language"
+		"language": "Idioma / Language",
+		"status": {
+			"blocked": "Account blocked",
+			"noPlan": "No plan",
+			"noPlanHint": "Pick a plan to send",
+			"off": "Sending off",
+			"offHint": "Sending is off on this server",
+			"on": "Sending on"
+		}
 	},
 	"locales": {
 		"es": "Español",

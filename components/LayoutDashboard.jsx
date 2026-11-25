@@ -15,6 +15,8 @@ import ProviderTeamRole from "@/components/ProviderTeamRole";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MenuItems, SiteAnalytics, SupportChat, WhatsNew } from "@/components/SiteExtensions";
 import { getSendingStatus, hasActiveSubscription, isBlocked } from "@/lib/account-state";
+import { translateMessage } from "@/lib/error-words";
+import { getT } from "@/lib/i18n/server";
 import { runAction } from "@/lib/actions/run-action";
 import { isCloud } from "@/lib/config";
 import { gravatarHash } from "@/lib/gravatar";
@@ -46,7 +48,7 @@ export default async function LayoutDashboard({ user, account, ownAccount = acco
 			email={user.email}
 			image={user.image}
 			gravatarHash={gravatarHash(user.email)}
-			status={getSendingStatus(isTeam ? ownAccount : account)}
+			status={await translateSendingStatus(getSendingStatus(isTeam ? ownAccount : account))}
 			hasBilling={isCloud()}
 			items={isCloud() && MenuItems ? <MenuItems /> : null}
 		/>
@@ -111,4 +113,11 @@ export default async function LayoutDashboard({ user, account, ownAccount = acco
 			{SiteAnalytics && <SiteAnalytics />}
 		</ProviderPaywall>
 	);
+}
+
+// getSendingStatus in the dashboard's language: a block's reason, written by an admin, stays as it is.
+async function translateSendingStatus(status) {
+	const [t, tErrors] = await Promise.all([getT("shell.menuUser.status"), getT("errors")]);
+	const hints = { blocked: () => translateMessage(tErrors, status.hint), noPlan: () => t("noPlanHint"), off: () => t("offHint") };
+	return { ...status, label: t(status.id), hint: hints[status.id]?.() ?? null };
 }
