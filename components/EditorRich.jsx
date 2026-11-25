@@ -25,6 +25,7 @@ import { ImageAligned } from "@/lib/editor-image";
 import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
 import { Problems, findDocProblems, findProblem, revealProblem, setProblemSegments } from "@/lib/editor-problems";
 import { UndoDelete } from "@/lib/editor-undo-delete";
+import { useT } from "@/lib/i18n/client";
 import { fieldTag } from "@/lib/merge-tags";
 import { toast } from "@/lib/toast";
 import { IMAGE_TYPES, IMAGE_TYPE_ERROR, getDisplaySize, prepareImage, uploadImage } from "@/lib/upload-image";
@@ -57,6 +58,10 @@ export default function EditorRich({
 	actionLink = null,
 	minHeight = MIN_HEIGHT,
 }) {
+	const t = useT("editor.editorRich");
+	const slashT = useT("editor.slash");
+	const blockHandleT = useT("editor.blockHandle");
+	const undoDeleteT = useT("editor.undoDelete");
 	const [isEditingLink, setIsEditingLink] = useState(false);
 	const [isEditingButtonLink, setIsEditingButtonLink] = useState(false);
 	const [isPickingImage, setIsPickingImage] = useState(false);
@@ -89,12 +94,12 @@ export default function EditorRich({
 			ButtonBlock.configure({ newsletter, onEditLink: () => setIsEditingButtonLink(true) }),
 			HtmlBlock.configure({ newsletter }),
 			Section,
-			BlockHandle,
-			UndoDelete,
+			BlockHandle.configure({ t: blockHandleT }),
+			UndoDelete.configure({ t: undoDeleteT }),
 			MergeTags.configure({ contactFields }),
 			Problems.configure({ contactFields }),
 			Placeholder.configure({
-				placeholder: ({ node }) => (node.type.name === "heading" ? "Heading" : "Write, or press / for commands"),
+				placeholder: ({ node }) => t(node.type.name === "heading" ? "headingPlaceholder" : "placeholder"),
 			}),
 			FileHandler.configure({
 				allowedMimeTypes: IMAGE_TYPES,
@@ -107,12 +112,13 @@ export default function EditorRich({
 				onAddField: () => setIsAddingField(true),
 				contactFields,
 				withSections: Boolean(sections),
+				t: slashT,
 			}),
-			MergeTagSuggestion.configure({ contactFields }),
+			MergeTagSuggestion.configure({ contactFields, t: slashT }),
 		],
 		editorProps: {
 			// With a mouse, the left padding holds the blocks' drag handle (lib/editor-block-handle.js).
-			attributes: { class: `prose-issue ${minHeight} px-5 py-5 outline-none [@media(pointer:fine)]:pl-12`, "aria-label": "Content" },
+			attributes: { class: `prose-issue ${minHeight} px-5 py-5 outline-none [@media(pointer:fine)]:pl-12`, "aria-label": t("content") },
 			// In a button, ⌘K opens the button's own link (lib/editor-button.js).
 			handleKeyDown: (view, event) => {
 				const isLinkShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";

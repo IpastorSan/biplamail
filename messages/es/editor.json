@@ -1,1 +1,75 @@
-{}
+{
+	"slash": {
+		"insert": "Insertar",
+		"blocks": "Bloques",
+		"personalize": "Personalizar",
+		"fields": "Campos",
+		"contactFields": "Campos de contacto",
+		"sectionHint": "Solo lo ven algunos lectores",
+		"fieldKeywords": "campo contacto personalizar etiqueta variable",
+		"firstName": {
+			"title": "Nombre",
+			"keywords": "nombre contacto campo personalizar etiqueta variable hola"
+		},
+		"addField": {
+			"title": "Añadir un campo",
+			"keywords": "nuevo campo contacto crear personalizado personalizar etiqueta variable"
+		},
+		"items": {
+			"text": {
+				"title": "Texto",
+				"keywords": "párrafo"
+			},
+			"heading1": {
+				"title": "Título 1",
+				"keywords": "título encabezado h1 grande"
+			},
+			"heading2": {
+				"title": "Título 2",
+				"keywords": "subtítulo encabezado h2"
+			},
+			"heading3": {
+				"title": "Título 3",
+				"keywords": "encabezado h3 pequeño"
+			},
+			"bulletList": {
+				"title": "Lista con viñetas",
+				"tile": "Viñetas",
+				"keywords": "lista viñetas puntos desordenada"
+			},
+			"orderedList": {
+				"title": "Lista numerada",
+				"tile": "Números",
+				"keywords": "lista números ordenada"
+			},
+			"quote": {
+				"title": "Cita",
+				"keywords": "cita destacada"
+			},
+			"divider": {
+				"title": "Separador",
+				"keywords": "separador línea divisor"
+			},
+			"image": {
+				"title": "Imagen",
+				"keywords": "imagen foto subir biblioteca"
+			},
+			"button": {
+				"title": "Botón",
+				"keywords": "botón llamada a la acción enlace"
+			},
+			"box": {
+				"title": "Caja",
+				"keywords": "caja recuadro destacado aviso novedad promo"
+			},
+			"html": {
+				"title": "HTML",
+				"keywords": "código insertar fragmento personalizado marcado"
+			},
+			"section": {
+				"title": "Sección",
+				"keywords": "algunos lectores quién ve público etiqueta segmento personalizar contenido dinámico solo email solo web"
+			}
+		}
+	}
+}

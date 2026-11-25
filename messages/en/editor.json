@@ -1,1 +1,75 @@
-{}
+{
+	"slash": {
+		"insert": "Insert",
+		"blocks": "Blocks",
+		"personalize": "Personalize",
+		"fields": "Fields",
+		"contactFields": "Contact fields",
+		"sectionHint": "Only some readers see it",
+		"fieldKeywords": "contact field personalize merge tag",
+		"firstName": {
+			"title": "First name",
+			"keywords": "name contact field personalize merge tag hello"
+		},
+		"addField": {
+			"title": "Add a field",
+			"keywords": "new contact field create custom personalize merge tag"
+		},
+		"items": {
+			"text": {
+				"title": "Text",
+				"keywords": "paragraph"
+			},
+			"heading1": {
+				"title": "Heading 1",
+				"keywords": "title h1 big"
+			},
+			"heading2": {
+				"title": "Heading 2",
+				"keywords": "subtitle h2"
+			},
+			"heading3": {
+				"title": "Heading 3",
+				"keywords": "h3 small"
+			},
+			"bulletList": {
+				"title": "Bulleted list",
+				"tile": "Bullets",
+				"keywords": "ul unordered"
+			},
+			"orderedList": {
+				"title": "Numbered list",
+				"tile": "Numbers",
+				"keywords": "ol ordered"
+			},
+			"quote": {
+				"title": "Quote",
+				"keywords": "blockquote"
+			},
+			"divider": {
+				"title": "Divider",
+				"keywords": "hr separator line"
+			},
+			"image": {
+				"title": "Image",
+				"keywords": "picture photo upload library"
+			},
+			"button": {
+				"title": "Button",
+				"keywords": "cta call to action link"
+			},
+			"box": {
+				"title": "Box",
+				"keywords": "callout container update promo"
+			},
+			"html": {
+				"title": "HTML",
+				"keywords": "code embed snippet custom raw markup"
+			},
+			"section": {
+				"title": "Section",
+				"keywords": "some readers who sees audience tag segment personalize dynamic content email only web only"
+			}
+		}
+	}
+}
