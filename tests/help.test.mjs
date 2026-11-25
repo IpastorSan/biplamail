@@ -6,9 +6,12 @@ import { fileURLToPath } from "node:url";
 import { Fragment, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
+import FigureHelp, { getFigureSrc } from "../components/FigureHelp.jsx";
 import NoticePace from "../components/NoticePace.jsx";
 import { getArticleSections } from "../lib/article-sections.js";
 import { HELP_ARTICLES, getHelpArticles } from "../lib/help.js";
+import { ProviderI18n } from "../lib/i18n/client.js";
+import { LOCALES } from "../lib/i18n/config.js";
 import contactsMessages from "../messages/en/contacts.json" with { type: "json" };
 import { listAppPages } from "./helpers/app-pages.mjs";
 import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
@@ -72,7 +75,7 @@ test("every link into the help center opens one of its articles, at a section th
 	}
 });
 
-test("every screenshot is a 1600×1000 WebP in its article's folder of public/help, with its alt and caption, and none is left over", async () => {
+test("every screenshot is a 1600×1000 WebP in its article's folder of public/help, in Spanish and in English, with its alt and caption, and none is left over", async () => {
 	const figures = [];
 	for (const { slug } of HELP_ARTICLES) {
 		const page = await readSource(`${HELP_DIR}/${slug}/page.js`);
@@ -85,11 +88,21 @@ test("every screenshot is a 1600×1000 WebP in its article's folder of public/he
 		assert.match(src, new RegExp(`^/help/${slug}/[a-z-]+\\.webp$`), `${slug}: ${src}`);
 		assert.ok(alt?.endsWith("."), `${src}: its alt is a sentence`);
 		assert.ok(caption, `${src}: it has a caption`);
-		const { format, width, height } = await sharp(join(ROOT, "public", src)).metadata();
-		assert.deepEqual({ format, width, height }, { format: "webp", width: 1600, height: 1000 }, src);
+		for (const locale of LOCALES) {
+			const { format, width, height } = await sharp(join(ROOT, "public", getFigureSrc(src, locale))).metadata();
+			assert.deepEqual({ format, width, height }, { format: "webp", width: 1600, height: 1000 }, getFigureSrc(src, locale));
+		}
 	}
 	const files = (await readdir(join(ROOT, "public/help"), { recursive: true })).filter((file) => /\.\w+$/.test(file));
-	assert.deepEqual(files.map((file) => `/help/${file}`).sort(), figures.map(({ src }) => src).sort(), "each image in public/help shows once");
+	const sources = figures.flatMap(({ src }) => LOCALES.map((locale) => getFigureSrc(src, locale)));
+	assert.deepEqual(files.map((file) => `/help/${file}`).sort(), sources.sort(), "each image in public/help shows once");
+});
+
+test("a screenshot shows the dashboard in the page's language", () => {
+	const render = (locale) =>
+		renderToStaticMarkup(createElement(ProviderI18n, { locale, messages: {} }, createElement(FigureHelp, { src: "/help/contacts/tags.webp", alt: "Tags.", caption: "Tags" })));
+	assert.match(render("es"), /src="\/help\/contacts\/tags\.webp"/);
+	assert.match(render("en"), /src="\/help\/contacts\/tags\.en\.webp"/);
 });
 
 test("every list of the contact fields, and the dialog that makes them, links to how to add them", async () => {

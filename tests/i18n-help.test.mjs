@@ -134,13 +134,17 @@ describe("the help center's articles", () => {
 	});
 
 	// On Mailfast Cloud and on a self-hosted server, which leaves out the cloud-only articles and the cloud-only parts.
-	test("each Spanish article has the English one's sections, links and screenshots, in the same order", async () => {
+	test("each Spanish article has the English one's sections, links and screenshots, in the same order, each screenshot in its language", async () => {
 		for (const cloud of ["true", ""]) {
 			await withCloud(cloud, async () => {
 				const served = new Set(getHelpArticles().map(({ slug }) => slug));
 				for (const slug of TRANSLATED.filter((slug) => served.has(slug))) {
 					const name = `${slug}${cloud ? "" : " (self-hosted)"}`;
-					const [spanish, english] = [await renderPage(slug, "es"), await renderPage(slug, "en")];
+					const [spanish, shown] = [await renderPage(slug, "es"), await renderPage(slug, "en")];
+					// Each screenshot in its own language (components/FigureHelp.jsx): the English one is <name>.en.webp.
+					assert.ok(!/\.en\.webp/.test(spanish), `${name}: Spanish screenshots`);
+					const english = shown.replaceAll(".en.webp", ".webp");
+					assert.equal(english.split(".webp").length, shown.split(".en.webp").length, `${name}: English screenshots`);
 					assert.deepEqual(ids(spanish), ids(english), `${name}: sections`);
 					assert.deepEqual(hrefs(spanish), hrefs(english), `${name}: links`);
 					assert.deepEqual([...spanish.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), [...english.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), name);
