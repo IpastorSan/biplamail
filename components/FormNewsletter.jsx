@@ -25,8 +25,10 @@ import { getNewsletterHost } from "@/lib/archive-hosts";
 import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupSettings } from "@/lib/cleanup";
 import { CONFIRM_BUTTON_TEXT } from "@/lib/confirmation-content";
 import { formatNumber } from "@/lib/format";
+import { useT } from "@/lib/i18n/client";
 import { KEEP_BUTTON_TEXT } from "@/lib/last-chance-content";
 import { isSameEmail } from "@/lib/newsletter-emails";
+import { NEWSLETTER_LANGUAGES } from "@/lib/newsletter-language";
 import {
 	getBuiltInConfirmation,
 	getBuiltInLastChance,
@@ -180,8 +182,9 @@ export default function FormNewsletter({
 }
 
 function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl, discardCount }) {
+	const t = useT("newsletters.language");
 	const slugId = useId();
-	const { name, slug, imageUrl } = draft;
+	const { name, slug, imageUrl, language } = draft;
 	const savedSlug = newsletter.slug ?? "";
 	const slugCheck = useSlugCheck({ slug, savedSlug, newsletterId: newsletter._id });
 	const isShared = Boolean(sharedDomain) && draft.fromDomain === sharedDomain;
@@ -245,6 +248,20 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 					isCropped
 					onChange={(value) => set("imageUrl", value)}
 				/>
+			</Field>
+			<Field as="div" label={t("label")}>
+				<Select name="language" value={language} onValueChange={(value) => set("language", value)}>
+					<SelectTrigger className="w-full sm:w-56" aria-label={t("label")}>
+						<SelectValue>{t(language)}</SelectValue>
+					</SelectTrigger>
+					<SelectContent>
+						{NEWSLETTER_LANGUAGES.map((code) => (
+							<SelectItem key={code} value={code}>
+								{t(code)}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
 			</Field>
 		</Section>
 	);

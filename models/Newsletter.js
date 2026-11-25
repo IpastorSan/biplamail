@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { accountScoped } from "../lib/account-scope.js";
 import { contentReviewSchema } from "../lib/content-review-schema.js";
+import { DEFAULT_NEWSLETTER_LANGUAGE, NEWSLETTER_LANGUAGES } from "../lib/newsletter-language.js";
 import { SUMMARY_FREQUENCIES } from "../lib/summary.js";
 
 const newsletterSchema = new mongoose.Schema(
@@ -9,6 +10,8 @@ const newsletterSchema = new mongoose.Schema(
 		// Unique across accounts: the archive lives at /archive/<slug>.
 		slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
 		imageUrl: { type: String, trim: true },
+		// What its emails and website are written in (lib/newsletter-language.js).
+		language: { type: String, enum: NEWSLETTER_LANGUAGES, default: DEFAULT_NEWSLETTER_LANGUAGE },
 		fromName: { type: String, trim: true },
 		fromEmail: { type: String, required: true, lowercase: true, trim: true },
 		// Where replies to its emails go while it has no author (lib/sender-rules.js resolveFrom), as set before authors.

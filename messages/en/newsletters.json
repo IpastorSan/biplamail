@@ -1,1 +1,7 @@
-{}
+{
+	"language": {
+		"label": "Language of emails and website",
+		"es": "Spanish",
+		"en": "English"
+	}
+}

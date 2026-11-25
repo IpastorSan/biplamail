@@ -54,6 +54,10 @@ export default function NewslettersPage() {
 				<li>
 					<strong>Image</strong>: a square logo, 128×128 pixels or larger, for your website and the pictures it shows when shared.
 				</li>
+				<li>
+					<strong>Language of emails and website</strong>: Spanish or English, Spanish for new newsletters. Your readers see your
+					emails and your website in it, whatever language your dashboard is in.
+				</li>
 			</ul>
 
 			<h2 id="sender">Sender</h2>
