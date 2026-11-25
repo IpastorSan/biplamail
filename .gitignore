@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# Local agent worktrees and the ralph recovery script
+.claude/worktrees/
+.ralph-loop.sh
