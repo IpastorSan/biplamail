@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/lib/i18n/client";
 import { firstNameTag } from "@/lib/merge-tags";
 import { getSectionPath } from "@/lib/newsletter-sections";
 import {
@@ -33,6 +34,10 @@ import { usePaywall } from "@/lib/use-paywall";
 // sites are typed one per line and come back from the server as it keeps them. hasBotCheck: Vercel BotID runs on this
 // server, which is what stops a script from naming a listed site (lib/bot-check.js).
 export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
+	const t = useT("newsletters.formEmbed");
+	const tSections = useT("newsletters.sections");
+	const tCommon = useT("common");
+	const layoutOptions = LAYOUTS.map((value) => ({ value, label: t(`layouts.${value}`), content: t(`layouts.${value}`) }));
 	const paywall = usePaywall();
 	const hasPlan = paywall?.hasPlan ?? true;
 	const [saved, setSaved] = useState(() => toDraft(newsletter.signupForm, newsletter));
@@ -68,40 +73,40 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 	return (
 		<form onSubmit={save} className="flex flex-col gap-4">
 			<Section
-				title="Take signups on your site"
+				title={t("title")}
 				stagger={1}
 				action={
-					<Switch checked={draft.enabled} onCheckedChange={(isChecked) => set("enabled", isChecked)} aria-label="Form for your site" />
+					<Switch checked={draft.enabled} onCheckedChange={(isChecked) => set("enabled", isChecked)} aria-label={tSections("form")} />
 				}
 			>
 				<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-					Paste it on your site, blog or link page: whoever signs up there joins {newsletter.name}.{" "}
+					{t("intro", { name: newsletter.name })}{" "}
 					<TextSignupPath newsletter={newsletter} />
-					{!draft.enabled && " Turn it on, then save, to take signups."}
+					{!draft.enabled && ` ${t("turnOn")}`}
 					{draft.enabled && !hasPlan && (
 						<>
 							{" "}
-							It takes signups once you pick a plan.{" "}
+							{t("needsPlan")}{" "}
 							<button
 								type="button"
 								onClick={() => paywall.open("website")}
 								className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors duration-150 hover:decoration-foreground"
 							>
-								Pick a plan
+								{t("pickPlan")}
 							</button>
 						</>
 					)}
 				</p>
 			</Section>
 			<Section
-				title="Preview"
+				title={t("preview")}
 				stagger={2}
-				action={<Segmented size="sm" label="Layout" value={draft.layout} options={LAYOUT_OPTIONS} onChange={(layout) => set("layout", layout)} />}
+				action={<Segmented size="sm" label={t("layout")} value={draft.layout} options={layoutOptions} onChange={(layout) => set("layout", layout)} />}
 			>
 				<PreviewSignupForm newsletter={newsletter} settings={settings} />
 				{draft.layout === "card" && (
 					<>
-						<Field label="Headline" hint={draft.headline ? null : "Empty: no headline."}>
+						<Field label={t("headline")} hint={draft.headline ? null : t("headlineEmpty")}>
 							<Input
 								value={draft.headline}
 								maxLength={SIGNUP_FORM_LIMITS.headline}
@@ -109,12 +114,12 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 								onChange={(event) => set("headline", event.target.value)}
 							/>
 						</Field>
-						<Field label="Text" hint={draft.subheadline ? null : "Under the headline. Empty: none."}>
+						<Field label={t("text")} hint={draft.subheadline ? null : t("textEmpty")}>
 							<Textarea
 								value={draft.subheadline}
 								rows={2}
 								maxLength={SIGNUP_FORM_LIMITS.subheadline}
-								placeholder="Optional"
+								placeholder={tCommon("optional")}
 								className="min-h-0 resize-none"
 								onChange={(event) => set("subheadline", event.target.value)}
 							/>
@@ -122,22 +127,24 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 					</>
 				)}
 				<Field
-					label="First name"
+					label={t("firstName")}
 					as="div"
 					hint={
 						<>
-							Saved as their first name, which{" "}
-							<code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">{firstNameTag()}</code> prints in your
-							emails. <LinkHelp article="writing" section="first-name" />
+							{t.rich("firstNameHint", {
+								tag: firstNameTag(),
+								code: (chunks) => <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">{chunks}</code>,
+							})}{" "}
+							<LinkHelp article="writing" section="first-name" />
 						</>
 					}
 				>
 					<label className="flex items-center gap-3 text-sm text-muted-foreground sm:pt-2">
 						<Switch checked={draft.askFirstName} onCheckedChange={(isChecked) => set("askFirstName", isChecked)} />
-						Ask for it above the email, optional for readers
+						{t("askFirstName")}
 					</label>
 				</Field>
-				<Field label="Button">
+				<Field label={t("button")}>
 					<Input
 						value={draft.buttonText}
 						maxLength={SIGNUP_FORM_LIMITS.buttonText}
@@ -145,7 +152,7 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 						onChange={(event) => set("buttonText", event.target.value)}
 					/>
 				</Field>
-				<Field label="Placeholder">
+				<Field label={t("placeholder")}>
 					<Input
 						value={draft.placeholder}
 						maxLength={SIGNUP_FORM_LIMITS.placeholder}
@@ -154,13 +161,14 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 					/>
 				</Field>
 			</Section>
-			<Section title="Code to paste" stagger={3}>
+			<Section title={t("code")} stagger={3}>
 				<CodeSignupForm code={code} prompt={prompt} />
 			</Section>
-			<Section title="Where it works" stagger={4}>
+			<Section title={t("where")} stagger={4}>
+				{/* Without BotID, a script can still name a listed site: the frame's policy only binds browsers. */}
 				<Field
-					label="Your sites"
-					hint={`One per line, like example.com, which covers its subdomains. Empty: any site. Up to ${SIGNUP_FORM_LIMITS.domains}. Browsers then show the form only there, and only the script works.${hasBotCheck ? "" : SITES_WITHOUT_BOT_CHECK}`}
+					label={t("sites")}
+					hint={`${t("sitesHint", { max: SIGNUP_FORM_LIMITS.domains })}${hasBotCheck ? "" : ` ${t("sitesWithoutBotCheck")}`}`}
 				>
 					<Textarea
 						value={draft.domains}
@@ -183,11 +191,9 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 
 // What happens after someone signs up there: the newsletter's confirmed opt-in, or its welcome email.
 function TextSignupPath({ newsletter }) {
-	const text = newsletter.requireConfirmation
-		? "They confirm their address first."
-		: newsletter.welcome?.enabled
-			? "They join at once and get your welcome email."
-			: "They join at once.";
+	const t = useT("newsletters.formEmbed");
+	const tSections = useT("newsletters.sections");
+	const text = newsletter.requireConfirmation ? t("pathConfirm") : newsletter.welcome?.enabled ? t("pathWelcome") : t("pathJoin");
 	return (
 		<>
 			{text}{" "}
@@ -195,7 +201,7 @@ function TextSignupPath({ newsletter }) {
 				href={getSectionPath(newsletter.requireConfirmation ? "signups" : "welcome")}
 				className="font-medium whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
 			>
-				{newsletter.requireConfirmation ? "Confirm signups" : "Welcome email"}
+				{tSections(newsletter.requireConfirmation ? "signups" : "welcome")}
 			</Link>
 		</>
 	);
@@ -204,6 +210,7 @@ function TextSignupPath({ newsletter }) {
 // The form as its frame draws it (lib/signup-form-page.js), on a canvas that stands for the owner's site. Submitting
 // shows what a reader sees next, without signing anyone up. The frame reports its height as it does on a site.
 function PreviewSignupForm({ newsletter, settings }) {
+	const t = useT("newsletters.formEmbed");
 	const frameRef = useRef(null);
 	// The frame only gets its document in the browser: rendered on the server, it would load and report its height
 	// before the page could listen.
@@ -228,7 +235,7 @@ function PreviewSignupForm({ newsletter, settings }) {
 		<div className="bg-muted/40 bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] px-4 py-10">
 			<iframe
 				ref={frameRef}
-				title="Signup form preview"
+				title={t("previewTitle")}
 				srcDoc={isClient ? html : undefined}
 				sandbox="allow-scripts allow-forms"
 				style={{ height }}
@@ -241,6 +248,7 @@ function PreviewSignupForm({ newsletter, settings }) {
 // The prompt comes first: people build their sites with AI agents, which pick the code that fits. Where to paste it is for
 // the codes, as the agent knows where the form goes.
 function CodeSignupForm({ code, prompt }) {
+	const t = useT("newsletters.formEmbed");
 	const [tab, setTab] = useState("agent");
 
 	return (
@@ -248,45 +256,44 @@ function CodeSignupForm({ code, prompt }) {
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<TabsList>
 					<TabsTrigger value="agent" className="px-3">
-						AI agent
+						{t("agent")}
 					</TabsTrigger>
 					<TabsTrigger value="script" className="px-3">
-						Script
+						{t("script")}
 					</TabsTrigger>
 					<TabsTrigger value="html" className="px-3">
-						HTML
+						{t("html")}
 					</TabsTrigger>
 				</TabsList>
 				{tab !== "agent" && (
 					<LinkHelp article="website" section="form-on-your-site" className="text-xs">
-						Where to paste it
+						{t("wherePaste")}
 					</LinkHelp>
 				)}
 			</div>
 			<TabsContent value="agent" className="flex flex-col gap-2">
 				<BlockPrompt prompt={prompt} />
 				<p className="text-xs text-pretty text-muted-foreground">
-					For the AI agent that builds your site, like Cursor, Claude Code, Codex or Lovable: it picks the code that fits your site,
-					adds the form, then tells you what&apos;s left to do here.
+					{t("agentHint")}
 				</p>
 			</TabsContent>
 			<TabsContent value="script" className="flex flex-col gap-2">
-				<BlockCode title="Script" code={code.script} hasCopyLabel />
+				<BlockCode title={t("script")} code={code.script} hasCopyLabel />
 				<p className="text-xs text-pretty text-muted-foreground">
-					Your theme, and the thank-you shows in place. Changes you save here reach your site on their own.
+					{t("scriptHint")}
 				</p>
 			</TabsContent>
 			<TabsContent value="html" className="flex flex-col gap-2">
 				{code.html ? (
 					<>
-						<BlockCode title="HTML" code={code.html} hasCopyLabel />
+						<BlockCode title={t("html")} code={code.html} hasCopyLabel />
 						<p className="text-xs text-pretty text-muted-foreground">
-							Works without JavaScript and takes your site&apos;s font. Copy it again after changing the form&apos;s text or layout.
+							{t("htmlHint")}
 						</p>
 					</>
 				) : (
 					<p className="rounded-lg bg-muted/60 px-3 py-2.5 text-xs text-pretty text-muted-foreground">
-						Off while your sites are listed: a plain form can&apos;t prove which site it&apos;s on. Use the script.
+						{t("htmlOff")}
 					</p>
 				)}
 			</TabsContent>
@@ -319,10 +326,4 @@ function toInput(draft, newsletter) {
 	};
 }
 
-const LAYOUT_OPTIONS = [
-	{ value: "inline", label: "Inline", content: "Inline" },
-	{ value: "card", label: "Card", content: "Card" },
-];
-// Without BotID, a script can still name a listed site: the frame's policy only binds browsers.
-const SITES_WITHOUT_BOT_CHECK =
-	" On this server, the list keeps the form off other sites' pages, but a script can still name one of yours: the signup limits apply, and confirmed opt-in keeps its addresses out of your list.";
+const LAYOUTS = ["inline", "card"];

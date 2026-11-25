@@ -9,6 +9,8 @@ import FieldsTheme from "@/components/FieldsTheme";
 import PreviewEmail from "@/components/PreviewEmail";
 import { PreviewThemeCard, PreviewThemeSite } from "@/components/PreviewTheme";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
+import { getNewsletterT } from "@/lib/newsletter-i18n";
 import { UNSUBSCRIBE_PLACEHOLDER, renderEmail, withEmailMode } from "@/lib/render-email";
 import { THEME_PRESETS, getSwatchColors, getThemeOutput, normalizeTheme, resolveTheme } from "@/lib/themes";
 import { toast } from "@/lib/toast";
@@ -19,6 +21,7 @@ import { cn } from "@/lib/utils";
 // with an undo; Customize changes its colors, fonts and shapes with both previews live, saved with the bar like the
 // other settings. The draft holds a theme's full values: saving sends them all, so nothing left from before survives.
 export default function FormTheme({ newsletter, postalAddress, isCustomizingAtStart = false }) {
+	const t = useT("newsletters.formTheme");
 	const [saved, setSaved] = useState(() => toValues(newsletter.theme));
 	const [draft, setDraft] = useState(saved);
 	const [savedAt, setSavedAt] = useState(null);
@@ -42,7 +45,7 @@ export default function FormTheme({ newsletter, postalAddress, isCustomizingAtSt
 				setDraft(previous);
 				return void toast.error(result.error);
 			}
-			toast.success(`${getPresetName(presetId)} applied`, { action: { label: "Undo", onClick: () => restore(previous) } });
+			toast.success(t("applied", { name: getPresetName(presetId) ?? t("theme") }), { action: { label: t("undo"), onClick: () => restore(previous) } });
 		});
 	}
 
@@ -104,6 +107,7 @@ export default function FormTheme({ newsletter, postalAddress, isCustomizingAtSt
 }
 
 function CardTheme({ preset, values, newsletter, isApplied, isApplying, stagger, onApply, onCustomize }) {
+	const t = useT("newsletters.formTheme");
 	const resolved = useMemo(() => resolveTheme(values), [values]);
 	return (
 		<li
@@ -116,7 +120,7 @@ function CardTheme({ preset, values, newsletter, isApplied, isApplying, stagger,
 			<button
 				type="button"
 				onClick={onApply}
-				aria-label={isApplied ? `Customize ${preset.name}` : `Use ${preset.name}`}
+				aria-label={isApplied ? t("customizeName", { name: preset.name }) : t("use", { name: preset.name })}
 				className="block w-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
 			>
 				<PreviewThemeCard theme={resolved} newsletter={newsletter} />
@@ -125,22 +129,22 @@ function CardTheme({ preset, values, newsletter, isApplied, isApplying, stagger,
 				<span className="flex min-w-0 items-center gap-2 text-sm font-medium">
 					<span className="truncate">{preset.name}</span>
 					{isApplying ? (
-						<Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Applying" />
+						<Loader2 className="size-4 animate-spin text-muted-foreground" aria-label={t("applying")} />
 					) : (
 						isApplied && (
 							<span className="grid size-4.5 shrink-0 place-items-center rounded-full bg-foreground text-background">
-								<Check className="size-3 animate-icon-in" strokeWidth={3} aria-label="Applied" />
+								<Check className="size-3 animate-icon-in" strokeWidth={3} aria-label={t("appliedLabel")} />
 							</span>
 						)
 					)}
-					{isApplied && resolved.isCustomized && <span className="truncate text-xs font-normal text-muted-foreground">Customized</span>}
+					{isApplied && resolved.isCustomized && <span className="truncate text-xs font-normal text-muted-foreground">{t("customized")}</span>}
 				</span>
 				<span className="flex shrink-0 items-center gap-3">
 					<ListPalette colors={getSwatchColors(resolved)} />
 					{isApplied && (
 						<Button type="button" size="sm" onClick={onCustomize}>
 							<SlidersHorizontal />
-							Customize
+							{t("customize")}
 						</Button>
 					)}
 				</span>
@@ -171,6 +175,7 @@ function ListPalette({ colors }) {
 // The website and the email show the mode whose colors the fields edit: the dashboard's until another one is picked
 // above them. Where emails sit only shows on a computer's wider screen: picking it brings up the email there.
 function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) {
+	const t = useT("newsletters.formTheme");
 	const [view, setView] = useState("website");
 	const [device, setDevice] = useState("desktop");
 	const [pickedMode, setPickedMode] = useState(null);
@@ -179,17 +184,19 @@ function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) 
 	const mode = pickedMode ?? (isClient && resolvedTheme === "dark" ? "dark" : "light");
 	const resolved = useMemo(() => resolveTheme(draft), [draft]);
 	const deferredDraft = useDeferredValue(draft);
+	// The sample email, like everything readers get, is in the newsletter's language.
+	const sampleT = getNewsletterT(newsletter, "newsletters.previewTheme");
 	const emailHtml = useMemo(
 		() =>
 			withEmailMode(
 				renderEmail({
-					markdown: SAMPLE_EMAIL,
-					subject: "This week",
-					newsletter: { name: newsletter.name, postalAddress, theme: deferredDraft },
+					markdown: getSampleEmail(sampleT),
+					subject: sampleT("thisWeek"),
+					newsletter: { name: newsletter.name, postalAddress, language: newsletter.language, theme: deferredDraft },
 				}).html.replaceAll(UNSUBSCRIBE_PLACEHOLDER, "#"),
 				mode
 			),
-		[deferredDraft, newsletter.name, postalAddress, mode]
+		[deferredDraft, newsletter.name, newsletter.language, postalAddress, mode, sampleT]
 	);
 
 	function showEmail() {
@@ -213,7 +220,7 @@ function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) 
 					{resolved.isCustomized && (
 						<Button type="button" variant="ghost" size="sm" onClick={() => onChange(toValues({ preset: draft.preset }))}>
 							<RotateCcw />
-							Reset
+							{t("reset")}
 						</Button>
 					)}
 				</div>
@@ -222,8 +229,8 @@ function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) 
 				</div>
 			</div>
 			<div className="order-first flex flex-col gap-3 lg:order-none lg:min-h-0">
-				<div role="tablist" aria-label="Preview" className="flex w-fit shrink-0 gap-1 rounded-xl bg-muted p-1">
-					{VIEWS.map(({ id, label, icon: Icon }) => (
+				<div role="tablist" aria-label={t("preview")} className="flex w-fit shrink-0 gap-1 rounded-xl bg-muted p-1">
+					{VIEWS.map(({ id, icon: Icon }) => (
 						<button
 							key={id}
 							type="button"
@@ -236,7 +243,7 @@ function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) 
 							)}
 						>
 							<Icon className="size-4" aria-hidden="true" />
-							{label}
+							{t(id)}
 						</button>
 					))}
 				</div>
@@ -248,7 +255,7 @@ function PanelCustomize({ newsletter, postalAddress, draft, onChange, onBack }) 
 					<PreviewEmail
 						html={emailHtml}
 						sender={{ name: newsletter.name, fromName: newsletter.fromName, fromEmail: newsletter.fromEmail, imageUrl: newsletter.imageUrl }}
-						subject="This week"
+						subject={sampleT("thisWeek")}
 						desktopWidth={1024}
 						device={device}
 						onDeviceChange={setDevice}
@@ -272,12 +279,12 @@ function toKey(values) {
 }
 
 function getPresetName(id) {
-	return THEME_PRESETS.find((preset) => preset.id === id)?.name ?? "Theme";
+	return THEME_PRESETS.find((preset) => preset.id === id)?.name;
 }
 
 const VIEWS = [
-	{ id: "website", label: "Website", icon: Monitor },
-	{ id: "email", label: "Email", icon: Mail },
+	{ id: "website", icon: Monitor },
+	{ id: "email", icon: Mail },
 ];
 // Without reduced motion, the outer dots move out past their overlap.
 const PALETTE = [
@@ -286,19 +293,22 @@ const PALETTE = [
 	{ key: "accent", spread: "motion-safe:group-hover/card:translate-x-1.5" },
 ];
 
-const SAMPLE_EMAIL = `# Notes from the road
+// t: newsletters.previewTheme in the newsletter's language.
+function getSampleEmail(t) {
+	return `# ${t("issues.first")}
 
-Thanks for reading. Here's what I found this week, in five minutes or less.
+${t("sampleIntro")}
 
-## Worth your time
+## ${t("heading")}
 
-An [essay on doing fewer things](https://example.com) that I keep coming back to, and **one thing I'd do again**.
+${t("sampleEssay")}
 
-> Make it work, make it right, make it fast.
+> ${t("quote")}
 
 :::box
-Reply to this email: I read every answer.
+${t("callout")}
 :::
 
-<div data-button=""><a href="https://example.com">Read the full issue</a></div>
+<div data-button=""><a href="https://example.com">${t("button")}</a></div>
 `;
+}

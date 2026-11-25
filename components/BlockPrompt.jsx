@@ -5,11 +5,14 @@ import { flushSync } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import ButtonCopy from "@/components/ButtonCopy";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // A prompt people read before they copy it into their AI agent: its first lines, then all of it on Show more. It never
 // scrolls on its own, so scrolling over it moves the page to what's below.
-export default function BlockPrompt({ prompt, title = "Prompt" }) {
+export default function BlockPrompt({ prompt, title }) {
+	const t = useT("newsletters.blockPrompt");
+	const tCommon = useT("common");
 	const id = useId();
 	const figureRef = useRef(null);
 	const [isOpen, setIsOpen] = useState(false);
@@ -24,8 +27,8 @@ export default function BlockPrompt({ prompt, title = "Prompt" }) {
 	return (
 		<figure ref={figureRef} className="min-w-0 overflow-hidden rounded-xl bg-card shadow-border">
 			<figcaption className="flex h-9 items-center justify-between gap-3 border-b border-border/60 pr-1.5 pl-3.5">
-				<span className="truncate font-mono text-[11px] tracking-wide text-muted-foreground">{title}</span>
-				<ButtonCopy value={prompt} label="Copy" hasLabel />
+				<span className="truncate font-mono text-[11px] tracking-wide text-muted-foreground">{title ?? t("title")}</span>
+				<ButtonCopy value={prompt} label={tCommon("copy")} hasLabel />
 			</figcaption>
 			<pre
 				id={id}
@@ -46,7 +49,7 @@ export default function BlockPrompt({ prompt, title = "Prompt" }) {
 					onClick={toggle}
 					className="w-full text-muted-foreground"
 				>
-					{isOpen ? "Show less" : "Show more"}
+					{isOpen ? t("showLess") : t("showMore")}
 					<ChevronDown data-icon="inline-end" className={cn("transition-transform duration-200", isOpen && "rotate-180")} />
 				</Button>
 			</div>

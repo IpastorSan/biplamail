@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Monitor, Smartphone } from "lucide-react";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import { openLinksOutside, updateEmailInPlace, withTransitions } from "@/lib/email-preview";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // fit="fill" stretches to the parent's height (editor); fit="content" grows to the email (report). desktopWidth, with
@@ -21,6 +22,7 @@ export default function PreviewEmail({
 	onDeviceChange,
 	className,
 }) {
+	const t = useT("newsletters.previewEmail");
 	const [ownDevice, setOwnDevice] = useState("desktop");
 	const device = shownDevice ?? ownDevice;
 	const [contentHeight, setContentHeight] = useState(null);
@@ -42,11 +44,11 @@ export default function PreviewEmail({
 		<div className={cn("flex flex-col overflow-hidden rounded-xl bg-card shadow-border", className)}>
 			<div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border/60 pr-3 pl-2">
 				<div className="flex items-center gap-0.5 rounded-lg bg-muted p-0.5">
-					{DEVICES.map(({ id, label, icon: Icon }) => (
+					{DEVICES.map(({ id, icon: Icon }) => (
 						<button
 							key={id}
 							type="button"
-							aria-label={label}
+							aria-label={t(id)}
 							aria-pressed={device === id}
 							onClick={() => {
 								setOwnDevice(id);
@@ -74,7 +76,7 @@ export default function PreviewEmail({
 							<span className="text-muted-foreground">&lt;{sender.fromEmail}&gt;</span>
 						</p>
 						<p className="truncate">
-							<span className="font-medium">{subject || "No subject"}</span>
+							<span className="font-medium">{subject || t("noSubject")}</span>
 							{previewText && <span className="text-muted-foreground"> — {previewText}</span>}
 						</p>
 					</div>
@@ -162,9 +164,10 @@ function FrameScaled({ html, width, className }) {
 }
 
 function FrameEmail({ html, onLoad, ...props }) {
+	const t = useT("newsletters.previewEmail");
 	return (
 		<iframe
-			title="Email preview"
+			title={t("frameTitle")}
 			// Same origin lets the page read the email's height, change it in place and open its links outside it; without
 			// allow-scripts nothing in it runs.
 			sandbox="allow-same-origin"
@@ -194,6 +197,6 @@ function measureEmail(frame) {
 
 const MIN_SCALE = 0.5;
 const DEVICES = [
-	{ id: "desktop", label: "Desktop", icon: Monitor },
-	{ id: "mobile", label: "Mobile", icon: Smartphone },
+	{ id: "desktop", icon: Monitor },
+	{ id: "mobile", icon: Smartphone },
 ];
