@@ -260,6 +260,21 @@
 			"notFound": "No encontrado",
 			"live": "Activo",
 			"notPointing": "No apunta a Mailfast"
+		},
+		"steps": {
+			"cname": {
+				"title": "Apunta a Mailfast",
+				"description": "Pone tu web y los enlaces de tus emails en {host}.",
+				"descriptionLive": "Mantén este registro: pone tu web y los enlaces de tus emails en {host}."
+			},
+			"ownership": {
+				"title": "Demuestra que es tuyo",
+				"description": "Solo quien gestiona el dominio puede añadirlo, así que nadie más puede reclamarlo."
+			},
+			"vercel": {
+				"title": "Comprobación de Vercel",
+				"description": "{zone} también se usa en Vercel, donde funciona Mailfast, así que Vercel pide también este registro."
+			}
 		}
 	},
 	"dialogInviteMember": {

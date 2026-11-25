@@ -19,7 +19,7 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { usePaywall } from "@/lib/use-paywall";
 
@@ -31,6 +31,7 @@ export const OWN_DOMAIN_ID = "own-domain";
 // sharedAddress: where the website goes back to without one.
 export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, stagger }) {
 	const t = useT("newsletters.cardWebsiteDomain");
+	const locale = useLocale();
 	const paywall = usePaywall();
 	const [hostInput, setHostInput] = useState("");
 	const [isPending, startPending] = useTransition();
@@ -95,7 +96,16 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 		);
 	}
 
-	const statusKey = STATUS_KEYS[setup.status.label];
+	const translateStatus = (status) => {
+		const key = STATUS_KEYS[status.label];
+		return key ? { ...status, label: t(`status.${key}`) } : status;
+	};
+	const steps = setup.steps.map((step) => ({
+		...step,
+		title: t(`steps.${step.key}.title`),
+		description: t(`steps.${step.key}.${step.key === "cname" && setup.isLive ? "descriptionLive" : "description"}`, { host: setup.host, zone: setup.zone }),
+		status: translateStatus(step.status),
+	}));
 	return (
 		<section
 			id={OWN_DOMAIN_ID}
@@ -109,7 +119,7 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 					</div>
 					<div className="min-w-0">
 						<p className="truncate font-medium">{setup.host}</p>
-						<TextStatus tone={setup.status.tone} label={statusKey ? t(`status.${statusKey}`) : setup.status.label} className="text-xs" />
+						<TextStatus {...translateStatus(setup.status)} className="text-xs" />
 					</div>
 				</div>
 				<div className="flex items-center gap-1">
@@ -126,7 +136,7 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 					<LinkHelp article="website" section="own-domain" />
 				</p>
 			)}
-			<ListDnsSteps steps={setup.steps} />
+			<ListDnsSteps steps={steps} locale={locale} />
 		</section>
 	);
 }

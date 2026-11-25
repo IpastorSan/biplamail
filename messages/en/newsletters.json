@@ -260,6 +260,21 @@
 			"notFound": "Not found",
 			"live": "Live",
 			"notPointing": "Not pointing at Mailfast"
+		},
+		"steps": {
+			"cname": {
+				"title": "Points to Mailfast",
+				"description": "Puts your website and the links in your emails on {host}.",
+				"descriptionLive": "Keep this record: it puts your website and the links in your emails on {host}."
+			},
+			"ownership": {
+				"title": "Proves it's yours",
+				"description": "Only someone who manages the domain can add it, so nobody else can claim it."
+			},
+			"vercel": {
+				"title": "Vercel's check",
+				"description": "{zone} is also used on Vercel, where Mailfast runs, so Vercel asks for this record too."
+			}
 		}
 	},
 	"dialogInviteMember": {
