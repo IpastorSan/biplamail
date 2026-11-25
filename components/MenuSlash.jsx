@@ -26,7 +26,10 @@ import {
 import { isInSection } from "@/components/BlockSection";
 import IconField from "@/components/IconField";
 import { findMergeTagMatch, matchFields } from "@/lib/editor-merge-tags";
-import { FIELDS_TITLE, SLASH_ADD_FIELD, fitMenu, getSlashMenu, listSlashOptions, moveInSlashMenu } from "@/lib/editor-slash-menu";
+import { SLASH_ADD_FIELD, fitMenu, getSlashMenu, listSlashOptions, moveInSlashMenu } from "@/lib/editor-slash-menu";
+import { useT } from "@/lib/i18n/client";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/locale";
 import { FIRST_NAME_KEY, fieldTag, firstNameTag } from "@/lib/merge-tags";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +50,10 @@ const LABEL = "px-2 pt-2.5 pb-1 text-xs font-medium text-muted-foreground";
 // editor keeps the focus and passes the keys on: the arrows move, Enter or Tab picks, and Escape closes the menu
 // (@tiptap/suggestion).
 export default function MenuSlash({ items, query, command, ref }) {
+	const t = useT("editor.slash");
 	const personalId = useId();
 	const fieldsId = useId();
-	const menu = getSlashMenu(items, { query });
+	const menu = getSlashMenu(items, { query, t });
 	const options = listSlashOptions(menu);
 	const [state, setState] = useState({ query, index: 0 });
 	const index = Math.min(state.query === query ? state.index : 0, options.length - 1);
@@ -78,7 +82,7 @@ export default function MenuSlash({ items, query, command, ref }) {
 	return (
 		<div className={cn(MENU, "max-h-[min(27rem,var(--slash-menu-height,27rem))] w-[min(19.5rem,calc(100vw-1rem))]")}>
 			<div data-slash-scroll className="min-h-0 overflow-y-auto overscroll-contain">
-				<div role="listbox" aria-label="Insert">
+				<div role="listbox" aria-label={t("insert")}>
 					{menu.groups ? (
 						<div className="p-1">
 							{menu.groups.map((group) => (
@@ -91,24 +95,24 @@ export default function MenuSlash({ items, query, command, ref }) {
 						</div>
 					) : (
 						<>
-							<div role="group" aria-label="Blocks" className="grid grid-cols-4 gap-0.5 p-1.5">
+							<div role="group" aria-label={t("blocks")} className="grid grid-cols-4 gap-0.5 p-1.5">
 								{menu.blocks.map((item) => (
-									<TileSlash key={item.title} item={item} {...optionProps(item)} />
+									<TileSlash key={item.id} item={item} {...optionProps(item)} />
 								))}
 							</div>
 							<div role="group" aria-labelledby={personalId} className="border-t bg-muted/40 px-1.5 pt-0.5 pb-2">
 								<p id={personalId} className={LABEL}>
-									Personalize
+									{t("personalize")}
 								</p>
 								{menu.section && <RowSection item={menu.section} {...optionProps(menu.section)} />}
 								<div role="group" aria-labelledby={fieldsId} className="flex flex-wrap items-center gap-1.5 px-2 pt-2.5">
 									<span id={fieldsId} className="mr-0.5 text-xs text-muted-foreground">
-										Fields
+										{t("fields")}
 									</span>
 									{menu.fields.map((item) => (
 										<ChipField key={item.id} item={item} {...optionProps(item)} />
 									))}
-									<ChipAddField {...optionProps(SLASH_ADD_FIELD)} />
+									<ChipAddField item={menu.addField} {...optionProps(menu.addField)} />
 								</div>
 							</div>
 						</>
@@ -179,6 +183,7 @@ function TileSlash({ item, isSelected, onPoint, onPick }) {
 }
 
 function RowSection({ item, isSelected, onPoint, onPick }) {
+	const t = useT("editor.slash");
 	return (
 		<button
 			type="button"
@@ -198,7 +203,7 @@ function RowSection({ item, isSelected, onPoint, onPick }) {
 			</span>
 			<span className="min-w-0 flex-1">
 				<span className="block truncate text-sm">{item.title}</span>
-				<span className="block truncate text-xs text-muted-foreground">Only some readers see it</span>
+				<span className="block truncate text-xs text-muted-foreground">{t("sectionHint")}</span>
 			</span>
 		</button>
 	);
@@ -226,7 +231,7 @@ function ChipField({ item, isSelected, onPoint, onPick }) {
 }
 
 // Plain text after the fields, not outlined: a dashed outline is what a section looks like.
-function ChipAddField({ isSelected, onPoint, onPick }) {
+function ChipAddField({ item, isSelected, onPoint, onPick }) {
 	return (
 		<button
 			type="button"
@@ -242,7 +247,7 @@ function ChipAddField({ isSelected, onPoint, onPick }) {
 			)}
 		>
 			<Plus aria-hidden="true" className="size-3" />
-			{SLASH_ADD_FIELD.title}
+			{item.title}
 		</button>
 	);
 }
@@ -250,11 +255,11 @@ function ChipAddField({ isSelected, onPoint, onPick }) {
 // Typing "/" at the start of a line or after a space opens the menu, but not in a button's text; the text after it
 // searches. contactFields: the account's fields, offered after the first name, as setEditorFields keeps them
 // (lib/editor-merge-tags.js). In a section, or without sections (withSections false), a section isn't offered.
-// onAddField: Add a field was picked.
+// onAddField: Add a field was picked. t: the "editor.slash" messages, in the page's language.
 export const SlashCommand = Extension.create({
 	name: "slashCommand",
 	addOptions() {
-		return { onPickImage: () => {}, onAddField: () => {}, contactFields: [], withSections: true };
+		return { onPickImage: () => {}, onAddField: () => {}, contactFields: [], withSections: true, t: null };
 	},
 	addStorage() {
 		return { contactFields: this.options.contactFields };
@@ -262,7 +267,7 @@ export const SlashCommand = Extension.create({
 	addProseMirrorPlugins() {
 		const { storage, options } = this;
 		const getItems = (contactFields, state = null) => {
-			const items = getSlashItems(contactFields);
+			const items = getSlashItems(contactFields, options.t ?? undefined);
 			return options.withSections && !(state && isInSection(state)) ? items : items.filter((item) => !item.isSection);
 		};
 		return [
@@ -289,6 +294,7 @@ export const SlashCommand = Extension.create({
 // only, which typing on ignores, and which a |, }} or no field matching closes. The editor keeps the focus and passes
 // the keys on: the arrows move, Enter or Tab picks, and Escape closes it until the next tag (@tiptap/suggestion).
 export function MenuMergeTag({ items, query, command, ref }) {
+	const t = useT("editor.slash");
 	const [state, setState] = useState({ query, index: 0 });
 	const index = Math.min(state.query === query ? state.index : 0, items.length - 1);
 
@@ -312,9 +318,9 @@ export function MenuMergeTag({ items, query, command, ref }) {
 
 	return (
 		<div className={cn(MENU, "max-h-[min(20rem,var(--slash-menu-height,20rem))] w-64")}>
-			<p className="shrink-0 px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground">{FIELDS_TITLE}</p>
+			<p className="shrink-0 px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground">{t("contactFields")}</p>
 			<div data-slash-scroll className="min-h-0 overflow-y-auto overscroll-contain p-1 pt-0">
-				<div role="listbox" aria-label={FIELDS_TITLE}>
+				<div role="listbox" aria-label={t("contactFields")}>
 					{items.map((item, position) => (
 						<OptionSlash
 							key={item.id}
@@ -332,25 +338,26 @@ export function MenuMergeTag({ items, query, command, ref }) {
 }
 
 // Typing "{{" opens MenuMergeTag, anywhere text goes, buttons included. contactFields: the account's fields, offered
-// after the first name, as setEditorFields keeps them (lib/editor-merge-tags.js).
+// after the first name, as setEditorFields keeps them (lib/editor-merge-tags.js). t: the "editor.slash" messages.
 export const MergeTagSuggestion = Extension.create({
 	name: "mergeTagSuggestion",
 	addOptions() {
-		return { contactFields: [] };
+		return { contactFields: [], t: null };
 	},
 	addStorage() {
 		return { contactFields: this.options.contactFields };
 	},
 	addProseMirrorPlugins() {
-		const { storage } = this;
+		const { storage, options } = this;
+		const t = options.t ?? undefined;
 		return [
 			Suggestion({
 				editor: this.editor,
 				pluginKey: new PluginKey("mergeTagSuggestion"),
 				char: "{{",
 				findSuggestionMatch: findMergeTagMatch,
-				initialItems: getFieldItems(this.options.contactFields),
-				items: ({ query }) => matchFields(getFieldItems(storage.contactFields), query),
+				initialItems: getFieldItems(options.contactFields, t),
+				items: ({ query }) => matchFields(getFieldItems(storage.contactFields, t), query),
 				command: ({ editor, range, props: item }) => runPick(editor, range, item),
 				...MENU_OPTIONS,
 				render: () => renderMenu(MenuMergeTag),
@@ -359,13 +366,29 @@ export const MergeTagSuggestion = Extension.create({
 	},
 });
 
-export function getSlashItems(contactFields = []) {
-	return [...SLASH_ITEMS, ...getFieldItems(contactFields)];
+// The blocks, a section, the fields and Add a field, named in t's language ("editor.slash"). Each is found by its
+// English words too.
+export function getSlashItems(contactFields = [], t = createT(DEFAULT_LOCALE, "editor.slash")) {
+	const blocks = SLASH_ITEMS.map(({ hasTile, ...item }) => ({
+		...item,
+		title: t(`items.${item.id}.title`),
+		...(hasTile && { tile: t(`items.${item.id}.tile`) }),
+		keywords: withEnglish(t, `items.${item.id}.keywords`, `items.${item.id}.title`),
+	}));
+	const addField = { ...SLASH_ADD_FIELD, title: t("addField.title"), keywords: withEnglish(t, "addField.keywords", "addField.title") };
+	return [...blocks, ...getFieldItems(contactFields, t), addField];
 }
 
 // The first name, then the account's fields, each with the key its tag prints.
-export function getFieldItems(contactFields = []) {
-	return [FIRST_NAME, ...contactFields.map(toFieldItem)];
+export function getFieldItems(contactFields = [], t = createT(DEFAULT_LOCALE, "editor.slash")) {
+	const firstName = { ...FIRST_NAME, title: t("firstName.title"), keywords: withEnglish(t, "firstName.keywords", "firstName.title") };
+	const keywords = withEnglish(t, "fieldKeywords");
+	return [firstName, ...contactFields.map((field) => toFieldItem(field, keywords))];
+}
+
+// An option's keywords in t's language, then its English words, which search finds in any language.
+function withEnglish(t, ...keys) {
+	return [t(keys[0]), ...keys.map((key) => ENGLISH(key))].join(" ");
 }
 
 // What was typed gives way to the item picked. The editor takes its focus back first: the chain's own focus waits a
@@ -471,12 +494,12 @@ function keepEditorFocus(event) {
 	event.preventDefault();
 }
 
-function toFieldItem({ key, label, type }) {
+function toFieldItem({ key, label, type }, keywords) {
 	return {
 		id: `field:${key}`,
 		key,
 		title: label,
-		keywords: `${key} contact field personalize merge tag`,
+		keywords: `${key} ${keywords}`,
 		icon: IconField,
 		type,
 		isField: true,
@@ -484,51 +507,29 @@ function toFieldItem({ key, label, type }) {
 	};
 }
 
-// The blocks in the order of their tiles, four a row: text, then lists and dividers, then what's set apart. tile: the
-// tile's shorter name.
+// The blocks in the order of their tiles, four a row: text, then lists and dividers, then what's set apart. Their names
+// and keywords are messages under "editor.slash.items", by id; hasTile: the tile has a shorter name.
 const SLASH_ITEMS = [
-	{ title: "Text", keywords: "paragraph", icon: Pilcrow, run: (chain) => chain.setParagraph() },
-	{ title: "Heading 1", keywords: "title h1 big", icon: Heading1, run: (chain) => chain.setHeading({ level: 1 }) },
-	{ title: "Heading 2", keywords: "subtitle h2", icon: Heading2, run: (chain) => chain.setHeading({ level: 2 }) },
-	{ title: "Heading 3", keywords: "h3 small", icon: Heading3, run: (chain) => chain.setHeading({ level: 3 }) },
-	{ title: "Bulleted list", tile: "Bullets", keywords: "ul unordered", icon: List, run: (chain) => chain.toggleBulletList() },
-	{ title: "Numbered list", tile: "Numbers", keywords: "ol ordered", icon: ListOrdered, run: (chain) => chain.toggleOrderedList() },
-	{ title: "Quote", keywords: "blockquote", icon: TextQuote, run: (chain) => chain.setBlockquote() },
-	{ title: "Divider", keywords: "hr separator line", icon: Minus, run: (chain) => chain.setHorizontalRule() },
-	{ title: "Image", keywords: "picture photo upload library", icon: ImagePlus, run: (chain) => chain, isImage: true },
-	{
-		title: "Button",
-		keywords: "cta call to action link",
-		icon: MousePointerClick,
-		run: (chain) => chain.setNode("button"),
-	},
-	{
-		title: "Box",
-		keywords: "callout container update promo",
-		icon: RectangleHorizontal,
-		run: (chain) => chain.wrapIn("callout"),
-	},
-	{
-		title: "HTML",
-		keywords: "code embed snippet custom raw markup",
-		icon: CodeXml,
-		run: (chain) => chain.insertContent({ type: "htmlBlock", attrs: { isNew: true } }),
-	},
+	{ id: "text", icon: Pilcrow, run: (chain) => chain.setParagraph() },
+	{ id: "heading1", icon: Heading1, run: (chain) => chain.setHeading({ level: 1 }) },
+	{ id: "heading2", icon: Heading2, run: (chain) => chain.setHeading({ level: 2 }) },
+	{ id: "heading3", icon: Heading3, run: (chain) => chain.setHeading({ level: 3 }) },
+	{ id: "bulletList", hasTile: true, icon: List, run: (chain) => chain.toggleBulletList() },
+	{ id: "orderedList", hasTile: true, icon: ListOrdered, run: (chain) => chain.toggleOrderedList() },
+	{ id: "quote", icon: TextQuote, run: (chain) => chain.setBlockquote() },
+	{ id: "divider", icon: Minus, run: (chain) => chain.setHorizontalRule() },
+	{ id: "image", icon: ImagePlus, run: (chain) => chain, isImage: true },
+	{ id: "button", icon: MousePointerClick, run: (chain) => chain.setNode("button") },
+	{ id: "box", icon: RectangleHorizontal, run: (chain) => chain.wrapIn("callout") },
+	{ id: "html", icon: CodeXml, run: (chain) => chain.insertContent({ type: "htmlBlock", attrs: { isNew: true } }) },
 	// Part of the issue for some readers, or for its emails or its website only (components/BlockSection.jsx).
-	{
-		title: "Section",
-		keywords: "some readers who sees audience tag segment personalize dynamic content email only web only",
-		icon: SquareDashed,
-		isSection: true,
-		run: (chain) => chain.wrapIn("section", { isNew: true }),
-	},
+	{ id: "section", icon: SquareDashed, isSection: true, run: (chain) => chain.wrapIn("section", { isNew: true }) },
 ];
 const FIRST_NAME = {
 	id: `field:${FIRST_NAME_KEY}`,
 	key: FIRST_NAME_KEY,
-	title: "First name",
-	keywords: "name contact field personalize merge tag hello",
 	icon: UserRound,
 	isField: true,
 	run: (chain) => chain.insertContent(firstNameTag()),
 };
+const ENGLISH = createT("en", "editor.slash");

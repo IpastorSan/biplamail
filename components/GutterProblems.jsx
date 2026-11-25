@@ -32,6 +32,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 	const [layout, setLayout] = useState({ container: null, dots: [] });
 	const [hovered, setHovered] = useState(null);
 	const t = useT("shell.gutterProblems");
+	const tProblems = useT("editor.problems");
 
 	useEffect(() => {
 		const { view } = editor;
@@ -99,7 +100,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 					<button
 						type="button"
 						data-problem-dot=""
-						aria-label={describeDot(dot, t)}
+						aria-label={describeDot(dot, t, tProblems)}
 						onClick={() => onReveal(dot)}
 						style={{ width: dot.width, transform: `translate(${dot.left}px, ${dot.top}px)` }}
 						className="group/dot absolute top-0 left-0 z-10 grid h-8 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -113,7 +114,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 					</button>
 				</TooltipTrigger>
 				<TooltipContent side={dot.side} align={dot.side === "left" ? "center" : "start"} className="px-2.5 py-1.5">
-					<ListProblems problems={dot.problems} t={t} />
+					<ListProblems problems={dot.problems} t={t} tProblems={tProblems} />
 				</TooltipContent>
 			</Tooltip>
 		)),
@@ -132,13 +133,13 @@ export function placeDots({ editorLeft, paddingLeft, pageLeft, hasGutter = true 
 }
 
 // What a screen reader says for a dot: the same first few problems as its message.
-function describeDot({ severity, problems }, t) {
-	const messages = problems.slice(0, MAX_SHOWN).map(({ message }) => message);
+function describeDot({ severity, problems }, t, tProblems) {
+	const messages = problems.slice(0, MAX_SHOWN).map((problem) => readProblem(problem, tProblems));
 	return t("label", { severity, messages: messages.join(". "), more: Math.max(0, problems.length - MAX_SHOWN) });
 }
 
 // What each problem says, with the review step's icon for it (components/ListChecks.jsx).
-function ListProblems({ problems, t }) {
+function ListProblems({ problems, t, tProblems }) {
 	return (
 		<ul className="flex max-w-56 flex-col gap-1.5">
 			{problems.slice(0, MAX_SHOWN).map((problem, index) => {
@@ -147,13 +148,18 @@ function ListProblems({ problems, t }) {
 				return (
 					<li key={index} className="flex gap-1.5">
 						<Icon aria-hidden="true" className={cn("mt-0.5 size-3 shrink-0", isError ? "text-red-400" : "text-amber-400")} />
-						<span className="text-pretty">{problem.message}</span>
+						<span className="text-pretty">{readProblem(problem, tProblems)}</span>
 					</li>
 				);
 			})}
 			{problems.length > MAX_SHOWN && <li className="pl-4.5 text-background/60">{t("more", { count: problems.length - MAX_SHOWN })}</li>}
 		</ul>
 	);
+}
+
+// A problem's message in the page's language, where the editor names it by its code (lib/editor-problems.js).
+function readProblem({ code, message }, tProblems) {
+	return code ? tProblems(code) : message;
 }
 
 // Each block's dot, where its first line is, or the top of an HTML block, as the grip is, in the element that holds them.

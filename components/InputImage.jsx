@@ -7,6 +7,7 @@ import DialogCropImage from "@/components/DialogCropImage";
 import DialogImagePicker, { CHECKERBOARD } from "@/components/DialogImagePicker";
 import { Button } from "@/components/ui/button";
 import { isSquare } from "@/lib/crop-image";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { IMAGE_TYPES, IMAGE_TYPE_ERROR, readImageSize, uploadImageFile } from "@/lib/upload-image";
 import { useFileDrop } from "@/lib/use-file-drop";
@@ -16,6 +17,8 @@ import { cn } from "@/lib/utils";
 // goes with the form under name. isRound: a person's photo, maybe Google's, which can fail to load with a referrer.
 // isCropped: it has to be square, so a picture that isn't is cropped first (components/DialogCropImage.jsx).
 export default function InputImage({ name, defaultValue, label, isRound, isCropped = false, onChange }) {
+	const t = useT("editor.inputImage");
+	const tCommon = useT("common");
 	const [url, setUrl] = useState(defaultValue ?? "");
 	const [isPickerOpen, setIsPickerOpen] = useState(false);
 	const [isUploading, setIsUploading] = useState(false);
@@ -83,7 +86,7 @@ export default function InputImage({ name, defaultValue, label, isRound, isCropp
 			<button
 				type="button"
 				disabled={isUploading}
-				aria-label={`${url ? "Change" : "Add"} ${label}`}
+				aria-label={t(url ? "changeLabel" : "addLabel", { label })}
 				onClick={() => setIsPickerOpen(true)}
 				style={url ? CHECKERBOARD : undefined}
 				className={cn(
@@ -105,14 +108,14 @@ export default function InputImage({ name, defaultValue, label, isRound, isCropp
 			</button>
 			<span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
 				<Button type="button" variant="outline" size="sm" disabled={isUploading} onClick={() => setIsPickerOpen(true)}>
-					{url ? "Change" : "Choose"}
+					{url ? t("change") : t("choose")}
 				</Button>
 				{url ? (
 					<Button type="button" variant="ghost" size="sm" disabled={isUploading} onClick={() => update("")}>
-						Remove
+						{tCommon("remove")}
 					</Button>
 				) : (
-					<span className="text-xs text-muted-foreground">{isDragging ? "Drop to upload" : "or drop a file here"}</span>
+					<span className="text-xs text-muted-foreground">{isDragging ? t("dropToUpload") : t("orDrop")}</span>
 				)}
 			</span>
 			<input type="hidden" name={name} value={url} />

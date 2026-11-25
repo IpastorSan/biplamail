@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import BannerBlocked from "../components/BannerBlocked.jsx";
 import { getPlanDetails } from "../components/CardSubscription.jsx";
 import { formatDate } from "../lib/format.js";
+import { resolveAsync } from "./helpers/render.mjs";
 import { activate, addSentIssue, as, callApi, catchRedirect, form, listPlanPrices, mockStripe, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 
 // What a block does to the account's plan (lib/billing-pause.js): Stripe stops billing it and voids what's waiting,
@@ -199,7 +200,7 @@ describe("blocking", () => {
 		assert.deepEqual(getPlanDetails(account), ["$19 per month", "Not billed while blocked", `Ends ${planEnds} unless unblocked`]);
 		const canceledSooner = new Date(Date.now() + 5 * DAY_MS);
 		assert.deepEqual(getPlanDetails({ ...account, cancelAt: canceledSooner }), ["$19 per month", `Ends ${formatDate(canceledSooner)}`], "a cancel that comes first");
-		assert.match(renderToStaticMarkup(createElement(BannerBlocked, { account })), /Nothing is sent or billed until it&#x27;s unblocked/);
+		assert.match(renderToStaticMarkup(await resolveAsync(createElement(BannerBlocked, { account }))), /Nothing is sent or billed until it&#x27;s unblocked/);
 		const billing = await callApi("GET", "/api/v1/billing", { key: user.key });
 		assert.deepEqual([billing.status, billing.body.status, billing.body.isActive, billing.body.billingPaused], [200, "blocked", true, true]);
 	});

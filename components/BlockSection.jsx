@@ -18,17 +18,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
-import { formatNumber } from "@/lib/format";
-import {
-	SECTION_PLACES,
-	SECTION_PLACE_LABELS,
-	describeSectionGroup,
-	describeSectionReaders,
-	formatSectionGroup,
-	readSectionGroup,
-	readSectionRule,
-	writeSectionRule,
-} from "@/lib/sections";
+import { useFormat, useT } from "@/lib/i18n/client";
+import { SECTION_PLACES, formatSectionGroup, readSectionGroup, readSectionRule, writeSectionRule } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 
 // What the issue's sections pick from, which the campaign's page gives (components/FormCampaign.jsx): the newsletter's
@@ -49,6 +40,7 @@ const SECTION_CONTENT = "(paragraph | heading | blockquote | bulletList | ordere
 // its blocks, and a label saying who and where, which opens its settings. Picking readers makes it email only, as the
 // website doesn't know who's reading; back on the website, every visitor sees it. One just made opens its settings.
 export default function BlockSection({ node, updateAttributes, editor, getPos }) {
+	const t = useT("editor.blockSection");
 	const context = use(SectionsContext);
 	const segments = context?.segments ?? [];
 	const [isOpen, setIsOpen] = useState(() => Boolean(node.attrs.isNew));
@@ -116,8 +108,8 @@ export default function BlockSection({ node, updateAttributes, editor, getPos })
 						>
 							<PlaceIcon aria-hidden="true" className="size-3.5 shrink-0" />
 							<span className="truncate">
-								{rule ? describeSectionReaders(rule, segments) : "Pick who sees this section"}
-								<span className="text-muted-foreground"> · {SECTION_PLACE_LABELS[place]}</span>
+								{rule ? describeReaders(t, rule, segments) : t("pick")}
+								<span className="text-muted-foreground"> · {t(`places.${place}`)}</span>
 							</span>
 							<ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
 						</button>
@@ -141,6 +133,7 @@ export default function BlockSection({ node, updateAttributes, editor, getPos })
 
 // Who sees the section, with how many of the issue's readers that is, and where it shows.
 function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove }) {
+	const t = useT("editor.blockSection");
 	const context = use(SectionsContext);
 	const group = rule?.group ?? null;
 	const groupKey = group ? formatSectionGroup(group) : EVERYONE;
@@ -174,16 +167,16 @@ function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove })
 		<div className="flex flex-col">
 			<div className="flex flex-col gap-4 p-4">
 				<div className="flex flex-col gap-2">
-					<p className="text-sm font-medium">Who sees this section</p>
+					<p className="text-sm font-medium">{t("whoSees")}</p>
 					<MenuReaders group={group} count={count} isDeleted={isDeleted} isDisabled={place === "web"} onPick={pickGroup} />
 					<label className={cn("flex items-center justify-between gap-3 text-sm", (!group || place === "web") && "text-muted-foreground")}>
-						Everyone except them
+						{t("everyoneExcept")}
 						<Switch checked={isExcept} disabled={!group || place === "web"} onCheckedChange={(checked) => onChange({ group, isExcept: checked, place })} />
 					</label>
 				</div>
 				<div className="flex flex-col gap-2">
-					<p className="text-sm font-medium">Show it in</p>
-					<div role="radiogroup" aria-label="Show it in" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+					<p className="text-sm font-medium">{t("showIn")}</p>
+					<div role="radiogroup" aria-label={t("showIn")} className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
 						{SECTION_PLACES.map((item) => (
 							<button
 								key={item}
@@ -196,7 +189,7 @@ function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove })
 									place === item ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
 								)}
 							>
-								{SECTION_PLACE_LABELS[item]}
+								{t(`places.${item}`)}
 							</button>
 						))}
 					</div>
@@ -205,15 +198,15 @@ function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove })
 			<div className="flex flex-col border-t p-1">
 				{group && (
 					<ButtonSettings icon={SquareSplitVertical} onClick={onAddOpposite}>
-						Add a version for {isExcept ? "them" : "everyone else"}
+						{t("addOpposite", { isExcept: String(isExcept) })}
 					</ButtonSettings>
 				)}
 				<ButtonSettings icon={Ungroup} onClick={onRemove}>
-					Remove the section, keep its content
+					{t("remove")}
 				</ButtonSettings>
 				<p className="px-2 pt-1.5 pb-1 text-xs text-muted-foreground">
 					<LinkHelp article="writing" section="sections" className="font-normal">
-						How sections work
+						{t("howSectionsWork")}
 					</LinkHelp>
 				</p>
 			</div>
@@ -224,6 +217,8 @@ function SettingsSection({ rule, isDeleted, onChange, onAddOpposite, onRemove })
 // Everyone, a tag or one of the newsletter's segments, or a segment made here, each with how many of the issue's readers
 // it picks, read as it first opens and again once a segment is made. count: the picked one's, which its button shows.
 function MenuReaders({ group, count, isDeleted, isDisabled, onPick }) {
+	const t = useT("editor.blockSection");
+	const { formatNumber } = useFormat();
 	const context = use(SectionsContext);
 	const segments = context?.segments ?? [];
 	const [loaded, setLoaded] = useState(null);
@@ -233,7 +228,7 @@ function MenuReaders({ group, count, isDeleted, isDisabled, onPick }) {
 	const tags = counts?.groups.filter((row) => row.group.startsWith("tag:")) ?? [];
 	// A tag no contact has still shows as picked.
 	const shownTags = group?.kind === "tag" && counts && !readers.has(value) ? [{ group: value, name: group.value, readers: 0 }, ...tags] : tags;
-	const label = group ? describeSectionGroup(group, segments) : "Everyone";
+	const label = group ? t("group", readGroup(group, segments)) : t("everyone");
 
 	function load(open) {
 		if (!open || counts || !context) return;
@@ -265,15 +260,18 @@ function MenuReaders({ group, count, isDeleted, isDisabled, onPick }) {
 			<DropdownMenuContent align="start" collisionPadding={12} className="max-h-80 w-(--radix-dropdown-menu-trigger-width) min-w-64">
 				<DropdownMenuRadioGroup value={value} onValueChange={pick}>
 					<DropdownMenuRadioItem value={EVERYONE}>
-						<span className="min-w-0 flex-1 truncate">Everyone</span>
+						<span className="min-w-0 flex-1 truncate">{t("everyone")}</span>
 						<TextReaders value={counts?.readers} />
 					</DropdownMenuRadioItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuLabel className="text-xs text-muted-foreground">Readers tagged</DropdownMenuLabel>
-					{!counts && <p className="px-2 py-1.5 text-sm text-muted-foreground">Loading tags…</p>}
+					<DropdownMenuLabel className="text-xs text-muted-foreground">{t("readersTagged")}</DropdownMenuLabel>
+					{!counts && <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("loadingTags")}</p>}
 					{counts && shownTags.length === 0 && (
 						<p className="px-2 py-1.5 text-sm text-pretty text-muted-foreground">
-							No tags yet. <LinkHelp article="contacts" section="tags" className="font-normal">Tagging contacts</LinkHelp>
+							{t("noTags")}{" "}
+							<LinkHelp article="contacts" section="tags" className="font-normal">
+								{t("taggingContacts")}
+							</LinkHelp>
 						</p>
 					)}
 					{shownTags.map((row) => (
@@ -283,12 +281,12 @@ function MenuReaders({ group, count, isDeleted, isDisabled, onPick }) {
 						</DropdownMenuRadioItem>
 					))}
 					<DropdownMenuSeparator />
-					<DropdownMenuLabel className="text-xs text-muted-foreground">Readers in a segment</DropdownMenuLabel>
+					<DropdownMenuLabel className="text-xs text-muted-foreground">{t("readersInSegment")}</DropdownMenuLabel>
 					{segments.length === 0 && (
 						<p className="px-2 py-1.5 text-sm text-pretty text-muted-foreground">
-							No segments yet.{" "}
+							{t("noSegments")}{" "}
 							<DropdownMenuItem asChild onSelect={() => pick(NEW_SEGMENT)} className={LINK_ITEM}>
-								<button type="button">Add segments</button>
+								<button type="button">{t("addSegments")}</button>
 							</DropdownMenuItem>
 						</p>
 					)}
@@ -305,7 +303,7 @@ function MenuReaders({ group, count, isDeleted, isDisabled, onPick }) {
 				{segments.length > 0 && (
 					<DropdownMenuItem onSelect={() => pick(NEW_SEGMENT)} className="text-muted-foreground">
 						<Plus />
-						New segment
+						{t("newSegment")}
 					</DropdownMenuItem>
 				)}
 			</DropdownMenuContent>
@@ -315,6 +313,7 @@ function MenuReaders({ group, count, isDeleted, isDisabled, onPick }) {
 
 // How many of the issue's readers a row picks, once they're counted.
 function TextReaders({ value }) {
+	const { formatNumber } = useFormat();
 	if (typeof value !== "number") return null;
 	return <span className="ml-2 shrink-0 text-xs text-muted-foreground tabular-nums">{formatNumber(value)}</span>;
 }
@@ -330,6 +329,19 @@ function ButtonSettings({ icon: Icon, onClick, children }) {
 			{children}
 		</button>
 	);
+}
+
+// Who a section's rule picks, as lib/sections.js describeSectionReaders says it, in the page's language.
+function describeReaders(t, rule, segments) {
+	if (!rule.group) return t("everyone");
+	return t("readers", { isExcept: String(Boolean(rule.isExcept)), ...readGroup(rule.group, segments) });
+}
+
+// A tag's or a segment's readers, for the "group" and "readers" messages: its kind and name.
+function readGroup({ kind, value }, segments) {
+	if (kind === "tag") return { kind, name: value };
+	const segment = segments.find(({ id }) => String(id) === value);
+	return segment ? { kind, name: segment.name } : { kind: "deleted", name: "" };
 }
 
 // The node's attributes for some rules, as the issue's HTML keeps them (lib/sections.js).

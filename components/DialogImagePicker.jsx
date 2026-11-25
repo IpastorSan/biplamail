@@ -7,7 +7,7 @@ import ZoneUpload from "@/components/ZoneUpload";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { IMAGE_TYPES, IMAGE_TYPE_ERROR, fetchImages, loadImageLibrary, readImageSize, uploadImageFile } from "@/lib/upload-image";
 import { useFileDrop } from "@/lib/use-file-drop";
@@ -40,6 +40,7 @@ export default function DialogImagePicker({ open, onOpenChange, onSelect, onFile
 
 // The whole dialog takes drops and pastes, so a file let go next to the zone isn't opened by the browser.
 function PickerImage({ currentUrl, onSelect, onFile }) {
+	const t = useT("editor.dialogImagePicker");
 	const [library] = useState(loadImageLibrary);
 	const [upload, setUpload] = useState(null);
 	const { isDragging, dropProps } = useFileDrop({
@@ -72,14 +73,14 @@ function PickerImage({ currentUrl, onSelect, onFile }) {
 	return (
 		<div {...dropProps} onPaste={paste} className="flex min-w-0 flex-col">
 			<DialogHeader className="px-4 pt-4 pb-3">
-				<DialogTitle>Choose an image</DialogTitle>
-				<DialogDescription>Upload one, or use an image you uploaded before.</DialogDescription>
+				<DialogTitle>{t("title")}</DialogTitle>
+				<DialogDescription>{t("description")}</DialogDescription>
 			</DialogHeader>
 			<div className="px-4">
 				<ZoneUpload
 					icon={ImageUp}
-					title="Drop an image here or click to upload"
-					hint="PNG, JPEG, GIF or WebP under 4 MB. Pasting works too."
+					title={t("drop")}
+					hint={t("hint")}
 					accept={IMAGE_TYPES}
 					isDragging={isDragging}
 					isBusy={Boolean(upload)}
@@ -92,7 +93,7 @@ function PickerImage({ currentUrl, onSelect, onFile }) {
 								<Image src={upload.previewUrl} alt="" fill unoptimized sizes="544px" className="object-contain p-3 opacity-30" />
 							)}
 							<Loader2 className="relative size-5 animate-spin" />
-							<span className="relative text-sm font-medium">Uploading…</span>
+							<span className="relative text-sm font-medium">{t("uploading")}</span>
 						</>
 					)}
 				</ZoneUpload>
@@ -105,6 +106,8 @@ function PickerImage({ currentUrl, onSelect, onFile }) {
 }
 
 function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
+	const t = useT("editor.dialogImagePicker");
+	const { formatDate } = useFormat();
 	const firstPage = use(request);
 	const [more, setMore] = useState({ images: [], nextCursor: firstPage.nextCursor });
 	const [isLoadingMore, startLoadingMore] = useTransition();
@@ -130,14 +133,14 @@ function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
 		onSelect({ url: image.url, ...size });
 	}
 
-	if (firstPage.error) return <NoteLibrary title="Couldn't load your images" text={firstPage.error} />;
+	if (firstPage.error) return <NoteLibrary title={t("loadError")} text={firstPage.error} />;
 	if (images.length === 0) {
-		return <NoteLibrary title="No images yet" text="The images you upload show here, ready to use again." />;
+		return <NoteLibrary title={t("emptyTitle")} text={t("emptyText")} />;
 	}
 
 	return (
 		<section className="mt-4 border-t border-border/60 animate-fade-in">
-			<h3 className="px-4 pt-3 text-xs font-medium text-muted-foreground">Uploaded before</h3>
+			<h3 className="px-4 pt-3 text-xs font-medium text-muted-foreground">{t("uploadedBefore")}</h3>
 			<div className="max-h-[min(20rem,45dvh)] overflow-y-auto overscroll-contain">
 				<ul className={GRID}>
 					{images.map((image) => {
@@ -148,7 +151,7 @@ function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
 									type="button"
 									disabled={isDisabled}
 									aria-current={isCurrent || undefined}
-									aria-label={`Image uploaded ${formatDate(image.createdAt)}`}
+									aria-label={t("uploaded", { date: formatDate(image.createdAt) })}
 									onClick={(event) => pick(event, image)}
 									style={CHECKERBOARD}
 									className={cn(
@@ -179,7 +182,7 @@ function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
 					<div className="flex justify-center pb-4">
 						<Button type="button" variant="ghost" size="sm" onClick={loadMore} disabled={isLoadingMore}>
 							{isLoadingMore && <Loader2 data-icon="inline-start" className="animate-spin" />}
-							Show more
+							{t("showMore")}
 						</Button>
 					</div>
 				)}
