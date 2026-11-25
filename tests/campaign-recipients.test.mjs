@@ -4,6 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { resolveAsync } from "./helpers/render.mjs";
 import { getEmailOutcome } from "../lib/email-outcome.js";
+import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
+import { localizePath } from "../lib/i18n/links.js";
 import { activate, as, callApi, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
 
 const HOUR = 3_600_000;
@@ -173,7 +175,7 @@ describe("a campaign's recipients", () => {
 		assert.ok(html.includes("Deleted contact") && !html.includes("hal@example.org"));
 		assert.ok(html.includes(">Not delivered<") && html.includes(">Unsubscribed<"));
 		assert.ok(html.includes('href="https://example.com/story"'), "the links she clicked");
-		assert.ok(html.includes('href="/help/sending#recipients"'));
+		assert.ok(html.includes(`href="${localizePath("/help/sending#recipients", DEFAULT_LOCALE)}"`));
 
 		const clicked = await renderPage({ recipients: "clicked" });
 		assert.equal(openTab(clicked), "Recipients", "a filter keeps the page on its recipients");

@@ -26,6 +26,7 @@ import {
 import { getHelpHref } from "@/lib/help";
 import { useFormat, useLocale, useT } from "@/lib/i18n/client";
 import { INTL_LOCALES } from "@/lib/i18n/config";
+import { useLocalizedHref } from "@/lib/i18n/links";
 import { CONTACT_SOURCES } from "@/lib/segments";
 import { readDateKey } from "@/lib/time-zone";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 	const [query, setQuery] = useState(searchParams.get("q") ?? "");
 	const [isPending, startTransition] = useTransition();
 	const t = useT("contacts.filterContacts");
+	const localize = useLocalizedHref();
 	const tStatus = useT("contacts.statuses");
 	const tSource = useT("contacts.sources");
 	const intlLocale = INTL_LOCALES[useLocale()];
@@ -133,7 +135,7 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 								allLabel={t("allSources")}
 								options={sources}
 								getLabel={getSourceLabel}
-								help={{ label: t("sourcesHelp"), href: getHelpHref("contacts", "sources") }}
+								help={{ label: t("sourcesHelp"), href: localize(getHelpHref("contacts", "sources")) }}
 								onChange={(value) => navigate({ source: value })}
 							/>
 						)}
@@ -148,7 +150,7 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 								value={tag}
 								allLabel={t("allTags")}
 								options={tags}
-								help={{ label: t("tagsHelp"), href: getHelpHref("contacts", "tags") }}
+								help={{ label: t("tagsHelp"), href: localize(getHelpHref("contacts", "tags")) }}
 								onChange={(value) => navigate({ tag: value })}
 							/>
 						)}

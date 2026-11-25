@@ -149,3 +149,11 @@ describe("the help center's articles", () => {
 		}
 	});
 });
+
+test("the dashboard's help links open the article in the dashboard's language", async () => {
+	const { default: LinkHelp } = await import("../components/LinkHelp.jsx");
+	const render = (locale) =>
+		renderToStaticMarkup(createElement(ProviderI18n, { locale, messages: getMessages(locale) }, createElement(LinkHelp, { article: "sending", section: "report" })));
+	assert.match(render("es"), /href="\/help\/sending#report"[^>]*>Más información</);
+	assert.match(render("en"), /href="\/en\/help\/sending#report"[^>]*>Learn more</);
+});

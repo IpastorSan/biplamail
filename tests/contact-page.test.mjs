@@ -4,6 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getContactHistory } from "../lib/contact-history.js";
 import { flagUrl, getCountryName, readCountry } from "../lib/countries.js";
+import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
+import { localizePath } from "../lib/i18n/links.js";
 import { getClickUrl } from "../lib/tracking.js";
 import { activate, addAuthor, as, callApi, catchNotFound, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
 import { runWithRequest } from "./stubs/next-headers.mjs";
@@ -326,7 +328,7 @@ describe("the contact page and its data", () => {
 		assert.ok(html.includes("Signed up on your website"));
 		assert.ok(html.includes("VIP readers") && !html.includes("Never opened"), "only the segments they're in");
 		assert.ok(html.includes(`href="/contacts?tag=vip"`));
-		assert.ok(html.includes(`href="/help/contacts#tags"`), "under their tags, how tags work");
+		assert.ok(html.includes(`href="${localizePath("/help/contacts#tags", DEFAULT_LOCALE)}"`), "under their tags, how tags work, in the dashboard's language");
 		assert.ok(html.includes(">100%<"), "opened their one email");
 
 		const other = await customer("contact-page-other@example.com");

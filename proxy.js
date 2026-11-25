@@ -27,7 +27,7 @@ const PUBLIC_PATHS = [
 	/^\/signin$/,
 	/^\/oauth\/consent$/,
 	/^\/\.well-known\/(oauth-protected-resource(\/mcp)?|oauth-authorization-server|openid-configuration)$/,
-	/^\/search-index\.json$/,
+	/^\/search-index\/[a-z]+$/,
 	/^\/llms(-full)?\.txt$/,
 	/^\/mcp$/,
 	/^\/api\/mcp$/,

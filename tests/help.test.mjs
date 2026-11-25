@@ -11,6 +11,8 @@ import { getArticleSections } from "../lib/article-sections.js";
 import { HELP_ARTICLES, getHelpArticles } from "../lib/help.js";
 import contactsMessages from "../messages/en/contacts.json" with { type: "json" };
 import { listAppPages } from "./helpers/app-pages.mjs";
+import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
+import { localizePath } from "../lib/i18n/links.js";
 
 // The help center (app/(site)/help): its articles, the dashboard's links into it and its links into the dashboard, and
 // the send step's pace notice that links to it. Its pages opening without a session, in the sitemap and with their
@@ -136,7 +138,7 @@ test("the pace notice shows only when a send won't go out at once: its steps, wi
 	assert.match(steps, /To keep your emails out of spam/, "and why");
 	assert.match(steps, /It&#x27;s only the first time: your next issues go to them at once\./, "and when it stops");
 	assert.equal(learnMore(steps), 1);
-	assert.match(steps, /href="\/help\/sending#first-send"/);
+	assert.ok(steps.includes(`href="${localizePath("/help/sending#first-send", DEFAULT_LOCALE)}"`));
 	assert.doesNotMatch(steps, /Gmail/, "nothing about Gmail when it holds nothing back");
 
 	const selfHosted = render({ pace: null, emails: 1000, newContacts: 1000 });
@@ -179,7 +181,7 @@ test("from a new domain, the notice says how many Gmail readers get a send today
 	const own = render({ pace: { sender: fresh }, emails: 6000, newContacts: 0, gmailShare: 0.5 });
 	assert.match(own, /Some Gmail readers get it tomorrow/);
 	assert.match(own, /2,000 of your 3,000 Gmail readers today\./);
-	assert.match(own, /href="\/help\/warm-up#new-domain"/);
+	assert.ok(own.includes(`href="${localizePath("/help/warm-up#new-domain", DEFAULT_LOCALE)}"`));
 	assert.doesNotMatch(own, /Add a domain/, "it's already a domain of their own");
 
 	assert.equal(render({ pace: { sender: fresh }, emails: 3000, newContacts: 0, gmailShare: 0.5 }), "", "1,500 Gmail readers fit its first day");
@@ -189,7 +191,7 @@ test("from a new domain, the notice says how many Gmail readers get a send today
 	assert.match(backingOff, /Gmail gets it more slowly for now/);
 	assert.match(backingOff, /Gmail gets it again in 4 hours: 300 of your Gmail readers that day\./);
 	assert.match(backingOff, /Next: the other 700 over the next 2 days\./);
-	assert.match(backingOff, /href="\/help\/warm-up#gmail"/);
+	assert.ok(backingOff.includes(`href="${localizePath("/help/warm-up#gmail", DEFAULT_LOCALE)}"`));
 });
 
 test("an article's sections are its h2s with an id, in order, through fragments and plain elements", () => {
