@@ -25,10 +25,11 @@ import { ImageAligned } from "@/lib/editor-image";
 import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
 import { Problems, findDocProblems, findProblem, revealProblem, setProblemSegments } from "@/lib/editor-problems";
 import { UndoDelete } from "@/lib/editor-undo-delete";
+import { translateMessage } from "@/lib/error-words";
 import { useT } from "@/lib/i18n/client";
 import { fieldTag } from "@/lib/merge-tags";
 import { toast } from "@/lib/toast";
-import { IMAGE_TYPES, IMAGE_TYPE_ERROR, getDisplaySize, prepareImage, uploadImage } from "@/lib/upload-image";
+import { IMAGE_TYPES, getDisplaySize, prepareImage, uploadImage } from "@/lib/upload-image";
 import { useFileDropGuard } from "@/lib/use-file-drop";
 
 const MIN_HEIGHT = "min-h-[560px]";
@@ -62,6 +63,7 @@ export default function EditorRich({
 	const tSlash = useT("editor.slash");
 	const tBlockHandle = useT("editor.blockHandle");
 	const tUndoDelete = useT("editor.undoDelete");
+	const tErrors = useT("errors");
 	const [isEditingLink, setIsEditingLink] = useState(false);
 	const [isEditingButtonLink, setIsEditingButtonLink] = useState(false);
 	const [isPickingImage, setIsPickingImage] = useState(false);
@@ -104,8 +106,8 @@ export default function EditorRich({
 			FileHandler.configure({
 				allowedMimeTypes: IMAGE_TYPES,
 				consumePasteEvent: true,
-				onDrop: (current, files, position) => insertImages(current, files, position),
-				onPaste: (current, files) => insertImages(current, files),
+				onDrop: (current, files, position) => insertImages(current, files, { position, tErrors }),
+				onPaste: (current, files) => insertImages(current, files, { tErrors }),
 			}),
 			SlashCommand.configure({
 				onPickImage: () => setIsPickingImage(true),
@@ -131,7 +133,7 @@ export default function EditorRich({
 				const files = [...(event.dataTransfer?.files ?? [])];
 				if (files.length === 0 || files.some((file) => IMAGE_TYPES.includes(file.type))) return false;
 				event.preventDefault();
-				toast.error(IMAGE_TYPE_ERROR);
+				toast.error(tErrors("uploads.imageType"));
 				return true;
 			},
 		},
@@ -230,8 +232,8 @@ function insertImage(editor, { url, width, height }) {
 }
 
 // Each picture shows right away from the local file and switches to its CDN URL once uploaded. The
-// switch stays out of the undo history, so undo never brings back the local preview.
-async function insertImages(editor, files, position) {
+// switch stays out of the undo history, so undo never brings back the local preview. tErrors: the errors namespace's t.
+async function insertImages(editor, files, { position, tErrors }) {
 	for (const file of files) {
 		let image;
 		try {
@@ -252,7 +254,7 @@ async function insertImages(editor, files, position) {
 			.then((url) => updateImages(editor, previewUrl, (tr, pos, attrs) => tr.setNodeMarkup(pos, undefined, { ...attrs, src: url })))
 			.catch((error) => {
 				updateImages(editor, previewUrl, (tr, pos, _attrs, size) => tr.delete(pos, pos + size));
-				toast.error(error.message);
+				toast.error(translateMessage(tErrors, error.message));
 			});
 	}
 }

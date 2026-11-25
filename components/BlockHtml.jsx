@@ -11,6 +11,7 @@ import LinkHelp from "@/components/LinkHelp";
 import { Button } from "@/components/ui/button";
 import { getHtmlBlockWarnings } from "@/lib/content-warnings";
 import { deleteBlock } from "@/lib/editor-undo-delete";
+import { translateMessage } from "@/lib/error-words";
 import { useT } from "@/lib/i18n/client";
 import { renderBlockPreview } from "@/lib/render-email";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ const EDIT_EVENT = "htmlblockedit";
 export default function BlockHtml({ node, updateAttributes, selected, editor, getPos, extension }) {
 	const t = useT("editor.blockHtml");
 	const tCommon = useT("common");
+	const tErrors = useT("errors");
 	const { html } = node.attrs;
 	const [isEditing, setIsEditing] = useState(() => node.attrs.isNew && !html);
 	const wrapperRef = useRef(null);
@@ -149,7 +151,7 @@ export default function BlockHtml({ node, updateAttributes, selected, editor, ge
 						{warning ? (
 							<span className="flex items-start gap-1.5 text-amber-700 dark:text-amber-400">
 								<CircleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-								{warning.message}
+								{translateMessage(tErrors, warning.message)}
 							</span>
 						) : (
 							<>

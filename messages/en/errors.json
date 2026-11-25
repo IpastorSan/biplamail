@@ -1,1 +1,257 @@
-{}
+{
+	"internal": "Something went wrong, try again in a minute",
+	"withField": "{field}: {message}",
+	"upgrade": "Upgrade",
+	"account": {
+		"blocked": "This account is blocked{hasReason, select, yes {: {reason}} other {}}. {isCloud, select, yes {Chat with us to unblock it.} other {An admin can unblock it on the admin page.}}",
+		"deleting": "This account is being deleted"
+	},
+	"role": {
+		"admin": "Only the newsletter's admins can {action}",
+		"owner": "Only the account's owner can {action}"
+	},
+	"limits": {
+		"dashboard": "You can {action} {limit} times {window}. Try again later."
+	},
+	"ownerNeeded": {
+		"plan": "This newsletter's owner needs a plan for this",
+		"blocked": "This newsletter's account is paused for now: its owner knows why",
+		"emails": "This newsletter's plan has no emails left this month: its owner can upgrade it",
+		"subscribers": "This newsletter's plan is over its subscribers: its owner can upgrade it"
+	},
+	"plan": {
+		"none": "The account has no active plan",
+		"toSend": "Pick a plan to send",
+		"moreContacts": "Pick a plan to add more contacts",
+		"moreImages": "Pick a plan to upload more images",
+		"subscribersOver": "You have {contacts, number, grouped} subscribers and your plan allows {allowed, number, grouped}. Upgrade to send.",
+		"emailsOver": "This send needs {needed, number, grouped} emails and your plan has {left, number, grouped} left this month. Upgrade to send."
+	},
+	"notFound": {
+		"campaign": "Campaign not found",
+		"segment": "Segment not found",
+		"author": "Author not found",
+		"newsletter": "Newsletter not found",
+		"contact": "Contact not found",
+		"field": "Field not found",
+		"import": "Import not found",
+		"apiKey": "Key not found",
+		"app": "App not found",
+		"teamMember": "Team member not found",
+		"domain": "Domain not found"
+	},
+	"validation": {
+		"segmentOtherNewsletter": "segment: it belongs to another newsletter",
+		"authorOtherNewsletter": "author: they write for another newsletter",
+		"emailInvalid": "email is invalid"
+	},
+	"zod": {
+		"required": "Required",
+		"empty": "Can't be empty",
+		"type": "Should be {expected}",
+		"minLength": "{minimum, plural, one {At least # character} other {At least # characters}}",
+		"maxLength": "{maximum, plural, one {# character at most} other {# characters at most}}",
+		"minCount": "At least {minimum}",
+		"maxCount": "{maximum} at most",
+		"minValue": "{minimum} or more",
+		"maxValue": "{maximum} or less",
+		"email": "Not a valid email address",
+		"url": "Not a valid URL",
+		"format": "Not in the right format",
+		"oneOf": "Use one of: {values}",
+		"invalid": "Not valid"
+	},
+	"send": {
+		"authorNeeded": "Choose an author for this issue",
+		"segmentDeleted": "Its segment was deleted: pick who gets it",
+		"fromEmail": "Add a from email to the newsletter",
+		"postalAddress": "Add a postal address to the newsletter",
+		"subject": "Add a subject",
+		"content": "Add content",
+		"buttons": "Add text and a link to each button",
+		"tooBig": "The email is {size} KB. Gmail clips emails over 100 KB.",
+		"contentTooBig": "The content is {size} KB. The limit is {limit} KB."
+	},
+	"sections": {
+		"inHtmlBlock": "content: a section can't be in an HTML block's HTML: put the section around the block",
+		"tooMany": "content: {max} sections at most",
+		"nested": "content: a section can't be inside another",
+		"tooManyGroups": "content: sections name {max} tags or segments at most",
+		"unreadable": "A section's readers can't be read: pick who sees it",
+		"segmentDeleted": "A section's segment was deleted: pick who sees it"
+	},
+	"web": {
+		"urlNeeded": "A sent issue needs a URL",
+		"slugFormat": "Use lowercase letters, digits and hyphens",
+		"urlTaken": "Another issue uses this URL",
+		"notOnWebsite": "This campaign isn't on the website",
+		"notListed": "Not listed on the archive",
+		"turnOn": "Turn on the newsletter's website to publish on it"
+	},
+	"campaigns": {
+		"adminsAfterSchedule": "Only the newsletter's admins can change a campaign once it's scheduled or sent",
+		"changed": "The campaign changed, refresh and try again",
+		"teamJoined": "Someone joined this newsletter's team: reload the page to keep writing with them",
+		"alreadySending": "This campaign is already sending",
+		"paused": "This campaign is paused: resume it instead",
+		"alreadySent": "This campaign was already sent: send it to more contacts instead",
+		"draftsOnlyEdit": "Only drafts can be edited",
+		"draftsOnlyDelete": "Only drafts can be deleted",
+		"notScheduled": "It isn't scheduled anymore",
+		"webOnly": "A web-only issue doesn't go out by email",
+		"waitStep": "Wait until the current step has gone out",
+		"sentOnly": "Only sent campaigns can go to more contacts",
+		"pauseSendingOnly": "Only a campaign that is sending can pause",
+		"resumePausedOnly": "Only paused campaigns can resume"
+	},
+	"sender": {
+		"sharedAddress": "The shared address for this newsletter is {address}",
+		"authorForReplies": "Add an author to the newsletter: replies go to their email",
+		"settingUp": "{address} is still being set up. Try again in a few minutes.",
+		"notYourDomain": "{domain} isn't one of your domains. Add it on the Domains page or use the shared address.",
+		"notVerified": "{domain} isn't verified yet. Add its DNS records on the Domains page.",
+		"useShared": "Use {address}, the shared address for this slug",
+		"addDomainOrShared": "Add {domain} on the Domains page first, or use {address}",
+		"addDomain": "Add {domain} on the Domains page first"
+	},
+	"domains": {
+		"format": "Enter a domain like example.com",
+		"reserved": "This domain can't be added",
+		"alreadyAdded": "{domain} is already added",
+		"otherAccount": "{domain} is used by another Mailfast account",
+		"inUse": "A campaign is sending or scheduled from {domain}. Wait until it's sent or cancel it first.",
+		"notVerifiedYet": "{domain} isn't verified yet",
+		"addFailed": "Adding the domain failed, try again in a minute",
+		"checkFailed": "Checking the domain failed, try again in a minute",
+		"removeFailed": "Removing the domain failed, try again in a minute"
+	},
+	"signup": {
+		"typo": "Did you mean {suggestion}?",
+		"cantAdd": "This address can't be added",
+		"undeliverable": "This address can't receive email",
+		"noMail": "This email's domain can't receive email",
+		"tooMany": "Too many signups, try again later",
+		"tooManyVisitor": "Too many signups from this visitor, try again later"
+	},
+	"signin": {
+		"email_not_allowed": "This email can't sign in to this server. Ask its admin to add it to ALLOWED_EMAILS.",
+		"email_alias": "An account already uses this inbox under another address. Sign in with that address instead.",
+		"email_disposable": "Throwaway inboxes can't sign up. Use your own email.",
+		"email_unverified": "Google hasn't verified this email. Sign in with a code instead.",
+		"signup_limit": "Too many new accounts from your network today. Try again tomorrow."
+	},
+	"authors": {
+		"name": "Add their name",
+		"nameLength": "{max} characters at most",
+		"nameSymbols": "No braces or angle brackets",
+		"email": "Add a valid email address",
+		"image": "Use an https:// image URL",
+		"tooMany": "A newsletter has {max} authors at most",
+		"inCampaign": "A campaign by this author is scheduled or in review: give it another author, or wait until it's out"
+	},
+	"fields": {
+		"name": "Name the field",
+		"letters": "Use letters or digits in the name",
+		"reserved": "\"{name}\" is already a contact property",
+		"taken": "There's already a field called \"{name}\"",
+		"tooMany": "{max} fields at most"
+	},
+	"newsletters": {
+		"name": "Name is required",
+		"nameMissing": "Name your newsletter",
+		"slugFormat": "Slug can only use lowercase letters, numbers and dashes",
+		"slugReserved": "{slug} is reserved for Mailfast, pick another slug",
+		"slugTaken": "This slug is already used",
+		"slugChanges": "You can change slugs {limit} times {window}. Try again later.",
+		"image": "Image must be an https:// link or a path like /logos/name.webp",
+		"fromEmail": "From email is invalid",
+		"replyTo": "Reply-to email is invalid",
+		"description": "Keep the description under {max} characters",
+		"authorBio": "Keep the author bio under {max} characters",
+		"authorPhoto": "Author photo must be an https:// link or a path like /authors/name.jpg",
+		"cleanupIssues": "Ignored issues should be a whole number from {min} to {max}",
+		"cleanupDays": "Quiet days should be a whole number from {min} to {max}",
+		"welcome": "Welcome email needs a subject and content",
+		"tooMany": "An account has up to {max} newsletters",
+		"createFirst": "Create a newsletter first",
+		"ownerNotifications": "Only the account's owner can change the newsletter's notifications"
+	},
+	"contacts": {
+		"alreadyContact": "{email} is already a contact",
+		"badTag": "tags: \"{tag}\" isn't a tag (40 characters at most, no commas)",
+		"tagsInvalid": "tags: each is 40 characters at most, without commas, and listed once",
+		"consentOne": "Check that this person agreed to get your emails",
+		"consentMany": "Confirm that these people agreed to receive your emails",
+		"fieldInSegment": "The \"{segment}\" segment uses this field: change it first",
+		"changed": "This contact just changed, try again"
+	},
+	"segments": {
+		"tooMany": "A newsletter has {max} segments at most",
+		"inCampaign": "A scheduled or sending campaign goes to this segment: change who it goes to first",
+		"inSection": "A scheduled or sending campaign has a section for this segment: change who sees it first"
+	},
+	"uploads": {
+		"imageType": "Use a PNG, JPEG, GIF or WebP image",
+		"tooBig": "Images must be under 4 MB",
+		"invalid": "This file isn't a valid image",
+		"loadFailed": "Couldn't load your images",
+		"failed": "Upload failed, try again"
+	},
+	"billing": {
+		"stripeDown": "Stripe can't be reached right now. Try again in a minute.",
+		"noCustomer": "Pick a plan first: the account has no billing details yet"
+	},
+	"apiKeys": {
+		"tooMany": "An account has up to {max} active API keys. Revoke one to create another."
+	},
+	"sending": {
+		"off": "Sending is off"
+	},
+	"platformEmailOff": "This server can't send Mailfast's own emails",
+	"notifications": {
+		"noOwner": "The account has no owner to email"
+	},
+	"overview": {
+		"daysOrRange": "Give days, or from and to"
+	},
+	"tests": {
+		"noAddress": "to: add the address the test goes to",
+		"outsideTeam": "Only the newsletter's admins send tests outside its team, and {email} isn't on it",
+		"dailyCap": "Your tests reach {count, number, grouped} addresses outside your team a day. Try again tomorrow.",
+		"enoughForAddress": "{email} got enough test emails today. Try again tomorrow.",
+		"notAnAddress": "to: {value} isn't an email address"
+	},
+	"team": {
+		"noPlatformEmail": "This server can't send Mailfast's own emails, so it can't send invitations",
+		"ownAddress": "That's your own address: you already have this newsletter",
+		"alreadyMember": "{email} is already on this newsletter's team: change their role instead",
+		"full": "A newsletter's team has {max} people at most. Remove someone to invite someone else.",
+		"invitesLimit": "You can send {limit} invitations {window}. Try again tomorrow.",
+		"addressInvites": "This address got enough invitations today. Try again tomorrow.",
+		"alreadyInvited": "{email} is already invited",
+		"sendFailed": "Couldn't send the invitation. Try again in a minute."
+	},
+	"warnings": {
+		"mergeTagAsWritten": "{tag} goes out as written: only {firstName} and your contact fields are filled in",
+		"mergeTagGap": "{tag} leaves a gap for readers with no {name}: add | and a word inside the braces",
+		"linkMissing": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} has no address",
+		"linkInvalid": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} goes to “{href}”, which isn't a working address",
+		"linkPartial": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} goes to “{href}”, which needs the full address, starting with https://",
+		"linkFile": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} opens a file on your computer, which readers can't open",
+		"linkLocal": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} goes to {host}, which only opens on your own computer or network",
+		"linkPlaceholder": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} goes to {host}, a placeholder address",
+		"linkMismatch": "{hasText, select, yes {The link on “{text}”} other {A link}}{inBlock, select, yes { in an HTML block} other {}} opens {host}: spam filters distrust a link that shows one site and opens another",
+		"linkNoText": "A link to “{href}”{inBlock, select, yes { in an HTML block} other {}} has no text, so readers can't see it",
+		"blockComment": "An HTML block has a comment that's never closed with -->",
+		"blockQuote": "A quote in an HTML block's {tag} is never closed",
+		"blockCut": "An HTML block's {tag} is missing its closing >",
+		"blockStray": "An HTML block closes {tag} without opening it",
+		"blockCrossed": "An HTML block closes {tag} while {inner} is still open",
+		"blockUnclosed": "An HTML block never closes {tag}, so what follows can end up inside it",
+		"blockRemoved": "An HTML block's {tag} is removed: {reason, select, style {style each element inline} code {emails can't run code} forms {emails can't hold forms} other {emails can't show it, so link to it instead}}",
+		"blockImage": "A picture in an HTML block is removed: its address has to start with https://",
+		"blockEmpty": "An HTML block shows nothing once it's cleaned",
+		"placeholder": "Your issue still says “{text}”",
+		"formatting": "“{text}” {kind, select, html {shows as text: HTML goes in an HTML block} link {shows as text: add the link to the words instead} bold {shows its asterisks: make the words bold instead} other {shows its #: make the line a heading instead}}"
+	}
+}

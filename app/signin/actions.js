@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { findUserByEmail } from "@/lib/accounts";
 import { notifyActivity } from "@/lib/alerts";
-import { SIGNIN_NOT_ALLOWED_MESSAGE, SIGNUP_ERRORS, getAuth, getAuthCallContext, getSignupError, isGoogleEnabled, sendSigninCodeEmail } from "@/lib/auth";
+import { SIGNIN_NOT_ALLOWED, getAuth, getAuthCallContext, getSignupError, isGoogleEnabled, sendSigninCodeEmail } from "@/lib/auth";
 import { isBotRequest } from "@/lib/bot-check";
 import { isCloud, isEmailAllowed } from "@/lib/config";
 import { getDomainLists } from "@/lib/domain-lists";
@@ -46,7 +46,7 @@ export async function sendSigninCode(_state, formData) {
 	if ((await isRateLimited({ ...DAILY_CODES_PER_IP, key: ip })) || (await isRateLimited({ ...DAILY_CODES_PER_EMAIL, key: inbox }))) {
 		return { error: t("tooManyCodesToday") };
 	}
-	if (!isEmailAllowed(email)) return { error: SIGNIN_NOT_ALLOWED_MESSAGE };
+	if (!isEmailAllowed(email)) return { error: await getRefusal(SIGNIN_NOT_ALLOWED) };
 	// From an invitation's link, only the address it went to joins: the form keeps it.
 	const invitation = await findInvitation(String(formData.get("invitation") ?? ""));
 	if (invitation && !isSameInbox(email, invitation.member.email)) return { error: t("invitationAddress") };
@@ -68,7 +68,7 @@ async function getAddressProblem(t, email) {
 	if (suggestion) return { error: t("didYouMean", { suggestion }), value: suggestion };
 	const domain = email.split("@")[1];
 	// No code to a throwaway inbox that can't sign up anyway; one that has an account from before still signs in.
-	if (classifyDomain(domain, await getDomainLists()) && !(await findUserByEmail(email))) return { error: SIGNUP_ERRORS.email_disposable };
+	if (classifyDomain(domain, await getDomainLists()) && !(await findUserByEmail(email))) return { error: await getRefusal("email_disposable") };
 	if ((await findDomainsWithoutMail([domain])).size > 0) return { error: t("noMail"), value: email };
 	return null;
 }
@@ -88,7 +88,7 @@ export async function verifySigninCode(_state, formData) {
 	if (await isRateLimited({ ...CHECKS_PER_IP, key: getClientIp(requestHeaders) })) {
 		return { email, error: t("tooManyTries") };
 	}
-	if (!isEmailAllowed(email)) return { email, error: SIGNIN_NOT_ALLOWED_MESSAGE };
+	if (!isEmailAllowed(email)) return { email, error: await getRefusal(SIGNIN_NOT_ALLOWED) };
 	const oauthQuery = readOAuthQueryField(formData.get("oauth_query"));
 	const token = String(formData.get("invitation") ?? "");
 	const found = oauthQuery ? null : await findInvitation(token);
@@ -105,8 +105,7 @@ export async function verifySigninCode(_state, formData) {
 			signedIn = await auth.api.signInEmailOTP({ body: { email, otp: code, ...(name && { name }) }, headers: requestHeaders });
 		}
 	} catch (error) {
-		const refusal = getSignupError(error?.body?.code);
-		if (refusal) return { email, error: refusal };
+		if (getSignupError(error?.body?.code)) return { email, error: await getRefusal(error.body.code) };
 		return { email, error: t(isExpiredOAuthQuery(error) ? "oauthExpired" : "wrongCode") };
 	}
 	await notifyActivity(["New sign-in", email], { withUserAgent: true });
@@ -140,6 +139,11 @@ export async function signinWithGoogle(formData) {
 		url = `/signin?${oauthQuery}`;
 	}
 	redirect(url);
+}
+
+// lib/auth.js SIGNUP_ERRORS, by its code, in the page's language.
+async function getRefusal(code) {
+	return (await getT("errors.signin"))(code);
 }
 
 export async function signOut() {

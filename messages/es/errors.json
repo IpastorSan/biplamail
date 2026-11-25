@@ -1,1 +1,257 @@
-{}
+{
+	"internal": "Algo ha fallado, inténtalo de nuevo en un minuto",
+	"withField": "{field}: {message}",
+	"upgrade": "Mejorar plan",
+	"account": {
+		"blocked": "Esta cuenta está bloqueada{hasReason, select, yes {: {reason}} other {}}. {isCloud, select, yes {Escríbenos por el chat para desbloquearla.} other {Un admin puede desbloquearla en la página de admin.}}",
+		"deleting": "Esta cuenta se está eliminando"
+	},
+	"role": {
+		"admin": "Solo los admins de la newsletter pueden hacer esto",
+		"owner": "Solo el propietario de la cuenta puede hacer esto"
+	},
+	"limits": {
+		"dashboard": "Solo puedes hacer esto {limit} veces {window}. Inténtalo más tarde."
+	},
+	"ownerNeeded": {
+		"plan": "El propietario de esta newsletter necesita un plan para esto",
+		"blocked": "La cuenta de esta newsletter está en pausa por ahora: su propietario sabe por qué",
+		"emails": "Al plan de esta newsletter no le quedan emails este mes: su propietario puede mejorarlo",
+		"subscribers": "Esta newsletter tiene más suscriptores de los que permite su plan: su propietario puede mejorarlo"
+	},
+	"plan": {
+		"none": "La cuenta no tiene un plan activo",
+		"toSend": "Elige un plan para enviar",
+		"moreContacts": "Elige un plan para añadir más contactos",
+		"moreImages": "Elige un plan para subir más imágenes",
+		"subscribersOver": "Tienes {contacts, number, grouped} suscriptores y tu plan permite {allowed, number, grouped}. Mejora tu plan para enviar.",
+		"emailsOver": "Este envío necesita {needed, number, grouped} emails y a tu plan le quedan {left, number, grouped} este mes. Mejora tu plan para enviar."
+	},
+	"notFound": {
+		"campaign": "No se encuentra la campaña",
+		"segment": "No se encuentra el segmento",
+		"author": "No se encuentra el autor",
+		"newsletter": "No se encuentra la newsletter",
+		"contact": "No se encuentra el contacto",
+		"field": "No se encuentra el campo",
+		"import": "No se encuentra la importación",
+		"apiKey": "No se encuentra la clave",
+		"app": "No se encuentra la app",
+		"teamMember": "No se encuentra a esa persona del equipo",
+		"domain": "No se encuentra el dominio"
+	},
+	"validation": {
+		"segmentOtherNewsletter": "El segmento es de otra newsletter",
+		"authorOtherNewsletter": "Ese autor escribe para otra newsletter",
+		"emailInvalid": "El email no es válido"
+	},
+	"zod": {
+		"required": "Obligatorio",
+		"empty": "No puede estar vacío",
+		"type": "Debería ser {expected}",
+		"minLength": "{minimum, plural, one {Al menos # carácter} other {Al menos # caracteres}}",
+		"maxLength": "{maximum, plural, one {Como mucho # carácter} other {Como mucho # caracteres}}",
+		"minCount": "Al menos {minimum}",
+		"maxCount": "Como mucho {maximum}",
+		"minValue": "{minimum} o más",
+		"maxValue": "{maximum} o menos",
+		"email": "No es un email válido",
+		"url": "No es una URL válida",
+		"format": "No tiene el formato correcto",
+		"oneOf": "Usa uno de estos: {values}",
+		"invalid": "No es válido"
+	},
+	"send": {
+		"authorNeeded": "Elige un autor para este número",
+		"segmentDeleted": "Se ha eliminado su segmento: elige quién la recibe",
+		"fromEmail": "Añade un email de remitente a la newsletter",
+		"postalAddress": "Añade una dirección postal a la newsletter",
+		"subject": "Añade un asunto",
+		"content": "Añade contenido",
+		"buttons": "Añade texto y un enlace a cada botón",
+		"tooBig": "El email ocupa {size} KB. Gmail recorta los emails de más de 100 KB.",
+		"contentTooBig": "El contenido ocupa {size} KB. El límite es {limit} KB."
+	},
+	"sections": {
+		"inHtmlBlock": "Una sección no puede ir dentro del HTML de un bloque HTML: pon la sección alrededor del bloque",
+		"tooMany": "Como mucho {max} secciones",
+		"nested": "Una sección no puede ir dentro de otra",
+		"tooManyGroups": "Las secciones nombran como mucho {max} etiquetas o segmentos",
+		"unreadable": "No se sabe quién ve una sección: elige quién la ve",
+		"segmentDeleted": "Se ha eliminado el segmento de una sección: elige quién la ve"
+	},
+	"web": {
+		"urlNeeded": "Un número enviado necesita una URL",
+		"slugFormat": "Usa minúsculas, números y guiones",
+		"urlTaken": "Otro número ya usa esta URL",
+		"notOnWebsite": "Esta campaña no está en la web",
+		"notListed": "No aparece en el archivo",
+		"turnOn": "Activa la web de la newsletter para publicar en ella"
+	},
+	"campaigns": {
+		"adminsAfterSchedule": "Solo los admins de la newsletter pueden cambiar una campaña ya programada o enviada",
+		"changed": "La campaña ha cambiado: recarga la página e inténtalo de nuevo",
+		"teamJoined": "Alguien se ha unido al equipo de esta newsletter: recarga la página para seguir escribiendo en equipo",
+		"alreadySending": "Esta campaña ya se está enviando",
+		"paused": "Esta campaña está en pausa: reanúdala",
+		"alreadySent": "Esta campaña ya se envió: envíala a más contactos",
+		"draftsOnlyEdit": "Solo se pueden editar los borradores",
+		"draftsOnlyDelete": "Solo se pueden eliminar los borradores",
+		"notScheduled": "Ya no está programada",
+		"webOnly": "Un número solo para la web no se envía por email",
+		"waitStep": "Espera a que salga el paso actual",
+		"sentOnly": "Solo las campañas enviadas pueden llegar a más contactos",
+		"pauseSendingOnly": "Solo se puede pausar una campaña que se está enviando",
+		"resumePausedOnly": "Solo se pueden reanudar las campañas en pausa"
+	},
+	"sender": {
+		"sharedAddress": "La dirección compartida de esta newsletter es {address}",
+		"authorForReplies": "Añade un autor a la newsletter: las respuestas van a su email",
+		"settingUp": "{address} aún se está configurando. Inténtalo de nuevo en unos minutos.",
+		"notYourDomain": "{domain} no es uno de tus dominios. Añádelo en Dominios o usa la dirección compartida.",
+		"notVerified": "{domain} aún no está verificado. Añade sus registros DNS en Dominios.",
+		"useShared": "Usa {address}, la dirección compartida de este slug",
+		"addDomainOrShared": "Añade antes {domain} en Dominios, o usa {address}",
+		"addDomain": "Añade antes {domain} en Dominios"
+	},
+	"domains": {
+		"format": "Escribe un dominio como example.com",
+		"reserved": "Este dominio no se puede añadir",
+		"alreadyAdded": "{domain} ya está añadido",
+		"otherAccount": "{domain} lo usa otra cuenta de Mailfast",
+		"inUse": "Hay una campaña enviándose o programada desde {domain}. Espera a que se envíe o cancélala antes.",
+		"notVerifiedYet": "{domain} aún no está verificado",
+		"addFailed": "No se ha podido añadir el dominio, inténtalo de nuevo en un minuto",
+		"checkFailed": "No se ha podido comprobar el dominio, inténtalo de nuevo en un minuto",
+		"removeFailed": "No se ha podido eliminar el dominio, inténtalo de nuevo en un minuto"
+	},
+	"signup": {
+		"typo": "¿Querías decir {suggestion}?",
+		"cantAdd": "Esta dirección no se puede añadir",
+		"undeliverable": "Esta dirección no puede recibir emails",
+		"noMail": "El dominio de este email no puede recibir emails",
+		"tooMany": "Demasiadas altas, inténtalo más tarde",
+		"tooManyVisitor": "Demasiadas altas de este visitante, inténtalo más tarde"
+	},
+	"signin": {
+		"email_not_allowed": "Este email no puede iniciar sesión en este servidor. Pide a su admin que lo añada a ALLOWED_EMAILS.",
+		"email_alias": "Ya hay una cuenta que usa esta bandeja de entrada con otra dirección. Inicia sesión con esa dirección.",
+		"email_disposable": "Los emails temporales no pueden registrarse. Usa tu propio email.",
+		"email_unverified": "Google no ha verificado este email. Inicia sesión con un código.",
+		"signup_limit": "Demasiadas cuentas nuevas desde tu red hoy. Inténtalo de nuevo mañana."
+	},
+	"authors": {
+		"name": "Añade su nombre",
+		"nameLength": "Como mucho {max} caracteres",
+		"nameSymbols": "Sin llaves ni corchetes angulares",
+		"email": "Añade un email válido",
+		"image": "Usa una URL de imagen https://",
+		"tooMany": "Una newsletter tiene como mucho {max} autores",
+		"inCampaign": "Una campaña de este autor está programada o en revisión: ponle otro autor o espera a que salga"
+	},
+	"fields": {
+		"name": "Ponle nombre al campo",
+		"letters": "Usa letras o números en el nombre",
+		"reserved": "«{name}» ya es una propiedad de los contactos",
+		"taken": "Ya hay un campo llamado «{name}»",
+		"tooMany": "Como mucho {max} campos"
+	},
+	"newsletters": {
+		"name": "El nombre es obligatorio",
+		"nameMissing": "Ponle nombre a tu newsletter",
+		"slugFormat": "El slug solo puede tener minúsculas, números y guiones",
+		"slugReserved": "{slug} está reservado para Mailfast, elige otro slug",
+		"slugTaken": "Este slug ya está en uso",
+		"slugChanges": "Puedes cambiar el slug {limit} veces {window}. Inténtalo más tarde.",
+		"image": "La imagen debe ser un enlace https:// o una ruta como /logos/name.webp",
+		"fromEmail": "El email de remitente no es válido",
+		"replyTo": "El email de respuesta no es válido",
+		"description": "La descripción debe tener menos de {max} caracteres",
+		"authorBio": "La bio del autor debe tener menos de {max} caracteres",
+		"authorPhoto": "La foto del autor debe ser un enlace https:// o una ruta como /authors/name.jpg",
+		"cleanupIssues": "Los números ignorados deben ser un número entero de {min} a {max}",
+		"cleanupDays": "Los días sin actividad deben ser un número entero de {min} a {max}",
+		"welcome": "El email de bienvenida necesita asunto y contenido",
+		"tooMany": "Una cuenta tiene como mucho {max} newsletters",
+		"createFirst": "Crea una newsletter primero",
+		"ownerNotifications": "Solo el propietario de la cuenta puede cambiar las notificaciones de la newsletter"
+	},
+	"contacts": {
+		"alreadyContact": "{email} ya es un contacto",
+		"badTag": "«{tag}» no es una etiqueta (40 caracteres como mucho, sin comas)",
+		"tagsInvalid": "Cada etiqueta tiene 40 caracteres como mucho, sin comas, y aparece una sola vez",
+		"consentOne": "Confirma que esta persona ha aceptado recibir tus emails",
+		"consentMany": "Confirma que estas personas han aceptado recibir tus emails",
+		"fieldInSegment": "El segmento «{segment}» usa este campo: cámbialo antes",
+		"changed": "Este contacto acaba de cambiar, inténtalo de nuevo"
+	},
+	"segments": {
+		"tooMany": "Una newsletter tiene como mucho {max} segmentos",
+		"inCampaign": "Una campaña programada o enviándose va a este segmento: cambia antes a quién va",
+		"inSection": "Una campaña programada o enviándose tiene una sección para este segmento: cambia antes quién la ve"
+	},
+	"uploads": {
+		"imageType": "Usa una imagen PNG, JPEG, GIF o WebP",
+		"tooBig": "Las imágenes deben pesar menos de 4 MB",
+		"invalid": "Este archivo no es una imagen válida",
+		"loadFailed": "No se han podido cargar tus imágenes",
+		"failed": "No se ha podido subir, inténtalo de nuevo"
+	},
+	"billing": {
+		"stripeDown": "Ahora mismo no se puede contactar con Stripe. Inténtalo de nuevo en un minuto.",
+		"noCustomer": "Elige un plan primero: la cuenta aún no tiene datos de facturación"
+	},
+	"apiKeys": {
+		"tooMany": "Una cuenta tiene como mucho {max} claves de API activas. Revoca una para crear otra."
+	},
+	"sending": {
+		"off": "El envío está desactivado"
+	},
+	"platformEmailOff": "Este servidor no puede enviar los emails propios de Mailfast",
+	"notifications": {
+		"noOwner": "La cuenta no tiene propietario al que escribir"
+	},
+	"overview": {
+		"daysOrRange": "Indica los días, o el inicio y el final"
+	},
+	"tests": {
+		"noAddress": "Añade la dirección a la que va la prueba",
+		"outsideTeam": "Solo los admins de la newsletter envían pruebas fuera de su equipo, y {email} no está en él",
+		"dailyCap": "Tus pruebas llegan a {count, number, grouped} direcciones fuera de tu equipo al día. Inténtalo de nuevo mañana.",
+		"enoughForAddress": "{email} ya ha recibido suficientes pruebas hoy. Inténtalo de nuevo mañana.",
+		"notAnAddress": "{value} no es una dirección de email"
+	},
+	"team": {
+		"noPlatformEmail": "Este servidor no puede enviar los emails propios de Mailfast, así que no puede enviar invitaciones",
+		"ownAddress": "Esa es tu propia dirección: ya tienes esta newsletter",
+		"alreadyMember": "{email} ya está en el equipo de esta newsletter: cambia su rol",
+		"full": "El equipo de una newsletter tiene como mucho {max} personas. Quita a alguien para invitar a otra persona.",
+		"invitesLimit": "Puedes enviar {limit} invitaciones {window}. Inténtalo de nuevo mañana.",
+		"addressInvites": "Esta dirección ya ha recibido suficientes invitaciones hoy. Inténtalo de nuevo mañana.",
+		"alreadyInvited": "{email} ya tiene una invitación",
+		"sendFailed": "No se ha podido enviar la invitación. Inténtalo de nuevo en un minuto."
+	},
+	"warnings": {
+		"mergeTagAsWritten": "{tag} sale tal cual: solo se rellenan {firstName} y tus campos de contacto",
+		"mergeTagGap": "{tag} deja un hueco a los lectores sin {name}: añade | y una palabra dentro de las llaves",
+		"linkMissing": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} no tiene dirección",
+		"linkInvalid": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} va a «{href}», que no es una dirección válida",
+		"linkPartial": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} va a «{href}», que necesita la dirección completa, empezando por https://",
+		"linkFile": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} abre un archivo de tu ordenador, que los lectores no pueden abrir",
+		"linkLocal": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} va a {host}, que solo se abre en tu ordenador o tu red",
+		"linkPlaceholder": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} va a {host}, una dirección de ejemplo",
+		"linkMismatch": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} abre {host}: los filtros de spam desconfían de un enlace que muestra un sitio y abre otro",
+		"linkNoText": "Un enlace a «{href}»{inBlock, select, yes { de un bloque HTML} other {}} no tiene texto, así que los lectores no lo ven",
+		"blockComment": "Un bloque HTML tiene un comentario que no se cierra con -->",
+		"blockQuote": "Unas comillas de la etiqueta {tag} de un bloque HTML no se cierran",
+		"blockCut": "A la etiqueta {tag} de un bloque HTML le falta su > de cierre",
+		"blockStray": "Un bloque HTML cierra {tag} sin abrirla",
+		"blockCrossed": "Un bloque HTML cierra {tag} cuando {inner} sigue abierta",
+		"blockUnclosed": "Un bloque HTML no cierra nunca {tag}, así que lo que sigue puede acabar dentro",
+		"blockRemoved": "Se quita la etiqueta {tag} de un bloque HTML: {reason, select, style {da estilo a cada elemento en línea} code {los emails no pueden ejecutar código} forms {los emails no pueden llevar formularios} other {los emails no pueden mostrarla, así que enlázala}}",
+		"blockImage": "Se quita una imagen de un bloque HTML: su dirección tiene que empezar por https://",
+		"blockEmpty": "Un bloque HTML no muestra nada una vez limpio",
+		"placeholder": "Tu número aún dice «{text}»",
+		"formatting": "«{text}» {kind, select, html {se ve como texto: el HTML va en un bloque HTML} link {se ve como texto: añade el enlace a las palabras} bold {se ven sus asteriscos: pon las palabras en negrita} other {se ve su #: convierte la línea en un título}}"
+	}
+}
