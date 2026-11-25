@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { after, before, describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { resolveAsync } from "./helpers/render.mjs";
 import { renderIssueBody } from "../lib/archive-content.js";
 import { getIssueSeo, getShareCardUrl } from "../lib/archive-seo.js";
 import { WEB_CHANGE_REFUSED } from "../lib/content-review-codes.js";
@@ -311,7 +312,7 @@ describe("an issue's page on the website", () => {
 
 		const render = async (page, params) => {
 			const element = await as(user, () => page.default({ params: Promise.resolve(params), searchParams: Promise.resolve({}) }));
-			return renderToStaticMarkup(createElement(m.TooltipProvider, null, element));
+			return renderToStaticMarkup(createElement(m.TooltipProvider, null, await resolveAsync(element)));
 		};
 		const report = await render(m.campaignPage, { id });
 		assert.ok(report.includes(`href="/campaigns/${id}/web"`));
@@ -336,7 +337,9 @@ describe("an issue's page on the website", () => {
 		// The menu only renders once opened, so its source says where Edit web page is.
 		const menu = await readFile(new URL("../components/MenuCampaign.jsx", import.meta.url), "utf8");
 		const pageItems = menu.match(/\{pageUrl && \(\s*<>([\s\S]*?)<\/>\s*\)\}/)[1];
-		assert.match(pageItems, /<Link href=\{`\/campaigns\/\$\{id\}\/web`\}>\s*<PenLine \/>\s*Edit web page\s*<\/Link>/);
+		assert.match(pageItems, /<Link href=\{`\/campaigns\/\$\{id\}\/web`\}>\s*<PenLine \/>\s*\{t\("menuCampaign\.editWebPage"\)\}\s*<\/Link>/);
+		const { menuCampaign } = JSON.parse(await readFile(new URL("../messages/en/campaigns.json", import.meta.url), "utf8"));
+		assert.equal(menuCampaign.editWebPage, "Edit web page");
 	});
 });
 

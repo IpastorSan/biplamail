@@ -8,7 +8,7 @@ import ImageShareCard from "@/components/ImageShareCard";
 import InputCampaignSlug from "@/components/InputCampaignSlug";
 import PickerWebImage from "@/components/PickerWebImage";
 import RowCampaign from "@/components/RowCampaign";
-import { formatDate } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { withMergeFallbacks, withoutMergeTags } from "@/lib/merge-tags";
 import { forWeb } from "@/lib/sections";
 import { getIssueCard } from "@/lib/share-card";
@@ -39,6 +39,8 @@ export default function CardWebPage({
 	onBeforeSave,
 }) {
 	const isClient = useIsClient();
+	const t = useT("campaigns");
+	const { formatDate } = useFormat();
 	const [image, setImage] = useState(campaign.web?.image ?? "");
 	const pictures = useMemo(
 		() => listImageUrls({ format, html: format === "rich" ? forWeb(body) : body }, MAX_PICTURES),
@@ -70,7 +72,7 @@ export default function CardWebPage({
 	}
 
 	return (
-		<CardSettings title="On your website" stagger={1}>
+		<CardSettings title={t("cardWebPage.title")} stagger={1}>
 			<div className="grid gap-x-5 gap-y-4 p-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
 				<figure className="flex max-w-80 flex-col gap-2">
 					<div className="relative aspect-[1200/630] overflow-hidden rounded-lg bg-muted outline -outline-offset-1 outline-foreground/10">
@@ -85,12 +87,12 @@ export default function CardWebPage({
 					</div>
 					<figcaption className="flex min-w-0 flex-col gap-0.5">
 						<span className="min-h-4 text-xs text-muted-foreground tabular-nums">{date}</span>
-						<span className="line-clamp-2 text-sm font-medium text-balance">{shownTitle || "Untitled"}</span>
+						<span className="line-clamp-2 text-sm font-medium text-balance">{shownTitle || t("untitled")}</span>
 						{shownDescription && <span className="line-clamp-2 text-sm text-pretty text-muted-foreground">{shownDescription}</span>}
 					</figcaption>
 				</figure>
 				<div className="-mx-4 -mb-4 divide-y divide-border/60 border-t border-border/60 sm:m-0 sm:border-t-0">
-					<RowCampaign label="Image" className="sm:px-0">
+					<RowCampaign label={t("cardWebPage.image")} className="sm:px-0">
 						<PickerWebImage
 							value={image}
 							pictures={pictures}
@@ -100,14 +102,19 @@ export default function CardWebPage({
 							isDisabled={isSavingImage}
 						/>
 					</RowCampaign>
-					<RowWebField label="Title" field={title} placeholder={subject || "Same as the subject"} maxLength={MAX_WEB_TITLE_LENGTH} />
 					<RowWebField
-						label="Description"
+						label={t("cardWebPage.titleLabel")}
+						field={title}
+						placeholder={subject || t("cardWebPage.titlePlaceholder")}
+						maxLength={MAX_WEB_TITLE_LENGTH}
+					/>
+					<RowWebField
+						label={t("cardWebPage.description")}
 						field={description}
-						placeholder={previewText || "Same as the preview text"}
+						placeholder={previewText || t("cardWebPage.descriptionPlaceholder")}
 						maxLength={MAX_WEB_DESCRIPTION_LENGTH}
 					/>
-					<RowCampaign label="URL" className="sm:px-0">
+					<RowCampaign label={t("cardWebPage.url")} className="sm:px-0">
 						<InputCampaignSlug
 							campaignId={campaign._id}
 							initialSlug={campaign.archiveSlug ?? ""}
@@ -148,6 +155,7 @@ function useWebField(campaign, key) {
 }
 
 function RowWebField({ label, field, placeholder, maxLength }) {
+	const t = useT("campaigns.cardWebPage");
 	return (
 		<RowCampaign label={label} className="sm:px-0">
 			<span className="flex min-w-0 items-center gap-2">
@@ -168,7 +176,7 @@ function RowWebField({ label, field, placeholder, maxLength }) {
 				<span aria-live="polite" className="grid size-4 shrink-0 place-items-center text-muted-foreground">
 					{field.isSaving && <Loader2 className="size-3.5 animate-spin" />}
 					{!field.isSaving && field.isSaved && <Check key="saved" className="size-3.5 animate-draw-check" />}
-					{!field.isSaving && field.isSaved && <span className="sr-only">{label} saved</span>}
+					{!field.isSaving && field.isSaved && <span className="sr-only">{t("saved", { label })}</span>}
 				</span>
 			</span>
 		</RowCampaign>

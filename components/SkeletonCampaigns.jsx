@@ -1,3 +1,5 @@
+"use client";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
@@ -7,21 +9,23 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // TableCampaigns while it loads: same columns, rows of the same height.
 export default function SkeletonCampaigns({ rows = 8, hasActions = false }) {
+	const t = useT("campaigns.tableCampaigns");
 	return (
 		<div aria-hidden="true" className="overflow-hidden rounded-xl shadow-border">
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead className="pl-4">Subject</TableHead>
-						<TableHead>Status</TableHead>
-						<TableHead className="hidden text-right md:table-cell">Recipients</TableHead>
-						<TableHead className="hidden text-right md:table-cell">Opens</TableHead>
-						<TableHead className="hidden text-right md:table-cell">Clicks</TableHead>
-						<TableHead className={cn("hidden text-right sm:table-cell", !hasActions && "pr-4")}>Date</TableHead>
+						<TableHead className="pl-4">{t("subject")}</TableHead>
+						<TableHead>{t("status")}</TableHead>
+						<TableHead className="hidden text-right md:table-cell">{t("recipients")}</TableHead>
+						<TableHead className="hidden text-right md:table-cell">{t("opens")}</TableHead>
+						<TableHead className="hidden text-right md:table-cell">{t("clicks")}</TableHead>
+						<TableHead className={cn("hidden text-right sm:table-cell", !hasActions && "pr-4")}>{t("date")}</TableHead>
 						{hasActions && <TableHead className="w-12 pr-2" />}
 					</TableRow>
 				</TableHeader>

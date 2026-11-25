@@ -13,14 +13,15 @@ import { ScopeTheme } from "@/components/PreviewTheme";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { forwardEscape, openLinksOutside } from "@/lib/email-preview";
 import { getThemeStyleSheet, resolveTheme } from "@/lib/themes";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const SMALL_SCREEN = "(max-width: 639px)";
 const DESKTOP = { minWidth: 1024, maxWidth: 1280 };
 const PHONE = { width: 390, height: 844 };
 const DEVICES = [
-	{ id: "desktop", label: "Desktop", icon: Monitor },
-	{ id: "mobile", label: "Mobile", icon: Smartphone },
+	{ id: "desktop", icon: Monitor },
+	{ id: "mobile", icon: Smartphone },
 ];
 
 // An issue's page as its website shows it once updated, over the whole dashboard like the email's preview: in a
@@ -28,6 +29,7 @@ const DEVICES = [
 // date, author: { name, imageUrl }, byline }, from the editor's values, byline being the issue's own author when they
 // show on the web. newsletter: its name, picture and theme.
 export default function DialogPreviewWebPage({ isOpen, onOpenChange, ...page }) {
+	const t = useT("campaigns.dialogPreviewWebPage");
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogPortal>
@@ -36,7 +38,7 @@ export default function DialogPreviewWebPage({ isOpen, onOpenChange, ...page }) 
 					aria-describedby={undefined}
 					className="fixed inset-0 z-50 outline-none duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0"
 				>
-					<DialogTitle className="sr-only">Preview</DialogTitle>
+					<DialogTitle className="sr-only">{t("title")}</DialogTitle>
 					<Stage {...page} onClose={() => onOpenChange(false)} />
 				</DialogPrimitive.Content>
 			</DialogPortal>
@@ -50,6 +52,7 @@ function Stage({ onClose, ...page }) {
 	const [space, setSpace] = useState(null);
 	const spaceRef = useRef(null);
 	const isPressOnDim = useRef(false);
+	const t = useT("campaigns.dialogPreviewWebPage");
 	const isDesktop = device === "desktop";
 	const width = isDesktop ? clamp(space?.width ?? DESKTOP.maxWidth, DESKTOP.minWidth, DESKTOP.maxWidth) : PHONE.width;
 	const scale = space ? Math.min(1, space.width / width) : 1;
@@ -71,8 +74,8 @@ function Stage({ onClose, ...page }) {
 		>
 			<div data-dim className="grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 sm:gap-4 sm:px-5">
 				<span data-dim />
-				<div role="radiogroup" aria-label="Device" className="flex items-center gap-1 rounded-full bg-white/10 p-1">
-					{DEVICES.map(({ id, label, icon: Icon }) => (
+				<div role="radiogroup" aria-label={t("device")} className="flex items-center gap-1 rounded-full bg-white/10 p-1">
+					{DEVICES.map(({ id, icon: Icon }) => (
 						<button
 							key={id}
 							type="button"
@@ -85,7 +88,7 @@ function Stage({ onClose, ...page }) {
 							)}
 						>
 							<Icon className="size-4" aria-hidden="true" />
-							{label}
+							{t(id)}
 						</button>
 					))}
 				</div>
@@ -93,7 +96,7 @@ function Stage({ onClose, ...page }) {
 					<button
 						type="button"
 						onClick={onClose}
-						aria-label="Close preview"
+						aria-label={t("close")}
 						className="grid size-9 place-items-center rounded-full bg-white/10 text-white outline-none transition-[background-color,scale] duration-150 ease-out hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-white/40 active:scale-[0.96]"
 					>
 						<X className="size-4" />
@@ -175,11 +178,12 @@ function AddressBar({ url, isThemed = false, className }) {
 function FramePage({ newsletter, className, ...page }) {
 	const [body, setBody] = useState(null);
 	const [head] = useState(() => getFrameHead(newsletter.theme));
+	const t = useT("campaigns.dialogPreviewWebPage");
 
 	return (
 		<>
 			<iframe
-				title="Web page preview"
+				title={t("frame")}
 				sandbox="allow-same-origin"
 				srcDoc={`<!doctype html><html class="${document.documentElement.className}"><head>${head}</head><body class="bg-background text-foreground antialiased"></body></html>`}
 				onLoad={(event) => {

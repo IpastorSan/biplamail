@@ -6,12 +6,16 @@ import TableCampaigns, { isPublishedOnWebOnly } from "@/components/TableCampaign
 import ThumbnailCampaign from "@/components/ThumbnailCampaign";
 import { getIssuePageUrl } from "@/lib/archive-data";
 import { listNewsletterCampaigns } from "@/lib/campaign-queries";
+import { getT } from "@/lib/i18n/server";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
 
-export const metadata = { title: "Campaigns" };
+export async function generateMetadata() {
+	const t = await getT("campaigns.campaignsPage");
+	return { title: t("title") };
+}
 
 export default async function CampaignsPage() {
-	const { account, selected } = await getSelectedNewsletter();
+	const [{ account, selected }, t] = await Promise.all([getSelectedNewsletter(), getT("campaigns")]);
 	const campaigns = selected ? await listNewsletterCampaigns(account, selected._id, 200) : [];
 	const pageUrls = Object.fromEntries(
 		campaigns
@@ -21,15 +25,15 @@ export default async function CampaignsPage() {
 
 	return (
 		<>
-			<HeaderPage title="Campaigns">
+			<HeaderPage title={t("campaignsPage.title")}>
 				<ButtonNewCampaign
 					newsletterId={selected ? String(selected._id) : null}
-					campaigns={campaigns.map((campaign) => toCopyOption(campaign, selected))}
+					campaigns={campaigns.map((campaign) => toCopyOption(campaign, selected, t))}
 				/>
 			</HeaderPage>
 
 			{campaigns.length === 0 ? (
-				<StateEmpty icon={Send} title="No campaigns yet" />
+				<StateEmpty icon={Send} title={t("campaignsPage.empty")} />
 			) : (
 				<div className="animate-enter">
 					<TableCampaigns campaigns={campaigns} newsletter={selected} hasActions pageUrls={pageUrls} />
@@ -40,13 +44,13 @@ export default async function CampaignsPage() {
 }
 
 // A campaign New can copy, with the date the table shows: when it goes out, went out, or was last edited.
-function toCopyOption(campaign, newsletter) {
+function toCopyOption(campaign, newsletter, t) {
 	const at = campaign.status === "scheduled" ? campaign.scheduledAt : campaign.sentAt || campaign.startedAt || campaign.updatedAt;
 	return {
 		id: campaign._id.toString(),
 		subject: campaign.subject,
 		status: campaign.status,
-		label: isPublishedOnWebOnly(campaign) ? "Published" : null,
+		label: isPublishedOnWebOnly(campaign) ? t("published") : null,
 		at: at?.toISOString() ?? null,
 		thumbnail: <ThumbnailCampaign campaign={campaign} newsletter={newsletter} width={48} height={30} hasBadge={false} />,
 	};

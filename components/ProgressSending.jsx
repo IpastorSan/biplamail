@@ -1,8 +1,11 @@
-import { formatNumber } from "@/lib/format";
+"use client";
+
+import { useFormat } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // A campaign that's going out: lime stripes racing across a dark track, and how many of its emails have left.
 export default function ProgressSending({ sent = 0, total = 0, className }) {
+	const { formatNumber } = useFormat();
 	const share = total > 0 ? Math.min(1, sent / total) : 0;
 	return (
 		<span className={cn("flex min-w-32 flex-col gap-1", className)}>

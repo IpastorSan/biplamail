@@ -1,13 +1,17 @@
+"use client";
+
 import { Suspense } from "react";
 import ChartFrame from "@/components/ChartFrame";
 import ChartHover from "@/components/ChartHover";
 import { niceScale, toRatio } from "@/lib/charts";
-import { formatNumber, formatWeekdayHour } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { findPeak } from "@/lib/report-stats";
 
 // First opens in each hour after a send started, with its first clicks in front, as ChartSends draws today in front
 // of yesterday. The hour with the most opens is marked. A fresh send's hours to come stay empty, past a line at now.
 export default function ChartOpens({ timeline, timeZone }) {
+	const t = useT("campaigns.chartOpens");
+	const { formatNumber, formatWeekdayHour } = useFormat();
 	const { hours } = timeline;
 	const scale = niceScale([0, ...hours.flatMap(({ opens, clicks }) => [opens, clicks])], 3);
 	const xOf = (index) => (index + 0.5) / hours.length;
@@ -21,19 +25,24 @@ export default function ChartOpens({ timeline, timeZone }) {
 		.filter(({ isFuture }) => !isFuture)
 		.map(({ at, opens: hourOpens, clicks: hourClicks, index }) => ({
 			x: xOf(index),
-			title: `${formatWeekdayHour(at, timeZone)} · ${formatAfter(index)}`,
+			title: `${formatWeekdayHour(at, timeZone)} · ${t("after", { hours: index })}`,
 			rows: [
-				{ label: "Opens", value: formatNumber(hourOpens), swatch: "ghost" },
-				{ label: "Clicks", value: formatNumber(hourClicks), swatch: "bar" },
+				{ label: t("opens"), value: formatNumber(hourOpens), swatch: "ghost" },
+				{ label: t("clicks"), value: formatNumber(hourClicks), swatch: "bar" },
 			],
 		}));
-	const xLabels = ticksFor(hours.length).map((hour) => ({ x: hour / hours.length, label: tickLabel(hour) }));
+	const xLabels = ticksFor(hours.length).map((hour) => ({ x: hour / hours.length, label: tickLabel(hour, t) }));
 
 	return (
-		<ChartFrame scale={scale} xLabels={xLabels} className="h-36 sm:h-44">
+		<ChartFrame scale={scale} xLabels={xLabels} formatTick={formatNumber} className="h-36 sm:h-44">
 			<div
 				role="img"
-				aria-label={`${formatNumber(opens)} opens and ${formatNumber(clicks)} clicks in the ${formatSpan(hours.length)} after sending${peak === null ? "" : `, most opens at ${formatWeekdayHour(hours[peak].at, timeZone)}`}`}
+				aria-label={t(peak === null ? "summary" : "summaryPeak", {
+					opens: formatNumber(opens),
+					clicks: formatNumber(clicks),
+					...spanOf(hours.length),
+					peak: peak === null ? "" : formatWeekdayHour(hours[peak].at, timeZone),
+				})}
 				className="absolute inset-0 flex items-end gap-px sm:gap-[2px]"
 			>
 				{hours.map(({ at, opens: hourOpens, clicks: hourClicks, isFuture }, index) => (
@@ -59,7 +68,7 @@ export default function ChartOpens({ timeline, timeZone }) {
 								className="absolute left-1/2 -translate-x-1/2 text-[10px] leading-none font-medium whitespace-nowrap text-foreground"
 								style={{ bottom: `calc(${toRatio(hourOpens, scale) * 100}% + 5px)` }}
 							>
-								Peak
+								{t("peak")}
 							</span>
 						)}
 					</div>
@@ -67,11 +76,11 @@ export default function ChartOpens({ timeline, timeZone }) {
 			</div>
 			{nowIndex > 0 && (
 				<div aria-hidden="true" className="absolute inset-y-0 border-l border-dashed border-muted-foreground/40" style={{ left: `${(nowIndex / hours.length) * 100}%` }}>
-					<span className="absolute top-0 left-1.5 text-[10px] leading-none text-muted-foreground">Now</span>
+					<span className="absolute top-0 left-1.5 text-[10px] leading-none text-muted-foreground">{t("now")}</span>
 				</div>
 			)}
 			{opens === 0 && clicks === 0 && (
-				<p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-muted-foreground">No opens yet</p>
+				<p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-muted-foreground">{t("empty")}</p>
 			)}
 			<Suspense fallback={null}>
 				<ChartHover points={points} band={1 / hours.length} />
@@ -88,17 +97,14 @@ function ticksFor(length) {
 	return ticks;
 }
 
-function tickLabel(hour) {
-	if (hour === 0) return "Sent";
-	if (hour % 24 === 0) return `${hour / 24} day${hour === 24 ? "" : "s"}`;
-	return `${hour} h`;
+// What the aria-label says the chart spans: "first day", "first 2 days", "first 36 hours".
+function spanOf(length) {
+	if (length === 24) return { unit: "day" };
+	return length % 24 === 0 ? { unit: "days", count: length / 24 } : { unit: "hours", count: length };
 }
 
-function formatAfter(index) {
-	return index === 0 ? "first hour" : `${index} h after`;
-}
-
-function formatSpan(length) {
-	if (length === 24) return "first day";
-	return length % 24 === 0 ? `first ${length / 24} days` : `first ${length} hours`;
+function tickLabel(hour, t) {
+	if (hour === 0) return t("sent");
+	if (hour % 24 === 0) return t("days", { count: hour / 24 });
+	return t("hours", { count: hour });
 }

@@ -29,16 +29,15 @@ import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getAuthorByline } from "@/lib/author-rules";
 import { LIMITS, isSendingEnabled } from "@/lib/config";
 import { REVIEW_CODES, REVIEW_PAUSE_CODE } from "@/lib/content-review-codes";
-import { formatCount, formatDateTime, formatNumber, formatRate, formatRateChange, formatWeekdayHour } from "@/lib/format";
 import { rateTone } from "@/lib/health";
+import { getFormat, getT } from "@/lib/i18n/server";
 import { toPreviewFrame } from "@/lib/email-preview";
 import { withLinkKeys } from "@/lib/link-stats";
 import { PROVIDER_DOMAINS, PROVIDER_LABELS } from "@/lib/providers";
-import { describePublishTo, isOnWebsite, readPublishTo } from "@/lib/publish-to";
+import { isOnWebsite, readPublishTo } from "@/lib/publish-to";
 import { renderEmail } from "@/lib/render-email";
 import { withEmailSections } from "@/lib/sections";
 import { REFRESH_SECONDS, TIMELINE_HOURS, findPeak, hoursToHalf, isRefreshing, reachedOf } from "@/lib/report-stats";
-import { formatPaceTime } from "@/lib/send-spread";
 import { getIssueWebUrl } from "@/lib/sending-rules";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
 import { timeZoneLabel } from "@/lib/time-zone";
@@ -52,7 +51,7 @@ import { BACKOFF_WHY, GMAIL_WHY, STEPS_WHY, getGmailLaterTrack, getGmailTrack, g
 // description, imageUrl }, for an issue on the website. pageViews: its page's views by day (lib/page-views.js). role: the
 // user's on the newsletter (lib/team-rules.js): sending more, pausing and the page's actions are its admins', the plan
 // its owner's.
-export default function CampaignReport({
+export default async function CampaignReport({
 	campaign,
 	newsletter,
 	contactFields = [],
@@ -77,6 +76,7 @@ export default function CampaignReport({
 	role = OWNER_ROLE,
 	children,
 }) {
+	const [t, format] = await Promise.all([getT("campaigns"), getFormat()]);
 	const canManage = !readOnly && hasRole(role, "admin");
 	const { stats } = campaign;
 	const id = campaign._id.toString();
@@ -89,10 +89,10 @@ export default function CampaignReport({
 	const isOnArchive = hasPage && campaign.archiveListed !== false;
 	const statusLabel = reviewCode
 		? reviewCode === REVIEW_PAUSE_CODE
-			? "In review"
-			: "Not sent"
+			? t("campaignReport.inReview")
+			: t("campaignReport.notSent")
 		: isWebOnly && campaign.status === "sent"
-			? "Published"
+			? t("published")
 			: null;
 	const reached = reachedOf(stats);
 	const progress = stats.recipients ? Math.min(stats.sent / stats.recipients, 1) : 0;
@@ -154,7 +154,7 @@ export default function CampaignReport({
 		<>
 			{isRefreshing(campaign) && <RefreshPage seconds={REFRESH_SECONDS} />}
 			<HeaderPage
-				title={campaign.subject || "Untitled"}
+				title={campaign.subject || t("untitled")}
 				backHref={backHref}
 				icon={<AvatarNewsletter newsletter={newsletter} size={40} className="rounded-xl" />}
 				details={
@@ -164,6 +164,8 @@ export default function CampaignReport({
 						publishTo={publishTo}
 						pageUrl={pageUrl}
 						timeZone={timeZone}
+						t={t}
+						format={format}
 					/>
 				}
 			>
@@ -187,7 +189,7 @@ export default function CampaignReport({
 						{campaign.status === "sending" && (
 							<ButtonCampaignAction action={pauseCampaign} id={id}>
 								<Pause data-icon="inline-start" />
-								Pause
+								{t("campaignReport.pause")}
 							</ButtonCampaignAction>
 						)}
 						{campaign.status === "paused" && !reviewCode && (
@@ -195,10 +197,10 @@ export default function CampaignReport({
 								<ButtonCampaignAction
 									action={resumeCampaign}
 									id={id}
-									disabledReason={isBlocked ? "The account is blocked" : isSendingEnabled() ? null : "Sending is off"}
+									disabledReason={isBlocked ? t("campaignReport.blocked") : isSendingEnabled() ? null : t("campaignReport.sendingOff")}
 								>
 									<Play data-icon="inline-start" />
-									Resume
+									{t("campaignReport.resume")}
 								</ButtonCampaignAction>
 							</GatePlan>
 						)}
@@ -206,7 +208,7 @@ export default function CampaignReport({
 							<Button asChild variant="outline">
 								<Link href={`/campaigns/${id}/web`}>
 									<PenLine data-icon="inline-start" />
-									Edit web page
+									{t("campaignReport.editWebPage")}
 								</Link>
 							</Button>
 						)}
@@ -227,7 +229,7 @@ export default function CampaignReport({
 					<NoticeWarmup
 						sections={[
 							{
-								title: "Paused: Gmail asked to slow down",
+								title: t("campaignReport.pausedGmail"),
 								tracks: backoffTrack ? [backoffTrack] : [],
 								why: BACKOFF_WHY,
 								help: { article: "warm-up", section: "gmail" },
@@ -238,15 +240,15 @@ export default function CampaignReport({
 					/>
 				) : (
 					campaign.status === "paused" &&
-					campaign.pauseReason && <TextPauseReason reason={campaign.pauseReason} code={campaign.pauseCode} canUpgrade={!readOnly && role === OWNER_ROLE} />
+					campaign.pauseReason && <TextPauseReason reason={campaign.pauseReason} code={campaign.pauseCode} canUpgrade={!readOnly && role === OWNER_ROLE} t={t} />
 				)}
 				{["sending", "paused"].includes(campaign.status) && !(reviewCode && !stats.recipients) && (
 					<div className="flex flex-col gap-2 animate-enter">
 						<div className="flex justify-between text-sm tabular-nums">
 							<span className="text-muted-foreground">
-								{formatNumber(stats.sent)} of {formatNumber(stats.recipients)}
+								{t("campaignReport.progress", { sent: format.formatNumber(stats.sent), total: format.formatNumber(stats.recipients) })}
 							</span>
-							<span>{Math.round(progress * 100)}%</span>
+							<span>{format.formatRate(Math.round(progress * 100), 100, 0)}</span>
 						</div>
 						<div className="h-1.5 overflow-hidden rounded-full bg-muted">
 							<div
@@ -260,19 +262,19 @@ export default function CampaignReport({
 					<NoticeWarmup
 						sections={[
 							isInSteps && {
-								title: `New contacts get it in steps: ${step} of ${stepSizes.length}`,
-								progress: { value: step, max: stepSizes.length, label: "Steps" },
+								title: t("campaignReport.steps", { step, total: stepSizes.length }),
+								progress: { value: step, max: stepSizes.length, label: t("campaignReport.stepsLabel") },
 								steps: getStepItems(stepSizes, { step, nextAt: firstSend.checkAt }),
 								why: STEPS_WHY,
 								help: { article: "sending", section: "first-send" },
 							},
 							gmailLater && {
-								title: "Some Gmail readers get it tomorrow",
+								title: t("campaignReport.gmailLater"),
 								tracks: [gmailLater],
 								why: GMAIL_WHY,
 								help: { article: "warm-up", section: "new-domain" },
 							},
-							isSpread && !gmailLater && { title: `Going out gradually: ${formatTimeLeft(hoursUntil(campaign.sendingUntil))} to go` },
+							isSpread && !gmailLater && { title: t("campaignReport.goingOut", timeLeft(hoursUntil(campaign.sendingUntil))) },
 						]}
 						className="animate-enter"
 					/>
@@ -299,6 +301,8 @@ export default function CampaignReport({
 						page={page}
 						views={views}
 						showComplaints={readOnly}
+						t={t}
+						format={format}
 					/>
 				)}
 			</div>
@@ -326,34 +330,42 @@ function EmailResults({
 	page,
 	views,
 	showComplaints,
+	t,
+	format,
 }) {
+	const { formatNumber, formatRate } = format;
 	// Bounced is hard bounces only: the rest are on their way, or an inbox refused them for now, like a full mailbox.
 	const notDelivered = Math.max(0, stats.sent - stats.delivered - stats.bounced);
 	const cards = [
 		{
-			label: "Delivered",
+			label: t("campaignReport.delivered"),
 			value: formatRate(stats.delivered, stats.sent),
-			detail: notDelivered > 0 ? `${formatNumber(stats.delivered)} · ${formatNumber(notDelivered)} not delivered` : formatNumber(stats.delivered),
+			detail:
+				notDelivered > 0
+					? t("campaignReport.notDelivered", { delivered: formatNumber(stats.delivered), count: formatNumber(notDelivered) })
+					: formatNumber(stats.delivered),
 		},
-		{ label: "Opened", value: formatRate(stats.opened, reached), detail: formatNumber(stats.opened), change: toChange(comparison, "opened") },
-		{ label: "Clicked", value: formatRate(stats.clicked, reached), detail: formatNumber(stats.clicked), change: toChange(comparison, "clicked") },
+		{ label: t("campaignReport.opened"), value: formatRate(stats.opened, reached), detail: formatNumber(stats.opened), change: toChange(comparison, "opened", t, format) },
+		{ label: t("campaignReport.clicked"), value: formatRate(stats.clicked, reached), detail: formatNumber(stats.clicked), change: toChange(comparison, "clicked", t, format) },
 		{
-			label: "Bounced",
-			value: formatQuietRate(stats.bounced, stats.sent, 2),
+			label: t("campaignReport.bounced"),
+			value: formatQuietRate(format, stats.bounced, stats.sent, 2),
 			detail: formatNumber(stats.bounced),
 			tone: rateTone(stats.bounced, stats.sent, LIMITS.pause.bounceRate),
 		},
 		showComplaints && {
-			label: "Complaints",
-			value: formatQuietRate(stats.complained, stats.sent, 3),
+			label: t("campaignReport.complaints"),
+			value: formatQuietRate(format, stats.complained, stats.sent, 3),
 			detail: formatNumber(stats.complained),
 			tone: rateTone(stats.complained, stats.sent, LIMITS.pause.complaintRate),
 		},
-		{ label: "Unsubscribed", value: formatQuietRate(stats.unsubscribed, reached, 2), detail: formatNumber(stats.unsubscribed) },
+		{ label: t("campaignReport.unsubscribed"), value: formatQuietRate(format, stats.unsubscribed, reached, 2), detail: formatNumber(stats.unsubscribed) },
 	].filter(Boolean);
 	const isRow = cards.length === 5;
 	const hasRecipients = recipients?.counts.all > 0;
-	const tabs = [TABS.timeline, TABS.links, hasRecipients && TABS.recipients, TABS.inboxes, page && TABS.website].filter(Boolean);
+	const tabs = [TABS.timeline, TABS.links, hasRecipients && TABS.recipients, TABS.inboxes, page && TABS.website]
+		.filter(Boolean)
+		.map((tab) => ({ ...tab, label: t(`campaignReport.tabs.${tab.value}`) }));
 	// Picking whom to show, or showing more of them, reloads the page on its recipients.
 	const isOnRecipients = hasRecipients && (recipients.filter !== "all" || recipients.shown > recipients.step);
 
@@ -367,11 +379,11 @@ function EmailResults({
 
 			{(stats.sent > 0 || hasRecipients) && (
 				<TabsPage tabs={tabs} defaultValue={isOnRecipients ? "recipients" : "timeline"} style={{ "--stagger": 2 }}>
-					<PanelTab value="timeline">{timeline && reached > 0 && <CardOpens timeline={timeline} timeZone={timeZone} />}</PanelTab>
+					<PanelTab value="timeline">{timeline && reached > 0 && <CardOpens timeline={timeline} timeZone={timeZone} t={t} format={format} />}</PanelTab>
 					<PanelTab value="links" className="flex flex-col gap-3">
 						<div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
 							<p className="text-sm text-muted-foreground tabular-nums">
-								{links?.clickers > 0 ? `${formatCount(links.clickers, "contact")} clicked a link` : "No clicks yet"}
+								{links?.clickers > 0 ? t("campaignReport.clickers", { count: links.clickers }) : t("campaignReport.noClicks")}
 							</p>
 							{clickMap}
 						</div>
@@ -383,7 +395,7 @@ function EmailResults({
 						</PanelTab>
 					)}
 					<PanelTab value="inboxes">
-						{providers.length > 0 ? <TableProviders providers={providers} /> : <TextPanelEmpty>No emails sent yet</TextPanelEmpty>}
+						{providers.length > 0 ? <TableProviders providers={providers} t={t} format={format} /> : <TextPanelEmpty>{t("campaignReport.noEmails")}</TextPanelEmpty>}
 					</PanelTab>
 					{page && (
 						<PanelTab value="website">
@@ -408,14 +420,15 @@ function GridPage({ page, views, className, style }) {
 
 // Under its subject: where it stands and since when, and where it went when that's not both email and the website: an
 // issue on the website links to its page.
-function LineCampaign({ campaign, statusLabel, publishTo, pageUrl, timeZone }) {
+function LineCampaign({ campaign, statusLabel, publishTo, pageUrl, timeZone, t, format }) {
+	const { formatDateTime } = format;
 	const isOut = campaign.status === "sent";
 	const at = isOut ? (campaign.sentAt ?? campaign.startedAt) : campaign.startedAt;
 	const host = pageUrl && new URL(pageUrl).host;
 	const items = [
 		at && (
 			<time key="at" dateTime={new Date(at).toISOString()} className="tabular-nums">
-				{isOut ? formatDateTime(at, timeZone) : `Started ${formatDateTime(at, timeZone)}`}
+				{isOut ? formatDateTime(at, timeZone) : t("campaignReport.started", { date: formatDateTime(at, timeZone) })}
 			</time>
 		),
 		pageUrl ? (
@@ -427,10 +440,10 @@ function LineCampaign({ campaign, statusLabel, publishTo, pageUrl, timeZone }) {
 				className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-foreground"
 			>
 				<ImageFavicon domain={host} size={14} />
-				On your website
+				{t("campaignReport.onWebsite")}
 			</a>
 		) : (
-			publishTo !== "both" && <span key="where">{describePublishTo(campaign)}</span>
+			publishTo !== "both" && <span key="where">{t(`campaignReport.publishTo.${publishTo}`)}</span>
 		),
 	].filter(Boolean);
 
@@ -452,12 +465,12 @@ function TextPanelEmpty({ children }) {
 }
 
 // Opens and clicks hour by hour after sending, with when most came and how fast half of the opens did.
-function CardOpens({ timeline, timeZone }) {
+function CardOpens({ timeline, timeZone, t, format }) {
 	const peak = findPeak(timeline.hours);
 	const half = hoursToHalf(timeline);
 	const summary = [
-		peak !== null && `Peak ${formatWeekdayHour(timeline.hours[peak].at, timeZone)}`,
-		half !== null && `half of opens in ${half === 1 ? "the first hour" : formatSpan(half)}`,
+		peak !== null && t("campaignReport.peak", { time: format.formatWeekdayHour(timeline.hours[peak].at, timeZone) }),
+		half !== null && t("campaignReport.half", half === 1 ? { unit: "first" } : spanOf(half)),
 	]
 		.filter(Boolean)
 		.join(" · ");
@@ -466,17 +479,21 @@ function CardOpens({ timeline, timeZone }) {
 		<section className="flex flex-col gap-5 rounded-xl bg-card p-5 shadow-border sm:p-6">
 			<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
 				<div className="flex flex-col gap-1">
-					<h2 className="text-sm font-medium text-muted-foreground">After sending</h2>
+					<h2 className="text-sm font-medium text-muted-foreground">{t("campaignReport.afterSending")}</h2>
 					{summary && <p className="text-sm text-pretty tabular-nums">{summary}</p>}
 				</div>
 				<ListLegend
-					items={[{ swatch: "ghost", label: "Opens" }, { swatch: "bar", label: "Clicks" }, { label: timeZoneLabel(timeZone) }]}
+					items={[
+						{ swatch: "ghost", label: t("campaignReport.opens") },
+						{ swatch: "bar", label: t("campaignReport.clicks") },
+						{ label: timeZoneLabel(timeZone) },
+					]}
 				/>
 			</div>
 			<ChartOpens timeline={timeline} timeZone={timeZone} />
 			{timeline.later.opens > 0 && (
 				<p className="text-xs text-muted-foreground tabular-nums">
-					{formatCount(timeline.later.opens, "open")} came after {formatSpan(TIMELINE_HOURS)}.
+					{t("campaignReport.later", { opens: timeline.later.opens, ...spanOf(TIMELINE_HOURS) })}
 				</p>
 			)}
 		</section>
@@ -484,7 +501,8 @@ function CardOpens({ timeline, timeZone }) {
 }
 
 // Results by inbox provider, each with its share of the send.
-function TableProviders({ providers }) {
+function TableProviders({ providers, t, format }) {
+	const { formatNumber, formatRate } = format;
 	const total = providers.reduce((sum, { sent }) => sum + sent, 0);
 
 	return (
@@ -492,13 +510,13 @@ function TableProviders({ providers }) {
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead className="pl-4">Inbox</TableHead>
-						<TableHead className="text-right">Share</TableHead>
-						<TableHead className="text-right">Delivered</TableHead>
-						<TableHead className="text-right max-sm:pr-4">Opened</TableHead>
-						<TableHead className="hidden text-right sm:table-cell">Clicked</TableHead>
-						<TableHead className="hidden text-right sm:table-cell">Bounced</TableHead>
-						<TableHead className="hidden pr-4 text-right sm:table-cell">Complaints</TableHead>
+						<TableHead className="pl-4">{t("campaignReport.inbox")}</TableHead>
+						<TableHead className="text-right">{t("campaignReport.share")}</TableHead>
+						<TableHead className="text-right">{t("campaignReport.delivered")}</TableHead>
+						<TableHead className="text-right max-sm:pr-4">{t("campaignReport.opened")}</TableHead>
+						<TableHead className="hidden text-right sm:table-cell">{t("campaignReport.clicked")}</TableHead>
+						<TableHead className="hidden text-right sm:table-cell">{t("campaignReport.bounced")}</TableHead>
+						<TableHead className="hidden pr-4 text-right sm:table-cell">{t("campaignReport.complaints")}</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
@@ -513,7 +531,7 @@ function TableProviders({ providers }) {
 									)}
 									<span className="flex min-w-0 flex-col">
 										<span className="truncate font-medium">{PROVIDER_LABELS[row.provider] || PROVIDER_LABELS.other}</span>
-										<span className="text-xs text-muted-foreground">{formatNumber(row.sent)} sent</span>
+										<span className="text-xs text-muted-foreground">{t("campaignReport.sent", { count: formatNumber(row.sent) })}</span>
 									</span>
 								</span>
 							</TableCell>
@@ -528,9 +546,9 @@ function TableProviders({ providers }) {
 							<TableCell className="text-right">{formatRate(row.delivered, row.sent) ?? <TextEmpty />}</TableCell>
 							<TableCell className="text-right max-sm:pr-4">{formatRate(row.opened, row.delivered) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden text-right sm:table-cell">{formatRate(row.clicked, row.delivered) ?? <TextEmpty />}</TableCell>
-							<TableCell className="hidden text-right sm:table-cell">{formatQuietRate(row.bounced, row.sent, 2) ?? <TextEmpty />}</TableCell>
+							<TableCell className="hidden text-right sm:table-cell">{formatQuietRate(format, row.bounced, row.sent, 2) ?? <TextEmpty />}</TableCell>
 							<TableCell className="hidden pr-4 text-right sm:table-cell">
-								{formatQuietRate(row.complained, row.sent, 3) ?? <TextEmpty />}
+								{formatQuietRate(format, row.complained, row.sent, 3) ?? <TextEmpty />}
 							</TableCell>
 						</TableRow>
 					))}
@@ -540,7 +558,7 @@ function TableProviders({ providers }) {
 	);
 }
 
-function TextPauseReason({ reason, code, canUpgrade }) {
+function TextPauseReason({ reason, code, canUpgrade, t }) {
 	if (REVIEW_CODES.has(code)) {
 		return (
 			<p className="rounded-xl bg-muted/60 px-4 py-3 text-sm text-pretty animate-enter">
@@ -550,10 +568,10 @@ function TextPauseReason({ reason, code, canUpgrade }) {
 	}
 	return (
 		<p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-amber-500/10 px-4 py-3 text-sm animate-enter">
-			<span className="text-pretty">Paused: {reason}</span>
+			<span className="text-pretty">{t("campaignReport.paused", { reason })}</span>
 			{canUpgrade && isPlanLimitCode(code) && (
 				<Link href="/billing" className="font-medium underline underline-offset-4">
-					Upgrade
+					{t("campaignReport.upgrade")}
 				</Link>
 			)}
 		</p>
@@ -562,35 +580,34 @@ function TextPauseReason({ reason, code, canUpgrade }) {
 
 // "+4.2% vs avg" against the newsletter's earlier issues, with their average in the title; none while the send's own
 // opens still come in.
-function toChange(comparison, key) {
+function toChange(comparison, key, t, format) {
 	if (!comparison?.isSettled) return null;
-	const text = formatRateChange(comparison.delta[key]);
+	const text = format.formatRateChange(comparison.delta[key]);
 	if (!text) return null;
 	return {
 		text,
-		note: "vs avg",
+		note: t("campaignReport.vsAverage"),
 		isUp: text.startsWith("+"),
-		title: `Your last ${formatCount(comparison.issues, "issue")} averaged ${(comparison.average[key] * 100).toFixed(1)}%`,
+		title: t("campaignReport.average", { count: comparison.issues, rate: format.formatRate(comparison.average[key], 1, 1) }),
 	};
 }
 
 // A rate with its decimals, or "0%" when nothing happened, so a quiet row stays quiet.
-function formatQuietRate(part, total, digits) {
-	return part === 0 && total ? "0%" : formatRate(part, total, digits);
+function formatQuietRate(format, part, total, digits) {
+	return part === 0 && total ? format.formatPercent(0) : format.formatRate(part, total, digits);
 }
 
-// "12 h", "3 days"
-function formatSpan(hours) {
-	if (hours < 48) return `${hours} h`;
-	return `${Math.round(hours / 24)} days`;
+// For "12 h", "3 days".
+function spanOf(hours) {
+	return hours < 48 ? { unit: "hours", count: hours } : { unit: "days", count: Math.round(hours / 24) };
 }
 
 const TABS = {
-	timeline: { value: "timeline", icon: ChartColumn, label: "Timeline" },
-	links: { value: "links", icon: Link2, label: "Links" },
-	recipients: { value: "recipients", icon: Users, label: "Recipients" },
-	inboxes: { value: "inboxes", icon: Inbox, label: "Inboxes" },
-	website: { value: "website", icon: Globe, label: "Website" },
+	timeline: { value: "timeline", icon: ChartColumn },
+	links: { value: "links", icon: Link2 },
+	recipients: { value: "recipients", icon: Users },
+	inboxes: { value: "inboxes", icon: Inbox },
+	website: { value: "website", icon: Globe },
 };
 
 // Whole hours left, at least one: the last batch's time is approximate.
@@ -598,6 +615,7 @@ function hoursUntil(date) {
 	return Math.max(1, Math.ceil((new Date(date).getTime() - Date.now()) / 3_600_000));
 }
 
-function formatTimeLeft(hours) {
-	return hours >= 48 ? formatPaceTime(hours) : `about ${formatCount(hours, "hour")}`;
+// For "about 3 hours", "about 2 days" to go.
+function timeLeft(hours) {
+	return hours >= 48 ? { unit: "days", count: Math.round(hours / 24) } : { unit: "hours", count: hours };
 }

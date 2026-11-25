@@ -6,19 +6,22 @@ import { Loader2, Plus } from "lucide-react";
 import { createCampaign } from "@/app/(app)/campaigns/actions";
 import DialogNewCampaign from "@/components/DialogNewCampaign";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
 import { toast } from "@/lib/toast";
 
 // A new draft in the open newsletter. With campaigns to copy (DialogNewCampaign's), it asks first: blank or a copy.
-export default function ButtonNewCampaign({ newsletterId, campaigns = [], label = "New", size }) {
+export default function ButtonNewCampaign({ newsletterId, campaigns = [], label, size }) {
 	const [isPending, startTransition] = useTransition();
+	const t = useT("campaigns.buttonNewCampaign");
+	const text = label ?? t("new");
 
 	if (!newsletterId) {
 		return (
 			<Button asChild size={size}>
 				<Link href={ADD_NEWSLETTER_PATH}>
 					<Plus data-icon="inline-start" />
-					{label}
+					{text}
 				</Link>
 			</Button>
 		);
@@ -29,7 +32,7 @@ export default function ButtonNewCampaign({ newsletterId, campaigns = [], label 
 			<DialogNewCampaign newsletterId={newsletterId} campaigns={campaigns}>
 				<Button size={size}>
 					<Plus data-icon="inline-start" />
-					{label}
+					{text}
 				</Button>
 			</DialogNewCampaign>
 		);
@@ -45,7 +48,7 @@ export default function ButtonNewCampaign({ newsletterId, campaigns = [], label 
 	return (
 		<Button size={size} disabled={isPending} onClick={create}>
 			{isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Plus data-icon="inline-start" />}
-			{label}
+			{text}
 		</Button>
 	);
 }

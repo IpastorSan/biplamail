@@ -1,1 +1,207 @@
-{}
+{
+	"untitled": "Sin título",
+	"published": "Publicada",
+	"cancel": "Cancelar",
+	"campaignsPage": {
+		"title": "Campañas",
+		"empty": "Aún no hay campañas"
+	},
+	"tableCampaigns": {
+		"subject": "Asunto",
+		"status": "Estado",
+		"recipients": "Destinatarios",
+		"opens": "Aperturas",
+		"clicks": "Clics",
+		"date": "Fecha",
+		"actions": "Acciones"
+	},
+	"buttonNewCampaign": {
+		"new": "Nueva"
+	},
+	"dialogNewCampaign": {
+		"title": "Nueva campaña",
+		"blank": "En blanco",
+		"copy": "Copiar una campaña",
+		"back": "Atrás"
+	},
+	"menuCampaign": {
+		"actions": "Acciones de {subject}",
+		"edit": "Editar",
+		"openReport": "Abrir informe",
+		"duplicate": "Duplicar",
+		"editWebPage": "Editar página web",
+		"copyLink": "Copiar enlace",
+		"viewPage": "Ver página",
+		"removeFromWebsite": "Quitar de la web",
+		"discard": "Descartar",
+		"linkCopied": "Enlace copiado",
+		"copyFailed": "No se ha podido copiar el enlace"
+	},
+	"dialogDiscardCampaign": {
+		"title": "¿Descartar este borrador?",
+		"titleScheduled": "¿Descartar esta campaña programada?",
+		"description": "<name>{subject}</name> sale de tus campañas. No se envía nada.",
+		"descriptionScheduled": "<name>{subject}</name> no se enviará el {date} y sale de tus campañas.",
+		"discard": "Descartar",
+		"discarded": "Borrador descartado",
+		"discardedScheduled": "Campaña descartada, no se enviará"
+	},
+	"dialogUnpublishCampaign": {
+		"title": "¿Quitar este número de tu web?",
+		"description": "<name>{subject}</name> sale de tu web y el enlace Leer online de sus emails deja de funcionar. Sigue en tus campañas, solo como email.",
+		"descriptionWebOnly": "<name>{subject}</name> sale de tu web y de tus campañas. Se publicó solo en la web.",
+		"remove": "Quitar",
+		"removed": "Quitado de tu web"
+	},
+	"campaignReport": {
+		"inReview": "En revisión",
+		"notSent": "No enviada",
+		"pause": "Pausar",
+		"resume": "Reanudar",
+		"blocked": "La cuenta está bloqueada",
+		"sendingOff": "El envío está desactivado",
+		"editWebPage": "Editar página web",
+		"pausedGmail": "En pausa: Gmail ha pedido ir más despacio",
+		"paused": "En pausa: {reason}",
+		"upgrade": "Mejorar plan",
+		"progress": "{sent} de {total}",
+		"steps": "Los contactos nuevos la reciben por etapas: {step} de {total}",
+		"stepsLabel": "Etapas",
+		"gmailLater": "Algunos lectores de Gmail la reciben mañana",
+		"goingOut": "Enviándose poco a poco: quedan unas {unit, select, days {{count, plural, one {# día} other {{count, number, grouped} días}}} other {{count, plural, one {# hora} other {{count, number, grouped} horas}}}}",
+		"delivered": "Entregados",
+		"notDelivered": "{delivered} · {count} sin entregar",
+		"opened": "Abiertos",
+		"clicked": "Con clic",
+		"bounced": "Rebotes",
+		"complaints": "Quejas de spam",
+		"unsubscribed": "Bajas",
+		"vsAverage": "vs. media",
+		"average": "{count, plural, one {Tu último número tuvo} other {Tus últimos {count, number, grouped} números tuvieron}} una media del {rate}",
+		"tabs": {
+			"timeline": "Evolución",
+			"links": "Enlaces",
+			"recipients": "Destinatarios",
+			"inboxes": "Bandejas",
+			"website": "Web"
+		},
+		"clickers": "{count, plural, one {# contacto ha hecho} other {{count, number, grouped} contactos han hecho}} clic en un enlace",
+		"noClicks": "Aún no hay clics",
+		"noEmails": "Aún no se ha enviado ningún email",
+		"started": "Empezó el {date}",
+		"onWebsite": "En tu web",
+		"publishTo": {
+			"email": "Solo email",
+			"web": "Solo web"
+		},
+		"peak": "Pico el {time}",
+		"half": "la mitad de las aperturas en {unit, select, first {la primera hora} hours {{count} h} other {{count} días}}",
+		"afterSending": "Tras el envío",
+		"opens": "Aperturas",
+		"clicks": "Clics",
+		"later": "{opens, plural, one {# apertura llegó} other {{opens, number, grouped} aperturas llegaron}} después de {unit, select, hours {{count} h} other {{count} días}}.",
+		"inbox": "Bandeja",
+		"share": "Cuota",
+		"sent": "{count} enviados"
+	},
+	"chartOpens": {
+		"opens": "Aperturas",
+		"clicks": "Clics",
+		"after": "{hours, plural, =0 {primera hora} other {# h después}}",
+		"summary": "{opens} aperturas y {clicks} clics en {unit, select, day {el primer día} days {los primeros {count} días} other {las primeras {count} horas}} tras el envío",
+		"summaryPeak": "{opens} aperturas y {clicks} clics en {unit, select, day {el primer día} days {los primeros {count} días} other {las primeras {count} horas}} tras el envío, con más aperturas el {peak}",
+		"peak": "Pico",
+		"now": "Ahora",
+		"empty": "Aún no hay aperturas",
+		"sent": "Envío",
+		"days": "{count, plural, one {# día} other {# días}}",
+		"hours": "{count} h"
+	},
+	"buttonClickMap": {
+		"label": "Mapa de clics"
+	},
+	"overlayClicks": {
+		"clicked": "{count} con clic"
+	},
+	"menuReport": {
+		"moreActions": "Más acciones",
+		"viewPage": "Ver página",
+		"pin": "Fijar arriba",
+		"unpin": "Dejar de fijar",
+		"preview": "Vista previa",
+		"duplicate": "Duplicar",
+		"removeFromWebsite": "Quitar de la web"
+	},
+	"calendarMonth": {
+		"month": "Mes",
+		"year": "Año",
+		"today": "Hoy",
+		"previous": "Mes anterior",
+		"next": "Mes siguiente",
+		"day": "{isToday, select, true {Hoy, } other {}}{date}{isSelected, select, true {, seleccionado} other {}}"
+	},
+	"cardWebPage": {
+		"title": "En tu web",
+		"image": "Imagen",
+		"titleLabel": "Título",
+		"titlePlaceholder": "Igual que el asunto",
+		"description": "Descripción",
+		"descriptionPlaceholder": "Igual que el texto de vista previa",
+		"url": "URL",
+		"saved": "{label} guardado"
+	},
+	"inputCampaignSlug": {
+		"label": "URL",
+		"cancel": "Cancelar",
+		"save": "Guardar",
+		"saved": "URL guardada",
+		"warning": "Los enlaces a la URL actual dejarán de funcionar: emails enviados, compartidos y resultados de búsqueda."
+	},
+	"pickerWebImage": {
+		"label": "Imagen",
+		"picture": "Imagen {number} del número",
+		"picked": "Imagen que has elegido",
+		"card": "Tarjeta con el título",
+		"upload": "Subir"
+	},
+	"formWebPage": {
+		"uploading": "Espera a que terminen de subirse las imágenes",
+		"preview": "Vista previa",
+		"viewPage": "Ver página",
+		"webPage": "Página web",
+		"title": "Título",
+		"description": "Descripción",
+		"descriptionPlaceholder": "Una línea bajo el título",
+		"content": "Contenido",
+		"update": "Actualizar página",
+		"back": "Atrás",
+		"sent": "Enviada",
+		"changes": "Los cambios actualizan tu web, no el email",
+		"changesWebOnly": "Los cambios actualizan tu web",
+		"card": "Tarjeta",
+		"cardTitle": "En tu web y en las vistas previas de enlaces",
+		"picture": "Imagen",
+		"pinned": "Fijado arriba en tu web",
+		"unpinned": "Ya no está fijado en tu web",
+		"onWebsite": "En tu web",
+		"address": "Dirección",
+		"copyLink": "Copiar enlace",
+		"pin": "Fijar arriba",
+		"pinHint": "Primero en la página de inicio de tu web",
+		"removeFromWebsite": "Quitar de la web",
+		"moreActions": "Más acciones",
+		"restoreFirst": "Restaurar la primera versión",
+		"restoreEmail": "Restaurar el contenido del email"
+	},
+	"dialogPreviewWebPage": {
+		"title": "Vista previa",
+		"device": "Dispositivo",
+		"desktop": "Ordenador",
+		"mobile": "Móvil",
+		"close": "Cerrar vista previa",
+		"frame": "Vista previa de la página web"
+	},
+	"frameIssue": {
+		"title": "Número"
+	}
+}

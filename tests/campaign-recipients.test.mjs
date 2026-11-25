@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { resolveAsync } from "./helpers/render.mjs";
 import { getEmailOutcome } from "../lib/email-outcome.js";
 import { activate, as, callApi, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
 
@@ -151,7 +152,7 @@ describe("a campaign's recipients", () => {
 
 	async function renderPage(searchParams = {}) {
 		const element = await as(user, () => m.campaignPage.default({ params: Promise.resolve({ id: String(campaign._id) }), searchParams: Promise.resolve(searchParams) }));
-		return renderToStaticMarkup(createElement(m.TooltipProvider, null, element));
+		return renderToStaticMarkup(createElement(m.TooltipProvider, null, await resolveAsync(element)));
 	}
 
 	// The label of the tab open on the page.
@@ -183,9 +184,9 @@ describe("a campaign's recipients", () => {
 		assert.match(await renderPage({ recipients: "nobody" }), /aria-current="page"[^>]*>Everyone</, "an unknown filter shows everyone");
 	});
 
-	test("an admin's read-only report never lists them", () => {
+	test("an admin's read-only report never lists them", async () => {
 		const html = renderToStaticMarkup(
-			createElement(m.CampaignReport, {
+			await resolveAsync(createElement(m.CampaignReport, {
 				campaign: { _id: String(campaign._id), subject: "Spring issue", status: "sent", format: "markdown", markdown: "Hi", stats: { sent: 1, delivered: 1 } },
 				newsletter: { name: "Weekly", fromName: "Weekly", fromEmail: "hi@example.com" },
 				providers: [],
@@ -193,7 +194,7 @@ describe("a campaign's recipients", () => {
 				recipients: { filter: "all", counts: { all: 1 }, recipients: [], hasMore: false, shown: 50, step: 50 },
 				timeZone: "UTC",
 				readOnly: true,
-			})
+			}))
 		);
 		assert.ok(!html.includes("Recipients"));
 	});
