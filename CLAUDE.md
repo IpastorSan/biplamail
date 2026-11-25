@@ -8,7 +8,7 @@ Newsletter SaaS (a Mailchimp alternative), forked from MailCheap (github.com/mar
 - Sending goes through Amazon SES (`EMAIL_PROVIDER=ses`). Resend carries only the platform's own emails.
 
 ## Language
-- The UI defaults to Castilian Spanish (`es`), with English (`en`) as the second language. Every user-facing string is a translation key in `messages/es.json` and `messages/en.json`, never hard-coded.
+- The UI defaults to Castilian Spanish (`es`), with English (`en`) as the second language. Every user-facing string is a translation key in `messages/<locale>/<namespace>.json` (`getT`/`useT` in `lib/i18n`), never hard-coded. Spanish copy follows `messages/STYLE.md`.
 - Spanish copy addresses the reader as tú and uses Spain vocabulary. Common English terms stay in English: Newsletter, email, dashboard.
 - Code, comments, commits and docs are in English.
 

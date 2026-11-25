@@ -1,0 +1,13 @@
+{
+	"menuUser": {
+		"account": "Cuenta",
+		"billing": "Facturación",
+		"help": "Ayuda",
+		"signOut": "Cerrar sesión",
+		"language": "Idioma / Language"
+	},
+	"locales": {
+		"es": "Español",
+		"en": "English"
+	}
+}

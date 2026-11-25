@@ -2,7 +2,8 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { ChevronsUpDown, CircleHelp, CreditCard, LogOut, UserRound } from "lucide-react";
+import { ChevronsUpDown, CircleHelp, CreditCard, Languages, LogOut, UserRound } from "lucide-react";
+import { setLocale } from "@/app/actions/locale";
 import { signOut } from "@/app/signin/actions";
 import AvatarUser from "@/components/AvatarUser";
 import {
@@ -10,9 +11,16 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuLabel,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { LOCALES } from "@/lib/i18n/config";
 import { askToSignOut } from "@/lib/sign-out";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +29,8 @@ import { cn } from "@/lib/utils";
 // MenuItems site extension's, under Billing.
 export default function MenuUser({ name, email, image, gravatarHash, status, hasBilling, items = null }) {
 	const [isSigningOut, startSigningOut] = useTransition();
+	const t = useT("shell");
+	const locale = useLocale();
 	const displayName = name?.trim() || email;
 
 	function signOutAfterAsking() {
@@ -55,14 +65,14 @@ export default function MenuUser({ name, email, image, gravatarHash, status, has
 				<DropdownMenuItem asChild>
 					<Link href="/account">
 						<UserRound />
-						Account
+						{t("menuUser.account")}
 					</Link>
 				</DropdownMenuItem>
 				{hasBilling && (
 					<DropdownMenuItem asChild>
 						<Link href="/billing">
 							<CreditCard />
-							Billing
+							{t("menuUser.billing")}
 						</Link>
 					</DropdownMenuItem>
 				)}
@@ -70,13 +80,28 @@ export default function MenuUser({ name, email, image, gravatarHash, status, has
 				<DropdownMenuItem asChild>
 					<a href="/help" target="_blank" rel="noopener">
 						<CircleHelp />
-						Help
+						{t("menuUser.help")}
 					</a>
 				</DropdownMenuItem>
+				<DropdownMenuSub>
+					<DropdownMenuSubTrigger>
+						<Languages />
+						{t("menuUser.language")}
+					</DropdownMenuSubTrigger>
+					<DropdownMenuSubContent>
+						<DropdownMenuRadioGroup value={locale} onValueChange={setLocale}>
+							{LOCALES.map((option) => (
+								<DropdownMenuRadioItem key={option} value={option} lang={option}>
+									{t(`locales.${option}`)}
+								</DropdownMenuRadioItem>
+							))}
+						</DropdownMenuRadioGroup>
+					</DropdownMenuSubContent>
+				</DropdownMenuSub>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem disabled={isSigningOut} onSelect={signOutAfterAsking}>
 					<LogOut />
-					Sign out
+					{t("menuUser.signOut")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

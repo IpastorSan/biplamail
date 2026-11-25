@@ -1,0 +1,9 @@
+{
+	"format": {
+		"justNow": "just now",
+		"ago": "{count} {unit, select, year {{count, plural, one {year} other {years}}} month {{count, plural, one {month} other {months}}} day {{count, plural, one {day} other {days}}} hour {{count, plural, one {hour} other {hours}}} other {{count, plural, one {minute} other {minutes}}}} ago",
+		"now": "now",
+		"short": "{count}{unit, select, day {d} hour {h} other {m}}",
+		"window": "{unit, select, day {a day} hour {an hour} other {a minute}}"
+	}
+}
