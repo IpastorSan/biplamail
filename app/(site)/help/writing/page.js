@@ -11,10 +11,14 @@ import { getSignupScale } from "@/lib/plans";
 import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { MAX_SECTION_GROUPS, MAX_SECTIONS } from "@/lib/sections";
 import { MAX_TEST_RECIPIENTS, OUTSIDE_TEST_ADDRESSES_PER_DAY, TESTS_PER_OUTSIDE_ADDRESS_PER_DAY } from "@/lib/test-email-rules";
+import { getLocale } from "@/lib/i18n/server";
+import WritingEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("writing");
 
-export default function WritingPage() {
+export default async function WritingPage() {
+	if ((await getLocale()) === "es") return <WritingEs />;
+
 	return (
 		<ArticleHelp slug="writing">
 			<h2 id="steps">Write, review, send</h2>

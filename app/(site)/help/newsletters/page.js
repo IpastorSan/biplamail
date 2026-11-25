@@ -11,10 +11,14 @@ import { INBOX_CHECK_LIMIT } from "@/lib/inbox-check";
 import { MAX_NEWSLETTERS_PER_ACCOUNT, SLUG_CHANGES } from "@/lib/newsletters";
 import { SUMMARY_BARS, SUMMARY_HOUR } from "@/lib/summary";
 import { MAX_TEAM_MEMBERS } from "@/lib/team-rules";
+import { getLocale } from "@/lib/i18n/server";
+import NewslettersEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("newsletters");
 
-export default function NewslettersPage() {
+export default async function NewslettersPage() {
+	if ((await getLocale()) === "es") return <NewslettersEs />;
+
 	const sharedDomain = getSharedDomain();
 	const hasOwnHost = Boolean(getArchiveCnameTarget());
 	const cleanup = getCleanupDefaults();

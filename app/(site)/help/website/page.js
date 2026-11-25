@@ -9,10 +9,14 @@ import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { getSignupScale } from "@/lib/plans";
 import { SIGNUP_FORM_RATE_LIMITS } from "@/lib/signup-form";
+import { getLocale } from "@/lib/i18n/server";
+import WebsiteEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("website");
 
-export default function WebsitePage() {
+export default async function WebsitePage() {
+	if ((await getLocale()) === "es") return <WebsiteEs />;
+
 	const { perIp, perEmail, perNewsletter, perNewsletterPlain } = SIGNUP_FORM_RATE_LIMITS;
 	const hasBotCheck = isBotIdEnabled();
 	const sharedDomain = getSharedDomain();

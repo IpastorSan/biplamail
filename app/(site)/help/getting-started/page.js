@@ -7,10 +7,14 @@ import { getSharedDomain, isCloud } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { BAR_DAYS, PERIODS, PERIOD_DAYS } from "@/lib/overview-series";
+import { getLocale } from "@/lib/i18n/server";
+import GettingStartedEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("getting-started");
 
-export default function GettingStartedPage() {
+export default async function GettingStartedPage() {
+	if ((await getLocale()) === "es") return <GettingStartedEs />;
+
 	const sharedDomain = getSharedDomain();
 	const otherSpans = PERIODS.filter(({ days }) => days !== PERIOD_DAYS).map(({ span }) => span);
 

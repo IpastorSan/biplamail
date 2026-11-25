@@ -6,10 +6,14 @@ import LogoAnalyticsTool from "@/components/LogoAnalyticsTool";
 import { getArchiveCnameTarget, getSharedDomain } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import WebsiteAnalyticsEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("website-analytics");
 
-export default function WebsiteAnalyticsPage() {
+export default async function WebsiteAnalyticsPage() {
+	if ((await getLocale()) === "es") return <WebsiteAnalyticsEs />;
+
 	const sharedDomain = getSharedDomain();
 	const hasOwnHost = Boolean(getArchiveCnameTarget());
 	const ownDomain = <Link href={getHelpHref("website", "own-domain")}>your own domain</Link>;

@@ -69,3 +69,34 @@ describe("the help center's frame", () => {
 		assert.doesNotMatch(english, /href="\/help/, "every link to the help center stays in English");
 	});
 });
+
+describe("the help center's articles", () => {
+	// Translated so far: each has an es.jsx next to its page.js.
+	const TRANSLATED = ["getting-started", "newsletters", "sender-addresses", "website", "website-analytics", "team", "design", "writing", "sending"];
+	const ids = (html) => [...html.matchAll(/<h2 id="([^"]+)"/g)].map(([, id]) => id);
+	const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replace(/^\/en(?=\/|$)/, "") || "/");
+
+	test("/help/sending is in Spanish, with its frame, and in English at /en/help/sending", async () => {
+		const spanish = await renderPage("sending", "es");
+		assert.match(spanish, /<h1[^>]*>Enviar y programar<\/h1>/);
+		assert.match(spanish, /<h2 id="first-send">Primeros envíos por tandas<\/h2>/);
+		assert.match(spanish, /<nav aria-label="En esta página"/);
+		assert.match(spanish, />Siguiente</);
+		assert.doesNotMatch(spanish, /The review step|Sending and scheduling/);
+
+		const english = await renderPage("sending", "en");
+		assert.match(english, /<h1[^>]*>Sending and scheduling<\/h1>/);
+		assert.match(english, /<h2 id="first-send">First sends in steps<\/h2>/);
+		assert.match(english, /href="\/en\/help\/writing#author"/, "links between articles stay in English");
+		assert.match(english, /<a href="\/newsletters\/sender">/, "dashboard links have no prefix");
+	});
+
+	test("each Spanish article has the English one's sections, links and screenshots, in the same order", async () => {
+		for (const slug of TRANSLATED) {
+			const [spanish, english] = [await renderPage(slug, "es"), await renderPage(slug, "en")];
+			assert.deepEqual(ids(spanish), ids(english), `${slug}: sections`);
+			assert.deepEqual(hrefs(spanish), hrefs(english), `${slug}: links`);
+			assert.deepEqual([...spanish.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), [...english.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), slug);
+		}
+	});
+});

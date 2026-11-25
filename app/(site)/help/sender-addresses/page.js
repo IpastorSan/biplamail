@@ -4,10 +4,14 @@ import LinkApp from "@/components/LinkApp";
 import { getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import SenderAddressesEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("sender-addresses");
 
-export default function SenderAddressesPage() {
+export default async function SenderAddressesPage() {
+	if ((await getLocale()) === "es") return <SenderAddressesEs />;
+
 	const sharedDomain = getSharedDomain();
 	const hasOwnHost = Boolean(getArchiveCnameTarget());
 
