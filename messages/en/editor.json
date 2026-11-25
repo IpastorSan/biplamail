@@ -71,5 +71,147 @@
 				"keywords": "some readers who sees audience tag segment personalize dynamic content email only web only"
 			}
 		}
+	},
+	"editorRich": {
+		"placeholder": "Write, or press / for commands",
+		"headingPlaceholder": "Heading",
+		"content": "Content"
+	},
+	"blockHandle": {
+		"drag": "Drag to move"
+	},
+	"undoDelete": {
+		"undo": "Undo",
+		"deleted": "{count, plural, one {{kind, select, image {Image} button {Button} htmlBlock {HTML block} other {Block}} deleted} other {{count} {kind, select, image {images} button {buttons} htmlBlock {HTML blocks} other {blocks}} deleted}}"
+	},
+	"menuImage": {
+		"alt": "Alt",
+		"altPlaceholder": "Describe this picture",
+		"altText": "Alt text",
+		"altTextIs": "Alt text: {alt}",
+		"addAltText": "Add alt text",
+		"deleteImage": "Delete image",
+		"alignments": {
+			"left": "Align left",
+			"center": "Center",
+			"right": "Align right"
+		}
+	},
+	"problems": {
+		"buttonTextAndLink": "This button needs its text and a link",
+		"buttonLink": "This button needs a link",
+		"buttonText": "This button needs its text",
+		"sectionSegmentDeleted": "A section's segment was deleted: pick who sees it",
+		"sectionUnreadable": "A section's readers can't be read: pick who sees it"
+	},
+	"tooltipMergeTag": {
+		"eachReader": "Each reader's {name}",
+		"sampleSees": "{name} sees",
+		"readerSees": "A reader sees",
+		"their": "their {name}",
+		"noValue": "No {name}",
+		"fromFallback": "“{fallback}” comes from after the <code>|</code>.",
+		"fillGap": "Fill the gap: add <code>|</code> and a word inside the braces.",
+		"pickReader": "Pick a reader in Preview to see it for real."
+	},
+	"blockHtml": {
+		"delete": "Delete HTML block",
+		"placeholder": "Paste or type HTML",
+		"preview": "HTML preview",
+		"empty": "Nothing to show: scripts, forms and frames are removed",
+		"add": "Add HTML",
+		"hint": "Use inline styles: scripts, forms and style tags are removed.",
+		"label": "HTML block"
+	},
+	"blockSection": {
+		"pick": "Pick who sees this section",
+		"places": {
+			"both": "Email and web",
+			"email": "Email only",
+			"web": "Web only"
+		},
+		"everyone": "Everyone",
+		"readers": "{isExcept, select, true {Everyone except} other {Only}} {kind, select, tag {readers tagged “{name}”} segment {readers in “{name}”} other {readers in a deleted segment}}",
+		"group": "{kind, select, tag {Readers tagged “{name}”} segment {Readers in “{name}”} other {Readers in a deleted segment}}",
+		"whoSees": "Who sees this section",
+		"everyoneExcept": "Everyone except them",
+		"showIn": "Show it in",
+		"addOpposite": "Add a version for {isExcept, select, true {them} other {everyone else}}",
+		"remove": "Remove the section, keep its content",
+		"howSectionsWork": "How sections work",
+		"readersTagged": "Readers tagged",
+		"loadingTags": "Loading tags…",
+		"noTags": "No tags yet.",
+		"taggingContacts": "Tagging contacts",
+		"readersInSegment": "Readers in a segment",
+		"noSegments": "No segments yet.",
+		"addSegments": "Add segments",
+		"newSegment": "New segment"
+	},
+	"dialogCropImage": {
+		"title": "Crop the {label}",
+		"description": "Drag it into place and zoom until it fits the square.",
+		"picture": "Picture: drag it, or move it with the arrow keys and zoom with + and -",
+		"openError": "Couldn't open this image. Try another one.",
+		"zoomOut": "Zoom out",
+		"zoom": "Zoom",
+		"zoomIn": "Zoom in",
+		"use": "Use {label}"
+	},
+	"dialogImagePicker": {
+		"title": "Choose an image",
+		"description": "Upload one, or use an image you uploaded before.",
+		"drop": "Drop an image here or click to upload",
+		"hint": "PNG, JPEG, GIF or WebP under 4 MB. Pasting works too.",
+		"uploading": "Uploading…",
+		"loadError": "Couldn't load your images",
+		"emptyTitle": "No images yet",
+		"emptyText": "The images you upload show here, ready to use again.",
+		"uploadedBefore": "Uploaded before",
+		"uploaded": "Image uploaded {date}",
+		"showMore": "Show more"
+	},
+	"inputImage": {
+		"changeLabel": "Change {label}",
+		"addLabel": "Add {label}",
+		"change": "Change",
+		"choose": "Choose",
+		"dropToUpload": "Drop to upload",
+		"orDrop": "or drop a file here"
+	},
+	"buttonMergeTag": {
+		"copy": "Copy {tag}",
+		"hint": "Type it in an email to print it"
+	},
+	"navLinks": {
+		"overview": "Overview",
+		"campaigns": "Campaigns",
+		"contacts": "Contacts",
+		"settings": "Settings",
+		"domains": "Domains",
+		"apiKeys": "API keys",
+		"admin": "Admin"
+	},
+	"bannerBlocked": {
+		"title": "Account blocked",
+		"titleWithReason": "Account blocked: {reason}",
+		"nothingSentOrBilled": " · Nothing is sent or billed until it's unblocked",
+		"nothingSent": " · Nothing is sent until it's unblocked",
+		"chat": "Chat with us",
+		"adminCanUnblock": "An admin can unblock it"
+	},
+	"tableDnsRecords": {
+		"type": "Type",
+		"host": "Host",
+		"value": "Value",
+		"copyHost": "Copy host",
+		"copyValue": "Copy value"
+	},
+	"tableCampaignLinks": {
+		"link": "Link",
+		"contacts": "Contacts",
+		"clicks": "Clicks",
+		"share": "Share",
+		"countedSince": "Counted since {date}."
 	}
 }

@@ -15,6 +15,7 @@ import { useT } from "@/lib/i18n/client";
 // leaving the picture.
 export default function MenuImage({ editor }) {
 	const t = useT("editor.menuImage");
+	const tCommon = useT("common");
 	const alignments = useAlignments();
 	const [hovered, setHovered] = useState(null);
 	const [isEditingAlt, setIsEditingAlt] = useState(false);
@@ -125,7 +126,7 @@ export default function MenuImage({ editor }) {
 							onBlur={() => setIsEditingAlt(false)}
 							className="h-8 w-56 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
 						/>
-						<ButtonFormat label={t("done")} type="submit">
+						<ButtonFormat label={tCommon("done")} type="submit">
 							<CornerDownLeft />
 						</ButtonFormat>
 					</form>
@@ -188,15 +189,14 @@ function isInside(element, node) {
 }
 
 const INSET = 8;
-// Also a button's (components/MenuButton.jsx). label: English, for a menu not yet in the page's language;
-// useAlignments() names them in it.
-export const ALIGNMENTS = [
-	{ value: "left", label: "Align left", icon: AlignLeft },
-	{ value: "center", label: "Center", icon: AlignCenter },
-	{ value: "right", label: "Align right", icon: AlignRight },
+const ALIGNMENTS = [
+	{ value: "left", icon: AlignLeft },
+	{ value: "center", icon: AlignCenter },
+	{ value: "right", icon: AlignRight },
 ];
 
-// ALIGNMENTS, each label in the page's language.
+// Where a picture or a button sits in the column, each labeled in the page's language. Also a button's
+// (components/MenuButton.jsx).
 export function useAlignments() {
 	const t = useT("editor.menuImage.alignments");
 	return ALIGNMENTS.map((alignment) => ({ ...alignment, label: t(alignment.value) }));

@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatLinkUrl, getLinkKey, getLinkLabels, isSystemLink, normalizeLink } from "../lib/link-stats.js";
 import { getClickUrl, readClickToken } from "../lib/tracking.js";
+import { resolveAsync } from "./helpers/render.mjs";
 import { activate, addAuthor, as, catchRedirect, form, jsonRequest, signIn, startTestApp } from "./helpers/app.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
@@ -27,10 +28,10 @@ test("the report links only web addresses: anything else stays text", async () =
 	const { default: TableCampaignLinks } = await import("../components/TableCampaignLinks.jsx");
 	const link = (url) => ({ key: getLinkKey(url), url, clickers: 1, clicks: 1 });
 	const html = renderToStaticMarkup(
-		createElement(TableCampaignLinks, {
+		await resolveAsync(createElement(TableCampaignLinks, {
 			stats: { links: [link("https://example.com/post"), link("javascript:alert(1)")], clickers: 2, isComplete: true },
 			html: "",
-		})
+		}))
 	);
 	assert.ok(html.includes('href="https://example.com/post"'));
 	assert.ok(!html.includes('href="javascript:'), "a stored javascript: address never becomes a link");
@@ -41,10 +42,10 @@ test("each web link in the report shows its website's favicon, anything else a g
 	const { default: TableCampaignLinks } = await import("../components/TableCampaignLinks.jsx");
 	const link = (url) => ({ key: getLinkKey(url), url, clickers: 1, clicks: 1 });
 	const html = renderToStaticMarkup(
-		createElement(TableCampaignLinks, {
+		await resolveAsync(createElement(TableCampaignLinks, {
 			stats: { links: [link("https://news.example.com/post"), link("javascript:alert(1)")], clickers: 2, isComplete: true },
 			html: "",
-		})
+		}))
 	);
 	assert.ok(html.includes("s2/favicons?domain=news.example.com&amp;"), "the favicon of the link's own host");
 	assert.equal(html.match(/s2\/favicons/g).length, 1, "only a web link asks for one");

@@ -5,6 +5,7 @@ import { Loader2, ZoomIn, ZoomOut } from "lucide-react";
 import { CHECKERBOARD } from "@/components/DialogImagePicker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { MAX_ZOOM, cropToFile, getCropStyle, getInitialCrop, moveCrop, zoomCrop } from "@/lib/crop-image";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,8 @@ export default function DialogCropImage({ source, label, isRound, onCancel, onCr
 }
 
 function FormCrop({ source, label, isRound, onCancel, onCrop }) {
+	const t = useT("editor.dialogCropImage");
+	const tCommon = useT("common");
 	const stageRef = useRef(null);
 	const imageRef = useRef(null);
 	const dragRef = useRef(null);
@@ -107,14 +110,14 @@ function FormCrop({ source, label, isRound, onCancel, onCrop }) {
 	return (
 		<>
 			<DialogHeader>
-				<DialogTitle>Crop the {label}</DialogTitle>
-				<DialogDescription>Drag it into place and zoom until it fits the square.</DialogDescription>
+				<DialogTitle>{t("title", { label })}</DialogTitle>
+				<DialogDescription>{t("description")}</DialogDescription>
 			</DialogHeader>
 			<div
 				ref={stageRef}
 				role="group"
 				tabIndex={0}
-				aria-label="Picture: drag it, or move it with the arrow keys and zoom with + and -"
+				aria-label={t("picture")}
 				onPointerDown={startDrag}
 				onPointerMove={drag}
 				onPointerUp={endDrag}
@@ -133,7 +136,7 @@ function FormCrop({ source, label, isRound, onCancel, onCrop }) {
 					alt=""
 					draggable={false}
 					onLoad={load}
-					onError={() => setError("Couldn't open this image. Try another one.")}
+					onError={() => setError(t("openError"))}
 					style={crop ? getCropStyle(crop, size) : undefined}
 					className={cn("pointer-events-none absolute max-w-none", !crop && "invisible")}
 				/>
@@ -153,7 +156,7 @@ function FormCrop({ source, label, isRound, onCancel, onCrop }) {
 					type="button"
 					variant="ghost"
 					size="icon-sm"
-					aria-label="Zoom out"
+					aria-label={t("zoomOut")}
 					disabled={!crop || crop.zoom <= 1}
 					onClick={() => zoom(crop.zoom - ZOOM_STEP)}
 				>
@@ -166,7 +169,7 @@ function FormCrop({ source, label, isRound, onCancel, onCrop }) {
 					step={0.01}
 					value={crop?.zoom ?? 1}
 					disabled={!crop}
-					aria-label="Zoom"
+					aria-label={t("zoom")}
 					onChange={(event) => zoom(Number(event.target.value))}
 					className="h-1.5 flex-1 cursor-pointer accent-foreground disabled:cursor-default disabled:opacity-50"
 				/>
@@ -174,7 +177,7 @@ function FormCrop({ source, label, isRound, onCancel, onCrop }) {
 					type="button"
 					variant="ghost"
 					size="icon-sm"
-					aria-label="Zoom in"
+					aria-label={t("zoomIn")}
 					disabled={!crop || crop.zoom >= MAX_ZOOM}
 					onClick={() => zoom(crop.zoom + ZOOM_STEP)}
 				>
@@ -188,10 +191,10 @@ function FormCrop({ source, label, isRound, onCancel, onCrop }) {
 			)}
 			<DialogFooter>
 				<Button type="button" variant="ghost" disabled={isSaving} onClick={onCancel}>
-					Cancel
+					{tCommon("cancel")}
 				</Button>
 				<Button type="button" disabled={!crop || isSaving} onClick={save} className="min-w-28">
-					{isSaving ? <Loader2 className="animate-spin" /> : `Use ${label}`}
+					{isSaving ? <Loader2 className="animate-spin" /> : t("use", { label })}
 				</Button>
 			</DialogFooter>
 		</>

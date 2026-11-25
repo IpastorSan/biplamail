@@ -59,9 +59,9 @@ export default function EditorRich({
 	minHeight = MIN_HEIGHT,
 }) {
 	const t = useT("editor.editorRich");
-	const slashT = useT("editor.slash");
-	const blockHandleT = useT("editor.blockHandle");
-	const undoDeleteT = useT("editor.undoDelete");
+	const tSlash = useT("editor.slash");
+	const tBlockHandle = useT("editor.blockHandle");
+	const tUndoDelete = useT("editor.undoDelete");
 	const [isEditingLink, setIsEditingLink] = useState(false);
 	const [isEditingButtonLink, setIsEditingButtonLink] = useState(false);
 	const [isPickingImage, setIsPickingImage] = useState(false);
@@ -94,8 +94,8 @@ export default function EditorRich({
 			ButtonBlock.configure({ newsletter, onEditLink: () => setIsEditingButtonLink(true) }),
 			HtmlBlock.configure({ newsletter }),
 			Section,
-			BlockHandle.configure({ t: blockHandleT }),
-			UndoDelete.configure({ t: undoDeleteT }),
+			BlockHandle.configure({ t: tBlockHandle }),
+			UndoDelete.configure({ t: tUndoDelete }),
 			MergeTags.configure({ contactFields }),
 			Problems.configure({ contactFields }),
 			Placeholder.configure({
@@ -112,9 +112,9 @@ export default function EditorRich({
 				onAddField: () => setIsAddingField(true),
 				contactFields,
 				withSections: Boolean(sections),
-				t: slashT,
+				t: tSlash,
 			}),
-			MergeTagSuggestion.configure({ contactFields, t: slashT }),
+			MergeTagSuggestion.configure({ contactFields, t: tSlash }),
 		],
 		editorProps: {
 			// With a mouse, the left padding holds the blocks' drag handle (lib/editor-block-handle.js).

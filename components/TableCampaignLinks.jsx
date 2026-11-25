@@ -2,7 +2,7 @@ import { Globe } from "lucide-react";
 import ImageFavicon from "@/components/ImageFavicon";
 import LinkHelp from "@/components/LinkHelp";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatDate, formatNumber, formatRate } from "@/lib/format";
+import { getFormat, getT } from "@/lib/i18n/server";
 import { formatLinkUrl, getLinkLabels, normalizeLink } from "@/lib/link-stats";
 
 const SHOWN = 50;
@@ -10,7 +10,9 @@ const SHOWN = 50;
 // A sent issue's clicked links, most clicked first: the contacts who clicked each, every click, and each link's share of
 // the contacts who clicked any. Labels are what the email shows: the link's text, or its picture's alt text. Only for an
 // issue with clicked links: the report's Links tab says when there are none.
-export default function TableCampaignLinks({ stats, html, webUrl }) {
+export default async function TableCampaignLinks({ stats, html, webUrl }) {
+	const t = await getT("editor.tableCampaignLinks");
+	const format = await getFormat();
 	const labels = getLinkLabels(html, { webUrl });
 	const links = stats.links.slice(0, SHOWN);
 
@@ -20,29 +22,29 @@ export default function TableCampaignLinks({ stats, html, webUrl }) {
 				<Table className="table-fixed">
 					<TableHeader>
 						<TableRow className="hover:bg-transparent">
-							<TableHead className="w-full pl-4">Link</TableHead>
-							<TableHead className="w-20 text-right sm:w-24">Contacts</TableHead>
-							<TableHead className="hidden w-20 text-right sm:table-cell">Clicks</TableHead>
-							<TableHead className="w-16 pr-4 text-right sm:w-28">Share</TableHead>
+							<TableHead className="w-full pl-4">{t("link")}</TableHead>
+							<TableHead className="w-20 text-right sm:w-24">{t("contacts")}</TableHead>
+							<TableHead className="hidden w-20 text-right sm:table-cell">{t("clicks")}</TableHead>
+							<TableHead className="w-16 pr-4 text-right sm:w-28">{t("share")}</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{links.map((link) => (
-							<RowLink key={link.key} link={link} label={labels.get(link.key)} total={stats.clickers} />
+							<RowLink key={link.key} link={link} label={labels.get(link.key)} total={stats.clickers} format={format} />
 						))}
 					</TableBody>
 				</Table>
 			</div>
 			{!stats.isComplete && stats.countedSince && (
 				<p className="px-1 text-xs text-muted-foreground">
-					Counted since {formatDate(stats.countedSince)}. <LinkHelp article="sending" section="report" />
+					{t("countedSince", { date: format.formatDate(stats.countedSince) })} <LinkHelp article="sending" section="report" />
 				</p>
 			)}
 		</div>
 	);
 }
 
-function RowLink({ link, label, total }) {
+function RowLink({ link, label, total, format: { formatNumber, formatRate } }) {
 	const url = formatLinkUrl(link.url);
 	const webUrl = normalizeLink(link.url);
 	const share = total ? Math.min(link.clickers / total, 1) : 0;
