@@ -6,10 +6,12 @@ import LogoWordmark from "@/components/LogoWordmark";
 import { isDeletionPending } from "@/lib/account-state";
 import { getCurrentAccount } from "@/lib/auth";
 import { newsreader } from "@/lib/fonts";
-import { formatDate } from "@/lib/format";
+import { getFormat, getT } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Restore your account" };
+export async function generateMetadata() {
+	return { title: (await getT("auth.restore"))("metaTitle") };
+}
 
 // Where signing in leads while the account waits to be deleted (requireAccount in lib/auth.js), until its purge starts.
 export default async function RestorePage() {
@@ -18,6 +20,7 @@ export default async function RestorePage() {
 	const { user, account } = current;
 	if (!isDeletionPending(account)) redirect("/");
 	const canRestore = !account.deletion.purgeStartedAt;
+	const [t, tAuth, { formatDate }] = await Promise.all([getT("auth.restore"), getT("auth"), getFormat()]);
 
 	return (
 		<main className={cn(newsreader.variable, "flex min-h-dvh flex-col px-5 py-5 sm:px-8 sm:py-6 lg:px-12")}>
@@ -27,17 +30,17 @@ export default async function RestorePage() {
 			<div className="flex flex-1 items-center justify-center py-12">
 				<div className="w-full max-w-[24rem] animate-enter">
 					<h1 className="font-display text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
-						{canRestore ? "Your account is set to be deleted" : "Your account is being deleted"}
+						{canRestore ? t("titleRestorable") : t("titleDeleting")}
 					</h1>
 					<p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">
 						{canRestore
-							? `On ${formatDate(account.deletion.purgeAt)}, its newsletters, contacts, campaigns and images are deleted for good. Restore it to keep them.`
-							: "Its newsletters, contacts, campaigns and images are being deleted for good, so it can't be restored."}
+							? t("bodyRestorable", { date: formatDate(account.deletion.purgeAt) })
+							: t("bodyDeleting")}
 					</p>
 					{canRestore && <FormRestore />}
 					<form action={signOut} className="mt-8 flex items-center justify-between gap-3 border-t border-border/60 pt-4 text-sm">
 						<span className="min-w-0 truncate text-muted-foreground">{user.email}</span>
-						<ButtonSignout className="shrink-0">Sign out</ButtonSignout>
+						<ButtonSignout className="shrink-0">{tAuth("signOut")}</ButtonSignout>
 					</form>
 				</div>
 			</div>
