@@ -6,7 +6,7 @@ import { MAX_AUTHORS } from "@/lib/author-rules";
 import { isCloud } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { createLocaleFormat } from "@/lib/i18n/locale";
-import { SAMPLE_FIRST_NAME, firstNameTag } from "@/lib/merge-tags";
+import { SAMPLE_FIRST_NAMES, firstNameTag } from "@/lib/merge-tags";
 import { getSignupScale } from "@/lib/plans";
 import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { MAX_SECTION_GROUPS, MAX_SECTIONS } from "@/lib/sections";
@@ -241,11 +241,11 @@ export default function WritingEs() {
 			<p>
 				<code>{"{{first_name}}"}</code> muestra el nombre de cada lector. Escribe <kbd>/</kbd> y elige Nombre en Personalizar, o haz
 				clic en el icono de la persona al final del asunto. Los dos añaden <code>{firstNameTag()}</code>: la palabra tras la barra es
-				lo que ven los lectores sin nombre, así que «Hola, {"{{first_name|lector}}"}» se lee «Hola, {SAMPLE_FIRST_NAME}» o «Hola,
+				lo que ven los lectores sin nombre, así que «Hola, {"{{first_name|lector}}"}» se lee «Hola, {SAMPLE_FIRST_NAMES.es}» o «Hola,
 				lector». Cambia la palabra, o bórrala y deja la barra, <code>{"{{first_name|}}"}</code>, para no mostrar nada. Un nombre o
 				un campo sin barra lleva un <Link href={getHelpHref("writing", "problems")}>punto ámbar</Link> junto a su línea, porque los
 				lectores sin ese dato verían un hueco. En el editor, los nombres y los campos aparecen sobre un fondo gris: pasa el puntero
-				por uno para ver su frase tal como la lee {SAMPLE_FIRST_NAME}, y como la lee un lector sin ese dato.
+				por uno para ver su frase tal como la lee {SAMPLE_FIRST_NAMES.es}, y como la lee un lector sin ese dato.
 			</p>
 			<p>
 				También puedes escribirlos. Después de <kbd>{"{{"}</kbd>, el editor te sugiere el nombre y tus campos, y va acotando
@@ -272,9 +272,9 @@ export default function WritingEs() {
 			<p>
 				Los nombres y los campos funcionan en el asunto, el texto de vista previa y el contenido, y en tus emails de bienvenida, de
 				confirmación y de última oportunidad. Tu web y las páginas de sus números siempre muestran el texto de reserva, así que los
-				datos de un lector nunca son públicos. La vista previa muestra el nombre {SAMPLE_FIRST_NAME}, sin valores en los campos, o
+				datos de un lector nunca son públicos. La vista previa muestra el nombre {SAMPLE_FIRST_NAMES.es}, sin valores en los campos, o
 				los datos del contacto que <Link href={getHelpHref("writing", "preview")}>elijas en ella</Link>. Un email de prueba muestra
-				el contacto con el que lo envías, o {SAMPLE_FIRST_NAME}, o tu propio nombre y tus campos si eres uno de tus contactos. El
+				el contacto con el que lo envías, o {SAMPLE_FIRST_NAMES.es}, o tu propio nombre y tus campos si eres uno de tus contactos. El
 				paso de revisión señala cualquier otro <code>{"{{...}}"}</code>, como una etiqueta de otra plataforma o un campo que
 				eliminaste, porque saldría tal como está escrito.
 			</p>
@@ -358,14 +358,14 @@ export default function WritingEs() {
 				<Link href={getHelpHref("sending", "report")}>informe</Link>.
 			</p>
 			<p>
-				Lector de ejemplo, arriba a la izquierda, muestra el email tal como lo recibe una lectora llamada {SAMPLE_FIRST_NAME}. Haz
+				Lector de ejemplo, arriba a la izquierda, muestra el email tal como lo recibe una lectora llamada {SAMPLE_FIRST_NAMES.es}. Haz
 				clic para elegir en su lugar uno de tus contactos activos, primero los más nuevos, cada uno con su foto como en la{" "}
 				<LinkApp href="/contacts">página Contactos</LinkApp>, o busca uno escribiendo cualquier parte de su email o de su nombre.
 				El asunto, el texto de vista previa y el email se leen entonces como los recibe esa persona, con su nombre y los valores de
 				sus campos, o los textos de reserva donde no los tiene, y las{" "}
 				<Link href={getHelpHref("writing", "sections")}>secciones</Link> que le dan sus etiquetas y segmentos. Sigue elegido
 				mientras la campaña esté abierta. Un número con secciones también muestra los lectores que nombran, como los lectores con la
-				etiqueta «vip», cada uno llamado {SAMPLE_FIRST_NAME}: {SAMPLE_FIRST_NAME} no tiene etiquetas ni está en ningún segmento.
+				etiqueta «vip», cada uno llamado {SAMPLE_FIRST_NAMES.es}: {SAMPLE_FIRST_NAMES.es} no tiene etiquetas ni está en ningún segmento.
 				Cómo añadir nombres y campos a los contactos, al final de la lista, abre{" "}
 				<Link href={getHelpHref("contacts", "fields")}>Añadir campos, paso a paso</Link>.
 			</p>
@@ -375,7 +375,7 @@ export default function WritingEs() {
 				caption="La vista previa como uno de tus contactos"
 			/>
 			<p>
-				Enviar un email de prueba, en el mismo menú y en el paso de revisión, envía el borrador tal como está, con [Test] delante
+				Enviar un email de prueba, en el mismo menú y en el paso de revisión, envía el borrador tal como está, con [Prueba] delante
 				del asunto. Elige adónde va y como quién se lee:
 			</p>
 			<ul>
@@ -389,7 +389,7 @@ export default function WritingEs() {
 					<strong>Ver como</strong>, opcional: empieza a escribir para encontrar uno de tus contactos activos, primero los más
 					nuevos, cada uno con su foto. La prueba se lee entonces como la recibe esa persona, con su nombre, los valores de sus
 					campos y sus <Link href={getHelpHref("writing", "sections")}>secciones</Link>. Esa persona no la recibe. Sin elegir a
-					nadie, lleva todas las secciones que puede tener un email del número, y cada dirección se lee como {SAMPLE_FIRST_NAME},
+					nadie, lleva todas las secciones que puede tener un email del número, y cada dirección se lee como {SAMPLE_FIRST_NAMES.es},
 					o como ella misma si es uno de tus contactos.
 				</li>
 			</ul>

@@ -23,7 +23,7 @@ export default function BannerUsage({ usage, isWelcomePaused = false, locale }) 
 	);
 }
 
-// lib/account-state.js getWelcomePauseNotice in the page's language: the API and emails keep that one.
+// What the owner reads once welcome emails stop, in the page's language. Their alert says it in theirs (lib/sending.js).
 export function describeWelcomePause({ emailsLimit, periodEnd }, locale) {
 	const t = createT(locale, "settings.welcomePause");
 	const { formatDate, formatNumber } = createLocaleFormat(locale);

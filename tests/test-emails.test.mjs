@@ -268,4 +268,22 @@ describe("sending tests", () => {
 			"an admin sends anywhere"
 		);
 	});
+
+	test("reads in its sender's language: the dashboard's, or the owner's for an API key", async () => {
+		const sender = await customer("lucia-sender@example.com");
+		const id = await draft(sender, { subject: "{{first_name|Friend}}, hola", body: "<p>Hola</p>" });
+		const english = await sendTest(sender, { to: ["lucia-sender@example.com"] }, id);
+		assert.deepEqual(english.emails.map(({ subject }) => subject), ["[Test] Jane, hola"]);
+
+		const locale = await import("../app/actions/locale.js");
+		await as(sender, () => locale.setLocale("es"));
+		const spanish = await sendTest(sender, { to: ["lucia-sender@example.com"] }, id);
+		assert.deepEqual(spanish.emails.map(({ subject }) => subject), ["[Prueba] Lucía, hola"]);
+
+		const before = sesEmails.length;
+		const api = await callApi("POST", `/api/v1/campaigns/${id}/test`, { key: sender.key, body: { to: ["lucia-sender@example.com"] } });
+		assert.equal(api.status, 200, JSON.stringify(api.body));
+		assert.deepEqual(Object.keys(api.body).sort(), ["messageId", "sentTo"], "the API's answer stays as it was");
+		assert.deepEqual(sesEmails.slice(before).map(({ subject }) => subject), ["[Prueba] Lucía, hola"], "the owner picked Spanish");
+	});
 });

@@ -137,7 +137,7 @@ after(() => app?.stop());
 
 describe("when welcome emails pause", () => {
 	test("once the month's emails are used up on an active plan, until the month is over; never on a self-hosted server", async () => {
-		const { areWelcomeEmailsPaused, getWelcomePauseNotice } = m.state;
+		const { areWelcomeEmailsPaused } = m.state;
 		const { addMonths, startUsagePeriod } = m.usagePeriod;
 		const start = new Date("2026-10-03T00:00:00Z");
 		const now = new Date("2026-10-15T12:00:00Z");
@@ -149,10 +149,6 @@ describe("when welcome emails pause", () => {
 		assert.equal(areWelcomeEmailsPaused({ ...account, subscriptionStatus: "canceled" }, now), false, "without a plan nothing sends anyway");
 		assert.equal(await withEnv({ MAILFAST_CLOUD: "" }, () => areWelcomeEmailsPaused(account, now)), false);
 
-		assert.deepEqual(getWelcomePauseNotice({ emailsLimit: 20_000, periodEnd: new Date("2026-11-03T12:00:00Z") }), {
-			title: "Welcome emails paused: you've used this month's 20,000 emails",
-			detail: "They resume when your emails reset on Nov 3, 2026, or as soon as you upgrade. Subscribers who join before then won't get one later.",
-		});
 	});
 });
 
