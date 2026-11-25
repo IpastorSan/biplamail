@@ -16,7 +16,7 @@ before(async () => {
 		proxy: (await import("../proxy.js")).proxy,
 		NextRequest: (await import("next/server")).NextRequest,
 		links: await import("../lib/i18n/links.js"),
-		rootLayout: (await import("../app/layout.js")).default,
+		rootLayout: (await import("../components/RootDocument.jsx")).LayoutRoot,
 		siteLayout: await import("../app/(site)/layout.js"),
 		HeaderSite: (await import("../components/HeaderSite.jsx")).default,
 	};

@@ -30,7 +30,7 @@ function readToasts() {
 }
 
 describe("toasts", () => {
-	test("every toast goes through lib/toast.js, and the root layout shows them once", async () => {
+	test("every toast goes through lib/toast.js, and the root document shows them once", async () => {
 		const importers = [];
 		for (const folder of ["app", "components", "lib"]) {
 			for (const file of await readdir(join(ROOT, folder), { recursive: true })) {
@@ -39,7 +39,7 @@ describe("toasts", () => {
 			}
 		}
 		assert.deepEqual(importers.sort(), ["components/Toaster.jsx", "lib/toast.js"]);
-		assert.equal((await readFile(join(ROOT, "app/layout.js"), "utf8")).match(/<Toaster\b/g).length, 1);
+		assert.equal((await readFile(join(ROOT, "components/RootDocument.jsx"), "utf8")).match(/<Toaster\b/g).length, 1);
 	});
 
 	test("they show top center, under the plan's banner, in the theme's colors", () => {

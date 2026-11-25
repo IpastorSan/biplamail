@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getArchiveHostUrl } from "@/lib/archive-hosts";
 import { isCloud } from "@/lib/config";
 import { resolveArchiveHost } from "@/lib/host-routing";
-import { LOCALE_HEADER, PATH_HEADER, UNPREFIXED_LOCALE, splitLocalePath } from "@/lib/i18n/links";
+import { LOCALE_HEADER, PATH_HEADER, READER_TOKEN_HEADER, UNPREFIXED_LOCALE, splitLocalePath } from "@/lib/i18n/links";
 import { siteExtensions } from "@/lib/site-extensions";
 
 // No route can live under an underscore folder, so this always renders the not-found page with a 404.
@@ -63,6 +63,8 @@ const ARCHIVE_HOST_PATHS = [
 	/^\/o\//,
 	/^\/c\//,
 ];
+// Pages readers open from their emails, on every host and without a session.
+const READER_PAGE_PATHS = ["/unsubscribe", "/confirm", "/keep"];
 const ISSUE_PATH_PATTERN = /^\/p\/([a-z0-9][a-z0-9-]{0,119})\/?$/;
 const AUTHOR_PATH_PATTERN = /^\/authors\/([a-z0-9][a-z0-9-]{0,59})\/?$/;
 // Generated share images stay on the app domain, where social cards point: they're only PNGs.
@@ -85,9 +87,17 @@ function renderSitePage(request, { locale, path, renderAt = path }) {
 	return NextResponse.rewrite(url, { request: { headers } });
 }
 
+// The token always comes from the address, never from a header the visitor sent.
+function renderReaderPage(request) {
+	const headers = new Headers(request.headers);
+	headers.set(READER_TOKEN_HEADER, request.nextUrl.searchParams.get("token") ?? "");
+	return NextResponse.next({ request: { headers } });
+}
+
 export async function proxy(request) {
 	const { pathname } = request.nextUrl;
 	if (pathname.startsWith(BOTID_PATH_PREFIX)) return NextResponse.next();
+	if (READER_PAGE_PATHS.includes(pathname)) return renderReaderPage(request);
 
 	const { isArchiveHost, slug: archiveSlug } = await resolveArchiveHost(request.headers.get("host"));
 	if (isArchiveHost) {
