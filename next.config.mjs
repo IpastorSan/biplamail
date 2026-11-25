@@ -39,10 +39,19 @@ const SITE_EXTENSIONS = Object.entries({
 	"@/components/SiteExtensions": "./components/marketing/SiteExtensions.jsx",
 }).filter(([, target]) => existsSync(new URL(target, import.meta.url)));
 
+// Code outside React that the dashboard runs in the browser too reads the messages the page sent, never the whole catalog
+// (lib/i18n/catalog.js). tests/i18n-layouts.test.mjs follows this alias.
+export const BROWSER_ALIASES = { "@/lib/i18n/catalog": "./lib/i18n/catalog.browser.js" };
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	poweredByHeader: false,
-	turbopack: { resolveAlias: Object.fromEntries(SITE_EXTENSIONS) },
+	turbopack: {
+		resolveAlias: {
+			...Object.fromEntries(SITE_EXTENSIONS),
+			...Object.fromEntries(Object.entries(BROWSER_ALIASES).map(([specifier, target]) => [specifier, { browser: target }])),
+		},
+	},
 	// Read from disk by its route, so the build can't see it's needed.
 	outputFileTracingIncludes: { "/embed/botid": ["./node_modules/botid/dist/client/core/index.mjs"] },
 	images: {
