@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SiteAnalytics } from "@/components/SiteExtensions";
 import { requireAdmin } from "@/lib/auth";
 import { APP_NAME, isCloud } from "@/lib/config";
+import { CATALOG_NAMESPACES, DASHBOARD_NAMESPACES } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { siteExtensions } from "@/lib/site-extensions";
 
@@ -19,7 +20,7 @@ export default async function AdminLayout({ children }) {
 	const admin = await requireAdmin();
 
 	return (
-		<RootDocument lang={await getLocale()}>
+		<RootDocument lang={await getLocale()} namespaces={DASHBOARD_NAMESPACES} catalog={CATALOG_NAMESPACES}>
 			<div className="flex min-h-dvh flex-col">
 				<header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
 					<div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-10">

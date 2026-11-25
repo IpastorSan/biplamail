@@ -1,6 +1,7 @@
 import LayoutDashboard from "@/components/LayoutDashboard";
 import RootDocument, { ROOT_METADATA, ROOT_VIEWPORT } from "@/components/RootDocument";
 import { isAdmin, requireAccount } from "@/lib/auth";
+import { CATALOG_NAMESPACES, DASHBOARD_NAMESPACES } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
 
@@ -14,7 +15,7 @@ export default async function AccountLayout({ children }) {
 	const { role } = await getSelectedNewsletter();
 
 	return (
-		<RootDocument lang={await getLocale()}>
+		<RootDocument lang={await getLocale()} namespaces={DASHBOARD_NAMESPACES} catalog={CATALOG_NAMESPACES}>
 			<LayoutDashboard user={user} account={account} ownAccount={account} role={role} isAdmin={isAdmin(user)}>
 				{children}
 			</LayoutDashboard>

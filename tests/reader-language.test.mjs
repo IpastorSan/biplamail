@@ -29,9 +29,11 @@ class JarSpy extends Map {
 	}
 }
 
-function asEnglishVisitor(run) {
+// readerToken: the link's token, which the proxy passes on to the page's root layout.
+function asEnglishVisitor(run, readerToken) {
 	const jar = new JarSpy([["mailfast-locale", "en"]]);
-	return runWithRequest({ jar, headers: { "x-mailfast-locale": "en" } }, async () => ({ html: await run(), reads: jar.reads }));
+	const headers = { "x-mailfast-locale": "en", ...(readerToken && { "x-mailfast-reader-token": readerToken }) };
+	return runWithRequest({ jar, headers }, async () => ({ html: await run(), reads: jar.reads }));
 }
 
 async function render(node) {
@@ -61,6 +63,8 @@ before(async () => {
 		unsubscribeLayout: (await import("../app/unsubscribe/layout.js")).default,
 		confirmPage: (await import("../app/confirm/page.js")).default,
 		keepPage: (await import("../app/keep/page.js")).default,
+		confirmLayout: (await import("../app/confirm/layout.js")).default,
+		keepLayout: (await import("../app/keep/layout.js")).default,
 		embedRoute: await import("../app/embed/[id]/route.js"),
 		embedApi: await import("../app/api/embed/[id]/route.js"),
 		archive: await import("../app/archive/actions.js"),
@@ -154,12 +158,14 @@ describe("the pages emails link to", () => {
 
 	test("confirm and keep: in the newsletter's language", async () => {
 		const token = createConfirmToken({ contactId: es.contactId, newsletterId: es.id });
-		const confirm = await asEnglishVisitor(() => render(createElement(m.confirmPage, { searchParams: Promise.resolve({ token }) })));
+		const confirmPage = createElement(m.confirmPage, { searchParams: Promise.resolve({ token }) });
+		const confirm = await asEnglishVisitor(async () => render(await m.confirmLayout({ children: confirmPage })), token);
 		assert.match(confirm.html, /Confirma tu suscripción a Notas de campo/);
 		assert.match(confirm.html, />Confirmar mi suscripción</);
 
 		const keepToken = createKeepToken({ contactId: es.contactId, newsletterId: es.id });
-		const keep = await asEnglishVisitor(() => render(createElement(m.keepPage, { searchParams: Promise.resolve({ token: keepToken }) })));
+		const keepPage = createElement(m.keepPage, { searchParams: Promise.resolve({ token: keepToken }) });
+		const keep = await asEnglishVisitor(async () => render(await m.keepLayout({ children: keepPage })), keepToken);
 		assert.match(keep.html, /¿Quieres seguir recibiendo Notas de campo\?/);
 	});
 });

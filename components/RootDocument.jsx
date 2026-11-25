@@ -3,6 +3,7 @@ import ProviderTheme from "@/components/ProviderTheme";
 import Toaster from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProviderI18n } from "@/lib/i18n/client";
+import { LOCALES } from "@/lib/i18n/config";
 import { getMessages, pickMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { APP_NAME } from "@/lib/config";
@@ -28,13 +29,17 @@ export const ROOT_METADATA = {
 export const ROOT_VIEWPORT = { interactiveWidget: "resizes-content" };
 
 // The page sends the browser the messages its client components read: `namespaces` lists them (lib/i18n/messages.js),
-// and without it every namespace goes.
-export default function RootDocument({ lang, namespaces, children }) {
+// and without it every namespace goes. `catalog` lists those its code outside React reads, sent in every language.
+export default function RootDocument({ lang, namespaces, catalog = [], children }) {
+	const messages = namespaces ? pickMessages(lang, [...namespaces, ...catalog]) : getMessages(lang);
+	const otherLanguages = LOCALES.filter((locale) => locale !== lang);
+	const catalogMessages = catalog.length ? Object.fromEntries(otherLanguages.map((locale) => [locale, pickMessages(locale, catalog)])) : null;
+
 	return (
 		<html lang={lang} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable}`}>
 			<body className="min-h-dvh bg-background text-foreground">
 				<ProviderTheme>
-					<ProviderI18n locale={lang} messages={namespaces ? pickMessages(lang, namespaces) : getMessages(lang)}>
+					<ProviderI18n locale={lang} messages={messages} catalog={catalogMessages}>
 						<TooltipProvider delayDuration={200}>{children}</TooltipProvider>
 						<Toaster />
 					</ProviderI18n>

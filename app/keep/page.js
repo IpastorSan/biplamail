@@ -5,8 +5,6 @@ import FormKeep from "@/components/FormKeep";
 import StyleTheme from "@/components/StyleTheme";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { connectDb } from "@/lib/db";
-import { ProviderI18n } from "@/lib/i18n/client";
-import { pickMessages, READER_NAMESPACES } from "@/lib/i18n/messages";
 import { getLanguageT } from "@/lib/newsletter-i18n";
 import { verifyKeepToken } from "@/lib/last-chance";
 import { findNewsletterAnywhere } from "@/lib/public-newsletters";
@@ -28,26 +26,23 @@ async function getPage(searchParams) {
 
 export default async function KeepPage({ searchParams }) {
 	const { validToken, newsletter } = await getPage(searchParams);
-	const language = getReaderLanguage(newsletter);
-	const t = getLanguageT(language, "reader");
+	const t = getLanguageT(getReaderLanguage(newsletter), "reader");
 
 	return (
-		<ProviderI18n locale={language} messages={pickMessages(language, READER_NAMESPACES)}>
-			<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
-				<StyleTheme theme={newsletter?.theme} />
-				{newsletter ? (
-					<FormKeep
-						token={validToken}
-						newsletterName={newsletter.name}
-						archiveUrl={newsletter.archiveEnabled ? getArchiveUrls(newsletter).siteIndex : null}
-					/>
-				) : (
-					<CardNotice icon={Link2Off} title={t("linkBroken")}>
-						{t("keep.invalidText")}
-					</CardNotice>
-				)}
-			</main>
-		</ProviderI18n>
+		<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
+			<StyleTheme theme={newsletter?.theme} />
+			{newsletter ? (
+				<FormKeep
+					token={validToken}
+					newsletterName={newsletter.name}
+					archiveUrl={newsletter.archiveEnabled ? getArchiveUrls(newsletter).siteIndex : null}
+				/>
+			) : (
+				<CardNotice icon={Link2Off} title={t("linkBroken")}>
+					{t("keep.invalidText")}
+				</CardNotice>
+			)}
+		</main>
 	);
 }
 
