@@ -30,6 +30,7 @@ const STUBS = {
 	"@/lib/mail-domains": stub("mail-domains.mjs"),
 	"@/lib/dns-broker": stub("dns-broker.mjs"),
 	"@/lib/remote-image": stub("remote-image.mjs"),
+	"@/lib/i18n/fallback": stub("i18n-fallback.mjs"),
 };
 
 // Mailfast Cloud's marketing site extends the shared pages through this module where its file exists, as in
