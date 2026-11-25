@@ -1,13 +1,23 @@
+"use client";
+
 import Image from "next/image";
+import { useLocale } from "@/lib/i18n/client";
+
+// The screenshot in the page's language: src is the Spanish one, and <name>.en.webp beside it the English one.
+export function getFigureSrc(src, locale) {
+	return locale === "en" ? src.replace(/\.webp$/, ".en.webp") : src;
+}
 
 // What a help article's section explains, as people see it (app/(site)/help): a 1600×1000 WebP in public/help with
-// made-up data, in the changelog's thin grey frame, with its caption under it. alt: what it shows, for screen readers.
+// made-up data, once per language (scripts/help-screenshots.mjs), in the changelog's thin grey frame, with its caption
+// under it. alt: what it shows, for screen readers.
 export default function FigureHelp({ src, alt, caption }) {
+	const locale = useLocale();
 	return (
 		<figure className="my-8">
 			<span className="block rounded-[20px] bg-muted p-1.5 ring-1 ring-black/5 ring-inset dark:ring-white/10">
 				<Image
-					src={src}
+					src={getFigureSrc(src, locale)}
 					width={1600}
 					height={1000}
 					alt={alt}
