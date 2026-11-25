@@ -15,32 +15,8 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { getBulkFromStatuses } from "@/lib/contact-status";
-import { formatCount, formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
-
-const COPY = {
-	active: {
-		title: (count) => `Mark ${formatCount(count, "contact")} as active?`,
-		description: "Dormant contacts get your next issues again. No email goes out now.",
-		others: "only dormant contacts change here",
-		button: () => "Mark as active",
-		done: (count) => `${formatCount(count, "contact")} marked as active`,
-	},
-	dormant: {
-		title: (count) => `Mark ${formatCount(count, "contact")} as dormant?`,
-		description: "They stop getting your issues but stay on your list, and you can mark them as active again.",
-		others: "only active contacts go dormant",
-		button: () => "Mark as dormant",
-		done: (count) => `${formatCount(count, "contact")} marked as dormant`,
-	},
-	unsubscribed: {
-		title: (count) => `Unsubscribe ${formatCount(count, "contact")}?`,
-		description: "They stop getting every email from this newsletter. To resubscribe one later, open their menu and confirm they asked to get your emails again.",
-		others: "they already left or can't be emailed",
-		button: (count) => `Unsubscribe ${formatCount(count, "contact")}`,
-		done: (count) => `${formatCount(count, "contact")} unsubscribed`,
-	},
-};
 
 // A status for the list's selection, for those whose status can change to it without their consent
 // (getBulkFromStatuses), a batch at a time: how many first, and to unsubscribe them, their number typed in.
@@ -48,7 +24,8 @@ const COPY = {
 export default function DialogStatusContacts({ target, count, status, statusCounts, isOpen, onOpenChange, onDone, onCloseAutoFocus }) {
 	const [typed, setTyped] = useState("");
 	const [isSaving, startSaving] = useTransition();
-	const copy = COPY[status];
+	const t = useT("contacts.dialogStatusContacts");
+	const { formatNumber } = useFormat();
 	const changing = countChanging(statusCounts, status);
 	const others = count - changing;
 	const needsTyping = status === "unsubscribed";
@@ -72,8 +49,8 @@ export default function DialogStatusContacts({ target, count, status, statusCoun
 				done += result.changed;
 				if (result.remaining === 0 || result.changed === 0) break;
 			}
-			if (done > 0) toast.success(copy.done(done));
-			else if (!hasFailed) toast.message("No one's status changed");
+			if (done > 0) toast.success(t(`${status}.done`, { count: done }));
+			else if (!hasFailed) toast.message(t("noChange"));
 			if (done > 0 || !hasFailed) onDone();
 		});
 	}
@@ -83,26 +60,26 @@ export default function DialogStatusContacts({ target, count, status, statusCoun
 			<DialogContent className="sm:max-w-md" showCloseButton={!isSaving} onCloseAutoFocus={onCloseAutoFocus}>
 				<form onSubmit={save} className="flex flex-col gap-4">
 					<DialogHeader>
-						<DialogTitle>{copy.title(changing)}</DialogTitle>
+						<DialogTitle>{t(`${status}.title`, { count: changing })}</DialogTitle>
 						<DialogDescription className="text-pretty">
-							{copy.description}
-							{others > 0 && ` The other ${formatNumber(others)} stay as they are: ${copy.others}.`}
+							{t(`${status}.description`)}
+							{others > 0 && ` ${t(`${status}.others`, { count: formatNumber(others) })}`}
 						</DialogDescription>
 					</DialogHeader>
 					{waiting > 0 && (
 						<p className="text-sm text-pretty text-muted-foreground">
-							To bring back someone who unsubscribed or hasn&apos;t confirmed, open their menu and confirm they asked to get your emails.
+							{t("waiting")}
 						</p>
 					)}
 					{needsTyping && <InputConfirmCount count={changing} value={typed} onChange={setTyped} disabled={isSaving} />}
 					<DialogFooter>
 						<DialogClose asChild>
 							<Button type="button" variant="outline" disabled={isSaving}>
-								Cancel
+								{t("cancel")}
 							</Button>
 						</DialogClose>
 						<Button type="submit" variant={needsTyping ? "destructive" : "default"} disabled={!isConfirmed || isSaving} className="min-w-28">
-							{isSaving ? <Loader2 className="animate-spin" /> : copy.button(changing)}
+							{isSaving ? <Loader2 className="animate-spin" /> : t(`${status}.button`, { count: changing })}
 						</Button>
 					</DialogFooter>
 				</form>

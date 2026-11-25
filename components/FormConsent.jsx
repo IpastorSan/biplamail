@@ -4,10 +4,13 @@ import { useActionState, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { answerConsentRequest } from "@/app/oauth/consent/actions";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 export default function FormConsent({ oauthQuery }) {
 	const [state, action, isPending] = useActionState(answerConsentRequest, null);
 	const [decision, setDecision] = useState(null);
+	const t = useT("auth.consent");
+	const tCommon = useT("common");
 
 	return (
 		<form action={action} className="flex flex-col gap-3">
@@ -19,10 +22,10 @@ export default function FormConsent({ oauthQuery }) {
 			)}
 			<div className="grid grid-cols-2 gap-2">
 				<Button type="submit" name="decision" value="deny" variant="outline" size="lg" disabled={isPending} onClick={() => setDecision("deny")}>
-					{isPending && decision === "deny" ? <Loader2 className="animate-spin" /> : "Cancel"}
+					{isPending && decision === "deny" ? <Loader2 className="animate-spin" /> : tCommon("cancel")}
 				</Button>
 				<Button type="submit" name="decision" value="allow" size="lg" disabled={isPending} onClick={() => setDecision("allow")}>
-					{isPending && decision === "allow" ? <Loader2 className="animate-spin" /> : "Allow"}
+					{isPending && decision === "allow" ? <Loader2 className="animate-spin" /> : t("allow")}
 				</Button>
 			</div>
 		</form>

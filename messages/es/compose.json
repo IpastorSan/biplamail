@@ -1,1 +1,346 @@
-{}
+{
+	"campaignPage": {
+		"title": "Campaña",
+		"overSubscribers": "Superas el límite de suscriptores de tu plan",
+		"emailsUsedUp": "Has gastado los emails de este mes"
+	},
+	"webPage": {
+		"title": "Página web"
+	},
+	"navSteps": {
+		"label": "Pasos",
+		"write": "Escribir",
+		"review": "Revisar",
+		"send": "Enviar"
+	},
+	"formCampaign": {
+		"uploading": "Espera a que terminen de subirse las imágenes",
+		"sendByAdmin": "Solo los administradores de la newsletter envían y programan números. Tu borrador queda guardado para ellos en Campañas.",
+		"saveFailed": "No se ha podido guardar el borrador",
+		"publishNow": "Publicar ahora",
+		"sendNow": "Enviar ahora",
+		"beforePublish": "Antes de publicar",
+		"beforeSend": "Antes de enviar",
+		"schedule": "Programar",
+		"beforeSchedule": "Antes de programar",
+		"nextReview": "Siguiente: revisar",
+		"nextSend": "Siguiente: enviar",
+		"adminsSend": "Lo envía un administrador",
+		"preview": "Vista previa",
+		"write": "Escribir",
+		"review": "Revisar",
+		"send": "Enviar",
+		"subject": "Asunto",
+		"previewText": "Texto de vista previa",
+		"previewTextPlaceholder": "Aparece tras el asunto en la bandeja de entrada",
+		"author": "Autor",
+		"content": "Contenido",
+		"tipsStatus": "{count, plural, one {# consejo} other {{count, number, grouped} consejos}} para más aperturas",
+		"testAndPreview": "Prueba y vista previa",
+		"sendTest": "Enviar un email de prueba",
+		"sendingOff": "Los envíos están desactivados",
+		"goesTo": "Va a {recipients}",
+		"previewDescription": "En ordenador y en móvil, a su ancho real",
+		"testDescription": "Envía este borrador tal como está ahora, con [Test] delante del asunto.",
+		"contactHintSections": "El email tal como lo recibe este contacto: su nombre, sus campos y sus secciones.",
+		"contactHint": "El email tal como lo recibe este contacto, con su nombre y sus campos.",
+		"insertFirstName": "Insertar nombre",
+		"insertTag": "Insertar un nombre o un campo",
+		"firstName": "Nombre",
+		"yourFields": "Tus campos",
+		"more": "Más",
+		"duplicate": "Duplicar",
+		"notSaved": "Sin guardar, reintentar"
+	},
+	"checks": {
+		"checklist": "Lista de comprobación",
+		"toFix": "Por corregir",
+		"toCheck": "Por revisar",
+		"passed": "Correcto",
+		"labels": {
+			"subject": "Asunto",
+			"subject-length": "Asunto de menos de 70 caracteres",
+			"preview": "Texto de vista previa",
+			"author": "Autor",
+			"content": "Contenido",
+			"buttons": "Botones",
+			"sections": "Secciones",
+			"merge-tags": "Etiquetas de personalización",
+			"links": "Enlaces",
+			"html-blocks": "Bloques HTML",
+			"placeholder-text": "Texto de ejemplo",
+			"formatting": "Formato",
+			"unsubscribe": "Enlace para darse de baja",
+			"size": "Menos de 100 KB",
+			"address": "Dirección postal",
+			"domain": "Remitente permitido",
+			"test": "Prueba enviada",
+			"plan": "Dentro de los límites del plan",
+			"sending": "Envíos activados",
+			"website": "Web activada"
+		},
+		"messages": {
+			"subject": "Añade un asunto",
+			"author": "Elige un autor para este número",
+			"content": "Añade contenido",
+			"unsubscribe": "Añade {tag} al HTML",
+			"size": "Gmail recorta los emails de más de 100 KB",
+			"address": "Añade una dirección postal a la newsletter",
+			"sending": "Los envíos están desactivados",
+			"website": "Activa tu web para publicar en ella",
+			"segment": "Su segmento se ha eliminado: elige quién lo recibe",
+			"recipients": "No hay contactos a los que enviar",
+			"emails-left": "A tu plan le {count, plural, one {queda # email} other {quedan {count, number, grouped} emails}} este mes"
+		},
+		"time": {
+			"pickDateTime": "Elige un día y una hora",
+			"future": "Elige una hora futura",
+			"withinYear": "Elige una hora dentro del próximo año"
+		},
+		"sharedAddress": "Dirección compartida",
+		"fixes": {
+			"editSubject": "Editar asunto",
+			"addPreviewText": "Añadir texto de vista previa",
+			"editPreviewText": "Editar texto de vista previa",
+			"chooseAuthor": "Elegir autor",
+			"editContent": "Editar contenido",
+			"editHtml": "Editar HTML",
+			"addPostalAddress": "Añadir dirección postal",
+			"openSenderSettings": "Abrir ajustes del remitente",
+			"sendTest": "Enviar una prueba",
+			"seePlans": "Ver planes",
+			"openWebsiteSettings": "Abrir ajustes de la web"
+		},
+		"hints": {
+			"subject-length": "Las bandejas de entrada cortan los asuntos más largos",
+			"preview": "Las bandejas de entrada lo muestran tras el asunto",
+			"test": "Míralo en una bandeja de entrada real antes que tus lectores"
+		}
+	},
+	"cardTips": {
+		"title": "Consejos para más aperturas",
+		"tips": "Consejos"
+	},
+	"panelSend": {
+		"whereItGoes": "Dónde se publica",
+		"publishTo": {
+			"both": "Email y web",
+			"bothDescription": "Se envía a tus contactos y sale en tu web",
+			"email": "Solo email",
+			"emailDescription": "Se envía, pero nunca sale en tu web",
+			"web": "Solo web",
+			"webDescription": "Sale en tu web, sin enviar ningún email"
+		},
+		"websiteOff": "Tu web está desactivada, así que los números solo se envían por email.",
+		"turnOn": "Activarla",
+		"whoGetsIt": "Quién lo recibe",
+		"whoGetsItLabel": "Quién lo recibe: {label}",
+		"from": "De",
+		"to": "Para",
+		"deletedSegment": "Segmento eliminado",
+		"everyone": "Todos",
+		"recipientsOf": "{recipients} de {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"contacts": "{count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"limit": "Límite",
+		"mostEngaged": "Los {count} más activos",
+		"removeLimit": "Quitar el límite",
+		"cleanupLater": "La limpieza de la lista se hace al enviarlo, así que los contactos inactivos reciben el email de última oportunidad en su lugar.",
+		"when": "Cuándo",
+		"sendNow": "Enviar ahora",
+		"publishNow": "Publicar ahora",
+		"insteadOf": "En lugar del {time}",
+		"goesOutNow": "Sale en este momento",
+		"goesLiveNow": "Sale en tu web en este momento",
+		"schedule": "Programar",
+		"scheduledFor": "Programado para el {time}",
+		"pickDay": "Elige un día y una hora",
+		"goesOut": "Sale el",
+		"goesLive": "Se publica el",
+		"unschedule": "Desprogramar",
+		"sameTime": " · A la misma hora que tu último número",
+		"confirmSend": "¿Enviar a {count, plural, one {# contacto} other {{count, number, grouped} contactos}}?",
+		"goesOutInstead": "Sale ahora en lugar del {time}.",
+		"engagedFirst": "Los contactos más activos lo reciben primero.",
+		"sendMoreLater": " Más tarde puedes enviarlo a más desde su página.",
+		"notOnWebsite": " No saldrá en tu web.",
+		"confirmPublish": "¿Publicar en tu web?",
+		"goesLiveInstead": "Se publica ahora en lugar del {time}.",
+		"goesLiveRightAway": "Se publica en este momento.",
+		"noEmail": " No se envía ningún email.",
+		"send": "Enviar",
+		"publish": "Publicar",
+		"segments": "Segmentos",
+		"newSegment": "Nuevo segmento",
+		"newSegmentHint": "Como tus contactos más activos",
+		"tipsTitle": "{count, plural, one {# consejo} other {{count, number, grouped} consejos}} para más aperturas",
+		"tipsSend": "Los filtros de spam suelen fijarse en esto. Cámbialo antes o envíalo tal como está.",
+		"tipsSchedule": "Los filtros de spam suelen fijarse en esto. Cámbialo antes o prográmalo tal como está.",
+		"sendAsIs": "Enviar así",
+		"scheduleAsIs": "Programar así"
+	},
+	"sendCampaign": {
+		"held": "En revisión: sale en cuanto se compruebe",
+		"published": "Publicado en tu web",
+		"started": "Envío iniciado",
+		"scheduled": "Programado para el {time}",
+		"unscheduled": "Desprogramado, vuelve a ser un borrador"
+	},
+	"pickerSendTime": {
+		"time": "Hora"
+	},
+	"inputAudienceLimit": {
+		"limit": "Límite",
+		"all": "Todos: {count}"
+	},
+	"dialogSendMore": {
+		"sendToMore": "Enviar a más",
+		"title": "¿Enviar a {count, plural, one {# contacto más} other {{count, number, grouped} contactos más}}?",
+		"description": "Lo han recibido {count} hasta ahora. Lo reciben los siguientes contactos más activos, y nadie lo recibe dos veces.",
+		"howMany": "A cuántos más",
+		"send": "Enviar",
+		"started": "Siguiente tanda iniciada"
+	},
+	"dialogSendTest": {
+		"title": "Enviar un email de prueba",
+		"to": "Para",
+		"hint": "Hasta {max} direcciones, separadas por comas",
+		"hintTeam": "Direcciones de tu equipo, hasta {max}, separadas por comas",
+		"saveDefault": "Guardar como mi {isMany, select, true {direcciones} other {dirección}} de prueba por defecto",
+		"previewAs": "Ver como",
+		"send": "Enviar",
+		"sent": "Prueba enviada a {recipients}"
+	},
+	"testRecipients": {
+		"two": "{first} y {second}",
+		"many": "{first} y {count, number, grouped} más"
+	},
+	"pickerAuthor": {
+		"author": "Autor",
+		"addAuthor": "Añadir un autor",
+		"chooseAuthor": "Elige un autor",
+		"authors": "Autores",
+		"chosen": "Elegido",
+		"edit": "Editar a {name}",
+		"saved": "Autor guardado",
+		"removed": "{name} eliminado",
+		"webOnly": "Solo se muestra en la web",
+		"emailsOnly": "Solo se muestra en los emails",
+		"notShown": "No se muestra a los lectores"
+	},
+	"dialogAuthor": {
+		"edit": "Editar autor",
+		"add": "Añadir un autor",
+		"description": "Los lectores ven su nombre y su foto. Las respuestas a sus números van a su email.",
+		"picture": "foto",
+		"name": "Nombre",
+		"email": "Email",
+		"emailHint": "Las respuestas llegan aquí. Nunca se muestra en tus números ni en sus páginas.",
+		"showOnWeb": "Mostrar en la web",
+		"showOnWebHint": "Bajo el título de las páginas de sus números",
+		"showInEmails": "Mostrar en los emails",
+		"showInEmailsHint": "Al principio de los emails de sus números",
+		"removeConfirm": "¿Eliminar a {name}? Su nombre desaparece de las páginas de sus números.",
+		"keep": "Mantener",
+		"addAuthor": "Añadir autor"
+	},
+	"stackCollaborators": {
+		"label": "{names} también {count, plural, one {está} other {están}} en este borrador"
+	},
+	"cardInboxCheck": {
+		"title": "Recibe los emails de Mailfast en tu bandeja de entrada",
+		"description": "Mailfast solo te escribe cuando importa, como una campaña que te necesita o tu resumen. Nunca publicidad.",
+		"sentTo": "Enviado a {email}",
+		"done": "(hecho)",
+		"reply": "Respóndelo con cualquier cosa, como «recibido»",
+		"replyHint": "¿No está en tu bandeja de entrada? Búscalo en spam y márcalo como no spam.",
+		"sendAgain": "Enviar de nuevo",
+		"sendYourself": "Envíate un email",
+		"sendYourselfHint": "De Mailfast, a la dirección con la que inicias sesión.",
+		"sendMe": "Envíame un email",
+		"replyAnything": "Respóndelo con cualquier cosa",
+		"dismiss": "Descartar"
+	},
+	"sectionRecipients": {
+		"recipients": "Destinatarios",
+		"toShow": "Destinatarios que mostrar",
+		"filters": {
+			"all": "Todos",
+			"opened": "Lo abrieron",
+			"clicked": "Hicieron clic",
+			"unopened": "No lo abrieron",
+			"undelivered": "No entregado",
+			"bounced": "Rebotados",
+			"unsubscribed": "Se dieron de baja"
+		},
+		"noOne": "Nadie todavía",
+		"showMore": "Mostrar más",
+		"estimate": "Las aperturas son una estimación: Gmail y otras bandejas de entrada cargan las imágenes de un email al recibirlo.",
+		"deleted": "Contacto eliminado",
+		"unsubscribed": "Se dio de baja"
+	},
+	"dialogPreviewEmail": {
+		"preview": "Vista previa",
+		"device": "Dispositivo",
+		"desktop": "Ordenador",
+		"mobile": "Móvil",
+		"clicks": "Clics",
+		"close": "Cerrar vista previa",
+		"noSubject": "Sin asunto",
+		"toMe": "para mí",
+		"now": "Ahora",
+		"search": "Buscar en el correo",
+		"primary": "Principal",
+		"openEmail": "Abrir el email de {name}: {subject}",
+		"time": "9:41",
+		"compose": "Redactar",
+		"inbox": "Recibidos",
+		"back": "Volver a la bandeja de entrada",
+		"reply": "Responder",
+		"forward": "Reenviar",
+		"frame": "Vista previa del email",
+		"emails": {
+			"julia": {
+				"from": "Julia Martins",
+				"subject": "¿Cenamos el sábado?",
+				"snippet": "Hemos reservado en el sitio junto al río, ¿te va bien a las 8?",
+				"time": "9:12"
+			},
+			"calendar": {
+				"from": "Calendario",
+				"subject": "Recordatorio: dentista a las 11:00",
+				"snippet": "Mañana, de 11:00 a 11:30. No olvides la tarjeta del seguro",
+				"time": "8:30"
+			},
+			"tom": {
+				"from": "Tom Becker",
+				"subject": "Fotos del viaje",
+				"snippet": "Por fin las he ordenado, el enlace está dentro. Las del atardecer han quedado genial",
+				"time": "Ayer"
+			},
+			"order": {
+				"from": "Estado del pedido",
+				"subject": "Tu pedido se ha enviado",
+				"snippet": "Está en camino y debería llegar el jueves. Sigue tu paquete",
+				"time": "Ayer"
+			},
+			"lea": {
+				"from": "Lea Dubois",
+				"subject": "Re: Planes para el finde",
+				"snippet": "¡Me parece bien! Llevo los juegos de mesa y algo dulce",
+				"time": "mié"
+			},
+			"bank": {
+				"from": "Tu banco",
+				"subject": "Tu extracto está disponible",
+				"snippet": "Tu extracto mensual ya está disponible en la app",
+				"time": "mar"
+			},
+			"sam": {
+				"from": "Sam Okafor",
+				"subject": "Una pregunta rápida",
+				"snippet": "¿Aún tienes las notas de la reunión del lunes? Perdí las mías",
+				"time": "lun"
+			}
+		}
+	}
+}

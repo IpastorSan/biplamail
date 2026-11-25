@@ -1,3 +1,5 @@
+"use client";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
@@ -7,6 +9,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Status, Signed up, Source and Tag.
@@ -15,6 +18,7 @@ const EMAIL_WIDTHS = [62, 48, 70, 54, 44, 66, 58, 50, 72, 46];
 
 // The contacts lists while they load: the search and the filters (FilterContacts), then a page (TableContacts).
 export default function SkeletonContacts() {
+	const t = useT("contacts.tableContacts");
 	return (
 		<div aria-hidden="true" className="flex flex-col gap-4">
 			<div className="flex flex-col gap-2 md:flex-row md:items-center">
@@ -32,12 +36,12 @@ export default function SkeletonContacts() {
 							<TableHead className="w-10 pr-0 pl-4">
 								<Skeleton className="size-4 rounded-[4px]" />
 							</TableHead>
-							<TableHead className="pl-3">Email</TableHead>
-							<TableHead className="hidden md:table-cell">Tags</TableHead>
-							<TableHead>Status</TableHead>
-							<TableHead className="hidden text-right lg:table-cell">Opens</TableHead>
-							<TableHead className="hidden text-right lg:table-cell">Clicks</TableHead>
-							<TableHead className="hidden text-right sm:table-cell">Added</TableHead>
+							<TableHead className="pl-3">{t("email")}</TableHead>
+							<TableHead className="hidden md:table-cell">{t("tags")}</TableHead>
+							<TableHead>{t("status")}</TableHead>
+							<TableHead className="hidden text-right lg:table-cell">{t("opens")}</TableHead>
+							<TableHead className="hidden text-right lg:table-cell">{t("clicks")}</TableHead>
+							<TableHead className="hidden text-right sm:table-cell">{t("added")}</TableHead>
 							<TableHead className="w-12 pr-2" />
 						</TableRow>
 					</TableHeader>

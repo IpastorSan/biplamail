@@ -1,10 +1,12 @@
 import HeaderPage from "@/components/HeaderPage";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getT } from "@/lib/i18n/server";
 
-export default function Loading() {
+export default async function Loading() {
+	const t = await getT("contacts.segmentsPage");
 	return (
 		<>
-			<HeaderPage title="Segments" parent={{ label: "Contacts", href: "/contacts" }}>
+			<HeaderPage title={t("title")} parent={{ label: t("parent"), href: "/contacts" }}>
 				<Skeleton className="h-9 w-32 rounded-lg" />
 			</HeaderPage>
 			<ul aria-hidden="true" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

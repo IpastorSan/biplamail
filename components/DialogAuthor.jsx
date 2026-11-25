@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { MAX_AUTHOR_NAME_LENGTH, getAuthorProblem, readAuthorName } from "@/lib/author-rules";
+import { useT } from "@/lib/i18n/client";
 import { MAX_EMAIL_LENGTH } from "@/lib/validation";
 
 // A newsletter's author, new or one to edit (author): the name and picture readers see, the address replies go to, and
@@ -24,6 +25,8 @@ export default function DialogAuthor({ isOpen, onOpenChange, author, suggestion,
 }
 
 function FormAuthor({ author, suggestion, onSave, onRemove }) {
+	const t = useT("compose.dialogAuthor");
+	const tc = useT("common");
 	const [values, setValues] = useState(() => ({
 		name: author?.name ?? suggestion?.name ?? "",
 		email: author?.email ?? suggestion?.email ?? "",
@@ -66,13 +69,13 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 	return (
 		<form onSubmit={save} noValidate className="flex flex-col gap-5">
 			<DialogHeader>
-				<DialogTitle>{author ? "Edit author" : "Add an author"}</DialogTitle>
-				<DialogDescription>Readers see their name and picture. Replies to their issues go to their email.</DialogDescription>
+				<DialogTitle>{author ? t("edit") : t("add")}</DialogTitle>
+				<DialogDescription>{t("description")}</DialogDescription>
 			</DialogHeader>
-			<InputImage defaultValue={values.imageUrl} label="picture" isRound isCropped onChange={(url) => set("imageUrl", url)} />
+			<InputImage defaultValue={values.imageUrl} label={t("picture")} isRound isCropped onChange={(url) => set("imageUrl", url)} />
 			<div className="flex flex-col gap-3">
 				<label className="flex flex-col gap-1.5">
-					<span className="text-sm font-medium">Name</span>
+					<span className="text-sm font-medium">{t("name")}</span>
 					<Input
 						value={values.name}
 						onChange={(event) => set("name", event.target.value)}
@@ -84,7 +87,7 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 					/>
 				</label>
 				<label className="flex flex-col gap-1.5">
-					<span className="text-sm font-medium">Email</span>
+					<span className="text-sm font-medium">{t("email")}</span>
 					<Input
 						type="email"
 						value={values.email}
@@ -94,19 +97,19 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 						maxLength={MAX_EMAIL_LENGTH}
 						autoComplete="off"
 					/>
-					<span className="text-xs text-pretty text-muted-foreground">Replies go here. It never shows on your issues or their pages.</span>
+					<span className="text-xs text-pretty text-muted-foreground">{t("emailHint")}</span>
 				</label>
 			</div>
 			<div className="flex flex-col gap-1 rounded-lg p-1 shadow-border">
 				<RowShown
-					label="Show on the web"
-					description="Under the title of their issues' pages"
+					label={t("showOnWeb")}
+					description={t("showOnWebHint")}
 					isChecked={values.showOnWeb}
 					onChange={(isChecked) => set("showOnWeb", isChecked)}
 				/>
 				<RowShown
-					label="Show in emails"
-					description="At the top of their issues' emails"
+					label={t("showInEmails")}
+					description={t("showInEmailsHint")}
 					isChecked={values.showInEmails}
 					onChange={(isChecked) => set("showInEmails", isChecked)}
 				/>
@@ -118,13 +121,13 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 			)}
 			{isRemoving ? (
 				<div className="flex flex-col gap-3 rounded-lg bg-muted/60 p-3 sm:flex-row sm:items-center">
-					<p className="flex-1 text-sm text-pretty">Remove {author.name}? Their name leaves their issues&apos; pages.</p>
+					<p className="flex-1 text-sm text-pretty">{t("removeConfirm", { name: author.name })}</p>
 					<div className="flex shrink-0 justify-end gap-2">
 						<Button type="button" variant="ghost" size="sm" disabled={isPending} onClick={() => setIsRemoving(false)}>
-							Keep
+							{t("keep")}
 						</Button>
 						<Button type="button" variant="destructive" size="sm" disabled={isPending} onClick={remove} className="min-w-20">
-							{isPending ? <Loader2 className="animate-spin" /> : "Remove"}
+							{isPending ? <Loader2 className="animate-spin" /> : tc("remove")}
 						</Button>
 					</div>
 				</div>
@@ -132,13 +135,13 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 				<DialogFooter className="sm:justify-between">
 					{author && onRemove ? (
 						<Button type="button" variant="ghost" disabled={isPending} onClick={() => setIsRemoving(true)} className="text-destructive hover:text-destructive">
-							Remove
+							{tc("remove")}
 						</Button>
 					) : (
 						<span className="max-sm:hidden" />
 					)}
 					<Button type="submit" disabled={isPending} className="min-w-28">
-						{isPending ? <Loader2 className="animate-spin" /> : author ? "Save" : "Add author"}
+						{isPending ? <Loader2 className="animate-spin" /> : author ? tc("save") : t("addAuthor")}
 					</Button>
 				</DialogFooter>
 			)}

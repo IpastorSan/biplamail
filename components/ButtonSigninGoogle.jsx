@@ -1,14 +1,18 @@
+"use client";
+
 import { signinWithGoogle } from "@/app/signin/actions";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 export default function ButtonSigninGoogle({ next, oauthQuery }) {
+	const t = useT("auth.buttonSigninGoogle");
 	return (
 		<form action={signinWithGoogle} data-goal="signup_started">
 			<input type="hidden" name="next" value={next} />
 			{oauthQuery && <input type="hidden" name="oauth_query" value={oauthQuery} />}
 			<Button type="submit" variant="outline" size="lg" className="h-11 w-full">
 				<IconGoogle />
-				Continue with Google
+				{t("label")}
 			</Button>
 		</form>
 	);

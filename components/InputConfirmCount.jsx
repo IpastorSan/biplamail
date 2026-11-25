@@ -3,16 +3,21 @@
 import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 
 // What a dialog asks before a change to many contacts that can't be undone: how many they are, typed in, with or without
 // its commas (isCountTyped).
 export default function InputConfirmCount({ count, value, onChange, disabled }) {
 	const id = useId();
+	const t = useT("contacts.inputConfirmCount");
+	const { formatNumber } = useFormat();
 	return (
 		<div className="flex flex-col gap-2">
 			<Label htmlFor={id} className="font-normal text-muted-foreground">
-				To confirm, type <span className="font-semibold text-foreground tabular-nums">{formatNumber(count)}</span>
+				{t.rich("label", {
+					count: formatNumber(count),
+					strong: (chunks) => <span className="font-semibold text-foreground tabular-nums">{chunks}</span>,
+				})}
 			</Label>
 			<Input
 				id={id}

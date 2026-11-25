@@ -11,6 +11,7 @@ import { getDomainLists } from "@/lib/domain-lists";
 import { classifyDomain } from "@/lib/domain-reputation";
 import { getCanonicalEmail } from "@/lib/email-aliases";
 import { getEmailSuggestion } from "@/lib/email-typos";
+import { getT } from "@/lib/i18n/server";
 import { findDomainsWithoutMail } from "@/lib/mail-domains";
 import { isExpiredOAuthQuery, readOAuthQueryField } from "@/lib/oauth-rules";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
@@ -26,50 +27,49 @@ const DAILY_CODES_PER_EMAIL = { name: "signin-code-email-day", limit: 10, window
 // Each code also dies after 3 wrong tries (Better Auth's emailOTP).
 const CHECKS_PER_IP = { name: "signin-check-ip", limit: 30, window: "15 m" };
 const CODE_PATTERN = /^\d{6}$/;
-const CODE_FAILED_MESSAGE = "Couldn't send the code. Try again in a minute.";
-const OAUTH_EXPIRED_MESSAGE = "This sign-in link expired. Go back to the app and connect Mailfast again.";
 
 // The allowlist and the address's checks come after the rate limits, so the form can't be used to test addresses
 // quickly.
 export async function sendSigninCode(_state, formData) {
+	const t = await getT("auth.signinErrors");
 	const email = normalizeEmail(formData.get("email"));
-	if (!email) return { error: "Enter a valid email" };
+	if (!email) return { error: t("invalidEmail") };
 	// The same answer as a failed send, so a script learns nothing from it.
-	if (await isBotRequest("sign-in code request")) return { error: CODE_FAILED_MESSAGE };
+	if (await isBotRequest("sign-in code request")) return { error: t("codeFailed") };
 
 	const ip = getClientIp(await headers());
 	// Counted per inbox: every dot and +tag of a Gmail address reaches the same one (lib/email-aliases.js).
 	const inbox = getCanonicalEmail(email) ?? email;
 	if ((await isRateLimited({ ...CODES_PER_IP, key: ip })) || (await isRateLimited({ ...CODES_PER_EMAIL, key: inbox }))) {
-		return { error: "Too many codes. Try again in 15 minutes." };
+		return { error: t("tooManyCodes") };
 	}
 	if ((await isRateLimited({ ...DAILY_CODES_PER_IP, key: ip })) || (await isRateLimited({ ...DAILY_CODES_PER_EMAIL, key: inbox }))) {
-		return { error: "Too many codes today. Try again tomorrow." };
+		return { error: t("tooManyCodesToday") };
 	}
 	if (!isEmailAllowed(email)) return { error: SIGNIN_NOT_ALLOWED_MESSAGE };
 	// From an invitation's link, only the address it went to joins: the form keeps it.
 	const invitation = await findInvitation(String(formData.get("invitation") ?? ""));
-	if (invitation && !isSameInbox(email, invitation.member.email)) return { error: "Sign in with the address your invitation went to" };
-	const problem = isCloud() && (await getAddressProblem(email));
+	if (invitation && !isSameInbox(email, invitation.member.email)) return { error: t("invitationAddress") };
+	const problem = isCloud() && (await getAddressProblem(t, email));
 	if (problem) return problem;
 	try {
 		await sendSigninCodeEmail(email);
 	} catch (error) {
 		console.error("[signin] Could not send a code:", error.message);
-		return { error: CODE_FAILED_MESSAGE };
+		return { error: t("codeFailed") };
 	}
 	return { email };
 }
 
 // Mailfast Cloud takes anyone, and codes that bounce cost the reputation every later code goes out on; a self-hosted
 // server's allowlist already decides who gets one. value: what the email field shows again, to fix.
-async function getAddressProblem(email) {
+async function getAddressProblem(t, email) {
 	const suggestion = getEmailSuggestion(email);
-	if (suggestion) return { error: `Did you mean ${suggestion}?`, value: suggestion };
+	if (suggestion) return { error: t("didYouMean", { suggestion }), value: suggestion };
 	const domain = email.split("@")[1];
 	// No code to a throwaway inbox that can't sign up anyway; one that has an account from before still signs in.
 	if (classifyDomain(domain, await getDomainLists()) && !(await findUserByEmail(email))) return { error: SIGNUP_ERRORS.email_disposable };
-	if ((await findDomainsWithoutMail([domain])).size > 0) return { error: "This email's domain can't receive email", value: email };
+	if ((await findDomainsWithoutMail([domain])).size > 0) return { error: t("noMail"), value: email };
 	return null;
 }
 
@@ -78,14 +78,15 @@ async function getAddressProblem(email) {
 // to the app if it's already allowed. From an invitation's link, the invited address joins the team as it signs in, a new
 // user with the name it was invited with, and the dashboard opens on its newsletter.
 export async function verifySigninCode(_state, formData) {
+	const t = await getT("auth.signinErrors");
 	const email = normalizeEmail(formData.get("email"));
 	const code = String(formData.get("code") ?? "").replace(/\s/g, "");
-	if (!email) return { error: "Enter a valid email" };
-	if (!CODE_PATTERN.test(code)) return { email, error: "Enter the 6-digit code" };
+	if (!email) return { error: t("invalidEmail") };
+	if (!CODE_PATTERN.test(code)) return { email, error: t("invalidCode") };
 
 	const requestHeaders = await headers();
 	if (await isRateLimited({ ...CHECKS_PER_IP, key: getClientIp(requestHeaders) })) {
-		return { email, error: "Too many tries. Try again in 15 minutes." };
+		return { email, error: t("tooManyTries") };
 	}
 	if (!isEmailAllowed(email)) return { email, error: SIGNIN_NOT_ALLOWED_MESSAGE };
 	const oauthQuery = readOAuthQueryField(formData.get("oauth_query"));
@@ -106,7 +107,7 @@ export async function verifySigninCode(_state, formData) {
 	} catch (error) {
 		const refusal = getSignupError(error?.body?.code);
 		if (refusal) return { email, error: refusal };
-		return { email, error: isExpiredOAuthQuery(error) ? OAUTH_EXPIRED_MESSAGE : "This code is wrong or expired" };
+		return { email, error: t(isExpiredOAuthQuery(error) ? "oauthExpired" : "wrongCode") };
 	}
 	await notifyActivity(["New sign-in", email], { withUserAgent: true });
 	if (invitation && signedIn?.user) {

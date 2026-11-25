@@ -4,6 +4,7 @@ import { after, before, describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FORM_SECTION, getSectionPath } from "../lib/newsletter-sections.js";
+import en from "../messages/en/contacts.json" with { type: "json" };
 import { as, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
 
 // The actions at the top of the Contacts page are the same whatever the list holds (components/ButtonsContacts.jsx):
@@ -14,6 +15,14 @@ const HEADER = ["Segments", "Fields", "Add contacts", "More"];
 
 function readSource(path) {
 	return readFile(new URL(`../${path}`, import.meta.url), "utf8");
+}
+
+// A component's English for t("key"), from its namespace in messages/en/contacts.json; other text as it is.
+function readText(source, namespace) {
+	return source.replace(/(\{)?t\("([\w.]+)"(?:, \{[^{}]*\})?\)(\})?/g, (match, open, key, close) => {
+		const text = `${namespace}.${key}`.split(".").reduce((node, part) => node?.[part], en);
+		return typeof text === "string" && Boolean(open) === Boolean(close) ? text : match;
+	});
 }
 
 // Each JSX element's attributes and what it wraps, with the text left once tags are taken out.
@@ -27,8 +36,8 @@ function readElements(source, name) {
 test("Add contacts has every way, in order: an import, the API, the form for the owner's site, then by hand", async () => {
 	const source = await readSource("components/DialogAddContacts.jsx");
 	const ways = readElements(source, "TileWay").map(({ attributes }) => ({
-		title: attributes.match(/title=(?:"([^"]+)"|\{([^{}]+)\})/).slice(1).find(Boolean),
-		description: attributes.match(/description="([^"]+)"/)?.[1],
+		title: readText(attributes.match(/title=\{(t\("[\w.]+"\))\}/)[1], "dialogAddContacts"),
+		description: readText(attributes.match(/description=\{(t\("[\w.]+"\))\}/)?.[1] ?? "", "dialogAddContacts"),
 		action: attributes.match(/(?:onPick=\{\(\) => pick\("(\w+)"\)\}|href=\{([^{}]+)\})/).slice(1).find(Boolean),
 	}));
 	assert.deepEqual(
@@ -36,7 +45,7 @@ test("Add contacts has every way, in order: an import, the API, the form for the
 		[
 			["Import a CSV", "import"],
 			["With the API", "api"],
-			["FORM_SECTION.label", "getSectionPath(FORM_SECTION.id)"],
+			["Form for your site", "getSectionPath(FORM_SECTION.id)"],
 			["By hand", "add"],
 		]
 	);
@@ -58,12 +67,12 @@ test("Add contacts has every way, in order: an import, the API, the form for the
 });
 
 test("the ⋯ menu holds the export and the help article, plus Segments and Fields on phones; deleting is the selection's", async () => {
-	const source = await readSource("components/ButtonsContacts.jsx");
+	const source = readText(await readSource("components/ButtonsContacts.jsx"), "buttonsContacts");
 	const menu = source.match(/<DropdownMenuContent\b[\s\S]*?<\/DropdownMenuContent>/)?.[0] ?? "";
 	const items = readElements(menu, "DropdownMenuItem");
 	assert.deepEqual(
 		items.map(({ label }) => label),
-		["Segments", "Contact fields", 'Export {formatCount(count, "contact")}', "How contacts work"]
+		["Segments", "Contact fields", "Export {count, plural, one {# contact} other {# contacts}}", "How contacts work"]
 	);
 	for (const item of items.slice(0, 2)) assert.match(item.attributes, /className="sm:hidden"/, `${item.label}: a button on wider screens`);
 	assert.match(menu, /\{hasContacts && isAdmin && \(\s*<DropdownMenuItem onSelect=\{download\}/, "Export, once the list has anyone, for the newsletter's admins");

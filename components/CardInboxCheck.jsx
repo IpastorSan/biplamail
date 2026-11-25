@@ -7,6 +7,7 @@ import { sendInboxCheck } from "@/app/(app)/newsletters/actions";
 import { dismissInboxCheck } from "@/app/welcome/actions";
 import CircleStep from "@/components/CircleStep";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 // Mailfast to reply to, so its next ones reach the inbox. Closing it, or Done once it's sent, hides it for the open
 // newsletter for good.
 export default function CardInboxCheck({ newsletterId }) {
+	const t = useT("compose.cardInboxCheck");
+	const tc = useT("common");
 	const pathname = usePathname();
 	const titleId = useId();
 	const [sentTo, setSentTo] = useState(null);
@@ -51,10 +54,10 @@ export default function CardInboxCheck({ newsletterId }) {
 			>
 				<header className="px-3 pt-2.5 pb-3">
 					<h2 id={titleId} className="pr-8 font-semibold tracking-tight">
-						Get Mailfast&apos;s emails in your inbox
+						{t("title")}
 					</h2>
 					<p className="mt-1 text-sm text-pretty text-muted-foreground">
-						Mailfast only emails you when it matters, like a campaign that needs you or your summary. Never marketing.
+						{t("description")}
 					</p>
 				</header>
 				<ol className="flex flex-col gap-0.5">
@@ -62,42 +65,42 @@ export default function CardInboxCheck({ newsletterId }) {
 						<>
 							<li className="flex h-10 items-center gap-3 px-3 text-sm text-muted-foreground">
 								<CircleStep isDone />
-								<span className="truncate">Sent to {sentTo}</span>
-								<span className="sr-only">(done)</span>
+								<span className="truncate">{t("sentTo", { email: sentTo })}</span>
+								<span className="sr-only">{t("done")}</span>
 							</li>
 							<StepNext
 								number={2}
-								title="Reply to it with anything, like “got it”"
-								description="Not in your inbox? Look in spam and mark it as not spam."
+								title={t("reply")}
+								description={t("replyHint")}
 							>
 								<div className="flex flex-wrap gap-2">
 									<Button size="sm" onClick={dismiss}>
-										Done
+										{tc("done")}
 									</Button>
 									<Button variant="ghost" size="sm" onClick={send} disabled={isSending}>
 										{isSending && <Loader2 data-icon="inline-start" className="animate-spin" />}
-										Send again
+										{t("sendAgain")}
 									</Button>
 								</div>
 							</StepNext>
 						</>
 					) : (
 						<>
-							<StepNext number={1} title="Send yourself an email" description="From Mailfast, to the address you sign in with.">
+							<StepNext number={1} title={t("sendYourself")} description={t("sendYourselfHint")}>
 								<Button size="sm" onClick={send} disabled={isSending}>
 									{isSending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Mail data-icon="inline-start" />}
-									Send me an email
+									{t("sendMe")}
 								</Button>
 							</StepNext>
 							<li className="flex h-10 items-center gap-3 px-3 text-sm">
 								<CircleStep number={2} />
-								<span className="truncate">Reply to it with anything</span>
+								<span className="truncate">{t("replyAnything")}</span>
 							</li>
 						</>
 					)}
 				</ol>
 				<div className="absolute top-4 right-3">
-					<Button variant="ghost" size="icon-sm" onClick={dismiss} aria-label="Dismiss" title="Dismiss" className={CONTROL}>
+					<Button variant="ghost" size="icon-sm" onClick={dismiss} aria-label={t("dismiss")} title={t("dismiss")} className={CONTROL}>
 						<X />
 					</Button>
 				</div>

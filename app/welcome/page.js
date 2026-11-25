@@ -3,9 +3,12 @@ import { redirect } from "next/navigation";
 import FormOnboarding from "@/components/FormOnboarding";
 import { SiteAnalytics, SupportChat } from "@/components/SiteExtensions";
 import { requireAccount } from "@/lib/auth";
+import { getT } from "@/lib/i18n/server";
 import { LIST_SIZES, LIST_SOURCES, OTHER_LIST_SOURCE, needsOnboarding } from "@/lib/onboarding";
 
-export const metadata = { title: "Set up your newsletter" };
+export async function generateMetadata() {
+	return { title: (await getT("auth.onboarding"))("metaTitle") };
+}
 
 // Where the dashboard sends an account without a newsletter (app/(app)/layout.js).
 export default async function WelcomePage() {

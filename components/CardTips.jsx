@@ -1,12 +1,14 @@
 import { Lightbulb } from "lucide-react";
 import CardSettings from "@/components/CardSettings";
 import LinkHelp from "@/components/LinkHelp";
+import { useT } from "@/lib/i18n/client";
 
 // The content check's tips for the issue as it is (lib/content-review.js), in the review step: words that tend to land
 // email in spam, highlighted, each with what to change and its fix. Only there when there are some.
 export default function CardTips({ tips, renderFix, stagger = 0 }) {
+	const t = useT("compose.cardTips");
 	return (
-		<CardSettings title="Tips for more opens" action={<LinkHelp article="sending" section="tips" className="text-xs" />} stagger={stagger}>
+		<CardSettings title={t("title")} action={<LinkHelp article="sending" section="tips" className="text-xs" />} stagger={stagger}>
 			<ListTips tips={tips} renderFix={renderFix} className="py-1.5" />
 		</CardSettings>
 	);
@@ -14,8 +16,9 @@ export default function CardTips({ tips, renderFix, stagger = 0 }) {
 
 // The same rows in the send step's dialog, when a send or a schedule stops for them.
 export function ListTips({ tips, renderFix, className }) {
+	const t = useT("compose.cardTips");
 	return (
-		<ul aria-label="Tips" className={className}>
+		<ul aria-label={t("tips")} className={className}>
 			{tips.map((tip) => (
 				<li key={`${tip.field}:${tip.quote}`} className="flex items-center gap-3 px-4 py-2.5">
 					<Lightbulb aria-hidden="true" className="size-4 shrink-0 text-amber-500" />

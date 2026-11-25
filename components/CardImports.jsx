@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, ChevronDown, Loader2, X } from "lucide-react";
 import { getImports } from "@/app/(app)/contacts/actions";
 import ListLeftOut from "@/components/ListLeftOut";
-import { formatNumber } from "@/lib/format";
-import { DROP_REASONS } from "@/lib/import-checks";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +26,7 @@ export default function CardImports({ newsletterId, imports: initialImports }) {
 	const dismissed = useMemo(() => parseDismissed(dismissedValue), [dismissedValue]);
 	const statuses = useRef(new Map(initialImports.map((item) => [item.importId, item.status])));
 	const isRunning = imports.some((item) => item.status === "processing");
+	const notifyFinished = useNotifyFinished();
 
 	useEffect(() => {
 		if (!isRunning) return;
@@ -52,7 +52,7 @@ export default function CardImports({ newsletterId, imports: initialImports }) {
 		}
 		statuses.current = new Map(imports.map((item) => [item.importId, item.status]));
 		if (hasFinished) router.refresh();
-	}, [imports, router]);
+	}, [imports, router, notifyFinished]);
 
 	function dismiss(importId) {
 		try {
@@ -73,20 +73,23 @@ export default function CardImports({ newsletterId, imports: initialImports }) {
 }
 
 function RowImport({ item, onDismiss }) {
+	const t = useT("contacts.cardImports");
+	const tReasons = useT("contacts.dropReasons");
+	const { formatNumber } = useFormat();
 	const [isOpen, setIsOpen] = useState(false);
 	const dropped = Object.entries(item.dropped).filter(([, count]) => count > 0);
 	const droppedTotal = dropped.reduce((sum, [, count]) => sum + count, 0);
 	const isRunning = item.status === "processing";
-	const name = item.fileName || "contacts";
+	const name = item.fileName || t("defaultName");
 	return (
 		<div className="rounded-xl px-4 py-3 shadow-border animate-enter">
 			<div className="flex items-center gap-3">
 				<IconStatus status={item.status} />
 				<div className="min-w-0 flex-1">
 					<p className="truncate text-sm font-medium">
-						{isRunning ? `Importing ${name}` : item.status === "failed" ? `Import of ${name} stopped` : `Imported ${name}`}
+						{t(isRunning ? "importing" : item.status === "failed" ? "stopped" : "imported", { name })}
 					</p>
-					<p className="truncate text-xs text-muted-foreground tabular-nums">{describeProgress(item, droppedTotal)}</p>
+					<p className="truncate text-xs text-muted-foreground tabular-nums">{describeProgress(item, droppedTotal, t, formatNumber)}</p>
 				</div>
 				{!isRunning && (droppedTotal > 0 || isOpen) && (
 					<button
@@ -95,7 +98,7 @@ function RowImport({ item, onDismiss }) {
 						aria-expanded={isOpen}
 						className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
 					>
-						Left out
+						{t("leftOut")}
 						<ChevronDown className={cn("size-3.5 transition-transform duration-200", isOpen && "rotate-180")} aria-hidden="true" />
 					</button>
 				)}
@@ -103,7 +106,7 @@ function RowImport({ item, onDismiss }) {
 					<button
 						type="button"
 						onClick={onDismiss}
-						aria-label="Dismiss"
+						aria-label={t("dismiss")}
 						className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
 					>
 						<X className="size-4" />
@@ -124,7 +127,7 @@ function RowImport({ item, onDismiss }) {
 						<ul className="flex flex-col gap-1 text-xs text-muted-foreground">
 							{dropped.map(([reason, count]) => (
 								<li key={reason} className="flex justify-between gap-4">
-									<span>{DROP_REASONS[reason] ?? reason}</span>
+									<span>{tReasons.has(reason) ? tReasons(reason) : reason}</span>
 									<span className="text-foreground tabular-nums">{formatNumber(count)}</span>
 								</li>
 							))}
@@ -149,19 +152,19 @@ function IconStatus({ status }) {
 
 // "Receiving the file: 8,000 of 20,000 rows", "12,000 of 20,000 rows · 11,800 added", "18,000 added · 300 already
 // there · 200 left out".
-function describeProgress(item, droppedTotal) {
+function describeProgress(item, droppedTotal, t, formatNumber) {
 	const counts = [
-		`${formatNumber(item.created)} added`,
-		item.existing > 0 && `${formatNumber(item.existing)} already there`,
-		droppedTotal > 0 && `${formatNumber(droppedTotal)} left out`,
+		t("added", { count: formatNumber(item.created) }),
+		item.existing > 0 && t("existing", { count: formatNumber(item.existing) }),
+		droppedTotal > 0 && t("dropped", { count: formatNumber(droppedTotal) }),
 	].filter(Boolean);
 	if (item.status === "failed") return [item.error, ...(item.processed > 0 ? counts : [])].filter(Boolean).join(" · ");
 	if (item.status !== "processing") return counts.join(" · ");
 	const total = item.total ?? item.received;
 	const progress =
 		item.total && item.received < item.total
-			? `Receiving the file: ${formatNumber(item.received)} of ${formatNumber(item.total)} rows`
-			: `${formatNumber(item.processed)} of ${formatNumber(total)} rows`;
+			? t("receiving", { received: formatNumber(item.received), total: formatNumber(item.total) })
+			: t("rows", { processed: formatNumber(item.processed), total: formatNumber(total) });
 	return [progress, item.processed > 0 && counts[0]].filter(Boolean).join(" · ");
 }
 
@@ -170,18 +173,26 @@ function getShare(item) {
 	return total ? Math.min(1, item.processed / total) : 0;
 }
 
-export function notifyFinished(item) {
-	const name = item.fileName || "contacts";
-	if (item.status === "failed") return void toast.error(`Import of ${name} stopped`, { description: item.error });
-	const droppedTotal = Object.values(item.dropped).reduce((sum, count) => sum + count, 0);
-	toast.success(`Imported ${formatNumber(item.created)} new ${item.created === 1 ? "contact" : "contacts"}`, {
-		description: [
-			item.existing > 0 && `${formatNumber(item.existing)} already there`,
-			droppedTotal > 0 && `${formatNumber(droppedTotal)} left out`,
-		]
-			.filter(Boolean)
-			.join(" · ") || undefined,
-	});
+// The toast of an import that finished: notifyFinished(item).
+export function useNotifyFinished() {
+	const t = useT("contacts.cardImports");
+	const { formatNumber } = useFormat();
+	return useCallback(
+		(item) => {
+			const name = item.fileName || t("defaultName");
+			if (item.status === "failed") return void toast.error(t("stopped", { name }), { description: item.error });
+			const droppedTotal = Object.values(item.dropped).reduce((sum, count) => sum + count, 0);
+			toast.success(t("importedCount", { count: item.created }), {
+				description: [
+					item.existing > 0 && t("existing", { count: formatNumber(item.existing) }),
+					droppedTotal > 0 && t("dropped", { count: formatNumber(droppedTotal) }),
+				]
+					.filter(Boolean)
+					.join(" · ") || undefined,
+			});
+		},
+		[t, formatNumber]
+	);
 }
 
 function isRecent(item) {

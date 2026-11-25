@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { scoped } from "@/lib/account-scope";
 import { runAccountAction, toFormError } from "@/lib/actions/dashboard";
 import { requireAccount } from "@/lib/auth";
+import { getT } from "@/lib/i18n/server";
 import { LIST_SIZES, LIST_SOURCES, OTHER_LIST_SOURCE, findFreeSlug, needsOnboarding } from "@/lib/onboarding";
 import { OWN_DOMAIN_STEPS } from "@/lib/sender-rules";
 import { siteExtensions } from "@/lib/site-extensions";
@@ -26,7 +27,7 @@ function readChoice(formData, key, choices) {
 export async function completeOnboarding(_state, formData) {
 	const { account } = await requireAccount();
 	const name = readText(formData, "name");
-	if (!name) return { error: "Name your newsletter" };
+	if (!name) return { error: (await getT("auth.onboarding"))("nameRequired") };
 	if (await needsOnboarding(account)) {
 		const { failure } = await runAccountAction("create_newsletter", {
 			name,
@@ -57,7 +58,7 @@ export async function completeOnboarding(_state, formData) {
 // device. Its other newsletters keep theirs.
 export async function dismissGetStarted(newsletterId) {
 	const id = String(newsletterId ?? "");
-	if (!isObjectIdString(id)) return { error: "Couldn't close it" };
+	if (!isObjectIdString(id)) return { error: (await getT("auth"))("couldntClose") };
 	const { account } = await requireAccount();
 	await Newsletter.updateOne(
 		scoped(account, { _id: id, "getStarted.dismissedAt": null }),
@@ -72,7 +73,7 @@ export async function dismissGetStarted(newsletterId) {
 // closes, so no page renders again.
 export async function dismissOwnDomainNudge(newsletterId, step) {
 	const id = String(newsletterId ?? "");
-	if (!isObjectIdString(id) || !OWN_DOMAIN_STEPS.includes(step)) return { error: "Couldn't close it" };
+	if (!isObjectIdString(id) || !OWN_DOMAIN_STEPS.includes(step)) return { error: (await getT("auth"))("couldntClose") };
 	const { account } = await requireAccount();
 	await Newsletter.updateOne(scoped(account, { _id: id }), { $set: { "dismissedNudges.ownDomain": step } });
 	return { ok: true };
@@ -82,7 +83,7 @@ export async function dismissOwnDomainNudge(newsletterId, step) {
 // newsletters. The layout renders again, so the corner moves on to what waits for it.
 export async function dismissInboxCheck(newsletterId) {
 	const id = String(newsletterId ?? "");
-	if (!isObjectIdString(id)) return { error: "Couldn't close it" };
+	if (!isObjectIdString(id)) return { error: (await getT("auth"))("couldntClose") };
 	const { account } = await requireAccount();
 	await Newsletter.updateOne(scoped(account, { _id: id, "dismissedNudges.inboxCheck": null }), { $set: { "dismissedNudges.inboxCheck": new Date() } });
 	revalidatePath("/", "layout");

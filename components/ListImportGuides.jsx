@@ -1,13 +1,15 @@
 import IconBrand from "@/components/IconBrand";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 // Under the import dialog's drop zone: how to export the file from each platform (siteExtensions.importGuides), in a new
 // tab so the dialog stays open.
 export default function ListImportGuides({ guides }) {
+	const t = useT("contacts.listImportGuides");
 	if (guides.length === 0) return null;
 	return (
 		<div className="flex flex-col items-center gap-2">
-			<p className="text-xs text-muted-foreground">How to export your list</p>
+			<p className="text-xs text-muted-foreground">{t("title")}</p>
 			<ul className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-center">
 				{guides.map(({ brand, name, href }) => (
 					<li key={brand}>

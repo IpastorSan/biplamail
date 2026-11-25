@@ -14,8 +14,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatCount } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 	const isOpeningDialogRef = useRef(false);
 	// Exporting is for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
+	const t = useT("contacts.buttonsContacts");
 
 	function open(name, opener) {
 		openerRef.current = opener;
@@ -76,22 +77,22 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 			<Button asChild variant="outline" className="max-sm:hidden">
 				<Link href="/contacts/segments">
 					<ChartPie data-icon="inline-start" />
-					Segments
+					{t("segments")}
 				</Link>
 			</Button>
 			<Button variant="outline" aria-haspopup="dialog" onClick={(event) => open("fields", event.currentTarget)} className="max-sm:hidden">
 				<Rows3 data-icon="inline-start" />
-				Fields
+				{t("fields")}
 			</Button>
 			<DialogAddContacts newsletter={newsletter} curl={curl} importGuides={importGuides}>
 				<Button disabled={!newsletter}>
 					<Plus data-icon="inline-start" />
-					Add contacts
+					{t("addContacts")}
 				</Button>
 			</DialogAddContacts>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button ref={moreRef} variant="ghost" size="icon" aria-label="More">
+					<Button ref={moreRef} variant="ghost" size="icon" aria-label={t("more")}>
 						{isExporting ? <Loader2 className="animate-spin" /> : <MoreHorizontal />}
 					</Button>
 				</DropdownMenuTrigger>
@@ -99,24 +100,24 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 					<DropdownMenuItem asChild className="sm:hidden">
 						<Link href="/contacts/segments">
 							<ChartPie />
-							Segments
+							{t("segments")}
 						</Link>
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={() => openFromMenu("fields")} className="sm:hidden">
 						<Rows3 />
-						Contact fields
+						{t("contactFields")}
 					</DropdownMenuItem>
 					{hasContacts && isAdmin && (
 						<DropdownMenuItem onSelect={download} disabled={count === 0 || isExporting}>
 							<Download />
-							Export {formatCount(count, "contact")}
+							{t("export", { count })}
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuSeparator className={cn(!hasContacts && "sm:hidden")} />
 					<DropdownMenuItem asChild>
 						<a href={getHelpHref("contacts")} target="_blank" rel="noopener">
 							<BookOpen />
-							How contacts work
+							{t("help")}
 							<ArrowUpRight className="ml-auto text-muted-foreground" />
 						</a>
 					</DropdownMenuItem>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, X } from "lucide-react";
 import { countSegment, deleteSegment, getContactOptions, saveSegment } from "@/app/(app)/contacts/actions";
@@ -28,13 +28,15 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatNumber } from "@/lib/format";
+import { useFormat, useLocale, useT } from "@/lib/i18n/client";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { createSegmentText } from "@/lib/segment-text";
 import {
 	CONTACT_SOURCES,
 	MAX_SEGMENT_CONDITIONS,
 	MAX_SEGMENT_NAME,
 	SEGMENT_FIELDS,
-	SEGMENT_PRESETS,
+	SEGMENT_MATCHES,
 	checkSegmentRules,
 	getSegmentField,
 } from "@/lib/segments";
@@ -73,6 +75,10 @@ export default function DialogSegment({ newsletterId, segment = null, trigger, o
 
 function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 	const router = useRouter();
+	const t = useT("contacts.dialogSegment");
+	const tRules = useT("contacts.segmentRules");
+	const intlLocale = INTL_LOCALES[useLocale()];
+	const { presets } = useMemo(() => createSegmentText(tRules, intlLocale), [tRules, intlLocale]);
 	const [name, setName] = useState(segment?.name ?? "");
 	const [draft, setDraft] = useState(() => ({
 		match: segment?.match ?? "all",
@@ -118,7 +124,7 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 	}
 
 	function applyPreset(preset) {
-		setName((current) => (current.trim() && !SEGMENT_PRESETS.some((item) => item.name === current) ? current : preset.name));
+		setName((current) => (current.trim() && !presets.some((item) => item.name === current) ? current : preset.name));
 		update({ match: preset.match, conditions: preset.conditions.map(withKey) });
 	}
 
@@ -132,7 +138,7 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 		startSaving(async () => {
 			const result = await saveSegment(segment?.id ?? null, { newsletterId, name: name.trim(), ...rules });
 			if (result?.error) return void toast.error(result.error);
-			toast.success(segment ? "Segment saved" : "Segment created");
+			toast.success(t(segment ? "saved" : "created"));
 			onSaved(result.id, name.trim());
 			if (!isPicking) router.push(`/contacts/segments/${result.id}`, { scroll: false });
 		});
@@ -143,7 +149,7 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 		startSaving(async () => {
 			const result = await deleteSegment(segment.id);
 			if (result?.error) return void toast.error(result.error);
-			toast.success("Segment deleted");
+			toast.success(t("deleted"));
 			onDeleted();
 			router.replace("/contacts/segments", { scroll: false });
 		});
@@ -152,10 +158,9 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 	return (
 		<form onSubmit={save} className="flex flex-col gap-5">
 			<DialogHeader>
-				<DialogTitle>{segment ? "Edit segment" : "New segment"}</DialogTitle>
+				<DialogTitle>{t(segment ? "editTitle" : "newTitle")}</DialogTitle>
 				<DialogDescription className="text-pretty">
-					A segment groups the contacts who meet these conditions, like those who opened lately, and keeps up to date as they
-					change. Send a campaign to it, or see how its people read. <LinkHelp article="contacts" section="segments" />
+					{t("description")} <LinkHelp article="contacts" section="segments" />
 				</DialogDescription>
 			</DialogHeader>
 
@@ -163,14 +168,14 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 				value={name}
 				onChange={(event) => setName(event.target.value)}
 				maxLength={MAX_SEGMENT_NAME}
-				placeholder="Name"
-				aria-label="Name"
+				placeholder={t("name")}
+				aria-label={t("name")}
 				className="h-10 rounded-lg bg-muted/60 px-3 text-base font-medium outline-none transition-shadow duration-150 placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
 			/>
 
 			{!segment && draft.conditions.length === 0 && (
 				<div className="flex flex-wrap items-center gap-2">
-					{SEGMENT_PRESETS.map((preset) => (
+					{presets.map((preset) => (
 						<button
 							key={preset.name}
 							type="button"
@@ -213,7 +218,7 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 						className="text-muted-foreground"
 					>
 						<Plus data-icon="inline-start" />
-						Add condition
+						{t("addCondition")}
 					</Button>
 					{rules && <TextMatchCount count={count} isCounting={isCounting} />}
 				</div>
@@ -229,7 +234,7 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 						disabled={isSaving}
 						className="text-destructive hover:bg-destructive/10 hover:text-destructive"
 					>
-						{isConfirmingDelete ? "Delete it?" : "Delete"}
+						{t(isConfirmingDelete ? "confirmDelete" : "delete")}
 					</Button>
 				) : (
 					<span />
@@ -237,11 +242,11 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 				<div className="flex flex-col-reverse gap-2 sm:flex-row">
 					<DialogClose asChild>
 						<Button type="button" variant="outline">
-							Cancel
+							{t("cancel")}
 						</Button>
 					</DialogClose>
 					<Button type="submit" disabled={!canSave} className="min-w-20">
-						{isSaving ? <Loader2 className="animate-spin" /> : "Save"}
+						{isSaving ? <Loader2 className="animate-spin" /> : t("save")}
 					</Button>
 				</div>
 			</DialogFooter>
@@ -252,6 +257,8 @@ function FormSegment({ newsletterId, segment, onSaved, isPicking, onDeleted }) {
 // Until the first count, a placeholder the size of the number; then the last count, dimmed while the next one comes. A
 // failed count shows nothing.
 function TextMatchCount({ count, isCounting }) {
+	const t = useT("contacts.dialogSegment");
+	const { formatNumber } = useFormat();
 	if (count === null && !isCounting) return null;
 	return (
 		<p
@@ -267,15 +274,16 @@ function TextMatchCount({ count, isCounting }) {
 						aria-hidden="true"
 						className="inline-block h-3 w-7 animate-pulse rounded-sm bg-foreground/10 align-[-0.05em] motion-reduce:animate-none"
 					/>
-					<span className="sr-only">Counting</span> contacts match
+					{t.rich("counting", { hidden: (chunks) => <span className="sr-only">{chunks}</span> })}
 				</>
 			) : count === 0 ? (
-				"No contacts match"
+				t("noMatch")
 			) : (
-				<>
-					<span className="font-medium text-foreground">{formatNumber(count)}</span>
-					{count === 1 ? " contact matches" : " contacts match"}
-				</>
+				t.rich("matchCount", {
+					count,
+					formatted: formatNumber(count),
+					strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+				})
 			)}
 		</p>
 	);
@@ -283,9 +291,10 @@ function TextMatchCount({ count, isCounting }) {
 
 // With one condition, all and any pick the same contacts, so it only shows from two.
 function ToggleMatch({ value, onChange }) {
+	const t = useT("contacts.dialogSegment");
 	return (
-		<div role="radiogroup" aria-label="Match" className="flex gap-1 self-start rounded-lg bg-muted p-0.5 animate-enter">
-			{MATCHES.map(({ id, label }) => (
+		<div role="radiogroup" aria-label={t("match")} className="flex gap-1 self-start rounded-lg bg-muted p-0.5 animate-enter">
+			{SEGMENT_MATCHES.map((id) => (
 				<button
 					key={id}
 					type="button"
@@ -297,7 +306,7 @@ function ToggleMatch({ value, onChange }) {
 						value === id ? "bg-background font-medium text-foreground shadow-border" : "text-muted-foreground hover:text-foreground"
 					)}
 				>
-					{label}
+					{t(`matches.${id}`)}
 				</button>
 			))}
 		</div>
@@ -306,9 +315,13 @@ function ToggleMatch({ value, onChange }) {
 
 // fields: the account's own, after the built-in ones; tags: the newsletter's tag names, offered for tag conditions.
 function RowCondition({ condition, fields, tags, onChange, onRemove }) {
+	const t = useT("contacts.dialogSegment");
+	const tRules = useT("contacts.segmentRules");
 	const field = getSegmentField(condition.field, fields);
+	// A built-in field's words are the page's language's; the account's own fields' ops are by type.
+	const opsKey = field?.type ? `customOps.${field.type}` : `ops.${condition.field}`;
 	const removeButton = (
-		<Button type="button" variant="ghost" size="icon-sm" aria-label="Remove the condition" onClick={onRemove} className="shrink-0 text-muted-foreground">
+		<Button type="button" variant="ghost" size="icon-sm" aria-label={t("removeCondition")} onClick={onRemove} className="shrink-0 text-muted-foreground">
 			<X />
 		</Button>
 	);
@@ -328,20 +341,20 @@ function RowCondition({ condition, fields, tags, onChange, onRemove }) {
 		<li className="flex items-start gap-1.5 rounded-xl bg-muted/50 p-1.5 animate-enter">
 			<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
 				<Select value={condition.field} onValueChange={(value) => onChange(() => withKey(startCondition(value, fields, tags), condition.key))}>
-					<SelectTrigger size="sm" aria-label="Condition" className="bg-background font-medium">
+					<SelectTrigger size="sm" aria-label={t("condition")} className="bg-background font-medium">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{Object.entries(SEGMENT_FIELDS).map(([value, { label }]) => (
+						{Object.keys(SEGMENT_FIELDS).map((value) => (
 							<SelectItem key={value} value={value}>
-								{label}
+								{tRules(`fields.${value}`)}
 							</SelectItem>
 						))}
 						{fields.length > 0 && (
 							<>
 								<SelectSeparator />
 								<SelectGroup>
-									<SelectLabel>Your fields</SelectLabel>
+									<SelectLabel>{t("yourFields")}</SelectLabel>
 									{fields.map(({ key, label }) => (
 										<SelectItem key={key} value={`fields.${key}`}>
 											{label}
@@ -353,13 +366,13 @@ function RowCondition({ condition, fields, tags, onChange, onRemove }) {
 					</SelectContent>
 				</Select>
 				<Select value={condition.op} onValueChange={(value) => onChange((current) => changeOp(current, value, fields, tags))}>
-					<SelectTrigger size="sm" aria-label="Comparison" className="bg-background">
+					<SelectTrigger size="sm" aria-label={t("comparison")} className="bg-background">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{Object.entries(field.ops).map(([value, { label }]) => (
+						{Object.keys(field.ops).map((value) => (
 							<SelectItem key={value} value={value}>
-								{label}
+								{tRules(`${opsKey}.${value}`)}
 							</SelectItem>
 						))}
 					</SelectContent>
@@ -369,7 +382,7 @@ function RowCondition({ condition, fields, tags, onChange, onRemove }) {
 						type={op.value}
 						op={condition.op}
 						value={condition.value}
-						unit={op.unit}
+						unit={op.unit && tRules(`units.${UNIT_KEYS[op.unit]}`)}
 						tags={tags}
 						isInvalid={isInvalid}
 						onChange={(value) => onChange((current) => ({ ...current, value }))}
@@ -382,6 +395,8 @@ function RowCondition({ condition, fields, tags, onChange, onRemove }) {
 }
 
 function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
+	const t = useT("contacts.dialogSegment");
+	const tSource = useT("contacts.sources");
 	const inputId = useId();
 	const listId = useId();
 	const inputClass = cn(
@@ -397,7 +412,7 @@ function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
 					onChange={(event) => onChange(event.target.value)}
 					list={tags.length > 0 ? listId : undefined}
 					placeholder="vip"
-					aria-label="Tag"
+					aria-label={t("tag")}
 					aria-invalid={isInvalid || undefined}
 					maxLength={40}
 					className={cn(inputClass, "w-36 [&::-webkit-calendar-picker-indicator]:hidden")}
@@ -418,16 +433,16 @@ function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
 		return (
 			<>
 				<Select value={isOther ? OTHER_SOURCE : value} onValueChange={(next) => onChange(next === OTHER_SOURCE ? "" : next)}>
-					<SelectTrigger size="sm" aria-label="Source" className="bg-background">
+					<SelectTrigger size="sm" aria-label={t("source")} className="bg-background">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{Object.entries(CONTACT_SOURCES).map(([source, { label }]) => (
+						{Object.keys(CONTACT_SOURCES).map((source) => (
 							<SelectItem key={source} value={source}>
-								{label}
+								{tSource(source)}
 							</SelectItem>
 						))}
-						<SelectItem value={OTHER_SOURCE}>Other</SelectItem>
+						<SelectItem value={OTHER_SOURCE}>{t("otherSource")}</SelectItem>
 					</SelectContent>
 				</Select>
 				{isOther && (
@@ -435,7 +450,7 @@ function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
 						value={value}
 						onChange={(event) => onChange(event.target.value)}
 						placeholder="podcast"
-						aria-label="Source name"
+						aria-label={t("sourceName")}
 						autoFocus
 						className={cn(inputClass, "w-32")}
 					/>
@@ -451,7 +466,7 @@ function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
 				value={value ?? ""}
 				onChange={onChange}
 				isClearable={false}
-				aria-label="Date"
+				aria-label={t("date")}
 				aria-invalid={isInvalid || undefined}
 				className="w-36 bg-background"
 			/>
@@ -468,9 +483,9 @@ function InputValue({ type, op, value, unit, tags = [], isInvalid, onChange }) {
 				inputMode={type === "days" || type === "count" ? "numeric" : type === "number" ? "decimal" : undefined}
 				value={value ?? ""}
 				onChange={(event) => onChange(event.target.value)}
-				placeholder={type === "text" ? (op === "ends_with" ? "@company.com" : "text") : undefined}
+				placeholder={type === "text" ? (op === "ends_with" ? "@company.com" : t("textPlaceholder")) : undefined}
 				aria-invalid={isInvalid || undefined}
-				aria-label={unit ? undefined : "Value"}
+				aria-label={unit ? undefined : t("value")}
 				className={cn(
 					inputClass,
 					"text-foreground tabular-nums",
@@ -510,7 +525,5 @@ function withKey(condition, key = crypto.randomUUID()) {
 
 const START_VALUES = { days: 30, count: 3, source: "website", text: "", number: 0 };
 const NEW_CONDITION = { field: "opened", op: "within", value: 30 };
-const MATCHES = [
-	{ id: "all", label: "Meets all" },
-	{ id: "any", label: "Meets any" },
-];
+// lib/segments.js's units, as keys of contacts.segmentRules.units.
+const UNIT_KEYS = { days: "days", "issues in a row": "issuesInRow", "days ago": "daysAgo" };

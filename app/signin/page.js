@@ -11,6 +11,7 @@ import { getSession, getSignupError, isGoogleEnabled } from "@/lib/auth";
 import { BOTID_SIGNIN, isBotIdEnabled } from "@/lib/bot-check";
 import { getAppUrl, isCloud } from "@/lib/config";
 import { gravatarHash } from "@/lib/gravatar";
+import { getT } from "@/lib/i18n/server";
 import { readOAuthRequest } from "@/lib/oauth";
 import { findInvitation } from "@/lib/team";
 import { JOIN_PATH, readJoinToken } from "@/lib/team-rules";
@@ -18,9 +19,10 @@ import { toSafeNextPath } from "@/lib/validation";
 
 // People search for Mailfast Cloud's sign-in by name, so search engines may list it there, as one address whatever
 // the query its links carry. A self-hosted server's stays out of search like the rest of its dashboard.
-export function generateMetadata() {
-	if (!isCloud()) return { title: "Sign in" };
-	return { title: "Sign in", robots: { index: true, follow: true }, alternates: { canonical: `${getAppUrl()}/signin` } };
+export async function generateMetadata() {
+	const title = (await getT("auth.signin"))("metaTitle");
+	if (!isCloud()) return { title };
+	return { title, robots: { index: true, follow: true }, alternates: { canonical: `${getAppUrl()}/signin` } };
 }
 
 // Also where an app connecting with OAuth (ChatGPT, Claude) sends people who aren't signed in: Better Auth
@@ -42,9 +44,10 @@ export default async function SigninPage({ searchParams }) {
 		image: invitation.ownerImage,
 		gravatarHash: invitation.ownerEmail ? gravatarHash(invitation.ownerEmail) : null,
 	};
+	const t = await getT("auth.signin");
 	const intro = invitation
-		? `${inviter.name ?? inviter.email} invited you to work on it with them, as ${invitation.member.role === "admin" ? "an admin" : "a member"}. Sign in with the address your invitation went to.`
-		: getIntro(oauthRequest, deleted !== undefined, nextPath.startsWith(`${JOIN_PATH}/`));
+		? t("introInvitation", { inviter: inviter.name ?? inviter.email, role: invitation.member.role })
+		: getIntro(t, oauthRequest, deleted !== undefined, nextPath.startsWith(`${JOIN_PATH}/`));
 	const aside = invitation ? <AsideInvitation newsletter={invitation.newsletter} inviter={inviter} role={invitation.member.role} /> : SigninAside && <SigninAside />;
 
 	return (
@@ -55,7 +58,7 @@ export default async function SigninPage({ searchParams }) {
 			<div className="flex flex-1 items-center justify-center py-12">
 				<div className="w-full max-w-[22rem] animate-enter">
 					<h1 className="font-display text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
-						{invitation ? `Join ${invitation.newsletter.name}` : "Sign in to Mailfast"}
+						{invitation ? t("titleInvitation", { newsletter: invitation.newsletter.name }) : t("title")}
 					</h1>
 					{intro && <p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">{intro}</p>}
 					{oauthRequest?.isExpired ? null : (
@@ -65,14 +68,14 @@ export default async function SigninPage({ searchParams }) {
 									<ButtonSigninGoogle next={nextPath} oauthQuery={oauthQuery} />
 									<div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
 										<span className="h-px flex-1 bg-border" />
-										or
+										{t("or")}
 										<span className="h-px flex-1 bg-border" />
 									</div>
 								</>
 							)}
 							{typeof error === "string" && (
 								<p role="alert" className="mb-3 text-sm text-pretty text-destructive">
-									{getSignupError(error) ?? "Google sign-in failed. Try again."}
+									{getSignupError(error) ?? t("googleFailed")}
 								</p>
 							)}
 							<FormSignin next={nextPath} oauthQuery={oauthQuery} invitation={invitation && { token, email: invitation.member.email }} />
@@ -88,11 +91,11 @@ export default async function SigninPage({ searchParams }) {
 
 // Only what changes what to do: an app connecting, an expired link, an account just deleted, an invitation to a team
 // that can't be read anymore, or a server that lets few emails in.
-function getIntro(oauthRequest, isDeleted, isInvitation) {
-	if (oauthRequest?.isExpired) return "This sign-in link expired. Go back to the app and connect Mailfast again.";
-	if (oauthRequest) return `${oauthRequest.client.name} wants to connect to your Mailfast account. Sign in first.`;
-	if (isDeleted) return `Your account is deleted. Sign in within ${DELETION_GRACE_DAYS} days to restore it.`;
-	if (isInvitation) return "You're invited to a newsletter's team. Sign in with the address your invitation went to.";
-	if (!isCloud()) return "Only the emails this server allows can sign in.";
+function getIntro(t, oauthRequest, isDeleted, isInvitation) {
+	if (oauthRequest?.isExpired) return t("introExpired");
+	if (oauthRequest) return t("introOAuth", { client: oauthRequest.client.name });
+	if (isDeleted) return t("introDeleted", { days: DELETION_GRACE_DAYS });
+	if (isInvitation) return t("introInvited");
+	if (!isCloud()) return t("introAllowlist");
 	return null;
 }

@@ -45,3 +45,8 @@ next-env.d.ts
 # Local agent worktrees and the ralph recovery script
 .claude/worktrees/
 .ralph-loop.sh
+
+# Mailfast Cloud's private marketing module, copied in by scripts/marketing.mjs: never commit it
+/lib/marketing/
+/components/marketing/
+/app/(site)/(marketing)/

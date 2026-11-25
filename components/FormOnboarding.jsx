@@ -11,6 +11,7 @@ import LogoWordmark from "@/components/LogoWordmark";
 import PreviewNewsletter from "@/components/PreviewNewsletter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/newsletters";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,9 @@ import { cn } from "@/lib/utils";
 export default function FormOnboarding({ defaultFromName, image, listSizes, listSources, otherListSource }) {
 	const [state, action, isPending] = useActionState(completeOnboarding, null);
 	const [step, setStep] = useState(0);
+	const t = useT("auth.onboarding");
+	const tAuth = useT("auth");
+	const tCommon = useT("common");
 	const [values, setValues] = useState({ name: "", description: "", fromName: defaultFromName, listSize: "" });
 	const current = STEPS[step];
 	const isLast = step === STEPS.length - 1;
@@ -40,7 +44,7 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 			<header className="flex h-9 items-center justify-between gap-3">
 				<LogoWordmark />
 				<form action={signOut}>
-					<ButtonSignout>Sign out</ButtonSignout>
+					<ButtonSignout>{tAuth("signOut")}</ButtonSignout>
 				</form>
 			</header>
 
@@ -55,12 +59,12 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 							type="button"
 							onClick={() => setStep(step - 1)}
 							disabled={step === 0}
-							aria-label="Back"
+							aria-label={tCommon("back")}
 							className="-ml-2 grid size-8 place-items-center rounded-lg text-muted-foreground transition-[color,background-color,opacity] duration-150 hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-0"
 						>
 							<ArrowLeft className="size-4" />
 						</button>
-						<ol aria-label={`Step ${step + 1} of ${STEPS.length}`} className="flex flex-1 gap-1.5">
+						<ol aria-label={t("step", { step: step + 1, total: STEPS.length })} className="flex flex-1 gap-1.5">
 							{STEPS.map(({ key }, index) => (
 								<li key={key} className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
 									<span
@@ -75,16 +79,16 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 					</div>
 
 					<div key={current.key} className="mt-10 animate-enter">
-						<h1 className="font-display text-[2.25rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance">{current.title}</h1>
-						<p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">{current.hint}</p>
+						<h1 className="font-display text-[2.25rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-balance">{t(`steps.${current.key}.title`)}</h1>
+						<p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">{t(`steps.${current.key}.hint`)}</p>
 
 						<div className="mt-8">
 							{current.key === "name" && (
 								<Input
 									value={values.name}
 									onChange={update("name")}
-									placeholder="Field notes"
-									aria-label="Newsletter name"
+									placeholder={t("namePlaceholder")}
+									aria-label={t("nameLabel")}
 									maxLength={100}
 									required
 									autoFocus
@@ -96,8 +100,8 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 									<Input
 										value={values.description}
 										onChange={update("description")}
-										placeholder="One idea about building things, every Sunday."
-										aria-label="What it's about"
+										placeholder={t("descriptionPlaceholder")}
+										aria-label={t("descriptionLabel")}
 										maxLength={MAX_DESCRIPTION_LENGTH}
 										autoFocus
 										className="h-12 text-lg md:text-lg"
@@ -111,8 +115,8 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 								<Input
 									value={values.fromName}
 									onChange={update("fromName")}
-									placeholder="Jane"
-									aria-label="Sender name"
+									placeholder={t("fromNamePlaceholder")}
+									aria-label={t("fromNameLabel")}
 									maxLength={100}
 									autoFocus
 									className="h-12 text-lg md:text-lg"
@@ -121,13 +125,13 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 							{current.key === "list" && (
 								<div className="flex flex-col gap-7">
 									<fieldset className="grid grid-cols-2 gap-2">
-										<legend className="sr-only">Subscribers</legend>
-										{listSizes.map(({ id, label }) => (
+										<legend className="sr-only">{t("subscribers")}</legend>
+										{listSizes.map(({ id }) => (
 											<OptionChoice
 												key={id}
 												name="listSize"
 												value={id}
-												label={label}
+												label={t(`listSizes.${id}`)}
 												checked={values.listSize === id}
 												onChange={update("listSize")}
 												required
@@ -136,7 +140,7 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 									</fieldset>
 									{values.listSize && values.listSize !== "none" && (
 										<fieldset className="flex flex-col gap-3 animate-enter">
-											<legend className="mb-3 text-sm font-medium">Where are they now?</legend>
+											<legend className="mb-3 text-sm font-medium">{t("whereNow")}</legend>
 											<div className="grid grid-cols-3 gap-2">
 												{listSources.map((source) => (
 													<OptionChoice
@@ -150,7 +154,7 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 											</div>
 											<label className="cursor-pointer self-start rounded-sm text-sm text-muted-foreground underline decoration-foreground/20 underline-offset-4 transition-colors duration-150 select-none hover:text-foreground has-checked:font-medium has-checked:text-foreground has-checked:decoration-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
 												<input type="radio" name="listSource" value={otherListSource} className="sr-only" />
-												{otherListSource}
+												{t("otherListSource")}
 											</label>
 										</fieldset>
 									)}
@@ -166,13 +170,13 @@ export default function FormOnboarding({ defaultFromName, image, listSizes, list
 					)}
 					<div className="mt-8 flex items-center gap-2">
 						<Button type="submit" size="lg" disabled={isPending} className="h-11 min-w-36 px-5 text-[15px]">
-							{isPending ? <Loader2 className="animate-spin" /> : isLast ? "Create newsletter" : "Continue"}
+							{isPending ? <Loader2 className="animate-spin" /> : isLast ? t("create") : tCommon("continue")}
 							{!isPending && <ArrowRight data-icon="inline-end" />}
 						</Button>
 						{current.isOptional && (
 							<Button type="button" variant="ghost" size="lg" onClick={() => setStep(step + 1)} className="h-11 text-muted-foreground">
-								Skip
-							</Button>
+								{t("skip")}
+								</Button>
 						)}
 					</div>
 				</form>
@@ -197,9 +201,4 @@ function OptionChoice({ name, value, label, icon, checked, onChange, required })
 	);
 }
 
-const STEPS = [
-	{ key: "name", title: "What's your newsletter called?", hint: "You can change it later." },
-	{ key: "description", title: "What's it about?", hint: "One line, under its name on your signup form and website.", isOptional: true },
-	{ key: "fromName", title: "Who's it from?", hint: "The name your readers see in their inbox." },
-	{ key: "list", title: "Do you have subscribers already?", hint: "Mailfast suggests the plan that fits, for one issue a week. You import them later." },
-];
+const STEPS = [{ key: "name" }, { key: "description", isOptional: true }, { key: "fromName" }, { key: "list" }];

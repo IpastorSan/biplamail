@@ -14,20 +14,35 @@ import { scoped } from "@/lib/account-scope";
 import { getFieldOptions } from "@/lib/contact-fields";
 import { LIST_STATUSES, hasContactFilters, readContactFilters, toFilterQuery, toListQuery } from "@/lib/contact-filters";
 import { CONTACTS_PAGE_SIZE, findContactsPage, listContactSources, listContactTags } from "@/lib/contacts";
-import { formatDate, formatNumber, formatRate, formatRateChange } from "@/lib/format";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { getFormat, getLocale, getT } from "@/lib/i18n/server";
+import { createSegmentText } from "@/lib/segment-text";
 import { countActivity } from "@/lib/segment-queries";
-import { ACTIVITY_DAYS, compileSegment, describeSegment } from "@/lib/segments";
+import { ACTIVITY_DAYS, compileSegment } from "@/lib/segments";
 import { findInNewsletters, getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
 import { isObjectIdString } from "@/lib/validation";
 import Campaign from "@/models/Campaign";
 import Segment from "@/models/Segment";
 
-export const metadata = { title: "Segment" };
+export async function generateMetadata() {
+	const t = await getT("contacts.segmentPage");
+	return { title: t("title") };
+}
 
 // One segment: who it picks and how they read next to the whole list, then its contacts with the list's search and
 // filters. Its newsletter opens with it, like a contact's.
 export default async function SegmentPage({ params, searchParams }) {
-	const [{ id }, query, view] = await Promise.all([params, searchParams, getSelectedNewsletter()]);
+	const [{ id }, query, view, t, tRules, format, locale] = await Promise.all([
+		params,
+		searchParams,
+		getSelectedNewsletter(),
+		getT("contacts.segmentPage"),
+		getT("contacts.segmentRules"),
+		getFormat(),
+		getLocale(),
+	]);
+	const { formatDate, formatNumber, formatRate } = format;
+	const { describeSegment } = createSegmentText(tRules, INTL_LOCALES[locale]);
 	if (!isObjectIdString(id)) notFound();
 	const { account } = view;
 	const segment = await findInNewsletters(view, Segment, id);
@@ -65,7 +80,7 @@ export default async function SegmentPage({ params, searchParams }) {
 		<ProviderContactOptions fields={fields} tags={tags}>
 			<header className="mb-8 flex flex-col gap-1 animate-enter">
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-					<TitlePage title={segment.name} parent={{ label: "Segments", href: "/contacts/segments" }} />
+					<TitlePage title={segment.name} parent={{ label: t("parent"), href: "/contacts/segments" }} />
 					<div className="flex items-center gap-2">
 						<ButtonsSegment newsletterId={newsletterId} segment={rules} filters={filters} count={total} />
 					</div>
@@ -76,16 +91,16 @@ export default async function SegmentPage({ params, searchParams }) {
 			<div className="flex flex-col gap-6">
 				<div style={{ "--stagger": 1 }} className="grid grid-cols-2 gap-3 animate-enter lg:grid-cols-4">
 					<CardStat
-						label="Active contacts"
+						label={t("active")}
 						value={formatNumber(activity.contacts)}
-						detail={list.contacts > 0 ? `${formatRate(activity.contacts, list.contacts, 0)} of your list` : "No one on your list yet"}
+						detail={list.contacts > 0 ? t("ofList", { share: formatRate(activity.contacts, list.contacts, 0) }) : t("emptyList")}
 					/>
-					<CardStat label="Opened" {...getRateCard(activity, list, "opened")} />
-					<CardStat label="Clicked" {...getRateCard(activity, list, "clicked")} />
+					<CardStat label={t("opened")} {...getRateCard(activity, list, "opened", t, format)} />
+					<CardStat label={t("clicked")} {...getRateCard(activity, list, "clicked", t, format)} />
 					<CardStat
-						label="Campaigns"
+						label={t("campaigns")}
 						value={formatNumber(campaigns.length)}
-						detail={campaigns.length > 0 ? `Last sent ${formatDate(campaigns[0].sentAt)}` : "None sent to it yet"}
+						detail={campaigns.length > 0 ? t("lastSent", { date: formatDate(campaigns[0].sentAt) }) : t("noCampaigns")}
 					/>
 				</div>
 
@@ -104,7 +119,7 @@ export default async function SegmentPage({ params, searchParams }) {
 					) : null}
 
 					{contacts.length === 0 ? (
-						<StateEmpty icon={Users} title={totalAll > 0 || isFiltered ? "No contacts match" : "No one is in this segment yet"} />
+						<StateEmpty icon={Users} title={totalAll > 0 || isFiltered ? t("noMatch") : t("empty")} />
 					) : (
 						<ProviderContactSelection
 							key={`${id}${toFilterQuery(filters, { page })}`}
@@ -114,8 +129,8 @@ export default async function SegmentPage({ params, searchParams }) {
 							counts={counts}
 							contacts={contacts.map(({ _id, status, tags: contactTags }) => ({ id: String(_id), status, tags: contactTags ?? [] }))}
 						>
-							<TableContacts contacts={contacts} fields={fields} />
-							<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} />
+							<TableContacts contacts={contacts} fields={fields} locale={locale} />
+							<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} locale={locale} />
 						</ProviderContactSelection>
 					)}
 				</div>
@@ -124,17 +139,18 @@ export default async function SegmentPage({ params, searchParams }) {
 	);
 }
 // The share of the segment's active contacts who opened or clicked lately, next to the whole list's.
-function getRateCard(activity, list, key) {
-	if (activity.contacts === 0) return { value: null, detail: `In the last ${ACTIVITY_DAYS} days` };
+function getRateCard(activity, list, key, t, { formatRate, formatRateChange }) {
+	const detail = t("lastDays", { days: ACTIVITY_DAYS });
+	if (activity.contacts === 0) return { value: null, detail };
 	const rate = activity[key] / activity.contacts;
 	const listRate = list.contacts > 0 ? list[key] / list.contacts : null;
 	const isWholeList = activity.contacts === list.contacts;
 	const delta = listRate === null || isWholeList ? null : rate - listRate;
 	return {
 		value: formatRate(activity[key], activity.contacts, 0),
-		detail: `In the last ${ACTIVITY_DAYS} days`,
+		detail,
 		...(delta !== null && {
-			change: { text: formatRateChange(delta), note: "vs your list", title: `Your list: ${formatRate(list[key], list.contacts, 1)}`, isUp: delta > 0 },
+			change: { text: formatRateChange(delta), note: t("vsList"), title: t("yourList", { rate: formatRate(list[key], list.contacts, 1) }), isUp: delta > 0 },
 		}),
 	};
 }

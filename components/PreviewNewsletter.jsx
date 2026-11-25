@@ -1,22 +1,24 @@
 import AvatarUser from "@/components/AvatarUser";
 import IconBrand from "@/components/IconBrand";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The setup's right side: the newsletter's first issue in a Gmail inbox and opened, filled in as the form is,
 // from the user's picture (image). activeField marks what the current question changes.
 export default function PreviewNewsletter({ name, description, fromName, image, activeField }) {
-	const title = name || "Your newsletter";
-	const sender = fromName || name || "Your name";
+	const t = useT("auth.previewNewsletter");
+	const title = name || t("yourNewsletter");
+	const sender = fromName || name || t("yourName");
 
 	return (
 		<div className="absolute inset-0 flex flex-col justify-center px-12 xl:px-20">
-			<p className="text-sm font-medium text-muted-foreground">Your first issue, as readers get it</p>
+			<p className="text-sm font-medium text-muted-foreground">{t("caption")}</p>
 			<div className="mt-5 w-full max-w-[34rem]">
 				<div className="overflow-hidden rounded-2xl bg-card shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_24px_48px_-28px_rgb(0_0_0/0.25)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.07)]">
 					<p className="flex items-center justify-between border-b border-border/60 px-4 py-2.5 text-[12px] font-medium">
 						<span className="flex items-center gap-2">
 							<IconBrand brand="gmail" className="size-6" />
-							Inbox
+							{t("inbox")}
 						</span>
 						<span className="text-muted-foreground tabular-nums">3</span>
 					</p>
@@ -28,17 +30,21 @@ export default function PreviewNewsletter({ name, description, fromName, image, 
 									<Mark isActive={activeField === "fromName"} isEmpty={!fromName && !name} className="truncate text-[13px] font-semibold">
 										{sender}
 									</Mark>
-									<span className="shrink-0 text-[11px] text-muted-foreground">9:00 AM</span>
+									<span className="shrink-0 text-[11px] text-muted-foreground">{t("time")}</span>
 								</p>
 								<p className="truncate text-[13px] font-medium">
-									The first issue of{" "}
-									<Mark isActive={activeField === "name"} isEmpty={!name}>
-										{title}
-									</Mark>
+									{t.rich("firstIssueOf", {
+										title,
+										mark: (chunks) => (
+											<Mark isActive={activeField === "name"} isEmpty={!name}>
+												{chunks}
+											</Mark>
+										),
+									})}
 								</p>
 								<p className="truncate text-[12px] text-muted-foreground">
 									<Mark isActive={activeField === "description"} isEmpty={!description}>
-										{description || "What it's about, in one line"}
+										{description || t("descriptionPlaceholder")}
 									</Mark>
 								</p>
 							</div>
@@ -71,7 +77,7 @@ export default function PreviewNewsletter({ name, description, fromName, image, 
 					</h2>
 					<p className="mt-2 text-[14px] leading-6 text-pretty text-muted-foreground">
 						<Mark isActive={activeField === "description"} isEmpty={!description}>
-							{description || "What it's about, in one line"}
+							{description || t("descriptionPlaceholder")}
 						</Mark>
 					</p>
 					<div className="mt-5 flex flex-col gap-2.5">
@@ -80,7 +86,7 @@ export default function PreviewNewsletter({ name, description, fromName, image, 
 						))}
 					</div>
 					<p className="mt-6 text-[11px] text-muted-foreground">
-						Unsubscribe · <Mark isEmpty={!name}>{title}</Mark>
+						{t("unsubscribe")} · <Mark isEmpty={!name}>{title}</Mark>
 					</p>
 				</article>
 			</div>

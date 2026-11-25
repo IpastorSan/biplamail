@@ -5,6 +5,8 @@ Newsletter SaaS (a Mailchimp alternative), forked from MailCheap (github.com/mar
 ## Fork rules
 - The `upstream` remote is marclou/mailcheap. Merge it in from time to time and keep our changes small and grouped, so merges stay manageable.
 - The repo is public under the AGPL. Landing, pricing and legal pages live in the private `lib/marketing/` module (through `lib/site-extensions.js`), never in this repo.
+- `node scripts/marketing.mjs link|unlink|status|watch` copies that module in from `../mailfast-marketing` (or `$MAILFAST_MARKETING_DIR`) to `lib/marketing/`, `components/marketing/` and `app/(site)/(marketing)/`, which git ignores; never commit them.
+- Its landing page shows at `/` only with `MAILFAST_CLOUD=true`: a self-hosted server sends `/` to sign-in and answers 404 for the module's pages. Run the checks both linked and unlinked when touching the site extensions.
 - Sending goes through Amazon SES (`EMAIL_PROVIDER=ses`). Resend carries only the platform's own emails.
 
 ## Language
