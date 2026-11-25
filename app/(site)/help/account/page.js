@@ -6,10 +6,14 @@ import { isGoogleEnabled } from "@/lib/auth";
 import { isCloud } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import AccountEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("account");
 
-export default function AccountPage() {
+export default async function AccountPage() {
+	if ((await getLocale()) === "es") return <AccountEs />;
+
 	return (
 		<ArticleHelp slug="account">
 			<h2 id="sign-in">Signing in</h2>

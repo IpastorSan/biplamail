@@ -6,11 +6,15 @@ import { LIMITS, isCloud } from "@/lib/config";
 import { formatPercent } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import DeliverabilityEs from "./es.jsx";
 import { ACCOUNT_CHECK_DAYS } from "@/lib/sending-rules";
 
 export const generateMetadata = () => getHelpPageMetadata("deliverability");
 
-export default function DeliverabilityPage() {
+export default async function DeliverabilityPage() {
+	if ((await getLocale()) === "es") return <DeliverabilityEs />;
+
 	const { pause, block } = LIMITS;
 
 	return (

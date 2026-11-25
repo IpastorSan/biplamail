@@ -6,10 +6,14 @@ import { isCloud } from "@/lib/config";
 import { isSpamListEnabled } from "@/lib/domain-reputation";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import ListCleanupEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("list-cleanup");
 
-export default function ListCleanupPage() {
+export default async function ListCleanupPage() {
+	if ((await getLocale()) === "es") return <ListCleanupEs />;
+
 	const cleanup = getCleanupDefaults();
 	const showSpamList = isCloud() || isSpamListEnabled();
 

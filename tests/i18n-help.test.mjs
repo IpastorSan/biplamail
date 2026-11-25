@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HELP_ARTICLES, localizeHelpArticle } from "../lib/help.js";
+import { HELP_ARTICLES, getHelpArticles, localizeHelpArticle } from "../lib/help.js";
 import { ProviderI18n } from "../lib/i18n/client.js";
 import { createT } from "../lib/i18n/locale.js";
 import { getMessages } from "../lib/i18n/messages.js";
@@ -72,7 +72,7 @@ describe("the help center's frame", () => {
 
 describe("the help center's articles", () => {
 	// Translated so far: each has an es.jsx next to its page.js.
-	const TRANSLATED = ["getting-started", "newsletters", "sender-addresses", "website", "website-analytics", "team", "design", "writing", "sending"];
+	const TRANSLATED = ["getting-started", "newsletters", "sender-addresses", "website", "website-analytics", "team", "design", "writing", "sending", "deliverability", "warm-up", "list-cleanup", "account", "api-and-ai", "notifications"];
 	const ids = (html) => [...html.matchAll(/<h2 id="([^"]+)"/g)].map(([, id]) => id);
 	const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replace(/^\/en(?=\/|$)/, "") || "/");
 
@@ -91,12 +91,24 @@ describe("the help center's articles", () => {
 		assert.match(english, /<a href="\/newsletters\/sender">/, "dashboard links have no prefix");
 	});
 
+	// On Mailfast Cloud and on a self-hosted server, which leaves out the cloud-only articles and the cloud-only parts.
 	test("each Spanish article has the English one's sections, links and screenshots, in the same order", async () => {
-		for (const slug of TRANSLATED) {
-			const [spanish, english] = [await renderPage(slug, "es"), await renderPage(slug, "en")];
-			assert.deepEqual(ids(spanish), ids(english), `${slug}: sections`);
-			assert.deepEqual(hrefs(spanish), hrefs(english), `${slug}: links`);
-			assert.deepEqual([...spanish.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), [...english.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), slug);
+		const previous = process.env.MAILFAST_CLOUD;
+		try {
+			for (const cloud of ["true", ""]) {
+				process.env.MAILFAST_CLOUD = cloud;
+				const served = new Set(getHelpArticles().map(({ slug }) => slug));
+				for (const slug of TRANSLATED.filter((slug) => served.has(slug))) {
+					const name = `${slug}${cloud ? "" : " (self-hosted)"}`;
+					const [spanish, english] = [await renderPage(slug, "es"), await renderPage(slug, "en")];
+					assert.deepEqual(ids(spanish), ids(english), `${name}: sections`);
+					assert.deepEqual(hrefs(spanish), hrefs(english), `${name}: links`);
+					assert.deepEqual([...spanish.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), [...english.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), name);
+				}
+			}
+		} finally {
+			if (previous === undefined) delete process.env.MAILFAST_CLOUD;
+			else process.env.MAILFAST_CLOUD = previous;
 		}
 	});
 });

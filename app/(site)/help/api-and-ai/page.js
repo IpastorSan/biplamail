@@ -5,10 +5,14 @@ import { MAX_ACTIVE_API_KEYS } from "@/lib/actions/api-keys";
 import { isCloud } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import ApiAndAiEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("api-and-ai");
 
-export default function ApiAndAiPage() {
+export default async function ApiAndAiPage() {
+	if ((await getLocale()) === "es") return <ApiAndAiEs />;
+
 	return (
 		<ArticleHelp slug="api-and-ai">
 			<h2 id="same-actions">The same actions, from anywhere</h2>

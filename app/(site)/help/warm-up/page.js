@@ -6,13 +6,17 @@ import { getFirstSendSteps } from "@/lib/first-send";
 import { formatCount, formatNumber, formatPercent } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import WarmupEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("warm-up");
 
 // New contacts of a few list sizes, and the steps they go in.
 const EXAMPLE_LISTS = [1_000, 10_000, 50_000];
 
-export default function WarmupPage() {
+export default async function WarmupPage() {
+	if ((await getLocale()) === "es") return <WarmupEs />;
+
 	const sharedDomain = getSharedDomain();
 	const [firstStep, secondStep] = FIRST_SEND.steps;
 	const wait = formatCount(FIRST_SEND.waitMinutes, "minute");
