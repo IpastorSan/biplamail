@@ -102,7 +102,8 @@
 		"later": "{opens, plural, one {# apertura llegó} other {{opens, number, grouped} aperturas llegaron}} después de {unit, select, hours {{count} h} other {{count} días}}.",
 		"inbox": "Bandeja",
 		"share": "Cuota",
-		"sent": "{count} enviados"
+		"sent": "{count} enviados",
+		"otherInbox": "Otras"
 	},
 	"chartOpens": {
 		"opens": "Aperturas",

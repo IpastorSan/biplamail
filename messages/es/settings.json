@@ -167,7 +167,8 @@
 		"domain": "Dominio",
 		"add": "Añadir dominio",
 		"sendsFrom": "Envía desde",
-		"added": "{domain} añadido. Ahora añade sus registros DNS."
+		"added": "{domain} añadido. Ahora añade sus registros DNS.",
+		"placeholder": "tudominio.com"
 	},
 	"formSwitchToDomain": {
 		"label": "Enviar <strong>{newsletter}</strong> desde",
@@ -248,7 +249,7 @@
 		"untitled": "Sin título",
 		"delete": {
 			"title": "Eliminar cuenta",
-			"text": "Tu cuenta se detiene al momento. {days} días después, sus newsletters, contactos, campañas e imágenes se eliminan para siempre. Si inicias sesión antes, la recuperas.",
+			"text": "Tu cuenta deja de funcionar al momento. {days} días después, sus newsletters, contactos, campañas e imágenes se eliminan para siempre. Si inicias sesión antes, la recuperas.",
 			"planEnds": "Tu plan termina el {date}",
 			"cancelPlan": "Cancela antes tu plan",
 			"onceEnded": "Podrás eliminar tu cuenta cuando haya terminado.",

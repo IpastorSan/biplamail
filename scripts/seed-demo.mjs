@@ -478,7 +478,7 @@ async function seedDemo(locale, demo, { secret, now }) {
 				contactId: contact._id,
 				email: contact.email,
 				kind: "campaign",
-				provider: pick(["gmail", "gmail", "outlook", "apple", "yahoo", "other"]),
+				provider: pick(["gmail", "gmail", "outlook", "icloud", "yahoo", "other"]),
 				status: bounced ? "bounced" : "delivered",
 				sentAt,
 				deliveredAt: bounced ? undefined : new Date(sentAt.getTime() + 4000),
@@ -585,7 +585,7 @@ async function seedDemo(locale, demo, { secret, now }) {
 	);
 
 	const sentCount = main.stats.sent;
-	const notifications = demo.notifications({ imported: "2,418".replace(",", locale === "es" ? "." : ","), subject: demo.issues.tools, sent: sentCount.toLocaleString(locale === "es" ? "es-ES" : "en-US") });
+	const notifications = demo.notifications({ imported: "2,418".replace(",", locale === "es" ? "." : ","), subject: demo.issues.tools, sent: sentCount.toLocaleString(locale === "es" ? "es-ES" : "en-US", { useGrouping: "always" }) });
 	await Notification.insertMany(
 		notifications.map(([kind, title, body, age, isRead], index) => ({ accountId, key: `demo:${index}`, kind, title, body, path: "/", at: ago(age), readAt: isRead ? ago(age - 1000) : undefined }))
 	);

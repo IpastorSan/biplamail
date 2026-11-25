@@ -103,10 +103,11 @@ describe("the profile", () => {
 describe("the account menu", () => {
 	test("shows whether the account sends, and what to do when it doesn't", async () => {
 		const user = await signIn("status@example.com");
-		assert.deepEqual(m.state.getSendingStatus(user.account), { label: "No plan", hint: "Pick a plan to send", tone: "gray" });
+		assert.deepEqual(m.state.getSendingStatus(user.account), { id: "noPlan", label: "No plan", hint: "Pick a plan to send", tone: "gray" });
 		const paid = await activate(user);
-		assert.deepEqual(m.state.getSendingStatus(paid), { label: "Sending on", hint: null, tone: "green" });
+		assert.deepEqual(m.state.getSendingStatus(paid), { id: "on", label: "Sending on", hint: null, tone: "green" });
 		assert.deepEqual(m.state.getSendingStatus({ ...paid, status: "paused", pauseReason: "Review" }), {
+			id: "blocked",
 			label: "Account blocked",
 			hint: "This account is blocked: Review. Chat with us to unblock it.",
 			tone: "red",

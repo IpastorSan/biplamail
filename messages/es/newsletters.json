@@ -28,6 +28,7 @@
 		"welcomeReplaced": "Lo sustituye el email de confirmación",
 		"on": "Activado",
 		"off": "Desactivado",
+		"offFeminine": "Desactivada",
 		"paused": "En pausa",
 		"cleanupOn": "Activada · tras {issues} números ignorados",
 		"websiteWaiting": "Se publica tras tu primer número",
@@ -260,6 +261,21 @@
 			"notFound": "No encontrado",
 			"live": "Activo",
 			"notPointing": "No apunta a Mailfast"
+		},
+		"steps": {
+			"cname": {
+				"title": "Apunta a Mailfast",
+				"description": "Pone tu web y los enlaces de tus emails en {host}.",
+				"descriptionLive": "Mantén este registro: pone tu web y los enlaces de tus emails en {host}."
+			},
+			"ownership": {
+				"title": "Demuestra que es tuyo",
+				"description": "Solo quien gestiona el dominio puede añadirlo, así que nadie más puede reclamarlo."
+			},
+			"vercel": {
+				"title": "Comprobación de Vercel",
+				"description": "{zone} también se usa en Vercel, donde funciona Mailfast, así que Vercel pide también este registro."
+			}
 		}
 	},
 	"dialogInviteMember": {
@@ -463,5 +479,25 @@
 		"button": "Leer el número completo",
 		"sampleIntro": "Gracias por leer. Esto es lo que he encontrado esta semana, en cinco minutos o menos.",
 		"sampleEssay": "Un [ensayo sobre hacer menos cosas](https://example.com) al que siempre vuelvo, y **una cosa que volvería a hacer**."
+	},
+	"agentPrompt": {
+		"intro": "Añade a mi web el formulario de suscripción de mi newsletter, {name}. Quien se suscriba ahí entra en mi lista de Mailfast ({appUrl}), la app de newsletters que uso.",
+		"where": "Ponlo donde te diga. Si no te lo he dicho, ponlo donde lo vean los lectores, como el pie de página o el final de un artículo, y dime dónde ha quedado.",
+		"twoVersions": "Tiene dos versiones: elige la que encaje con mi web.",
+		"scriptOnly": "Solo funciona en las webs que puse en Mailfast ({sites}), así que usa el script: un formulario HTML sencillo no puede demostrar en qué web está.",
+		"scriptTitle": "Script",
+		"script": "El formulario con el diseño de mi newsletter, en un marco que se ajusta a su contenido. Lo que cambie en Mailfast llega a la web solo. Pon esta etiqueta en el HTML de la página, donde vaya el formulario: lo añade justo después de ella.",
+		"frameworks": "En React, Next.js, Vue o Svelte, una etiqueta script dentro de un componente no añade el formulario donde está. Muestra en su lugar el marco que añade:",
+		"height": "Luego ajusta su altura con los mensajes que envía a la página, {message}, comprobando que vienen de {origin}.",
+		"htmlTitle": "HTML",
+		"html": "Un formulario sencillo que funciona sin JavaScript y usa la fuente de mi web. Cambia su estilo para que encaje con la web, pero mantén su action, su method y los nombres de los campos, y deja vacío el campo oculto website: solo lo rellenan los bots. Tras una suscripción, abre una página de Mailfast que cuenta qué ha pasado, con un enlace de vuelta. Para quedarte en la página, envía los mismos campos con fetch y la cabecera Accept: application/json. Responde {ok}, donde pending significa que el lector confirma antes por email, o {error} para mostrarlo.",
+		"docsTitle": "Documentación",
+		"docsForm": "Cómo funciona el formulario: {url}",
+		"docsAgents": "La documentación de Mailfast para agentes de IA: {url}",
+		"todoTitle": "Cuando termines, recuérdame lo que me falta",
+		"todoTurnOn": "Activar «{setting}» en {url} y guardar. Hasta entonces, el formulario dice que las altas están cerradas.",
+		"todoPlan": "Elegir un plan en {url}: el formulario recibe altas en cuanto tenga uno.",
+		"todoListSite": "Poner mi web en «{setting}» en {url} si usaste el script, para que el formulario solo salga ahí. Con el formulario HTML, esa lista se queda vacía: un formulario sencillo deja de funcionar en cuanto hay webs en ella.",
+		"todoAddSite": "Añadir mi web en «{setting}» en {url} si no es una de {sites}: el formulario solo sale en las webs de esa lista."
 	}
 }

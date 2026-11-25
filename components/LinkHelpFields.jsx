@@ -1,10 +1,14 @@
+"use client";
+
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import LinkHelp from "@/components/LinkHelp";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The tutorial on adding names and fields to contacts, in a new tab: under each list of the fields, and in the Contacts
 // page's Fields dialog.
 export default function LinkHelpFields({ className, ...props }) {
+	const t = useT("help.linkHelp");
 	return (
 		<LinkHelp
 			article="contacts"
@@ -16,7 +20,7 @@ export default function LinkHelpFields({ className, ...props }) {
 			{...props}
 		>
 			<BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
-			<span className="flex-1">How to add names and fields to contacts</span>
+			<span className="flex-1">{t("fields")}</span>
 			<ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
 		</LinkHelp>
 	);

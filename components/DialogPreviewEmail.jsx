@@ -28,7 +28,7 @@ import PickerReader from "@/components/PickerReader";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { forwardEscape, openLinksOutside } from "@/lib/email-preview";
 import { useT } from "@/lib/i18n/client";
-import { SAMPLE_READER, fillForReader } from "@/lib/merge-tags";
+import { fillForReader, getSampleReader } from "@/lib/merge-tags";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -82,8 +82,8 @@ function Stage({
 	const { html, subject, previewText } = useMemo(() => {
 		const source = sections ? sections.getHtml(contact ?? sections.sample) : emailHtml;
 		const email = { html: source, subject: emailSubject, previewText: emailPreviewText };
-		// The readers a section names are all called Jane.
-		return newsletterId ? fillForReader(email, contact && !contact.isGroup ? contact : SAMPLE_READER, contactFields, language) : email;
+		// The readers a section names all have the sample reader's name.
+		return newsletterId ? fillForReader(email, contact && !contact.isGroup ? contact : getSampleReader(language), contactFields, language) : email;
 	}, [emailHtml, emailSubject, emailPreviewText, newsletterId, language, contact, contactFields, sections]);
 	const t = useT("compose.dialogPreviewEmail");
 	const [device, setDevice] = useState(() => (window.matchMedia(SMALL_SCREEN).matches ? "mobile" : "desktop"));

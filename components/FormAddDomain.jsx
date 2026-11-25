@@ -10,7 +10,6 @@ import { ADD_DOMAIN_ID } from "@/lib/newsletters";
 import { normalizeDomainInput } from "@/lib/sender-rules";
 import { toast } from "@/lib/toast";
 
-const PLACEHOLDER_DOMAIN = "yourdomain.com";
 
 // Links to ADD_DOMAIN_PATH open with the domain field focused.
 export default function FormAddDomain({ fromLocalPart }) {
@@ -60,7 +59,7 @@ export default function FormAddDomain({ fromLocalPart }) {
 							name="domain"
 							value={domainInput}
 							required
-							placeholder={PLACEHOLDER_DOMAIN}
+							placeholder={t("placeholder")}
 							inputMode="url"
 							autoComplete="off"
 							autoCapitalize="none"
@@ -98,5 +97,6 @@ function RowPreview({ label, children }) {
 }
 
 function TextDomain({ domain }) {
-	return domain || <span className="text-muted-foreground">{PLACEHOLDER_DOMAIN}</span>;
+	const t = useT("settings.formAddDomain");
+	return domain || <span className="text-muted-foreground">{t("placeholder")}</span>;
 }

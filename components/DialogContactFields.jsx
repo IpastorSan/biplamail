@@ -11,8 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FIELD_TYPES, MAX_CONTACT_FIELDS, MAX_FIELD_LABEL } from "@/lib/contact-fields";
-import { useT } from "@/lib/i18n/client";
-import { SAMPLE_FIRST_NAME, fieldTag, firstNameTag } from "@/lib/merge-tags";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { SAMPLE_FIRST_NAMES, fieldTag, firstNameTag } from "@/lib/merge-tags";
 import { OWNER_ROLE } from "@/lib/team-rules";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
@@ -22,6 +22,7 @@ import { useHasRole } from "@/lib/use-team-role";
 // onDeleted(key): after one is added or deleted, for the editor, which puts one added where its slash was.
 export default function DialogContactFields({ isOpen, onOpenChange, onCloseAutoFocus, onAdded, onDeleted }) {
 	const t = useT("contacts.dialogContactFields");
+	const sampleName = SAMPLE_FIRST_NAMES[useLocale()];
 	const { fields } = useContactOptions();
 	// The account's fields are shared by its newsletters: a team's admins add them.
 	const canAdd = useHasRole("admin");
@@ -37,8 +38,8 @@ export default function DialogContactFields({ isOpen, onOpenChange, onCloseAutoF
 					<div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1.5 rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
 						<span className="text-xs text-muted-foreground">{t("youWrite")}</span>
 						<code className="truncate font-mono text-[13px]">{t("greeting", { name: firstNameTag("") })}</code>
-						<span className="text-xs text-muted-foreground">{t("theyGet", { name: SAMPLE_FIRST_NAME })}</span>
-						<span className="truncate">{t("greeting", { name: SAMPLE_FIRST_NAME })}</span>
+						<span className="text-xs text-muted-foreground">{t("theyGet", { name: sampleName })}</span>
+						<span className="truncate">{t("greeting", { name: sampleName })}</span>
 					</div>
 					<LinkHelpFields className="self-start text-sm" />
 				</DialogHeader>

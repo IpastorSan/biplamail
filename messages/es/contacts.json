@@ -377,7 +377,8 @@
 		"firstName": "Nombre",
 		"addField": "Añadir un campo",
 		"cancel": "Cancelar",
-		"save": "Guardar"
+		"save": "Guardar",
+		"firstNamePlaceholder": "Lucía"
 	},
 	"dialogContactFields": {
 		"title": "Campos de contacto",

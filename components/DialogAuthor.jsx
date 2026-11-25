@@ -79,7 +79,7 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 					<Input
 						value={values.name}
 						onChange={(event) => set("name", event.target.value)}
-						placeholder="Jane Doe"
+						placeholder={t("namePlaceholder")}
 						required
 						autoFocus={!author}
 						maxLength={MAX_AUTHOR_NAME_LENGTH}
@@ -92,7 +92,7 @@ function FormAuthor({ author, suggestion, onSave, onRemove }) {
 						type="email"
 						value={values.email}
 						onChange={(event) => set("email", event.target.value)}
-						placeholder="jane@example.com"
+						placeholder={t("emailPlaceholder")}
 						required
 						maxLength={MAX_EMAIL_LENGTH}
 						autoComplete="off"

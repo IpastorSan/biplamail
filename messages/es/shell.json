@@ -4,7 +4,15 @@
 		"billing": "Facturación",
 		"help": "Ayuda",
 		"signOut": "Cerrar sesión",
-		"language": "Idioma / Language"
+		"language": "Idioma / Language",
+		"status": {
+			"blocked": "Cuenta bloqueada",
+			"noPlan": "Sin plan",
+			"noPlanHint": "Elige un plan para enviar",
+			"off": "Envío desactivado",
+			"offHint": "El envío está desactivado en este servidor",
+			"on": "Envío activado"
+		}
 	},
 	"locales": {
 		"es": "Español",
@@ -88,7 +96,7 @@
 				"action": "Añadir contactos"
 			},
 			"agent": {
-				"title": "Conecta tu agente de IA",
+				"title": "Conecta tu IA",
 				"description": "Escribe, prueba y programa números desde ChatGPT, Claude, Cursor, Codex o Grok Bot.",
 				"action": "Conectar"
 			},

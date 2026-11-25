@@ -241,7 +241,9 @@
 		"showInEmailsHint": "At the top of their issues' emails",
 		"removeConfirm": "Remove {name}? Their name leaves their issues' pages.",
 		"keep": "Keep",
-		"addAuthor": "Add author"
+		"addAuthor": "Add author",
+		"namePlaceholder": "Jane Doe",
+		"emailPlaceholder": "jane@example.com"
 	},
 	"stackCollaborators": {
 		"label": "{names} {count, plural, one {is} other {are}} on this draft too"
