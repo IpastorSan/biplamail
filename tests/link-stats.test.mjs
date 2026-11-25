@@ -229,7 +229,7 @@ describe("clicks per link", () => {
 		const campaign = await m.Campaign.findOne({ accountId: user.accountId, _id: id }).lean();
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId, _id: campaign.newsletterId }).lean();
 		const links = await m.findCampaignLinks(campaign);
-		const preview = findElement(m.CampaignReport({ campaign, newsletter, providers: [], links, timeZone: "UTC" }), m.ButtonClickMap);
+		const preview = findElement(await m.CampaignReport({ campaign, newsletter, providers: [], links, timeZone: "UTC" }), m.ButtonClickMap);
 		const [story, shop, readOnline] = ["https://example.com/story", "https://example.com/shop", page].map((url) => getLinkKey(normalizeLink(url)));
 		assert.deepEqual(preview.props.clicks, {
 			clickers: 2,
@@ -244,7 +244,7 @@ describe("clicks per link", () => {
 		const quiet = await sendIssue(user, `<p><a href="https://example.com/nobody">Nobody</a></p>`);
 		const unclicked = await m.Campaign.findOne({ accountId: user.accountId, _id: quiet.id }).lean();
 		const none = findElement(
-			m.CampaignReport({ campaign: unclicked, newsletter, providers: [], links: await m.findCampaignLinks(unclicked), timeZone: "UTC" }),
+			await m.CampaignReport({ campaign: unclicked, newsletter, providers: [], links: await m.findCampaignLinks(unclicked), timeZone: "UTC" }),
 			m.ButtonClickMap
 		);
 		assert.equal(none.props.clicks, null, "nothing to show before a link gets a click");

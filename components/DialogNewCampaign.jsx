@@ -6,7 +6,7 @@ import { createCampaign, duplicateCampaign } from "@/app/(app)/campaigns/actions
 import { DotStatus, statusLabel } from "@/components/BadgeStatus";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { formatDate, formatRelative } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +21,7 @@ export default function DialogNewCampaign({ newsletterId, campaigns, children })
 	const [step, setStep] = useState("choose");
 	const [pendingId, setPendingId] = useState(null);
 	const [isPending, startTransition] = useTransition();
+	const t = useT("campaigns.dialogNewCampaign");
 
 	// Set as it opens rather than as it closes, so the step fading out keeps its content.
 	function changeOpen(next) {
@@ -45,10 +46,10 @@ export default function DialogNewCampaign({ newsletterId, campaigns, children })
 				{step === "copy" ? (
 					<div className="grid gap-3 animate-fade-in">
 						<DialogHeader className="flex-row items-center gap-1">
-							<Button variant="ghost" size="icon-sm" aria-label="Back" onClick={() => setStep("back")} className="-ml-1.5">
+							<Button variant="ghost" size="icon-sm" aria-label={t("back")} onClick={() => setStep("back")} className="-ml-1.5">
 								<ChevronLeft />
 							</Button>
-							<DialogTitle>Copy a campaign</DialogTitle>
+							<DialogTitle>{t("copy")}</DialogTitle>
 						</DialogHeader>
 						<ul className="-mx-2 max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain [scrollbar-width:thin]">
 							{campaigns.map((campaign, index) => (
@@ -68,16 +69,16 @@ export default function DialogNewCampaign({ newsletterId, campaigns, children })
 				) : (
 					<div className={cn("grid gap-4", step === "back" && "animate-fade-in")}>
 						<DialogHeader>
-							<DialogTitle>New campaign</DialogTitle>
+							<DialogTitle>{t("title")}</DialogTitle>
 						</DialogHeader>
 						<div className="grid grid-cols-2 gap-2">
-							<TileStart title="Blank" isStarting={isStarting(BLANK)} isDisabled={isPending} onPick={() => start(BLANK)}>
+							<TileStart title={t("blank")} isStarting={isStarting(BLANK)} isDisabled={isPending} onPick={() => start(BLANK)}>
 								<span className={cn(PAGE, "grid place-items-center transition-[translate] duration-200 ease-out group-hover:-translate-y-0.5")}>
 									<Plus className="size-4 text-muted-foreground transition-colors duration-150 group-hover:text-foreground" />
 								</span>
 							</TileStart>
 							<TileStart
-								title="Copy a campaign"
+								title={t("copy")}
 								autoFocus={step === "back"}
 								isDimmed={isPending}
 								isDisabled={isPending}
@@ -137,6 +138,8 @@ function TileStart({ title, autoFocus = false, isStarting = false, isDimmed = fa
 
 function OptionCampaign({ campaign, autoFocus, isStarting, isDimmed, isDisabled, onPick }) {
 	const { subject, status, label, at, thumbnail } = campaign;
+	const t = useT("campaigns");
+	const { formatDate, formatRelative } = useFormat();
 
 	return (
 		<button
@@ -152,7 +155,7 @@ function OptionCampaign({ campaign, autoFocus, isStarting, isDimmed, isDisabled,
 		>
 			{thumbnail}
 			<span className="min-w-0 flex-1">
-				<span className="block truncate text-sm font-medium">{subject || "Untitled"}</span>
+				<span className="block truncate text-sm font-medium">{subject || t("untitled")}</span>
 				<span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
 					<DotStatus status={status} />
 					<span className="truncate">

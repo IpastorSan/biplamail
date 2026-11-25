@@ -14,6 +14,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 
@@ -24,6 +25,7 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 	const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
 	const [isDuplicating, startDuplicating] = useTransition();
+	const t = useT("campaigns");
 	// A team's members change drafts only: the website and what's scheduled are the admins'.
 	const isAdmin = useHasRole("admin");
 	const isEditable = isAdmin ? EDITABLE_STATUSES.includes(status) : status === "draft";
@@ -38,9 +40,9 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 	async function copyLink() {
 		try {
 			await navigator.clipboard.writeText(pageUrl);
-			toast.success("Link copied");
+			toast.success(t("menuCampaign.linkCopied"));
 		} catch {
-			toast.error("Couldn't copy the link");
+			toast.error(t("menuCampaign.copyFailed"));
 		}
 	}
 
@@ -51,7 +53,7 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						aria-label={`Actions for ${subject || "Untitled"}`}
+						aria-label={t("menuCampaign.actions", { subject: subject || t("untitled") })}
 						disabled={isDuplicating}
 						className="relative z-10 text-muted-foreground hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground"
 					>
@@ -62,12 +64,12 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 					<DropdownMenuItem asChild>
 						<Link href={`/campaigns/${id}`}>
 							{isEditable ? <PenLine /> : <ChartColumn />}
-							{isEditable ? "Edit" : "Open report"}
+							{isEditable ? t("menuCampaign.edit") : t("menuCampaign.openReport")}
 						</Link>
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={duplicate}>
 						<Copy />
-						Duplicate
+						{t("menuCampaign.duplicate")}
 					</DropdownMenuItem>
 					{pageUrl && (
 						<>
@@ -76,18 +78,18 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 								<DropdownMenuItem asChild>
 									<Link href={`/campaigns/${id}/web`}>
 										<PenLine />
-										Edit web page
+										{t("menuCampaign.editWebPage")}
 									</Link>
 								</DropdownMenuItem>
 							)}
 							<DropdownMenuItem onSelect={copyLink}>
 								<Link2 />
-								Copy link
+								{t("menuCampaign.copyLink")}
 							</DropdownMenuItem>
 							<DropdownMenuItem asChild>
 								<a href={pageUrl} target="_blank" rel="noreferrer">
 									<ExternalLink />
-									View page
+									{t("menuCampaign.viewPage")}
 								</a>
 							</DropdownMenuItem>
 							{isAdmin && (
@@ -95,7 +97,7 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 									<DropdownMenuSeparator />
 									<DropdownMenuItem variant="destructive" onSelect={() => setIsUnpublishOpen(true)}>
 										<GlobeOff />
-										Remove from website
+										{t("menuCampaign.removeFromWebsite")}
 									</DropdownMenuItem>
 								</>
 							)}
@@ -106,7 +108,7 @@ export default function MenuCampaign({ id, status, subject, scheduledAt, pageUrl
 							<DropdownMenuSeparator />
 							<DropdownMenuItem variant="destructive" onSelect={() => setIsDiscardOpen(true)}>
 								<Trash2 />
-								Discard
+								{t("menuCampaign.discard")}
 							</DropdownMenuItem>
 						</>
 					)}

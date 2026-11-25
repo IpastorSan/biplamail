@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import { renderToStaticMarkup } from "react-dom/server";
+import { resolveAsync } from "./helpers/render.mjs";
 import { activate, anonymous, as, catchNotFound, signIn, startTestApp } from "./helpers/app.mjs";
 
 const HOUR_MS = 3_600_000;
@@ -83,7 +84,7 @@ test("a campaign's admin page is a 404 to anyone outside ADMIN_EMAILS, signed in
 });
 
 test("the admin sees the owner's report with the account, newsletter and audience, and never a contact", async () => {
-	const markup = renderToStaticMarkup(await as(admin, () => open(campaignId)));
+	const markup = renderToStaticMarkup(await resolveAsync(await as(admin, () => open(campaignId))));
 	for (const text of ["Spring issue", "customer@example.com", "Growth · monthly", "Field notes", "jane@field-notes.example.com", "Everyone · 2 recipients", "Not on the website", "What grew this month"]) {
 		assert.ok(markup.includes(text), text);
 	}
@@ -108,7 +109,7 @@ test("a web-only issue's admin page says where it went, with no audience row", a
 		webViews: 12,
 		stats: { recipients: 0, sent: 0, delivered: 0, opened: 0, clicked: 0, bounced: 0, complained: 0, unsubscribed: 0 },
 	});
-	const markup = renderToStaticMarkup(await as(admin, () => open(insertedId)));
+	const markup = renderToStaticMarkup(await resolveAsync(await as(admin, () => open(insertedId))));
 	assert.match(markup, />Goes<\/[^>]+>(<[^>]+>)*Web only</);
 	assert.ok(!markup.includes("Everyone ·"), "nobody got an email");
 });
@@ -135,18 +136,18 @@ test("a draft's check at its review step shows as one that holds nothing yet, wi
 	});
 	const { insertedIds } = await mongoose.connection.db.collection("campaigns").insertMany([draft("Held draft", "block"), draft("Clean draft", "allow")]);
 
-	const held = renderToStaticMarkup(await as(admin, () => open(insertedIds[0])));
+	const held = renderToStaticMarkup(await resolveAsync(await as(admin, () => open(insertedIds[0]))));
 	for (const text of ["Content check at the review step", "Would be held", "Asks readers to log in on a fake bank page"]) assert.ok(held.includes(text), text);
 	assert.ok(!held.includes("Approve and send"), "nothing waits for a decision");
 	assert.ok(!held.includes("Capitals read as shouting"), "its owner saw no tips");
 
-	const clean = renderToStaticMarkup(await as(admin, () => open(insertedIds[1])));
+	const clean = renderToStaticMarkup(await resolveAsync(await as(admin, () => open(insertedIds[1]))));
 	assert.ok(clean.includes("Passed") && clean.includes("Capitals read as shouting to spam filters."), "the tips its owner saw");
 });
 
 test("looking at the email counts as no open or click: tracking is stripped and no message changes", async () => {
 	const before = await mongoose.connection.db.collection("messages").find({ _id: { $in: messageIds } }).toArray();
-	const markup = renderToStaticMarkup(await as(admin, () => open(campaignId)));
+	const markup = renderToStaticMarkup(await resolveAsync(await as(admin, () => open(campaignId))));
 	const frame = markup.match(/<iframe[^>]*srcDoc="([^"]*)"/i)?.[1] ?? markup.match(/<iframe[^>]*srcdoc="([^"]*)"/i)?.[1];
 	assert.ok(frame, "the email shows in a frame");
 	assert.match(markup, /<iframe[^>]*sandbox=""/i, "with no permissions");

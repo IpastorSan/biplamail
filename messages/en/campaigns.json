@@ -1,1 +1,207 @@
-{}
+{
+	"untitled": "Untitled",
+	"published": "Published",
+	"cancel": "Cancel",
+	"campaignsPage": {
+		"title": "Campaigns",
+		"empty": "No campaigns yet"
+	},
+	"tableCampaigns": {
+		"subject": "Subject",
+		"status": "Status",
+		"recipients": "Recipients",
+		"opens": "Opens",
+		"clicks": "Clicks",
+		"date": "Date",
+		"actions": "Actions"
+	},
+	"buttonNewCampaign": {
+		"new": "New"
+	},
+	"dialogNewCampaign": {
+		"title": "New campaign",
+		"blank": "Blank",
+		"copy": "Copy a campaign",
+		"back": "Back"
+	},
+	"menuCampaign": {
+		"actions": "Actions for {subject}",
+		"edit": "Edit",
+		"openReport": "Open report",
+		"duplicate": "Duplicate",
+		"editWebPage": "Edit web page",
+		"copyLink": "Copy link",
+		"viewPage": "View page",
+		"removeFromWebsite": "Remove from website",
+		"discard": "Discard",
+		"linkCopied": "Link copied",
+		"copyFailed": "Couldn't copy the link"
+	},
+	"dialogDiscardCampaign": {
+		"title": "Discard this draft?",
+		"titleScheduled": "Discard this scheduled campaign?",
+		"description": "<name>{subject}</name> leaves your campaigns. Nothing is sent.",
+		"descriptionScheduled": "<name>{subject}</name> won't go out on {date} and leaves your campaigns.",
+		"discard": "Discard",
+		"discarded": "Draft discarded",
+		"discardedScheduled": "Campaign discarded, it won't go out"
+	},
+	"dialogUnpublishCampaign": {
+		"title": "Remove this issue from your website?",
+		"description": "<name>{subject}</name> leaves your website, and the Read online link in its emails stops working. It stays in your campaigns as email only.",
+		"descriptionWebOnly": "<name>{subject}</name> leaves your website and your campaigns. It went out on the web only.",
+		"remove": "Remove",
+		"removed": "Removed from your website"
+	},
+	"campaignReport": {
+		"inReview": "In review",
+		"notSent": "Not sent",
+		"pause": "Pause",
+		"resume": "Resume",
+		"blocked": "The account is blocked",
+		"sendingOff": "Sending is off",
+		"editWebPage": "Edit web page",
+		"pausedGmail": "Paused: Gmail asked to slow down",
+		"paused": "Paused: {reason}",
+		"upgrade": "Upgrade",
+		"progress": "{sent} of {total}",
+		"steps": "New contacts get it in steps: {step} of {total}",
+		"stepsLabel": "Steps",
+		"gmailLater": "Some Gmail readers get it tomorrow",
+		"goingOut": "Going out gradually: about {unit, select, days {{count, plural, one {# day} other {{count, number, grouped} days}}} other {{count, plural, one {# hour} other {{count, number, grouped} hours}}}} to go",
+		"delivered": "Delivered",
+		"notDelivered": "{delivered} · {count} not delivered",
+		"opened": "Opened",
+		"clicked": "Clicked",
+		"bounced": "Bounced",
+		"complaints": "Complaints",
+		"unsubscribed": "Unsubscribed",
+		"vsAverage": "vs avg",
+		"average": "Your last {count, plural, one {# issue} other {{count, number, grouped} issues}} averaged {rate}",
+		"tabs": {
+			"timeline": "Timeline",
+			"links": "Links",
+			"recipients": "Recipients",
+			"inboxes": "Inboxes",
+			"website": "Website"
+		},
+		"clickers": "{count, plural, one {# contact} other {{count, number, grouped} contacts}} clicked a link",
+		"noClicks": "No clicks yet",
+		"noEmails": "No emails sent yet",
+		"started": "Started {date}",
+		"onWebsite": "On your website",
+		"publishTo": {
+			"email": "Email only",
+			"web": "Web only"
+		},
+		"peak": "Peak {time}",
+		"half": "half of opens in {unit, select, first {the first hour} hours {{count} h} other {{count} days}}",
+		"afterSending": "After sending",
+		"opens": "Opens",
+		"clicks": "Clicks",
+		"later": "{opens, plural, one {# open} other {{opens, number, grouped} opens}} came after {unit, select, hours {{count} h} other {{count} days}}.",
+		"inbox": "Inbox",
+		"share": "Share",
+		"sent": "{count} sent"
+	},
+	"chartOpens": {
+		"opens": "Opens",
+		"clicks": "Clicks",
+		"after": "{hours, plural, =0 {first hour} other {# h after}}",
+		"summary": "{opens} opens and {clicks} clicks in the {unit, select, day {first day} days {first {count} days} other {first {count} hours}} after sending",
+		"summaryPeak": "{opens} opens and {clicks} clicks in the {unit, select, day {first day} days {first {count} days} other {first {count} hours}} after sending, most opens at {peak}",
+		"peak": "Peak",
+		"now": "Now",
+		"empty": "No opens yet",
+		"sent": "Sent",
+		"days": "{count, plural, one {# day} other {# days}}",
+		"hours": "{count} h"
+	},
+	"buttonClickMap": {
+		"label": "Click map"
+	},
+	"overlayClicks": {
+		"clicked": "{count} clicked"
+	},
+	"menuReport": {
+		"moreActions": "More actions",
+		"viewPage": "View page",
+		"pin": "Pin to top",
+		"unpin": "Unpin",
+		"preview": "Preview",
+		"duplicate": "Duplicate",
+		"removeFromWebsite": "Remove from website"
+	},
+	"calendarMonth": {
+		"month": "Month",
+		"year": "Year",
+		"today": "Today",
+		"previous": "Previous month",
+		"next": "Next month",
+		"day": "{isToday, select, true {Today, } other {}}{date}{isSelected, select, true {, selected} other {}}"
+	},
+	"cardWebPage": {
+		"title": "On your website",
+		"image": "Image",
+		"titleLabel": "Title",
+		"titlePlaceholder": "Same as the subject",
+		"description": "Description",
+		"descriptionPlaceholder": "Same as the preview text",
+		"url": "URL",
+		"saved": "{label} saved"
+	},
+	"inputCampaignSlug": {
+		"label": "URL",
+		"cancel": "Cancel",
+		"save": "Save",
+		"saved": "URL saved",
+		"warning": "Links to the current URL stop working: sent emails, shares and search results."
+	},
+	"pickerWebImage": {
+		"label": "Image",
+		"picture": "Picture {number} of the issue",
+		"picked": "Image you picked",
+		"card": "Card with the title",
+		"upload": "Upload"
+	},
+	"formWebPage": {
+		"uploading": "Wait for images to finish uploading",
+		"preview": "Preview",
+		"viewPage": "View page",
+		"webPage": "Web page",
+		"title": "Title",
+		"description": "Description",
+		"descriptionPlaceholder": "A line under the title",
+		"content": "Content",
+		"update": "Update page",
+		"back": "Back",
+		"sent": "Sent",
+		"changes": "Changes update your website, not the email",
+		"changesWebOnly": "Changes update your website",
+		"card": "Card",
+		"cardTitle": "On your website and in link previews",
+		"picture": "Picture",
+		"pinned": "Pinned to the top of your website",
+		"unpinned": "Unpinned from your website",
+		"onWebsite": "On your website",
+		"address": "Address",
+		"copyLink": "Copy link",
+		"pin": "Pin to top",
+		"pinHint": "First on your website's home page",
+		"removeFromWebsite": "Remove from website",
+		"moreActions": "More actions",
+		"restoreFirst": "Restore the first version",
+		"restoreEmail": "Restore the email's content"
+	},
+	"dialogPreviewWebPage": {
+		"title": "Preview",
+		"device": "Device",
+		"desktop": "Desktop",
+		"mobile": "Mobile",
+		"close": "Close preview",
+		"frame": "Web page preview"
+	},
+	"frameIssue": {
+		"title": "Issue"
+	}
+}

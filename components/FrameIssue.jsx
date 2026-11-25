@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const INITIAL_HEIGHT = 800;
@@ -8,8 +9,9 @@ const INITIAL_HEIGHT = 800;
 // HTML issues with their own design (tables, inline styles) render as sent, sized to their content, and so do the
 // editor's HTML blocks (components/BlockHtml.jsx). title: what screen readers call the frame. initialHeight: its height
 // until it's measured.
-export default function FrameIssue({ html, title = "Issue", initialHeight = INITIAL_HEIGHT, className }) {
+export default function FrameIssue({ html, title, initialHeight = INITIAL_HEIGHT, className }) {
 	const frameRef = useRef(null);
+	const t = useT("campaigns.frameIssue");
 	const [height, setHeight] = useState(initialHeight);
 
 	// Text reflows when a phone rotates or the window narrows, so a new width measures again.
@@ -40,7 +42,7 @@ export default function FrameIssue({ html, title = "Issue", initialHeight = INIT
 		<div style={{ height }} className={cn("overflow-hidden rounded-xl bg-white", className)}>
 			<iframe
 				ref={frameRef}
-				title={title}
+				title={title ?? t("title")}
 				srcDoc={html}
 				// Same origin lets the page read the issue's height; without allow-scripts nothing in it runs.
 				sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"

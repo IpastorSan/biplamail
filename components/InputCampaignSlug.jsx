@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, Loader2, TriangleAlert } from "lucide-react";
 import { updateArchiveSlug } from "@/app/(app)/campaigns/actions";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { toSlugInput } from "@/lib/slug";
 
 // A draft's URL saves when the field loses focus. A sent issue's URL is live, so it waits for Save. isCompact: its path
@@ -15,6 +16,7 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 	const [isSaved, setIsSaved] = useState(false);
 	const [isSaving, startSaving] = useTransition();
 	const savedTimeout = useRef(null);
+	const t = useT("campaigns.inputCampaignSlug");
 	const { host, pathname } = new URL(urlBase);
 	const isDirty = value.replace(/-+$/, "") !== savedSlug;
 
@@ -62,7 +64,7 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 						onBlur={isPublished ? undefined : save}
 						onKeyDown={onKeyDown}
 						placeholder={placeholder}
-						aria-label="URL"
+						aria-label={t("label")}
 						aria-invalid={Boolean(error)}
 						spellCheck={false}
 						autoCapitalize="none"
@@ -74,17 +76,17 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 				{isPublished && isDirty ? (
 					<span className="flex shrink-0 items-center gap-1">
 						<Button type="button" variant="ghost" size="sm" onClick={reset} disabled={isSaving}>
-							Cancel
+							{t("cancel")}
 						</Button>
 						<Button type="button" size="sm" onClick={save} disabled={isSaving} className="min-w-14">
-							{isSaving ? <Loader2 className="animate-spin" /> : "Save"}
+							{isSaving ? <Loader2 className="animate-spin" /> : t("save")}
 						</Button>
 					</span>
 				) : (
 					<span aria-live="polite" className="grid size-4 shrink-0 place-items-center text-muted-foreground">
 						{isSaving && <Loader2 className="size-3.5 animate-spin" />}
 						{!isSaving && isSaved && <Check key="saved" className="size-3.5 animate-draw-check" />}
-						{!isSaving && isSaved && <span className="sr-only">URL saved</span>}
+						{!isSaving && isSaved && <span className="sr-only">{t("saved")}</span>}
 					</span>
 				)}
 			</div>
@@ -92,7 +94,7 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 			{!error && isPublished && isDirty && (
 				<p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
 					<TriangleAlert className="mt-px size-3.5 shrink-0" />
-					Links to the current URL stop working: sent emails, shares and search results.
+					{t("warning")}
 				</p>
 			)}
 		</div>

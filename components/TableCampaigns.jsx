@@ -14,27 +14,28 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { formatDate, formatNumber, formatRate, formatRelative } from "@/lib/format";
+import { getFormat, getT } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 const SCHEDULED_FORMAT = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
 
 // One newsletter's campaigns: their thumbnails fall back to its logo.
-export default function TableCampaigns({ campaigns, newsletter, hasActions = false, pageUrls = {} }) {
+export default async function TableCampaigns({ campaigns, newsletter, hasActions = false, pageUrls = {} }) {
+	const [t, { formatDate, formatNumber, formatRate, formatRelative }] = await Promise.all([getT("campaigns"), getFormat()]);
 	return (
 		<div className="overflow-hidden rounded-xl shadow-border">
 			<Table>
 				<TableHeader>
 					<TableRow className="hover:bg-transparent">
-						<TableHead className="pl-4">Subject</TableHead>
-						<TableHead>Status</TableHead>
-						<TableHead className="hidden text-right md:table-cell">Recipients</TableHead>
-						<TableHead className="hidden text-right md:table-cell">Opens</TableHead>
-						<TableHead className="hidden text-right md:table-cell">Clicks</TableHead>
-						<TableHead className={cn("hidden text-right sm:table-cell", !hasActions && "pr-4")}>Date</TableHead>
+						<TableHead className="pl-4">{t("tableCampaigns.subject")}</TableHead>
+						<TableHead>{t("tableCampaigns.status")}</TableHead>
+						<TableHead className="hidden text-right md:table-cell">{t("tableCampaigns.recipients")}</TableHead>
+						<TableHead className="hidden text-right md:table-cell">{t("tableCampaigns.opens")}</TableHead>
+						<TableHead className="hidden text-right md:table-cell">{t("tableCampaigns.clicks")}</TableHead>
+						<TableHead className={cn("hidden text-right sm:table-cell", !hasActions && "pr-4")}>{t("tableCampaigns.date")}</TableHead>
 						{hasActions && (
 							<TableHead className="w-12 pr-2">
-								<span className="sr-only">Actions</span>
+								<span className="sr-only">{t("tableCampaigns.actions")}</span>
 							</TableHead>
 						)}
 					</TableRow>
@@ -54,7 +55,7 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 											href={`/campaigns/${id}`}
 											className="min-w-0 truncate font-medium after:absolute after:inset-0"
 										>
-											{campaign.subject || "Untitled"}
+											{campaign.subject || t("untitled")}
 										</Link>
 									</div>
 								</TableCell>
@@ -67,7 +68,7 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 											<ProgressSending sent={stats.sent} total={stats.recipients} className="max-lg:hidden" />
 										</span>
 									) : (
-										<BadgeStatus status={campaign.status} label={isPublishedOnWebOnly(campaign) ? "Published" : null} />
+										<BadgeStatus status={campaign.status} label={isPublishedOnWebOnly(campaign) ? t("published") : null} />
 									)}
 								</TableCell>
 								<TableCell className="hidden text-right tabular-nums md:table-cell">

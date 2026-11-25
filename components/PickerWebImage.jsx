@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, ImageUp } from "lucide-react";
 import DialogImagePicker from "@/components/DialogImagePicker";
 import ImageShareCard from "@/components/ImageShareCard";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { WEB_CARD } from "@/lib/web-page";
 
@@ -14,6 +15,7 @@ import { WEB_CARD } from "@/lib/web-page";
 // page's editor, instead of a row of small ones.
 export default function PickerWebImage({ value, pictures, autoImage, card, onChange, isDisabled = false, isLarge = false }) {
 	const [isPicking, setIsPicking] = useState(false);
+	const t = useT("campaigns.pickerWebImage");
 	const shown = value === WEB_CARD ? null : value || autoImage;
 	const choices = value && value !== WEB_CARD && !pictures.includes(value) ? [...pictures, value] : pictures;
 	const size = isLarge ? "w-full rounded-lg" : "w-16 rounded-md";
@@ -22,13 +24,13 @@ export default function PickerWebImage({ value, pictures, autoImage, card, onCha
 		<>
 			<div
 				role="radiogroup"
-				aria-label="Image"
+				aria-label={t("label")}
 				className={isLarge ? "grid grid-cols-3 gap-2" : "flex flex-wrap items-center gap-2 py-2.5"}
 			>
 				{choices.map((url, index) => (
 					<TileImage
 						key={url}
-						label={index < pictures.length ? `Picture ${index + 1} of the issue` : "Image you picked"}
+						label={index < pictures.length ? t("picture", { number: index + 1 }) : t("picked")}
 						isSelected={shown === url}
 						isDisabled={isDisabled}
 						isLarge={isLarge}
@@ -40,7 +42,7 @@ export default function PickerWebImage({ value, pictures, autoImage, card, onCha
 					</TileImage>
 				))}
 				<TileImage
-					label="Card with the title"
+					label={t("card")}
 					isSelected={shown === null}
 					isDisabled={isDisabled}
 					isLarge={isLarge}
@@ -62,7 +64,7 @@ export default function PickerWebImage({ value, pictures, autoImage, card, onCha
 					)}
 				>
 					<ImageUp aria-hidden="true" className={isLarge ? "size-4" : "size-3.5"} />
-					Upload
+					{t("upload")}
 				</button>
 			</div>
 			<DialogImagePicker open={isPicking} onOpenChange={setIsPicking} currentUrl={shown ?? undefined} onSelect={({ url }) => onChange(url)} />

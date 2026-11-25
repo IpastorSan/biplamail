@@ -14,6 +14,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 
 // Opened from a menu, so the caller owns the open state. A web-only issue leaves the campaigns too: redirectTo is where
@@ -21,13 +22,14 @@ import { toast } from "@/lib/toast";
 export default function DialogUnpublishCampaign({ id, subject, isWebOnly, isOpen, onOpenChange, redirectTo, onRemoved }) {
 	const router = useRouter();
 	const [isRemoving, startRemoving] = useTransition();
+	const t = useT("campaigns");
 
 	function remove() {
 		startRemoving(async () => {
 			const result = await unpublishCampaign(id);
 			if (result?.error) return void toast.error(result.error);
 			onOpenChange(false);
-			toast.success("Removed from your website");
+			toast.success(t("dialogUnpublishCampaign.removed"));
 			if (result.deleted && redirectTo) router.replace(redirectTo);
 			onRemoved?.({ isDeleted: Boolean(result.deleted) });
 		});
@@ -37,20 +39,20 @@ export default function DialogUnpublishCampaign({ id, subject, isWebOnly, isOpen
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle>Remove this issue from your website?</DialogTitle>
+					<DialogTitle>{t("dialogUnpublishCampaign.title")}</DialogTitle>
 					<DialogDescription>
-						<span className="font-medium text-foreground">{subject || "Untitled"}</span>{" "}
-						{isWebOnly
-							? "leaves your website and your campaigns. It went out on the web only."
-							: "leaves your website, and the Read online link in its emails stops working. It stays in your campaigns as email only."}
+						{t.rich(isWebOnly ? "dialogUnpublishCampaign.descriptionWebOnly" : "dialogUnpublishCampaign.description", {
+							subject: subject || t("untitled"),
+							name: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+						})}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">{t("cancel")}</Button>
 					</DialogClose>
 					<Button variant="destructive" onClick={remove} disabled={isRemoving} className="min-w-20">
-						{isRemoving ? <Loader2 className="animate-spin" /> : "Remove"}
+						{isRemoving ? <Loader2 className="animate-spin" /> : t("dialogUnpublishCampaign.remove")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

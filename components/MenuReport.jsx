@@ -13,6 +13,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useT } from "@/lib/i18n/client";
 import { useToastError } from "@/lib/use-toast-error";
 
 // A sent campaign's other actions: its page on the newsletter's website and its place there, the email as it went out,
@@ -25,6 +26,7 @@ export default function MenuReport({ id, subject, pageUrl, isPinned, isWebOnly, 
 	const moreRef = useRef(null);
 	const isOpeningDialogRef = useRef(false);
 	const toastError = useToastError();
+	const t = useT("campaigns.menuReport");
 
 	function run(action) {
 		startTransition(async () => {
@@ -55,7 +57,7 @@ export default function MenuReport({ id, subject, pageUrl, isPinned, isWebOnly, 
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button ref={moreRef} variant="outline" size="icon" aria-label="More actions" disabled={isPending} className="aria-expanded:bg-muted">
+					<Button ref={moreRef} variant="outline" size="icon" aria-label={t("moreActions")} disabled={isPending} className="aria-expanded:bg-muted">
 						{isPending ? <Loader2 className="animate-spin" /> : <MoreHorizontal />}
 					</Button>
 				</DropdownMenuTrigger>
@@ -65,12 +67,12 @@ export default function MenuReport({ id, subject, pageUrl, isPinned, isWebOnly, 
 							<DropdownMenuItem asChild>
 								<a href={pageUrl} target="_blank" rel="noreferrer">
 									<ExternalLink />
-									View page
+									{t("viewPage")}
 								</a>
 							</DropdownMenuItem>
 							<DropdownMenuItem onSelect={() => run(toggleArchivePin)}>
 								{isPinned ? <PinOff /> : <Pin />}
-								{isPinned ? "Unpin" : "Pin to top"}
+								{isPinned ? t("unpin") : t("pin")}
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 						</>
@@ -78,19 +80,19 @@ export default function MenuReport({ id, subject, pageUrl, isPinned, isWebOnly, 
 					{preview && (
 						<DropdownMenuItem onSelect={openPreview}>
 							<Eye />
-							Preview
+							{t("preview")}
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuItem onSelect={() => run(duplicateCampaign)}>
 						<Copy />
-						Duplicate
+						{t("duplicate")}
 					</DropdownMenuItem>
 					{pageUrl && (
 						<>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem variant="destructive" onSelect={() => setIsUnpublishOpen(true)}>
 								<GlobeOff />
-								Remove from website
+								{t("removeFromWebsite")}
 							</DropdownMenuItem>
 						</>
 					)}

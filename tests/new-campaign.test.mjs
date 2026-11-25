@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { resolveAsync } from "./helpers/render.mjs";
 import { as, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
 
 // New on the Campaigns page (components/ButtonNewCampaign.jsx): a draft at once while the open newsletter has no
@@ -45,7 +46,7 @@ async function draft(newsletterId, values) {
 // The Campaigns page as its owner gets it, and the New button in its header with what it was given.
 async function renderPage() {
 	const page = await as(user, () => m.campaignsPage.default());
-	const html = renderToStaticMarkup(page);
+	const html = renderToStaticMarkup(await resolveAsync(page));
 	const [, header] = html.match(/<header[^>]*>([\s\S]*?)<\/header>/);
 	return { button: findElement(page, m.ButtonNewCampaign), header };
 }

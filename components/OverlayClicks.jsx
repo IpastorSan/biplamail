@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { formatShare, placeCounts } from "@/lib/click-map";
-import { formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Dark with a faint light edge, so it shows on an email's dark parts too.
@@ -18,6 +18,8 @@ export default function OverlayClicks({ frameRef, links, clickers }) {
 	const [layout, setLayout] = useState(EMPTY);
 	const [activeKey, setActiveKey] = useState(null);
 	const overlayRef = useRef(null);
+	const t = useT("campaigns.overlayClicks");
+	const { formatNumber } = useFormat();
 	const countsByKey = useMemo(() => new Map(links.map((link) => [link.key, link.clickers])), [links]);
 
 	// Measured again at each load, since another reader's email is another document, and whenever the frame changes size:
@@ -28,7 +30,9 @@ export default function OverlayClicks({ frameRef, links, clickers }) {
 		let request = 0;
 		const measure = () => {
 			cancelAnimationFrame(request);
-			request = requestAnimationFrame(() => setLayout(measureLayout(frame, overlayRef.current, countsByKey, clickers)));
+			request = requestAnimationFrame(() =>
+				setLayout(measureLayout(frame, overlayRef.current, countsByKey, clickers, (count) => t("clicked", { count: formatNumber(count) })))
+			);
 		};
 		const point = (event) => setActiveKey(event.target.closest?.("a[data-link-key]")?.getAttribute("data-link-key") ?? null);
 		const leave = (event) => event.relatedTarget || setActiveKey(null);
@@ -51,7 +55,7 @@ export default function OverlayClicks({ frameRef, links, clickers }) {
 			email?.removeEventListener("mouseover", point);
 			email?.removeEventListener("mouseout", leave);
 		};
-	}, [frameRef, countsByKey, clickers]);
+	}, [frameRef, countsByKey, clickers, t, formatNumber]);
 
 	return (
 		<div ref={overlayRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -95,7 +99,7 @@ export default function OverlayClicks({ frameRef, links, clickers }) {
 }
 
 // Each clicked link the email shows, with its count placed by it, clear of the email's other links where it fits.
-function measureLayout(frame, overlay, countsByKey, total) {
+function measureLayout(frame, overlay, countsByKey, total, formatClicked) {
 	const email = frame.contentDocument;
 	const view = email?.defaultView;
 	if (!view || !overlay) return EMPTY;
@@ -107,7 +111,7 @@ function measureLayout(frame, overlay, countsByKey, total) {
 		links.push(...boxes);
 		const clicked = countsByKey.get(key);
 		if (clicked && boxes.length) {
-			targets.push({ key, boxes, count: `${formatNumber(clicked)} clicked`, share: formatShare(clicked, total) });
+			targets.push({ key, boxes, count: formatClicked(clicked), share: formatShare(clicked, total) });
 		}
 	}
 	const spots = placeCounts(targets, measureCounts(overlay, targets), { width: frame.clientWidth, links });

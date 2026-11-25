@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { addDays, addMonths, clampMonth, isSameMonth, moveDay, startOfDay, startOfMonth, toDayKey } from "@/lib/calendar";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { INTL_LOCALES } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 const WEEKS_SHOWN = 6;
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // The years offered without a min or a max: back to any birthday, and ahead to any renewal.
 const FIRST_YEAR = 1900;
 const YEARS_AHEAD = 50;
@@ -21,6 +21,9 @@ const CAPTION_SELECT =
 // null; min and max: the first and last days that can be picked, or null. Days are local dates at midnight.
 export default function CalendarMonth({ selected = null, onSelect, min = null, max = null, autoFocus = false }) {
 	const captionId = useId();
+	const t = useT("campaigns.calendarMonth");
+	const intlLocale = INTL_LOCALES[useLocale()];
+	const { weekdays, months } = useMemo(() => getNames(intlLocale), [intlLocale]);
 	const gridRef = useRef(null);
 	const shouldFocusRef = useRef(autoFocus);
 	const today = startOfDay(new Date());
@@ -76,11 +79,11 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex items-center">
 					<Select value={String(month.getMonth())} onValueChange={(value) => value && show(new Date(month.getFullYear(), Number(value), 1))}>
-						<SelectTrigger size="sm" aria-label="Month" className={CAPTION_SELECT}>
-							<SelectValue>{MONTHS[month.getMonth()]}</SelectValue>
+						<SelectTrigger size="sm" aria-label={t("month")} className={CAPTION_SELECT}>
+							<SelectValue>{months[month.getMonth()]}</SelectValue>
 						</SelectTrigger>
 						<SelectContent>
-							{MONTHS.map((name, index) => (
+							{months.map((name, index) => (
 								<SelectItem key={name} value={String(index)} disabled={!hasPickableDays(new Date(month.getFullYear(), index, 1), min, max)}>
 									{name}
 								</SelectItem>
@@ -88,7 +91,7 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 						</SelectContent>
 					</Select>
 					<Select value={String(month.getFullYear())} onValueChange={(value) => value && show(new Date(Number(value), month.getMonth(), 1))}>
-						<SelectTrigger size="sm" aria-label="Year" className={cn(CAPTION_SELECT, "tabular-nums")}>
+						<SelectTrigger size="sm" aria-label={t("year")} className={cn(CAPTION_SELECT, "tabular-nums")}>
 							<SelectValue>{month.getFullYear()}</SelectValue>
 						</SelectTrigger>
 						<SelectContent position="popper" className="max-h-64">
@@ -102,12 +105,12 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 				</div>
 				<div className="flex items-center gap-0.5">
 					<Button variant="ghost" size="sm" onClick={selectToday} disabled={!isPickable(today)} className="text-muted-foreground">
-						Today
+						{t("today")}
 					</Button>
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						aria-label="Previous month"
+						aria-label={t("previous")}
 						onClick={() => show(addMonths(month, -1))}
 						disabled={Boolean(min) && month <= min}
 					>
@@ -116,7 +119,7 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						aria-label="Next month"
+						aria-label={t("next")}
 						onClick={() => show(addMonths(month, 1))}
 						disabled={Boolean(max) && addMonths(month, 1) > max}
 					>
@@ -125,11 +128,11 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 				</div>
 			</div>
 			<p id={captionId} aria-live="polite" className="sr-only">
-				{MONTHS[month.getMonth()]} {month.getFullYear()}
+				{months[month.getMonth()]} {month.getFullYear()}
 			</p>
 			<div ref={gridRef} role="grid" aria-labelledby={captionId} onKeyDown={moveFocus} className="flex flex-col gap-0.5">
 				<div role="row" className="grid grid-cols-7">
-					{WEEKDAYS.map((weekday) => (
+					{weekdays.map((weekday) => (
 						<span key={weekday} role="columnheader" aria-label={weekday} className="grid h-8 place-items-center text-xs text-muted-foreground">
 							{weekday.slice(0, 2)}
 						</span>
@@ -149,6 +152,7 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 										isSelected={isInMonth && key === selectedKey}
 										isDisabled={!isPickable(day)}
 										isTabbable={key === tabbableKey}
+										intlLocale={intlLocale}
 										onSelect={() => pick(day)}
 									/>
 								</div>
@@ -162,15 +166,16 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 }
 
 // A day of the month before or after (isOutside) fills the weeks, dimmed, and picking it shows its month.
-function ButtonDay({ day, isOutside, isToday, isSelected, isDisabled, isTabbable, onSelect }) {
-	const label = day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+function ButtonDay({ day, isOutside, isToday, isSelected, isDisabled, isTabbable, intlLocale, onSelect }) {
+	const t = useT("campaigns.calendarMonth");
+	const date = day.toLocaleDateString(intlLocale, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 	return (
 		<button
 			type="button"
 			data-day={toDayKey(day)}
 			tabIndex={isTabbable ? 0 : -1}
 			aria-current={isToday ? "date" : undefined}
-			aria-label={`${isToday ? "Today, " : ""}${label}${isSelected ? ", selected" : ""}`}
+			aria-label={t("day", { date, isToday: String(isToday), isSelected: String(isSelected) })}
 			disabled={isDisabled}
 			onClick={onSelect}
 			className={cn(
@@ -183,6 +188,17 @@ function ButtonDay({ day, isOutside, isToday, isSelected, isDisabled, isTabbable
 			{day.getDate()}
 		</button>
 	);
+}
+
+// The weekdays from Sunday and the months in the locale's words, capitalized as labels: "Domingo", "Enero".
+function getNames(intlLocale) {
+	const capitalize = (name) => name.charAt(0).toLocaleUpperCase(intlLocale) + name.slice(1);
+	const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: "long" });
+	const month = new Intl.DateTimeFormat(intlLocale, { month: "long" });
+	return {
+		weekdays: Array.from({ length: 7 }, (_, index) => capitalize(weekday.format(new Date(2000, 0, 2 + index)))),
+		months: Array.from({ length: 12 }, (_, index) => capitalize(month.format(new Date(2000, index, 1)))),
+	};
 }
 
 // Six weeks from the Sunday the month starts in, so the calendar keeps its height from a month to the next.

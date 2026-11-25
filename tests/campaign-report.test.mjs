@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { resolveAsync } from "./helpers/render.mjs";
 
 const { default: CampaignReport } = await import("../components/CampaignReport.jsx");
 const { default: ButtonClickMap } = await import("../components/ButtonClickMap.jsx");
@@ -14,9 +15,9 @@ const { REFRESH_HOURS, REFRESH_SECONDS } = await import("../lib/report-stats.js"
 
 const STATS = { recipients: 1000, sent: 1000, delivered: 990, opened: 462, clicked: 70, bounced: 10, complained: 1, unsubscribed: 4 };
 
-function renderReport(props = {}) {
+async function renderReport(props = {}) {
 	return renderToStaticMarkup(
-		createElement(CampaignReport, {
+		await resolveAsync(createElement(CampaignReport, {
 			campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "sent", format: "markdown", markdown: "Hi", stats: STATS },
 			newsletter: { name: "Weekly", fromName: "Weekly", fromEmail: "hi@example.com" },
 			providers: [],
@@ -24,28 +25,28 @@ function renderReport(props = {}) {
 			comparison: { isSettled: true, issues: 3, delta: { opened: 0.042, clicked: -0.004 }, average: { opened: 0.42, clicked: 0.074 } },
 			timeZone: "UTC",
 			...props,
-		})
+		}))
 	);
 }
 
 const card = (label) => `>${label}</span>`;
 
-test("the report's cards are delivered, opened, clicked, bounced and unsubscribed, with complaints only for an admin", () => {
-	const owner = renderReport();
+test("the report's cards are delivered, opened, clicked, bounced and unsubscribed, with complaints only for an admin", async () => {
+	const owner = await renderReport();
 	const cards = ["Delivered", "Opened", "Clicked", "Bounced", "Unsubscribed"].map((label) => owner.indexOf(card(label)));
 	assert.ok(cards.every((index, position) => index > (cards[position - 1] ?? -1)), "all five, in that order");
 	assert.ok(!owner.includes(card("Complaints")), "the owner sees complaints by inbox instead");
 
-	const admin = renderReport({ readOnly: true });
+	const admin = await renderReport({ readOnly: true });
 	assert.ok(admin.indexOf(card("Bounced")) < admin.indexOf(card("Complaints")));
 	assert.ok(admin.indexOf(card("Complaints")) < admin.indexOf(card("Unsubscribed")));
 });
 
-test("the Delivered card says how many emails weren't delivered, when bounces don't explain them all", () => {
+test("the Delivered card says how many emails weren't delivered, when bounces don't explain them all", async () => {
 	const stats = { recipients: 22, sent: 22, delivered: 20, opened: 7, clicked: 0, bounced: 1, complained: 0, unsubscribed: 0 };
-	const html = renderReport({ campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "sent", format: "markdown", markdown: "Hi", stats } });
+	const html = await renderReport({ campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "sent", format: "markdown", markdown: "Hi", stats } });
 	assert.ok(html.includes(">20 · 1 not delivered</span>"), "one still on its way or refused for now, on top of the bounce");
-	assert.ok(!renderReport().includes("not delivered"), "every email delivered or bounced");
+	assert.ok(!(await renderReport()).includes("not delivered"), "every email delivered or bounced");
 });
 
 // Each tab's label and whether it's the open one, in order.
@@ -64,19 +65,19 @@ function panelOf(html, value) {
 	return html.slice(start, end < 0 ? undefined : end);
 }
 
-test("the report's numbers stay on top, and its details are in tabs: Timeline open, then Links with the click map, Inboxes and Website", () => {
+test("the report's numbers stay on top, and its details are in tabs: Timeline open, then Links with the click map, Inboxes and Website", async () => {
 	const html = renderToStaticMarkup(
 		createElement(
 			TooltipProvider,
 			null,
-			createElement(CampaignReport, {
+			await resolveAsync(createElement(CampaignReport, {
 				campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "sent", format: "markdown", markdown: "Hi", stats: STATS, archiveSlug: "hello", webViews: 1204 },
 				newsletter: { _id: "6ad87a2affc219b3be2cc72d", name: "Weekly", slug: "weekly", fromName: "Weekly", fromEmail: "hi@example.com", archiveEnabled: true },
 				providers: [{ provider: "gmail", sent: 600, delivered: 595, opened: 300, clicked: 50, bounced: 5, complained: 0 }],
 				links: { links: [{ key: "post", url: "https://example.com/post", clickers: 40, clicks: 50 }], clickers: 40, isComplete: true },
 				timeline: { hours: [{ at: new Date(), opens: 3, clicks: 1 }], later: { opens: 0, clicks: 0 } },
 				timeZone: "UTC",
-			})
+			}))
 		)
 	);
 	assert.deepEqual(tabsOf(html), [
@@ -96,20 +97,20 @@ test("the report's numbers stay on top, and its details are in tabs: Timeline op
 	assert.match(panelOf(html, "website"), /value="hello"/, "and its address, to change");
 	assert.doesNotMatch(html, />Preview</, "no Preview button at the top: it's in the ⋯ menu");
 
-	const quiet = renderReport({ campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "sent", format: "markdown", markdown: "Hi", stats: STATS } });
+	const quiet = await renderReport({ campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "sent", format: "markdown", markdown: "Hi", stats: STATS } });
 	assert.deepEqual(
 		tabsOf(quiet).map(([label]) => label),
 		["Timeline", "Links", "Inboxes"],
 		"no Website tab for an issue that isn't on the website"
 	);
 	assert.match(panelOf(quiet, "links"), /No clicks yet[\s\S]*>Click map</, "the email as it went out, before any click");
-	const admin = renderReport({ readOnly: true });
+	const admin = await renderReport({ readOnly: true });
 	assert.doesNotMatch(admin, />Click map</, "an admin reads the email on their own page");
-	const unsent = renderReport({ campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "paused", format: "markdown", markdown: "Hi", stats: { recipients: 0, sent: 0 } }, readOnly: true });
+	const unsent = await renderReport({ campaign: { _id: "6ad87a2affc219b3be2cc72c", subject: "Hello", status: "paused", format: "markdown", markdown: "Hi", stats: { recipients: 0, sent: 0 } }, readOnly: true });
 	assert.doesNotMatch(unsent, /role="tablist"/, "nothing to break down before an email goes out");
 });
 
-test("under its subject, when it went out and where; the Website tab has its page, which it pins, beside its views day by day", () => {
+test("under its subject, when it went out and where; the Website tab has its page, which it pins, beside its views day by day", async () => {
 	const newsletter = { _id: "6ad87a2affc219b3be2cc72d", name: "Weekly", slug: "weekly", fromName: "Weekly", fromEmail: "hi@example.com", archiveEnabled: true };
 	const campaign = {
 		_id: "6ad87a2affc219b3be2cc72c",
@@ -123,16 +124,16 @@ test("under its subject, when it went out and where; the Website tab has its pag
 		sentAt: new Date("2026-10-15T13:29:00Z"),
 	};
 	const days = Array.from({ length: 30 }, (_, index) => ({ key: `2026-10-${String(15 + index).padStart(2, "0")}`, views: index < 3 ? [800, 300, 104][index] : null }));
-	const render = (props) =>
+	const render = async (props) =>
 		renderToStaticMarkup(
 			createElement(
 				TooltipProvider,
 				null,
-				createElement(CampaignReport, { campaign, newsletter, providers: [], links: null, timeZone: "UTC", ...props })
+				await resolveAsync(createElement(CampaignReport, { campaign, newsletter, providers: [], links: null, timeZone: "UTC", ...props }))
 			)
 		);
 	const pageViews = { total: 1204, days, today: "2026-10-17", published: "2026-10-15", since: null };
-	const html = render({ pageViews, webPage: { title: "Hello", description: "This week", imageUrl: "https://cdn.example.com/card.png" } });
+	const html = await render({ pageViews, webPage: { title: "Hello", description: "This week", imageUrl: "https://cdn.example.com/card.png" } });
 	const header = html.slice(0, html.indexOf('role="tablist"'));
 	assert.match(header, />Sent<\/span>[\s\S]*>Oct 15, 2026, 1:29 PM<\/time>/, "the date it went out, next to where it stands");
 	assert.match(header, /href="http:\/\/localhost:3000\/archive\/weekly\/p\/hello"[^>]*>[\s\S]*?On your website<\/a>/);
@@ -143,13 +144,13 @@ test("under its subject, when it went out and where; the Website tab has its pag
 	assert.match(website, /aria-label="1,204 page views from Oct 15 to Oct 17"/);
 	assert.doesNotMatch(website, />Published</, "the date is under the subject");
 
-	const pinned = panelOf(render({ campaign: { ...campaign, archivePinned: true }, pageViews }), "website");
+	const pinned = panelOf(await render({ campaign: { ...campaign, archivePinned: true }, pageViews }), "website");
 	assert.match(pinned, />Unpin<\/button>/);
 	assert.match(pinned, />Pinned<\/span>/);
-	const unlisted = panelOf(render({ campaign: { ...campaign, archiveListed: false }, pageViews }), "website");
+	const unlisted = panelOf(await render({ campaign: { ...campaign, archiveListed: false }, pageViews }), "website");
 	assert.doesNotMatch(unlisted, /Pin to top/, "only a page the website lists takes a pin");
 
-	const emailOnly = render({ campaign: { ...campaign, publishTo: "email" } });
+	const emailOnly = await render({ campaign: { ...campaign, publishTo: "email" } });
 	assert.match(emailOnly.slice(0, emailOnly.indexOf('role="tablist"')), />Email only</);
 });
 
@@ -173,7 +174,7 @@ test("Preview, right above Duplicate in a sent campaign's ⋯ menu, shows the em
 	};
 	const newsletter = { _id: "6ad87a2affc219b3be2cc72d", name: "Weekly", slug: "weekly", fromName: "Weekly", fromEmail: "hi@example.com", archiveEnabled: true };
 	const links = { links: [{ key: "story", url: "https://example.com/story", clickers: 40, clicks: 50 }], clickers: 40, isComplete: true };
-	const report = CampaignReport({ campaign, newsletter, contactFields: [{ key: "city", label: "City" }], providers: [], links, timeZone: "UTC" });
+	const report = await CampaignReport({ campaign, newsletter, contactFields: [{ key: "city", label: "City" }], providers: [], links, timeZone: "UTC" });
 	const { html, ...email } = findElement(report, MenuReport).props.preview;
 	const { html: clickMapHtml, clicks, ...clickMapEmail } = findElement(report, ButtonClickMap).props;
 	assert.deepEqual(email, clickMapEmail, "the same email as the click map, its reader picker included");
@@ -184,7 +185,7 @@ test("Preview, right above Duplicate in a sent campaign's ⋯ menu, shows the em
 	assert.doesNotMatch(html, /data-link-key/);
 	assert.match(clickMapHtml, /data-link-key/);
 
-	const webOnly = CampaignReport({ campaign: { ...campaign, publishTo: "web" }, newsletter, providers: [], links: null, timeZone: "UTC" });
+	const webOnly = await CampaignReport({ campaign: { ...campaign, publishTo: "web" }, newsletter, providers: [], links: null, timeZone: "UTC" });
 	assert.equal(findElement(webOnly, MenuReport).props.preview, null, "a web-only issue sent no email: View page shows it");
 
 	// The menu only renders once opened, so its source says where Preview is.
@@ -192,8 +193,10 @@ test("Preview, right above Duplicate in a sent campaign's ⋯ menu, shows the em
 	const menu = source.match(/<DropdownMenuContent\b[\s\S]*?<\/DropdownMenuContent>/)[0];
 	const items = [...menu.matchAll(/<DropdownMenuItem\b((?:[^>{}]|\{[^{}]*\})*)>([\s\S]*?)<\/DropdownMenuItem>/g)];
 	const labels = items.map(([, , inner]) => inner.replace(/<[^>]+>/g, "").trim());
-	const at = labels.indexOf("Preview");
-	assert.equal(labels[at + 1], "Duplicate", "right above Duplicate");
+	const at = labels.indexOf('{t("preview")}');
+	assert.equal(labels[at + 1], '{t("duplicate")}', "right above Duplicate");
+	const { menuReport } = JSON.parse(await readFile(new URL("../messages/en/campaigns.json", import.meta.url), "utf8"));
+	assert.deepEqual([menuReport.preview, menuReport.duplicate], ["Preview", "Duplicate"]);
 	assert.doesNotMatch(menu.slice(items[at].index, items[at + 1].index), /<DropdownMenuSeparator/, "in the same group");
 	assert.match(items[at][1], /onSelect=\{openPreview\}/);
 	assert.match(source, /<DialogPreviewEmail isOpen=\{isPreviewOpen\} [^>]*\{\.\.\.preview\} \/>/, "the email, and nothing else");
@@ -202,8 +205,8 @@ test("Preview, right above Duplicate in a sent campaign's ⋯ menu, shows the em
 	assert.match(help, /Preview, in the <strong>⋯<\/strong> menu at the top of the page, shows the email as it went out/);
 });
 
-test("Gmail's row in the inbox table shows Gmail's logo, and other inboxes their favicon", () => {
-	const html = renderReport({
+test("Gmail's row in the inbox table shows Gmail's logo, and other inboxes their favicon", async () => {
+	const html = await renderReport({
 		providers: [
 			{ provider: "gmail", sent: 600, delivered: 595, opened: 300, clicked: 50, bounced: 5, complained: 0 },
 			{ provider: "outlook", sent: 400, delivered: 395, opened: 162, clicked: 20, bounced: 5, complained: 1 },
@@ -226,8 +229,8 @@ const sending = (campaign) => ({
 });
 const restart = { day: 1, intoDayMs: 0, waitMs: 4 * HOUR_MS, firstDay: 500, days: 3, isGradual: true, sentToday: 0, inFlight: 0, hasStarted: true, domain: "news.example.com" };
 
-test("a first send going out in steps says which step it's on, what comes next and when, and why", () => {
-	const html = renderReport({
+test("a first send going out in steps says which step it's on, what comes next and when, and why", async () => {
+	const html = await renderReport({
 		campaign: sending({ status: "sending", firstSend: { steps: [200, 467, 8668], step: 2, slice: 200, held: 8668, checkAt: inHours(0.4) } }),
 		newsletter: { name: "Weekly", fromName: "Weekly", fromEmail: "hi@example.com", sendingDomain: "news.example.com" },
 		gmail: { waiting: 5600, later: 0, laterAt: null },
@@ -242,16 +245,16 @@ test("a first send going out in steps says which step it's on, what comes next a
 	assert.match(html, /href="\/help\/sending#first-send"/);
 	assert.doesNotMatch(html, /Gmail readers/, "nothing about Gmail while none wait for another day");
 
-	const legacy = renderReport({ campaign: sending({ status: "sending", firstSend: { slice: 200, held: 800, checkAt: inHours(2) } }) });
+	const legacy = await renderReport({ campaign: sending({ status: "sending", firstSend: { slice: 200, held: 800, checkAt: inHours(2) } }) });
 	assert.match(legacy, /New contacts get it in steps: 1 of 2/, "a send from before had one slice");
 	assert.match(legacy, /The other 800, in about 2 hours/);
 
-	const done = renderReport({ campaign: sending({ status: "sending", firstSend: { steps: [200, 467, 8668], step: 3, checkedAt: inHours(-1) } }) });
+	const done = await renderReport({ campaign: sending({ status: "sending", firstSend: { steps: [200, 467, 8668], step: 3, checkedAt: inHours(-1) } }) });
 	assert.doesNotMatch(done, /get it in steps/, "past its last step");
 });
 
-test("a send in steps whose Gmail readers also wait for the next day says both, apart, each with why", () => {
-	const html = renderReport({
+test("a send in steps whose Gmail readers also wait for the next day says both, apart, each with why", async () => {
+	const html = await renderReport({
 		campaign: sending({ status: "sending", firstSend: { steps: [1000, 5000, 194000], step: 2, checkAt: inHours(0.4) } }),
 		newsletter: { name: "Weekly", fromName: "Weekly", fromEmail: "hi@example.com", sendingDomain: "news.example.com" },
 		gmail: { waiting: 80000, later: 400, laterAt: inHours(20) },
@@ -265,8 +268,8 @@ test("a send in steps whose Gmail readers also wait for the next day says both, 
 	assert.ok(html.indexOf("New contacts get it in steps") < html.indexOf("Some Gmail readers get it tomorrow"), "the steps first");
 });
 
-test("a send's Gmail readers its new domain sends the next day say so, with the domain", () => {
-	const html = renderReport({
+test("a send's Gmail readers its new domain sends the next day say so, with the domain", async () => {
+	const html = await renderReport({
 		campaign: sending({ status: "sending", sendingUntil: inHours(20) }),
 		newsletter: { name: "Weekly", fromName: "Weekly", fromEmail: "hi@example.com", sendingDomain: "news.example.com" },
 		gmail: { waiting: 4103, later: 4103, laterAt: inHours(20) },
@@ -278,46 +281,46 @@ test("a send's Gmail readers its new domain sends the next day say so, with the 
 	assert.match(html, /href="\/help\/warm-up#new-domain"/);
 });
 
-test("a send Gmail paused says when it starts again, in the same look", () => {
+test("a send Gmail paused says when it starts again, in the same look", async () => {
 	const campaign = sending({
 		status: "paused",
 		pauseCode: "rate_limited",
 		pauseReason: "Gmail asked to slow down, so this newsletter's sends wait 6 hours, then go on by themselves, more slowly at first",
 	});
 	// Read only: without its buttons, whose tooltips need the dashboard's provider.
-	const html = renderReport({ campaign, readOnly: true, pace: { sender: restart }, gmail: { waiting: 800, later: 0, laterAt: null } });
+	const html = await renderReport({ campaign, readOnly: true, pace: { sender: restart }, gmail: { waiting: 800, later: 0, laterAt: null } });
 	assert.match(html, /Paused: Gmail asked to slow down/);
 	assert.match(html, /Gmail gets it again in 4 hours: 500 of your Gmail readers that day\./);
 	assert.match(html, /Next: the other 300 tomorrow\./);
 	assert.match(html, /href="\/help\/warm-up#gmail"/);
 	assert.doesNotMatch(html, /Paused: Gmail asked to slow down, so/, "not the look of a pause that needs something from its owner");
 
-	const withoutPace = renderReport({ campaign, readOnly: true, pace: null });
+	const withoutPace = await renderReport({ campaign, readOnly: true, pace: null });
 	assert.match(withoutPace, /this newsletter&#x27;s sends wait 6 hours/, "the reason, when the domain's pace isn't there to say it");
 });
 
 test("as its send goes out, a pause that lifts by itself included, and for a while after, the report takes its numbers again", async () => {
 	const newsletter = { name: "Weekly", fromName: "Weekly", fromEmail: "hi@example.com" };
-	const refreshOf = (campaign) =>
-		findElement(CampaignReport({ campaign: sending(campaign), newsletter, providers: [], links: null, timeZone: "UTC" }), RefreshPage)?.props
+	const refreshOf = async (campaign) =>
+		findElement(await CampaignReport({ campaign: sending(campaign), newsletter, providers: [], links: null, timeZone: "UTC" }), RefreshPage)?.props
 			.seconds;
-	assert.equal(refreshOf({ status: "sending" }), REFRESH_SECONDS);
-	assert.equal(refreshOf({ status: "paused", pauseCode: "rate_limited" }), REFRESH_SECONDS, "Gmail's slowing down lifts by itself");
-	assert.equal(refreshOf({ status: "paused", pauseCode: "content_review" }), REFRESH_SECONDS, "and so does Mailfast's review");
-	assert.equal(refreshOf({ status: "paused" }), undefined, "a pause its owner clicked waits for them");
-	assert.equal(refreshOf({ status: "paused", pauseCode: "high_rates" }), undefined);
-	assert.equal(refreshOf({ status: "paused", pauseCode: "content_rejected" }), undefined);
-	assert.equal(refreshOf({ status: "sent", finishedAt: inHours(-REFRESH_HOURS / 2) }), REFRESH_SECONDS, "its first opens coming in");
-	assert.equal(refreshOf({ status: "sent", finishedAt: inHours(-REFRESH_HOURS) }), undefined);
-	assert.equal(refreshOf({ status: "sent" }), undefined, "sent before its end was kept");
-	assert.equal(refreshOf({ status: "canceled" }), undefined);
+	assert.equal(await refreshOf({ status: "sending" }), REFRESH_SECONDS);
+	assert.equal(await refreshOf({ status: "paused", pauseCode: "rate_limited" }), REFRESH_SECONDS, "Gmail's slowing down lifts by itself");
+	assert.equal(await refreshOf({ status: "paused", pauseCode: "content_review" }), REFRESH_SECONDS, "and so does Mailfast's review");
+	assert.equal(await refreshOf({ status: "paused" }), undefined, "a pause its owner clicked waits for them");
+	assert.equal(await refreshOf({ status: "paused", pauseCode: "high_rates" }), undefined);
+	assert.equal(await refreshOf({ status: "paused", pauseCode: "content_rejected" }), undefined);
+	assert.equal(await refreshOf({ status: "sent", finishedAt: inHours(-REFRESH_HOURS / 2) }), REFRESH_SECONDS, "its first opens coming in");
+	assert.equal(await refreshOf({ status: "sent", finishedAt: inHours(-REFRESH_HOURS) }), undefined);
+	assert.equal(await refreshOf({ status: "sent" }), undefined, "sent before its end was kept");
+	assert.equal(await refreshOf({ status: "canceled" }), undefined);
 
 	const help = await readFile(new URL("../app/(site)/help/sending/page.js", import.meta.url), "utf8");
 	assert.match(help, /its page updates its numbers on its own/);
 });
 
-test("the report compares opens and clicks with the average in percent, never in points", () => {
-	const html = renderReport();
+test("the report compares opens and clicks with the average in percent, never in points", async () => {
+	const html = await renderReport();
 	assert.ok(html.includes("+4.2%"));
 	assert.ok(html.includes("−0.4%"));
 	assert.ok(!/\bpts\b/.test(html));

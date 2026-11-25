@@ -18,6 +18,7 @@ import PickerWebImage from "@/components/PickerWebImage";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { useT } from "@/lib/i18n/client";
 import { toIssueBody } from "@/lib/issue-body";
 import { withMergeFallbacks } from "@/lib/merge-tags";
 import { getIssueCard } from "@/lib/share-card";
@@ -27,7 +28,6 @@ import { useCollapsedSidebar } from "@/lib/use-collapsed-sidebar";
 import { useToastError } from "@/lib/use-toast-error";
 import { MAX_WEB_DESCRIPTION_LENGTH, MAX_WEB_TITLE_LENGTH, WEB_CARD } from "@/lib/web-page";
 
-const UPLOADING_MESSAGE = "Wait for images to finish uploading";
 const MAX_PICTURES = 4;
 const PAGE_FIELDS = ["title", "description", "image", "body"];
 
@@ -58,6 +58,7 @@ export default function FormWebPage({
 	byline,
 }) {
 	const router = useRouter();
+	const t = useT("campaigns.formWebPage");
 	const subject = campaign.subject ?? "";
 	const previewText = campaign.previewText ?? "";
 	const [saved, setSaved] = useState(() => ({
@@ -122,7 +123,7 @@ export default function FormWebPage({
 	function update(event) {
 		event.preventDefault();
 		if (!isDirty || isUpdating) return;
-		if (isUploading) return void toast.error(UPLOADING_MESSAGE);
+		if (isUploading) return void toast.error(t("uploading"));
 		const changes = {};
 		if (values.title !== saved.title) changes.title = values.title.trim() === subject ? "" : values.title;
 		if (values.description !== saved.description) changes.description = values.description.trim() === previewText ? "" : values.description;
@@ -146,12 +147,12 @@ export default function FormWebPage({
 				<div className="flex items-center gap-2">
 					<Button type="button" variant="outline" onClick={openPreview}>
 						<Eye data-icon="inline-start" />
-						Preview
+						{t("preview")}
 					</Button>
 					<Button asChild variant="outline">
 						<a href={pageUrl} target="_blank" rel="noreferrer">
 							<ExternalLink data-icon="inline-start" />
-							View page
+							{t("viewPage")}
 						</a>
 					</Button>
 					{emailContent && <MenuWebPage isWebOnly={isWebOnly} onRestore={restoreEmail} />}
@@ -161,7 +162,7 @@ export default function FormWebPage({
 			<div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
 				<section
 					ref={cardRef}
-					aria-label="Web page"
+					aria-label={t("webPage")}
 					style={{ "--stagger": 1 }}
 					className="relative min-w-0 rounded-xl bg-card shadow-border animate-enter"
 				>
@@ -170,8 +171,8 @@ export default function FormWebPage({
 							value={values.title}
 							onChange={change("title")}
 							onKeyDown={keepOnOneLine}
-							placeholder={subject || "Title"}
-							aria-label="Title"
+							placeholder={subject || t("title")}
+							aria-label={t("title")}
 							maxLength={MAX_WEB_TITLE_LENGTH}
 							rows={1}
 							className="block w-full resize-none bg-transparent text-3xl leading-tight font-semibold tracking-tight text-balance outline-none [field-sizing:content] placeholder:text-muted-foreground/60 sm:text-4xl"
@@ -180,8 +181,8 @@ export default function FormWebPage({
 							value={values.description}
 							onChange={change("description")}
 							onKeyDown={keepOnOneLine}
-							placeholder={previewText || "A line under the title"}
-							aria-label="Description"
+							placeholder={previewText || t("descriptionPlaceholder")}
+							aria-label={t("description")}
 							maxLength={MAX_WEB_DESCRIPTION_LENGTH}
 							rows={1}
 							className="mt-3 block w-full resize-none bg-transparent text-lg text-pretty text-muted-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground/50"
@@ -196,7 +197,7 @@ export default function FormWebPage({
 									onChange={change("body")}
 									placeholder="<html>"
 									spellCheck={false}
-									aria-label="Content"
+									aria-label={t("content")}
 									className="block min-h-[560px] w-full resize-none bg-transparent px-4 py-4 font-mono text-[13px] leading-6 outline-none [field-sizing:content] placeholder:text-muted-foreground"
 								/>
 							</div>
@@ -237,7 +238,7 @@ export default function FormWebPage({
 				</aside>
 			</div>
 
-			<BarSave isDirty={isDirty} isSaving={isUpdating} savedAt={savedAt} onDiscard={discard} label="Update page" />
+			<BarSave isDirty={isDirty} isSaving={isUpdating} savedAt={savedAt} onDiscard={discard} label={t("update")} />
 			{preview && <DialogPreviewWebPage isOpen={isPreviewOpen} onOpenChange={setIsPreviewOpen} {...preview} />}
 			<DialogUnpublishCampaign
 				id={campaign._id}
@@ -260,11 +261,12 @@ function keepOnOneLine(event) {
 // Under the campaign, whose page the back arrow and its subject go back to: Subject / Web page, then when it went out.
 function TitleWebPage({ campaign, isWebOnly, publishedOn }) {
 	const href = `/campaigns/${campaign._id}`;
+	const t = useT("campaigns");
 	return (
 		<div className="flex min-w-0 flex-1 items-center gap-2">
 			<Link
 				href={href}
-				aria-label="Back"
+				aria-label={t("formWebPage.back")}
 				className="-ml-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
 			>
 				<ChevronLeft className="size-5" />
@@ -272,18 +274,18 @@ function TitleWebPage({ campaign, isWebOnly, publishedOn }) {
 			<div className="flex min-w-0 flex-col gap-1.5">
 				<div className="flex min-w-0 items-center gap-2 text-2xl font-semibold tracking-tight">
 					<Link href={href} className="truncate text-muted-foreground transition-colors duration-150 hover:text-foreground max-sm:hidden">
-						{campaign.subject || "Untitled"}
+						{campaign.subject || t("untitled")}
 					</Link>
 					<span aria-hidden="true" className="font-normal text-muted-foreground/50 max-sm:hidden">
 						/
 					</span>
-					<h1 className="shrink-0">Web page</h1>
+					<h1 className="shrink-0">{t("formWebPage.webPage")}</h1>
 				</div>
 				<p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-					<BadgeStatus status="sent" label={isWebOnly ? "Published" : "Sent"} />
+					<BadgeStatus status="sent" label={isWebOnly ? t("published") : t("formWebPage.sent")} />
 					<span className="tabular-nums">{publishedOn}</span>
 					<span aria-hidden="true">·</span>
-					<span>{isWebOnly ? "Changes update your website" : "Changes update your website, not the email"}</span>
+					<span>{isWebOnly ? t("formWebPage.changesWebOnly") : t("formWebPage.changes")}</span>
 				</p>
 			</div>
 		</div>
@@ -292,9 +294,10 @@ function TitleWebPage({ campaign, isWebOnly, publishedOn }) {
 
 // The page's card as the website and link previews show it, as it's typed, over the picture's choices.
 function CardShared({ image, card, host, title, description, children }) {
+	const t = useT("campaigns");
 	return (
-		<section aria-label="Card" className="overflow-hidden rounded-xl bg-card shadow-border">
-			<p className="px-4 pt-3 text-xs font-medium text-muted-foreground">On your website and in link previews</p>
+		<section aria-label={t("formWebPage.card")} className="overflow-hidden rounded-xl bg-card shadow-border">
+			<p className="px-4 pt-3 text-xs font-medium text-muted-foreground">{t("formWebPage.cardTitle")}</p>
 			<div className="p-2 pt-2.5">
 				<div className="overflow-hidden rounded-lg bg-background outline -outline-offset-1 outline-foreground/10">
 					{image ? (
@@ -310,13 +313,13 @@ function CardShared({ image, card, host, title, description, children }) {
 							<ImageFavicon domain={host} size={12} />
 							<span className="truncate">{host}</span>
 						</p>
-						<p className="mt-1 line-clamp-2 text-sm/snug font-semibold text-balance">{title || "Untitled"}</p>
+						<p className="mt-1 line-clamp-2 text-sm/snug font-semibold text-balance">{title || t("untitled")}</p>
 						{description && <p className="mt-0.5 line-clamp-2 text-xs text-pretty text-muted-foreground">{description}</p>}
 					</div>
 				</div>
 			</div>
 			<div className="border-t border-border/60 px-4 pt-3 pb-4">
-				<h2 className="mb-2.5 text-xs font-medium text-muted-foreground">Picture</h2>
+				<h2 className="mb-2.5 text-xs font-medium text-muted-foreground">{t("formWebPage.picture")}</h2>
 				{children}
 			</div>
 		</section>
@@ -329,6 +332,7 @@ function CardOnWebsite({ id, slug, urlBase, pageUrl, isPinned: savedPin, isListe
 	const [isPinned, setIsPinned] = useState(savedPin);
 	const [isPinning, startPinning] = useTransition();
 	const toastError = useToastError();
+	const t = useT("campaigns.formWebPage");
 
 	function togglePin(checked) {
 		setIsPinned(checked);
@@ -338,26 +342,26 @@ function CardOnWebsite({ id, slug, urlBase, pageUrl, isPinned: savedPin, isListe
 				setIsPinned(!checked);
 				return void toastError(result);
 			}
-			toast.success(checked ? "Pinned to the top of your website" : "Unpinned from your website");
+			toast.success(checked ? t("pinned") : t("unpinned"));
 		});
 	}
 
 	return (
-		<section aria-label="On your website" className="divide-y divide-border/60 rounded-xl bg-card shadow-border">
+		<section aria-label={t("onWebsite")} className="divide-y divide-border/60 rounded-xl bg-card shadow-border">
 			<div className="pt-3 pr-1.5 pl-4">
-				<h2 className="text-xs font-medium text-muted-foreground">Address</h2>
+				<h2 className="text-xs font-medium text-muted-foreground">{t("address")}</h2>
 				<div className="flex items-center gap-1">
 					<div className="min-w-0 flex-1">
 						<InputCampaignSlug campaignId={id} initialSlug={slug} urlBase={urlBase} isPublished isCompact />
 					</div>
-					<ButtonCopy value={pageUrl} label="Copy link" />
+					<ButtonCopy value={pageUrl} label={t("copyLink")} />
 				</div>
 			</div>
 			{isListed && (
 				<label className="flex cursor-pointer items-start justify-between gap-4 px-4 py-3">
 					<span className="flex flex-col gap-0.5">
-						<span className="text-sm font-medium">Pin to top</span>
-						<span className="text-xs text-pretty text-muted-foreground">First on your website&apos;s home page</span>
+						<span className="text-sm font-medium">{t("pin")}</span>
+						<span className="text-xs text-pretty text-muted-foreground">{t("pinHint")}</span>
 					</span>
 					<Switch checked={isPinned} onCheckedChange={togglePin} disabled={isPinning} className="mt-0.5" />
 				</label>
@@ -365,7 +369,7 @@ function CardOnWebsite({ id, slug, urlBase, pageUrl, isPinned: savedPin, isListe
 			<div className="px-2 py-1.5">
 				<Button type="button" variant="ghost" size="sm" onClick={onRemove} className="w-full justify-start text-muted-foreground hover:text-destructive">
 					<GlobeOff data-icon="inline-start" />
-					Remove from website
+					{t("removeFromWebsite")}
 				</Button>
 			</div>
 		</section>
@@ -374,17 +378,18 @@ function CardOnWebsite({ id, slug, urlBase, pageUrl, isPinned: savedPin, isListe
 
 // Once the page has content of its own: the email's back, or for a web-only issue, the content it went out with.
 function MenuWebPage({ isWebOnly, onRestore }) {
+	const t = useT("campaigns.formWebPage");
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button type="button" variant="outline" size="icon" aria-label="More actions" className="aria-expanded:bg-muted">
+				<Button type="button" variant="outline" size="icon" aria-label={t("moreActions")} className="aria-expanded:bg-muted">
 					<MoreHorizontal />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="min-w-52">
 				<DropdownMenuItem onSelect={onRestore}>
 					<RotateCcw />
-					{isWebOnly ? "Restore the first version" : "Restore the email's content"}
+					{isWebOnly ? t("restoreFirst") : t("restoreEmail")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
