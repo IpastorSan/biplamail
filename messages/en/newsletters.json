@@ -28,6 +28,7 @@
 		"welcomeReplaced": "Replaced by the confirmation email",
 		"on": "On",
 		"off": "Off",
+		"offFeminine": "Off",
 		"paused": "Paused",
 		"cleanupOn": "On · after {issues} ignored issues",
 		"websiteWaiting": "Goes live after your first issue",

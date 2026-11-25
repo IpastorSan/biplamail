@@ -104,7 +104,7 @@ export default function GettingStartedEs() {
 					<Link href={getHelpHref("sending")}>Enviar y programar</Link>
 				</li>
 				<li>
-					<strong>Conecta tu agente de IA, si usas uno.</strong> ChatGPT, Claude, Cursor, Codex o Grok Bot pueden escribir,
+					<strong>Conecta tu IA, si usas una.</strong> ChatGPT, Claude, Cursor, Codex o Grok Bot pueden escribir,
 					probar y programar números por ti. <Link href={getHelpHref("api-and-ai")}>API y asistentes de IA</Link>
 				</li>
 			</ol>

@@ -28,6 +28,7 @@
 		"welcomeReplaced": "Lo sustituye el email de confirmación",
 		"on": "Activado",
 		"off": "Desactivado",
+		"offFeminine": "Desactivada",
 		"paused": "En pausa",
 		"cleanupOn": "Activada · tras {issues} números ignorados",
 		"websiteWaiting": "Se publica tras tu primer número",

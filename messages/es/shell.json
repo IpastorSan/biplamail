@@ -96,7 +96,7 @@
 				"action": "Añadir contactos"
 			},
 			"agent": {
-				"title": "Conecta tu agente de IA",
+				"title": "Conecta tu IA",
 				"description": "Escribe, prueba y programa números desde ChatGPT, Claude, Cursor, Codex o Grok Bot.",
 				"action": "Conectar"
 			},
