@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getDeletionBlockers, requestDeletion } from "@/lib/account-deletion";
 import { notifyActivity } from "@/lib/alerts";
 import { checkDeletionCode, requireAccount, sendDeletionCodeEmail } from "@/lib/auth";
+import { getT } from "@/lib/i18n/server";
 import { saveProfile } from "@/lib/profile";
 import { isRateLimited } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/lib/validation";
@@ -13,7 +14,6 @@ import { normalizeEmail } from "@/lib/validation";
 const CODES_PER_ACCOUNT = { name: "deletion-code", limit: 3, window: "15 m" };
 const CHECKS_PER_ACCOUNT = { name: "deletion-check", limit: 10, window: "15 m" };
 const CODE_PATTERN = /^\d{6}$/;
-const BLOCKED_MESSAGE = "Your account can't be deleted yet. This page says what to do first.";
 
 export async function updateProfile(_state, formData) {
 	const { user, account } = await requireAccount();
@@ -24,13 +24,14 @@ export async function updateProfile(_state, formData) {
 
 export async function sendDeletionCode() {
 	const { user, account } = await requireAccount();
-	if (await getDeletionBlockers(account)) return { error: BLOCKED_MESSAGE };
-	if (await isRateLimited({ ...CODES_PER_ACCOUNT, key: String(account._id) })) return { error: "Too many codes. Try again in 15 minutes." };
+	const t = await getT("settings.account.errors");
+	if (await getDeletionBlockers(account)) return { error: t("blocked") };
+	if (await isRateLimited({ ...CODES_PER_ACCOUNT, key: String(account._id) })) return { error: t("tooManyCodes") };
 	try {
 		await sendDeletionCodeEmail(user.email);
 	} catch (error) {
 		console.error("[account] Could not send a deletion code:", error.message);
-		return { error: "Couldn't send the code. Try again in a minute." };
+		return { error: t("sendFailed") };
 	}
 	return { sent: true };
 }
@@ -38,17 +39,18 @@ export async function sendDeletionCode() {
 // A session left open somewhere isn't enough: it takes a code sent for this, and the email typed out.
 export async function deleteAccount(_state, formData) {
 	const { user, account } = await requireAccount();
+	const t = await getT("settings.account.errors");
 	const code = String(formData.get("code") ?? "").replace(/\s/g, "");
-	if (normalizeEmail(formData.get("email")) !== normalizeEmail(user.email)) return { error: "Type your email address to confirm" };
-	if (!CODE_PATTERN.test(code)) return { error: "Enter the 6-digit code" };
-	if (await isRateLimited({ ...CHECKS_PER_ACCOUNT, key: String(account._id) })) return { error: "Too many tries. Try again in 15 minutes." };
-	if (await getDeletionBlockers(account)) return { error: BLOCKED_MESSAGE };
-	if (!(await checkDeletionCode(user.email, code))) return { error: "This code is wrong or expired" };
+	if (normalizeEmail(formData.get("email")) !== normalizeEmail(user.email)) return { error: t("typeEmail") };
+	if (!CODE_PATTERN.test(code)) return { error: t("enterCode") };
+	if (await isRateLimited({ ...CHECKS_PER_ACCOUNT, key: String(account._id) })) return { error: t("tooManyTries") };
+	if (await getDeletionBlockers(account)) return { error: t("blocked") };
+	if (!(await checkDeletionCode(user.email, code))) return { error: t("wrongCode") };
 	try {
 		await requestDeletion({ account, user });
 	} catch (error) {
 		console.error("[account] Deletion failed:", error);
-		return { error: "Couldn't delete your account. Try again in a minute." };
+		return { error: t("deleteFailed") };
 	}
 	await notifyActivity(["Account deleted", user.email], { accountId: account._id });
 	redirect("/signin?deleted=1");
