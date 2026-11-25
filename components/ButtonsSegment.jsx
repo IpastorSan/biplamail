@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getHelpHref } from "@/lib/help";
 import { useT } from "@/lib/i18n/client";
+import { useLocalizedHref } from "@/lib/i18n/links";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 
@@ -38,6 +39,7 @@ export default function ButtonsSegment({ newsletterId, segment, filters, count }
 	// Changing segments, exporting and deleting them are for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
 	const t = useT("contacts.buttonsSegment");
+	const localize = useLocalizedHref();
 	if (!isAdmin) return null;
 
 	function changeDialog(name) {
@@ -99,7 +101,7 @@ export default function ButtonsSegment({ newsletterId, segment, filters, count }
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem asChild>
-						<a href={getHelpHref("contacts", "segments")} target="_blank" rel="noopener">
+						<a href={localize(getHelpHref("contacts", "segments"))} target="_blank" rel="noopener">
 							<BookOpen />
 							{t("help")}
 							<ArrowUpRight className="ml-auto text-muted-foreground" />

@@ -7,7 +7,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { CodeXml, CornerDownLeft, FileText, Hash, Search, X } from "lucide-react";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { HELP_PATH } from "@/lib/help";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { useLocalizedHref } from "@/lib/i18n/links";
 import { SEARCH_GROUPS, getHighlights, getSnippet, search } from "@/lib/search";
 import { loadSearchIndex } from "@/lib/search-client";
@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 // the results are announced as its options. Results open in the page's language.
 export default function DialogSearch({ open, onOpenChange }) {
 	const t = useT("help.search");
+	const locale = useLocale();
 	const localize = useLocalizedHref();
 	const router = useRouter();
 	const listId = useId();
@@ -31,7 +32,7 @@ export default function DialogSearch({ open, onOpenChange }) {
 	useEffect(() => {
 		if (!open || index) return;
 		let isCurrent = true;
-		loadSearchIndex().then(
+		loadSearchIndex(locale).then(
 			(prepared) => {
 				if (!isCurrent) return;
 				setHasFailed(false);
@@ -42,7 +43,7 @@ export default function DialogSearch({ open, onOpenChange }) {
 		return () => {
 			isCurrent = false;
 		};
-	}, [open, index]);
+	}, [open, index, locale]);
 
 	const isSearching = deferredQuery.trim().length > 0;
 	const groups = useMemo(() => {

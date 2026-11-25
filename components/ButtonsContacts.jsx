@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getHelpHref } from "@/lib/help";
 import { useT } from "@/lib/i18n/client";
+import { useLocalizedHref } from "@/lib/i18n/links";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 	// Exporting is for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
 	const t = useT("contacts.buttonsContacts");
+	const localize = useLocalizedHref();
 
 	function open(name, opener) {
 		openerRef.current = opener;
@@ -115,7 +117,7 @@ export default function ButtonsContacts({ hasContacts, newsletter, filters, coun
 					)}
 					<DropdownMenuSeparator className={cn(!hasContacts && "sm:hidden")} />
 					<DropdownMenuItem asChild>
-						<a href={getHelpHref("contacts")} target="_blank" rel="noopener">
+						<a href={localize(getHelpHref("contacts"))} target="_blank" rel="noopener">
 							<BookOpen />
 							{t("help")}
 							<ArrowUpRight className="ml-auto text-muted-foreground" />

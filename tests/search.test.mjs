@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { buildSearchIndex, getSections } from "../lib/search-index.js";
 import { getHighlights, getSnippet, prepareIndex, search } from "../lib/search.js";
 
-// The help center's and the docs' search: the index built from the articles' source (lib/search-index.js) and the
-// matching (lib/search.js). The dialog itself: components/DialogSearch.jsx.
+// The help center's and the docs' search: the index in each language built from the articles' source
+// (lib/search-index.js) and the matching (lib/search.js). The dialog itself: components/DialogSearch.jsx.
 process.env.APP_URL = "https://mail.example.com";
 
 const ENTRIES = [
@@ -85,8 +85,8 @@ test("an article's sections come with their ids and the words a reader sees", ()
 });
 
 test("the index has every article's sections and the docs' endpoints; a self-hosted server leaves out cloud-only articles", async () => {
-	const selfHosted = await buildSearchIndex({ env: {}, appUrl: "https://mail.example.com" });
-	const cloud = await buildSearchIndex({ env: { MAILFAST_CLOUD: "true" }, appUrl: "https://mailfast.ai" });
+	const selfHosted = await buildSearchIndex({ locale: "en", env: {}, appUrl: "https://mail.example.com" });
+	const cloud = await buildSearchIndex({ locale: "en", env: { MAILFAST_CLOUD: "true" }, appUrl: "https://mailfast.ai" });
 	for (const entry of cloud) {
 		assert.ok(["help", "api"].includes(entry.group) && entry.title && entry.href.startsWith("/"), JSON.stringify(entry));
 	}
@@ -108,4 +108,25 @@ test("the index has every article's sections and the docs' endpoints; a self-hos
 		const page = await readFile(new URL(`../app/(site)/help/${slug}/page.js`, import.meta.url), "utf8");
 		assert.ok(page.includes(`id="${section}"`), `${href} is a section of its article`);
 	}
+});
+
+test("each language has its own index: the articles' Spanish from es.jsx at /help, their English at /en/help, the docs in English in both", async () => {
+	const indexes = Object.fromEntries(
+		await Promise.all(["es", "en"].map(async (locale) => [locale, await buildSearchIndex({ locale, env: {}, appUrl: "https://mail.example.com" })]))
+	);
+	const find = (locale, query) => search(prepareIndex(indexes[locale]), query).flatMap(({ results }) => results.map(({ entry }) => entry));
+
+	assert.ok(find("es", "programar").some(({ href }) => href.startsWith("/help/sending")), "programar finds the sending article in Spanish");
+	assert.ok(find("en", "schedule").some(({ href }) => href.startsWith("/help/sending")), "schedule finds it in English");
+	assert.ok(!find("en", "programar").some(({ href }) => href.startsWith("/help/")), "the English index has no Spanish");
+
+	const sending = (locale) => indexes[locale].find(({ href }) => href === "/help/sending");
+	assert.deepEqual([sending("es").title, sending("es").parent], ["Enviar y programar", "Escribir y enviar"]);
+	assert.deepEqual([sending("en").title, sending("en").parent], ["Sending and scheduling", "Writing and sending"]);
+	assert.equal(indexes.es.find(({ href }) => href === "/help/sending#first-send").title, "Primeros envíos por tandas");
+
+	const hrefs = (locale) => indexes[locale].map(({ href }) => href);
+	assert.deepEqual(hrefs("es"), hrefs("en"), "the same articles, sections and docs, in the same order");
+	const docs = (locale) => indexes[locale].filter(({ group }) => group === "api");
+	assert.deepEqual(docs("es"), docs("en"));
 });

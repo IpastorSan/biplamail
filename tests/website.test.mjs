@@ -9,6 +9,8 @@ import { activate, addAuthor, anonymous, as, callApi, catchNotFound, catchRedire
 import { revalidatedPaths } from "./stubs/next-cache.mjs";
 import { runWithRequest } from "./stubs/next-headers.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
+import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
+import { localizePath } from "../lib/i18n/links.js";
 
 // A newsletter's website, its archive at <slug>.<shared domain>, starts on for new newsletters, however they're created.
 // Until the first issue goes out nothing of it is public: its host answers as for a website that's off, while signups
@@ -287,10 +289,10 @@ describe("analytics", () => {
 		assert.match(settings, /On counted-notes\.mailfastmail\.com, it runs Google&#x27;s own tags; on your own domain, all of them\./);
 		for (const color of ["#f9ab00", "#246fdb", "#0082fb"]) assert.match(settings, new RegExp(`fill="${color}"`), `each tool has its logo: ${color}`);
 		assert.doesNotMatch(settings, /s2\/favicons\?domain=(analytics|tagmanager)\.google\.com/, "not Google's G for both");
-		assert.match(settings, /href="\/help\/website-analytics"/);
+		assert.ok(settings.includes(`href="${localizePath("/help/website-analytics", DEFAULT_LOCALE)}"`));
 		assert.match(settings, /Runs once your website is on your own domain, never on counted-notes\.mailfastmail\.com, which other newsletters share\./);
 		assert.match(settings, /name="customCode"/);
-		assert.match(settings, /href="\/help\/website-analytics#custom-code"/);
+		assert.ok(settings.includes(`href="${localizePath("/help/website-analytics#custom-code", DEFAULT_LOCALE)}"`));
 	});
 
 	test("every page of the website loads them: Tag Manager limited to Google's tags on the shared domain, all of them on the newsletter's own", async () => {

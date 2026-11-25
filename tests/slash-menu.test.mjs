@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import LinkHelpFields from "../components/LinkHelpFields.jsx";
+import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
+import { localizePath } from "../lib/i18n/links.js";
 import MenuSlash, { getSlashItems } from "../components/MenuSlash.jsx";
 import { SLASH_ADD_FIELD, fitMenu, getSlashMenu, listSlashOptions, moveInSlashMenu } from "../lib/editor-slash-menu.js";
 
@@ -117,9 +119,9 @@ test("a field inserts its tag, the first name its tag with a fallback, and Add a
 	assert.equal(SLASH_ADD_FIELD.isAddField, true);
 });
 
-test("how to add names and fields opens the contacts article's steps in a new tab", () => {
+test("how to add names and fields opens the contacts article's steps in a new tab, in the dashboard's language", () => {
 	const html = renderToStaticMarkup(createElement(LinkHelpFields));
-	assert.match(html, /^<a href="\/help\/contacts#fields" target="_blank" rel="noopener"/);
+	assert.ok(html.startsWith(`<a href="${localizePath("/help/contacts#fields", DEFAULT_LOCALE)}" target="_blank" rel="noopener"`));
 	assert.match(html, />How to add names and fields to contacts</);
 });
 

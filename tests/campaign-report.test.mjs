@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { resolveAsync } from "./helpers/render.mjs";
+import { DEFAULT_LOCALE } from "../lib/i18n/config.js";
+import { localizePath } from "../lib/i18n/links.js";
 
 const { default: CampaignReport } = await import("../components/CampaignReport.jsx");
 const { default: ButtonClickMap } = await import("../components/ButtonClickMap.jsx");
@@ -242,7 +244,7 @@ test("a first send going out in steps says which step it's on, what comes next a
 	assert.match(html, /The other 8,668, in about 23 minutes/, "the step coming next, and when");
 	assert.match(html, /To keep your emails out of spam/);
 	assert.match(html, /It&#x27;s only the first time/);
-	assert.match(html, /href="\/help\/sending#first-send"/);
+	assert.ok(html.includes(`href="${localizePath("/help/sending#first-send", DEFAULT_LOCALE)}"`));
 	assert.doesNotMatch(html, /Gmail readers/, "nothing about Gmail while none wait for another day");
 
 	const legacy = await renderReport({ campaign: sending({ status: "sending", firstSend: { slice: 200, held: 800, checkAt: inHours(2) } }) });
@@ -263,8 +265,8 @@ test("a send in steps whose Gmail readers also wait for the next day says both, 
 	assert.match(html, /1,000 first \(0\.5%\)/, "a capped first step, a fraction of a percent of a large list");
 	assert.match(html, /Some Gmail readers get it tomorrow/);
 	assert.match(html, /The other 400 Gmail readers get it in about 20 hours\./);
-	assert.match(html, /href="\/help\/sending#first-send"/);
-	assert.match(html, /href="\/help\/warm-up#new-domain"/);
+	assert.ok(html.includes(`href="${localizePath("/help/sending#first-send", DEFAULT_LOCALE)}"`));
+	assert.ok(html.includes(`href="${localizePath("/help/warm-up#new-domain", DEFAULT_LOCALE)}"`));
 	assert.ok(html.indexOf("New contacts get it in steps") < html.indexOf("Some Gmail readers get it tomorrow"), "the steps first");
 });
 
@@ -278,7 +280,7 @@ test("a send's Gmail readers its new domain sends the next day say so, with the 
 	assert.match(html, /news\.example\.com/);
 	assert.match(html, /The other 4,103 Gmail readers get it in about 20 hours\./);
 	assert.match(html, /Gmail is careful with the first emails from a new domain/);
-	assert.match(html, /href="\/help\/warm-up#new-domain"/);
+	assert.ok(html.includes(`href="${localizePath("/help/warm-up#new-domain", DEFAULT_LOCALE)}"`));
 });
 
 test("a send Gmail paused says when it starts again, in the same look", async () => {
@@ -292,7 +294,7 @@ test("a send Gmail paused says when it starts again, in the same look", async ()
 	assert.match(html, /Paused: Gmail asked to slow down/);
 	assert.match(html, /Gmail gets it again in 4 hours: 500 of your Gmail readers that day\./);
 	assert.match(html, /Next: the other 300 tomorrow\./);
-	assert.match(html, /href="\/help\/warm-up#gmail"/);
+	assert.ok(html.includes(`href="${localizePath("/help/warm-up#gmail", DEFAULT_LOCALE)}"`));
 	assert.doesNotMatch(html, /Paused: Gmail asked to slow down, so/, "not the look of a pause that needs something from its owner");
 
 	const withoutPace = await renderReport({ campaign, readOnly: true, pace: null });
