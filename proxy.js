@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getArchiveHostUrl } from "@/lib/archive-hosts";
 import { isCloud } from "@/lib/config";
 import { resolveArchiveHost } from "@/lib/host-routing";
+import { LOCALE_HEADER, PATH_HEADER, UNPREFIXED_LOCALE, splitLocalePath } from "@/lib/i18n/links";
 import { siteExtensions } from "@/lib/site-extensions";
 
 // No route can live under an underscore folder, so this always renders the not-found page with a 404.
@@ -11,8 +12,11 @@ const NOT_FOUND_PATH = "/_not-on-this-server";
 // without a session, or every form it checks would look sent by a bot.
 const BOTID_PATH_PREFIX = "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/";
 
+// The docs and the help center, which open without a session in every language (SITE_PATHS).
+const SITE_PATHS = [/^\/docs(\/.*)?$/, /^\/help(\/.*)?$/];
+
 // Reachable without a session: recipients, mail providers, AWS, Stripe, QStash, Vercel Cron, API-key
-// and OAuth clients (REST and MCP, OAuth discovery), the docs, the help center, their search index and
+// and OAuth clients (REST and MCP, OAuth discovery), the docs' and the help center's search index and
 // uptime checks. The consent page checks the session itself, so a signed-out visitor goes to sign-in with
 // the app's request.
 const PUBLIC_PATHS = [
@@ -23,8 +27,6 @@ const PUBLIC_PATHS = [
 	/^\/signin$/,
 	/^\/oauth\/consent$/,
 	/^\/\.well-known\/(oauth-protected-resource(\/mcp)?|oauth-authorization-server|openid-configuration)$/,
-	/^\/docs(\/.*)?$/,
-	/^\/help(\/.*)?$/,
 	/^\/search-index\.json$/,
 	/^\/llms(-full)?\.txt$/,
 	/^\/mcp$/,
@@ -72,6 +74,17 @@ function rewriteTo(request, pathname) {
 	return NextResponse.rewrite(url);
 }
 
+// A public page in a locale, rendered from renderAt: the plain path for /en/<path>, landingPath for /.
+function renderSitePage(request, { locale, path, renderAt = path }) {
+	const headers = new Headers(request.headers);
+	headers.set(LOCALE_HEADER, locale);
+	headers.set(PATH_HEADER, path);
+	if (renderAt === request.nextUrl.pathname) return NextResponse.next({ request: { headers } });
+	const url = request.nextUrl.clone();
+	url.pathname = renderAt;
+	return NextResponse.rewrite(url, { request: { headers } });
+}
+
 export async function proxy(request) {
 	const { pathname } = request.nextUrl;
 	if (pathname.startsWith(BOTID_PATH_PREFIX)) return NextResponse.next();
@@ -102,14 +115,21 @@ export async function proxy(request) {
 	const hasSession = Boolean(getSessionCookie(request));
 	// Mailfast Cloud's marketing site (site extensions): its landing page shows at / to signed-out visitors, rendered
 	// at landingPath, which never shows in the address bar. A self-hosted server has none of its pages.
+	// Public pages are Spanish at their path and English under /en/; the rest of the app has no prefix, so /en/<path>
+	// goes back to <path>.
 	const { landingPath, publicPages, isPublicPath } = siteExtensions;
+	const { locale, path } = splitLocalePath(pathname);
+	const isPrefixed = locale !== UNPREFIXED_LOCALE;
 	if (isCloud()) {
-		if (pathname === "/" && landingPath) return hasSession ? NextResponse.next() : rewriteTo(request, landingPath);
+		if (path === "/" && landingPath && !hasSession) return renderSitePage(request, { locale, path, renderAt: landingPath });
 		if (pathname === landingPath) return NextResponse.redirect(new URL("/", request.url), 308);
-		if (publicPages.includes(pathname) || isPublicPath(pathname)) return NextResponse.next();
-	} else if (pathname === landingPath || (pathname !== "/" && publicPages.includes(pathname))) {
+		if (path !== "/" && (publicPages.includes(path) || isPublicPath(path))) return renderSitePage(request, { locale, path });
+		if (pathname === "/" && landingPath) return NextResponse.next();
+	} else if (path === landingPath || (path !== "/" && publicPages.includes(path))) {
 		return rewriteTo(request, NOT_FOUND_PATH);
 	}
+	if (SITE_PATHS.some((pattern) => pattern.test(path))) return renderSitePage(request, { locale, path });
+	if (isPrefixed) return NextResponse.redirect(new URL(`${path}${request.nextUrl.search}`, request.url));
 	if (PUBLIC_PATHS.some((pattern) => pattern.test(pathname))) return NextResponse.next();
 	if (hasSession) return NextResponse.next();
 	if (pathname === "/") return NextResponse.redirect(new URL("/signin", request.url));

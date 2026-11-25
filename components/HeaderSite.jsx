@@ -1,22 +1,28 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import ButtonSearch from "@/components/ButtonSearch";
+import LinksLanguage from "@/components/LinksLanguage";
 import LogoWordmark from "@/components/LogoWordmark";
 import { Button } from "@/components/ui/button";
 import { isCloud } from "@/lib/config";
+import { localizePath } from "@/lib/i18n/links";
+import { getLocale } from "@/lib/i18n/server";
 import { siteExtensions } from "@/lib/site-extensions";
 
 // Public pages are static, so the header can't tell who's signed in: signing in leads signed-in users on to the dashboard.
 // On phones the links sit in a popover, which needs no client code. They're plain links there: the header outlives a
 // client-side navigation, and the popover would stay open over the next page.
-export default function HeaderSite() {
+// Links stay in the page's language, except sign-in's and the action's, which lead to the app: it has no /en/.
+export default async function HeaderSite() {
+	const locale = await getLocale();
 	const { headerLinks, headerAction } = isCloud() ? siteExtensions : { headerLinks: [], headerAction: null };
-	const links = [...headerLinks, ...LINKS];
+	const localize = (link) => (link.href === SIGNIN_PATH ? link : { ...link, href: localizePath(link.href, locale) });
+	const links = [...headerLinks, ...LINKS].map(localize);
 
 	return (
 		<header className="sticky top-0 z-30 border-b border-border/60 bg-site/80 backdrop-blur-md">
 			<div className="mx-auto flex h-14 max-w-(--site-width) items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-				<LogoWordmark href="/" className="-ml-1 rounded-lg px-1 py-1" />
+				<LogoWordmark href={localizePath("/", locale)} className="-ml-1 rounded-lg px-1 py-1" />
 				<nav aria-label="Main" className="flex items-center gap-1">
 					<ButtonSearch />
 					<span className="hidden items-center gap-1 sm:flex">
@@ -26,6 +32,7 @@ export default function HeaderSite() {
 							</Button>
 						))}
 					</span>
+					<LinksLanguage className="ml-1" />
 					{headerAction && (
 						<Button asChild size="sm" className="ml-1.5">
 							<Link href={headerAction.href}>{headerAction.label}</Link>
@@ -55,8 +62,10 @@ export default function HeaderSite() {
 	);
 }
 
+const SIGNIN_PATH = "/signin";
+
 const LINKS = [
 	{ href: "/help", label: "Help" },
 	{ href: "/docs", label: "API" },
-	{ href: "/signin", label: "Sign in" },
+	{ href: SIGNIN_PATH, label: "Sign in" },
 ];

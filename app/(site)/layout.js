@@ -1,21 +1,30 @@
+import { headers } from "next/headers";
 import FooterSite from "@/components/FooterSite";
 import HeaderSite from "@/components/HeaderSite";
 import { SiteAnalytics, SiteBand } from "@/components/SiteExtensions";
 import { getAppUrl, isCloud } from "@/lib/config";
 import { newsreader } from "@/lib/fonts";
-import { SITE_OPEN_GRAPH } from "@/lib/site";
+import { PATH_HEADER, localizePath } from "@/lib/i18n/links";
+import { getLocale } from "@/lib/i18n/server";
+import { OPEN_GRAPH_LOCALES, SITE_OPEN_GRAPH, getSiteAlternates } from "@/lib/site";
 import { siteExtensions } from "@/lib/site-extensions";
 import { cn } from "@/lib/utils";
 
 const TWITTER_CREATOR = isCloud() ? siteExtensions.twitterCreator : null;
 
-export const metadata = {
-	metadataBase: new URL(getAppUrl()),
-	robots: { index: true, follow: true },
-	manifest: "/site.webmanifest",
-	openGraph: SITE_OPEN_GRAPH,
-	twitter: { card: "summary_large_image", ...(TWITTER_CREATOR && { creator: TWITTER_CREATOR }) },
-};
+// The address the page was asked at comes from the proxy (proxy.js): /en/<path> renders <path>'s page.
+export async function generateMetadata() {
+	const locale = await getLocale();
+	const path = (await headers()).get(PATH_HEADER);
+	return {
+		metadataBase: new URL(getAppUrl()),
+		robots: { index: true, follow: true },
+		manifest: "/site.webmanifest",
+		...(path && { alternates: getSiteAlternates(path, locale) }),
+		openGraph: { ...SITE_OPEN_GRAPH, locale: OPEN_GRAPH_LOCALES[locale], url: path ? localizePath(path, locale) : "./" },
+		twitter: { card: "summary_large_image", ...(TWITTER_CREATOR && { creator: TWITTER_CREATOR }) },
+	};
+}
 
 // The docs need a wider page than the rest, and so does the help center, for the list of an article's sections beside
 // it; the header and footer follow whichever page is open.
