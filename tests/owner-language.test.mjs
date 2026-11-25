@@ -93,7 +93,7 @@ describe("an owner's language", () => {
 		assert.equal(email.subject, "[Mailfast] Queja de spam");
 		assert.match(email.text, /^Queja de spam\nreader@example\.org marcó un email como spam\. Los contactos quedan bloqueados\.\n/);
 		const notification = await m.Notification.findOne({ accountId: user.accountId, key: "complaints" }).lean();
-		assert.equal(notification.title, "Queja de spam");
+		assert.equal(notification.title, "Spam complaint", "kept in English: the dashboard says it in its own language");
 		const alert = await m.Alert.findOne({ accountId: user.accountId, key: "complaints" }).lean();
 		assert.equal(alert.title, "Spam complaint");
 		assert.equal(alert.occurrences.at(-1).detail, "r…@example.org marked an email as spam. Contacts are suppressed.");

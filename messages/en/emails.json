@@ -215,6 +215,43 @@
 				"change": "<change>Change how often</change> or <off>turn it off</off>.",
 				"changeText": "Change how often or turn it off"
 			}
+		},
+		"notifications": {
+			"contacts": "contacts",
+			"rows": "{count, plural, one {# row} other {# rows}}",
+			"into": "{what} into {newsletter}",
+			"intoNewsletter": "Into {newsletter}",
+			"yourIssue": "Your issue",
+			"yourIssueLower": "your issue",
+			"importStarted": {
+				"title": "Importing {file}"
+			},
+			"importStopped": {
+				"title": "Import of {file} stopped",
+				"unfinished": "It stopped before the end of the file.",
+				"accountGone": "The account is gone.",
+				"partFailed": "Part of the file couldn't be imported.",
+				"uploadStopped": "The upload stopped before the end of the file.",
+				"added": "{count, number} added before it stopped.",
+				"again": "Import the file again for the rest: the contacts already in stay as they are."
+			},
+			"importDone": {
+				"title": "Imported {count, plural, one {# new contact} other {# new contacts}}",
+				"existing": "{count, number} already there",
+				"leftOut": "{count, number} left out"
+			},
+			"campaignSent": {
+				"title": "Campaign sent",
+				"body": "{issue} went out to {count, plural, one {# contact} other {# contacts}}."
+			},
+			"issueReview": {
+				"title": "Issue under review",
+				"body": "A person checks {issue} before it goes out, usually within a few hours."
+			},
+			"issueApproved": {
+				"title": "Issue approved",
+				"body": "{issue} passed its review and is on its way."
+			}
 		}
 	}
 }

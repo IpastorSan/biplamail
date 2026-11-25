@@ -4,13 +4,15 @@ import { accountScoped } from "../lib/account-scope.js";
 // What the dashboard's bell shows an account (lib/notifications.js). One per key: the same thing happening again
 // brings its notification back on top, unread, instead of adding another. kind: what it's about (lib/notification-rules.js).
 // path: the dashboard page it's about. at: when it last happened. readAt: when the tray showed it. clearedAt: when its
-// owner cleared it, which hides it until the same thing happens again.
+// owner cleared it, which hides it until the same thing happens again. title and body: in English, for the API and from
+// before text; text: what they say as owner texts (lib/owner-text.js), which the dashboard says in its language.
 const notificationSchema = new mongoose.Schema(
 	{
 		key: { type: String, required: true, maxlength: 200 },
 		kind: { type: String, required: true, maxlength: 60 },
 		title: { type: String, required: true, maxlength: 200 },
 		body: { type: String, maxlength: 1000 },
+		text: { type: mongoose.Schema.Types.Mixed },
 		path: { type: String, maxlength: 500 },
 		// A website it's about, whose favicon the tray shows.
 		domain: { type: String, maxlength: 253 },
