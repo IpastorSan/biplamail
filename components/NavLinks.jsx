@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe, KeyRound, LayoutGrid, Send, Settings, Shield, Users } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 // (components/ButtonNotifications.jsx), in a section of its own after them, in the sidebar only: the phone has it in its
 // top bar. role: the user's on the open newsletter, which leaves out the pages it doesn't open (lib/team-rules.js).
 export default function NavLinks({ isAdmin, role = OWNER_ROLE, onNavigate, notifications = null }) {
+	const t = useT("editor.navLinks");
 	const pathname = usePathname();
 	const groups = [NEWSLETTER_ITEMS, [...ACCOUNT_ITEMS, ...(isAdmin ? [ADMIN_ITEM] : [])]]
 		.map((items) => items.filter((item) => hasRole(role, item.role ?? "member")))
@@ -19,7 +21,7 @@ export default function NavLinks({ isAdmin, role = OWNER_ROLE, onNavigate, notif
 		<nav className="flex flex-col gap-3">
 			{groups.map((items, index) => (
 				<ul key={index} className={GROUP_CLASS}>
-					{items.map(({ href, label, icon: Icon }) => {
+					{items.map(({ href, id, icon: Icon }) => {
 						const isActive = href === "/" ? pathname === href : pathname.startsWith(href);
 						return (
 							<li key={href}>
@@ -35,7 +37,7 @@ export default function NavLinks({ isAdmin, role = OWNER_ROLE, onNavigate, notif
 									)}
 								>
 									<Icon className="size-4 shrink-0 transition-[translate] duration-250 ease-drawer motion-reduce:transition-none sidebar-folded:translate-x-1" />
-									<span className="sidebar-label">{label}</span>
+									<span className="sidebar-label">{t(id)}</span>
 								</Link>
 							</li>
 						);
@@ -54,15 +56,15 @@ export default function NavLinks({ isAdmin, role = OWNER_ROLE, onNavigate, notif
 const GROUP_CLASS = "flex flex-col gap-0.5 not-first:border-t not-first:border-border/60 not-first:pt-3";
 
 const NEWSLETTER_ITEMS = [
-	{ href: "/", label: "Overview", icon: LayoutGrid },
-	{ href: "/campaigns", label: "Campaigns", icon: Send },
-	{ href: "/contacts", label: "Contacts", icon: Users },
-	{ href: "/newsletters", label: "Settings", icon: Settings, role: "admin" },
+	{ href: "/", id: "overview", icon: LayoutGrid },
+	{ href: "/campaigns", id: "campaigns", icon: Send },
+	{ href: "/contacts", id: "contacts", icon: Users },
+	{ href: "/newsletters", id: "settings", icon: Settings, role: "admin" },
 ];
 
 const ACCOUNT_ITEMS = [
-	{ href: "/domains", label: "Domains", icon: Globe, role: OWNER_ROLE },
-	{ href: "/api-keys", label: "API keys", icon: KeyRound, role: OWNER_ROLE },
+	{ href: "/domains", id: "domains", icon: Globe, role: OWNER_ROLE },
+	{ href: "/api-keys", id: "apiKeys", icon: KeyRound, role: OWNER_ROLE },
 ];
 
-const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Shield };
+const ADMIN_ITEM = { href: "/admin", id: "admin", icon: Shield };

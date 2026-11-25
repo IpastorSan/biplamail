@@ -2,16 +2,20 @@
 
 import AvatarCollaborator from "@/components/AvatarCollaborator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { usePresenceOthers } from "@/lib/use-presence";
 
 const MAX_SHOWN = 3;
 
 // Who else is on a team's draft, beside Saved in its top bar (presence: lib/use-presence.js).
 export default function StackCollaborators({ presence }) {
+	const t = useT("compose.stackCollaborators");
+	const locale = useLocale();
 	const others = usePresenceOthers(presence);
 	if (others.length === 0) return null;
-	const names = new Intl.ListFormat("en", { type: "conjunction" }).format(others.map(({ name }) => name));
-	const label = `${names} ${others.length === 1 ? "is" : "are"} on this draft too`;
+	const names = new Intl.ListFormat(INTL_LOCALES[locale], { type: "conjunction" }).format(others.map(({ name }) => name));
+	const label = t("label", { names, count: others.length });
 
 	return (
 		<Tooltip>

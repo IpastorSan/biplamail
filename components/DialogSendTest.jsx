@@ -1,13 +1,14 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useCallback, useId, useState, useTransition } from "react";
 import { Loader2, Send } from "lucide-react";
 import InputContact from "@/components/InputContact";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ERROR_CODES, isPlanLimitCode } from "@/lib/account-state";
-import { MAX_TEST_RECIPIENTS, describeTestRecipients, readTestRecipients } from "@/lib/test-email-rules";
+import { useT } from "@/lib/i18n/client";
+import { MAX_TEST_RECIPIENTS, readTestRecipients } from "@/lib/test-email-rules";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 import { useToastError } from "@/lib/use-toast-error";
@@ -45,7 +46,23 @@ export default function DialogSendTest({
 	);
 }
 
+// lib/test-email-rules.js describeTestRecipients' words, in the page's language: "a@example.com and 2 others".
+export function useDescribeTestRecipients() {
+	const t = useT("compose.testRecipients");
+	return useCallback(
+		(emails) => {
+			if (emails.length <= 1) return emails[0] ?? "";
+			if (emails.length === 2) return t("two", { first: emails[0], second: emails[1] });
+			return t("many", { first: emails[0], count: emails.length - 1 });
+		},
+		[t]
+	);
+}
+
 function FormSendTest({ values, onValuesChange, newsletterId, description, contactHint, onSend, onClose }) {
+	const t = useT("compose.dialogSendTest");
+	const tc = useT("common");
+	const describeTestRecipients = useDescribeTestRecipients();
 	const toId = useId();
 	const contactId = useId();
 	const canSendOutside = useHasRole("admin");
@@ -71,20 +88,20 @@ function FormSendTest({ values, onValuesChange, newsletterId, description, conta
 			onClose();
 			if (result?.error) return toastError(result);
 			onValuesChange((current) => ({ ...current, to: emails.join(", "), saveAsDefault: false }));
-			toast.success(`Test sent to ${describeTestRecipients(emails)}`);
+			toast.success(t("sent", { recipients: describeTestRecipients(emails) }));
 		});
 	}
 
 	return (
 		<form onSubmit={send} noValidate className="flex flex-col gap-5">
 			<DialogHeader>
-				<DialogTitle>Send a test email</DialogTitle>
+				<DialogTitle>{t("title")}</DialogTitle>
 				<DialogDescription>{description}</DialogDescription>
 			</DialogHeader>
 			<div className="flex flex-col gap-4">
 				<div className="flex flex-col gap-1.5">
 					<label htmlFor={toId} className="text-sm font-medium">
-						To
+						{t("to")}
 					</label>
 					<Input
 						id={toId}
@@ -101,9 +118,7 @@ function FormSendTest({ values, onValuesChange, newsletterId, description, conta
 						autoFocus
 					/>
 					<span id={`${toId}-hint`} className="text-xs text-pretty text-muted-foreground">
-						{canSendOutside
-							? `Up to ${MAX_TEST_RECIPIENTS} addresses, separated by commas`
-							: `Your team's addresses, up to ${MAX_TEST_RECIPIENTS}, separated by commas`}
+						{t(canSendOutside ? "hint" : "hintTeam", { max: MAX_TEST_RECIPIENTS })}
 					</span>
 					<label className="mt-1 flex cursor-pointer items-center gap-2.5 text-sm">
 						<input
@@ -112,15 +127,15 @@ function FormSendTest({ values, onValuesChange, newsletterId, description, conta
 							onChange={(event) => set("saveAsDefault", event.target.checked)}
 							className="size-4 shrink-0 accent-foreground"
 						/>
-						Save as my default test {count > 1 ? "addresses" : "address"}
+						{t("saveDefault", { isMany: String(count > 1) })}
 					</label>
 				</div>
 				<div className="flex flex-col gap-1.5">
 					<div className="flex items-baseline justify-between gap-3">
 						<label htmlFor={contactId} className="text-sm font-medium">
-							Preview as
+							{t("previewAs")}
 						</label>
-						<span className="text-xs text-muted-foreground">Optional</span>
+						<span className="text-xs text-muted-foreground">{tc("optional")}</span>
 					</div>
 					<InputContact
 						id={contactId}
@@ -141,7 +156,7 @@ function FormSendTest({ values, onValuesChange, newsletterId, description, conta
 			)}
 			<DialogFooter>
 				<Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>
-					Cancel
+					{tc("cancel")}
 				</Button>
 				<Button type="submit" disabled={isPending} className="min-w-24">
 					{isPending ? (
@@ -149,7 +164,7 @@ function FormSendTest({ values, onValuesChange, newsletterId, description, conta
 					) : (
 						<>
 							<Send data-icon="inline-start" />
-							Send
+							{t("send")}
 						</>
 					)}
 				</Button>

@@ -5,11 +5,11 @@ import { createPortal } from "react-dom";
 import { UserRound } from "lucide-react";
 import IconField from "@/components/IconField";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { FIRST_NAME_KEY, SAMPLE_FIRST_NAME, formatMergeValue, inSentence } from "@/lib/merge-tags";
 
 // Long enough that a pointer passing over a tag on its way elsewhere shows nothing.
 const DELAY_MS = 400;
-const FIRST_NAME = { key: FIRST_NAME_KEY, label: "First name", type: "text" };
 // How much of the tag's sentence the examples quote, in words on each side: about what fits on their line.
 const WORDS_BEFORE = 2;
 const WORDS_AFTER = 1;
@@ -21,6 +21,7 @@ const SENTENCE_END = /[.!?]\s+/;
 // real reader's. A key, a click or scrolling closes it. Radix anchors a tooltip to an element, so an empty one stands
 // over the pill's first line.
 export default function TooltipMergeTag({ editor, contactFields }) {
+	const t = useT("editor.slash.firstName");
 	const [tag, setTag] = useState(null);
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -60,7 +61,8 @@ export default function TooltipMergeTag({ editor, contactFields }) {
 		};
 	}, [editor]);
 
-	const field = tag && (tag.key === FIRST_NAME_KEY ? FIRST_NAME : contactFields.find(({ key }) => key === tag.key));
+	const firstName = { key: FIRST_NAME_KEY, label: t("title"), type: "text" };
+	const field = tag && (tag.key === FIRST_NAME_KEY ? firstName : contactFields.find(({ key }) => key === tag.key));
 	return createPortal(
 		<Tooltip open={isOpen && Boolean(field)} onOpenChange={(open) => !open && setIsOpen(false)}>
 			<TooltipTrigger asChild>
@@ -76,8 +78,11 @@ export default function TooltipMergeTag({ editor, contactFields }) {
 
 // The tooltip for a field, a tag's fallback (the text after its |) and the words around the tag.
 export function ContentMergeTag({ field, fallback, before = "", after = "" }) {
+	const t = useT("editor.tooltipMergeTag");
+	const locale = useLocale();
 	const name = inSentence(field.label);
-	const example = getExample(field);
+	const example = getExample(field, locale);
+	const code = (chunks) => <Code>{chunks}</Code>;
 	return (
 		<div className="flex w-72 flex-col gap-2">
 			<span className="flex items-center gap-1.5 font-medium">
@@ -86,16 +91,16 @@ export function ContentMergeTag({ field, fallback, before = "", after = "" }) {
 				) : (
 					<IconField type={field.type} className="size-3.5 shrink-0" />
 				)}
-				<span className="min-w-0 truncate">Each reader&apos;s {name}</span>
+				<span className="min-w-0 truncate">{t("eachReader", { name })}</span>
 			</span>
 			<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-md bg-background/10 px-2.5 py-2">
-				<dt className="text-background/60">{example ? `${SAMPLE_FIRST_NAME} sees` : "A reader sees"}</dt>
+				<dt className="text-background/60">{example ? t("sampleSees", { name: SAMPLE_FIRST_NAME }) : t("readerSees")}</dt>
 				<dd>
 					<Sentence before={before} after={after}>
-						{example ?? <i>their {name}</i>}
+						{example ?? <i>{t("their", { name })}</i>}
 					</Sentence>
 				</dd>
-				<dt className="text-background/60">No {name}</dt>
+				<dt className="text-background/60">{t("noValue", { name })}</dt>
 				<dd>
 					<Sentence before={before} after={after}>
 						{fallback}
@@ -103,16 +108,7 @@ export function ContentMergeTag({ field, fallback, before = "", after = "" }) {
 				</dd>
 			</dl>
 			<p className="text-pretty text-background/60">
-				{fallback ? (
-					<>
-						&ldquo;{shorten(fallback)}&rdquo; comes from after the <Code>|</Code>.
-					</>
-				) : (
-					<>
-						Fill the gap: add <Code>|</Code> and a word inside the braces.
-					</>
-				)}{" "}
-				Pick a reader in Preview to see it for real.
+				{fallback ? t.rich("fromFallback", { fallback: shorten(fallback), code }) : t.rich("fillGap", { code })} {t("pickReader")}
 			</p>
 		</div>
 	);
@@ -163,10 +159,10 @@ function readPill(editor, pill) {
 
 // What Jane, the sample reader, could have: a first name, or a number or a date as emails print them. Text could be
 // anything.
-function getExample({ key, type }) {
+function getExample({ key, type }, locale) {
 	if (key === FIRST_NAME_KEY) return SAMPLE_FIRST_NAME;
-	if (type === "number") return formatMergeValue("number", 1250);
-	if (type === "date") return formatMergeValue("date", "1991-04-12");
+	if (type === "number") return formatMergeValue("number", 1250, locale);
+	if (type === "date") return formatMergeValue("date", "1991-04-12", locale);
 	return null;
 }
 

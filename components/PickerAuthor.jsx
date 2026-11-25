@@ -13,7 +13,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MAX_AUTHORS, describeAuthorPlaces } from "@/lib/author-rules";
+import { MAX_AUTHORS } from "@/lib/author-rules";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 
@@ -30,11 +31,12 @@ const TRIGGERS = {
 // suggestion: what a first author starts with. Members add authors and pick them; the newsletter's admins edit and remove
 // them too. variant: row in the editor's rows, field among a form's fields.
 export default function PickerAuthor({ ref, authors, authorId, suggestion, onPick, onAdd, onAuthorsChange, onAuthorChange, variant = "row" }) {
+	const t = useT("compose.pickerAuthor");
 	const [dialog, setDialog] = useState({ isOpen: false, author: null });
 	const [isPicking, startPicking] = useTransition();
 	const canEdit = useHasRole("admin");
 	const author = authors.find(({ id }) => id === authorId) ?? null;
-	const places = author && describeAuthorPlaces(author);
+	const places = author && describePlaces(author, t);
 	const trigger = TRIGGERS[variant];
 
 	function pick(id) {
@@ -62,7 +64,7 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 			const result = await editAuthor(dialog.author.id, values);
 			if (result?.error) return result;
 			onAuthorsChange(authors.map((item) => (item.id === result.author.id ? result.author : item)));
-			toast.success("Author saved");
+			toast.success(t("saved"));
 		} else {
 			const result = await onAdd(values);
 			if (!result?.author) return result;
@@ -79,7 +81,7 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 		if (result?.error) return result;
 		onAuthorsChange(authors.filter(({ id }) => id !== dialog.author.id));
 		if (dialog.author.id === authorId) onAuthorChange(null);
-		toast.success(`${dialog.author.name} removed`);
+		toast.success(t("removed", { name: dialog.author.name }));
 		closeDialog();
 	}
 
@@ -100,12 +102,12 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 				<button
 					ref={ref}
 					type="button"
-					aria-label="Author"
+					aria-label={t("author")}
 					onClick={() => openDialog()}
 					className={trigger}
 				>
 					<Plus aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-					<span className="text-muted-foreground">Add an author</span>
+					<span className="text-muted-foreground">{t("addAuthor")}</span>
 				</button>
 				{dialogElement}
 			</>
@@ -119,7 +121,7 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 					<button
 						ref={ref}
 						type="button"
-						aria-label="Author"
+						aria-label={t("author")}
 						className={trigger}
 					>
 						{author ? (
@@ -129,7 +131,7 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 								{places && <span className="min-w-0 truncate text-xs text-muted-foreground max-sm:hidden">{places}</span>}
 							</>
 						) : (
-							<span className="min-w-0 truncate text-muted-foreground">Choose an author</span>
+							<span className="min-w-0 truncate text-muted-foreground">{t("chooseAuthor")}</span>
 						)}
 						{isPicking ? (
 							<Loader2 aria-hidden="true" className="ml-auto size-4 shrink-0 animate-spin text-muted-foreground" />
@@ -139,7 +141,7 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 					</button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start" className="w-72 max-w-[calc(100vw-2rem)]">
-					<DropdownMenuLabel>Authors</DropdownMenuLabel>
+					<DropdownMenuLabel>{t("authors")}</DropdownMenuLabel>
 					{authors.map((item) => (
 						<DropdownMenuItem key={item.id} onSelect={() => pick(item.id)} className="gap-2.5">
 							<AvatarUser name={item.name} email={item.email} image={item.imageUrl} gravatarHash={item.gravatarHash} size={28} />
@@ -147,20 +149,20 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 								<span className="truncate font-medium">{item.name}</span>
 								<span className="truncate text-xs text-muted-foreground">{item.email}</span>
 							</span>
-							{item.id === authorId && <Check aria-label="Chosen" className="size-4 shrink-0" />}
+							{item.id === authorId && <Check aria-label={t("chosen")} className="size-4 shrink-0" />}
 						</DropdownMenuItem>
 					))}
 					<DropdownMenuSeparator />
 					{canEdit && author && (
 						<DropdownMenuItem onSelect={() => openDialog(author)}>
 							<Pencil />
-							<span className="min-w-0 truncate">Edit {author.name}</span>
+							<span className="min-w-0 truncate">{t("edit", { name: author.name })}</span>
 						</DropdownMenuItem>
 					)}
 					{authors.length < MAX_AUTHORS && (
 						<DropdownMenuItem onSelect={() => openDialog()}>
 							<Plus />
-							Add an author
+							{t("addAuthor")}
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuContent>
@@ -168,4 +170,11 @@ export default function PickerAuthor({ ref, authors, authorId, suggestion, onPic
 			{dialogElement}
 		</>
 	);
+}
+
+// lib/author-rules.js describeAuthorPlaces, in the page's language.
+function describePlaces(author, t) {
+	if (author.showOnWeb && author.showInEmails) return null;
+	if (author.showOnWeb) return t("webOnly");
+	return author.showInEmails ? t("emailsOnly") : t("notShown");
 }

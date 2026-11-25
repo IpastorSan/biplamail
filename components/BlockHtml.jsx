@@ -11,6 +11,7 @@ import LinkHelp from "@/components/LinkHelp";
 import { Button } from "@/components/ui/button";
 import { getHtmlBlockWarnings } from "@/lib/content-warnings";
 import { deleteBlock } from "@/lib/editor-undo-delete";
+import { useT } from "@/lib/i18n/client";
 import { renderBlockPreview } from "@/lib/render-email";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,8 @@ const EDIT_EVENT = "htmlblockedit";
 // or the bin next to Done deletes it. One just added from the slash menu starts in editing. The campaign's Preview shows
 // it in the whole email.
 export default function BlockHtml({ node, updateAttributes, selected, editor, getPos, extension }) {
+	const t = useT("editor.blockHtml");
+	const tCommon = useT("common");
 	const { html } = node.attrs;
 	const [isEditing, setIsEditing] = useState(() => node.attrs.isNew && !html);
 	const wrapperRef = useRef(null);
@@ -104,14 +107,14 @@ export default function BlockHtml({ node, updateAttributes, selected, editor, ge
 							size="icon-xs"
 							onMouseDown={(event) => event.preventDefault()}
 							onClick={remove}
-							aria-label="Delete HTML block"
-							title="Delete HTML block"
+							aria-label={t("delete")}
+							title={t("delete")}
 							className="hover:text-destructive"
 						>
 							<Trash2 />
 						</Button>
 						<Button variant="ghost" size="xs" onMouseDown={(event) => event.preventDefault()} onClick={finish}>
-							Done
+							{tCommon("done")}
 						</Button>
 					</div>
 				)}
@@ -126,19 +129,19 @@ export default function BlockHtml({ node, updateAttributes, selected, editor, ge
 							event.preventDefault();
 							finish();
 						}}
-						placeholder="Paste or type HTML"
+						placeholder={t("placeholder")}
 						aria-label="HTML"
 					/>
 				)}
 				{!isEditing &&
 					(previewHtml ? (
 						<div inert>
-							<FrameIssue html={previewHtml} title="HTML preview" initialHeight={0} />
+							<FrameIssue html={previewHtml} title={t("preview")} initialHeight={0} />
 						</div>
 					) : (
 						<div className="flex items-center gap-3 rounded-xl border border-dashed px-4 py-5 text-sm text-muted-foreground">
 							<CodeXml className="size-4 shrink-0" aria-hidden="true" />
-							{html ? "Nothing to show: scripts, forms and frames are removed" : "Add HTML"}
+							{html ? t("empty") : t("add")}
 						</div>
 					))}
 				{isEditing ? (
@@ -150,7 +153,7 @@ export default function BlockHtml({ node, updateAttributes, selected, editor, ge
 							</span>
 						) : (
 							<>
-								Use inline styles: scripts, forms and style tags are removed. <LinkHelp article="writing" section="html" />
+								{t("hint")} <LinkHelp article="writing" section="html" />
 							</>
 						)}
 					</div>
@@ -162,7 +165,7 @@ export default function BlockHtml({ node, updateAttributes, selected, editor, ge
 						</span>
 					)
 				)}
-				{!isEditing && <span className="sr-only">HTML block</span>}
+				{!isEditing && <span className="sr-only">{t("label")}</span>}
 			</div>
 		</NodeViewWrapper>
 	);

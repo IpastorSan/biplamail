@@ -1,1 +1,217 @@
-{}
+{
+	"slash": {
+		"insert": "Insertar",
+		"blocks": "Bloques",
+		"personalize": "Personalizar",
+		"fields": "Campos",
+		"contactFields": "Campos de contacto",
+		"sectionHint": "Solo lo ven algunos lectores",
+		"fieldKeywords": "campo contacto personalizar etiqueta variable",
+		"firstName": {
+			"title": "Nombre",
+			"keywords": "nombre contacto campo personalizar etiqueta variable hola"
+		},
+		"addField": {
+			"title": "Añadir un campo",
+			"keywords": "nuevo campo contacto crear personalizado personalizar etiqueta variable"
+		},
+		"items": {
+			"text": {
+				"title": "Texto",
+				"keywords": "párrafo"
+			},
+			"heading1": {
+				"title": "Título 1",
+				"keywords": "título encabezado h1 grande"
+			},
+			"heading2": {
+				"title": "Título 2",
+				"keywords": "subtítulo encabezado h2"
+			},
+			"heading3": {
+				"title": "Título 3",
+				"keywords": "encabezado h3 pequeño"
+			},
+			"bulletList": {
+				"title": "Lista con viñetas",
+				"tile": "Viñetas",
+				"keywords": "lista viñetas puntos desordenada"
+			},
+			"orderedList": {
+				"title": "Lista numerada",
+				"tile": "Números",
+				"keywords": "lista números ordenada"
+			},
+			"quote": {
+				"title": "Cita",
+				"keywords": "cita destacada"
+			},
+			"divider": {
+				"title": "Separador",
+				"keywords": "separador línea divisor"
+			},
+			"image": {
+				"title": "Imagen",
+				"keywords": "imagen foto subir biblioteca"
+			},
+			"button": {
+				"title": "Botón",
+				"keywords": "botón llamada a la acción enlace"
+			},
+			"box": {
+				"title": "Caja",
+				"keywords": "caja recuadro destacado aviso novedad promo"
+			},
+			"html": {
+				"title": "HTML",
+				"keywords": "código insertar fragmento personalizado marcado"
+			},
+			"section": {
+				"title": "Sección",
+				"keywords": "algunos lectores quién ve público etiqueta segmento personalizar contenido dinámico solo email solo web"
+			}
+		}
+	},
+	"editorRich": {
+		"placeholder": "Escribe, o pulsa / para ver los comandos",
+		"headingPlaceholder": "Título",
+		"content": "Contenido"
+	},
+	"blockHandle": {
+		"drag": "Arrastra para mover"
+	},
+	"undoDelete": {
+		"undo": "Deshacer",
+		"deleted": "{count, plural, one {{kind, select, image {Imagen eliminada} button {Botón eliminado} htmlBlock {Bloque HTML eliminado} other {Bloque eliminado}}} other {{kind, select, image {{count} imágenes eliminadas} button {{count} botones eliminados} htmlBlock {{count} bloques HTML eliminados} other {{count} bloques eliminados}}}}"
+	},
+	"menuImage": {
+		"alt": "Alt",
+		"altPlaceholder": "Describe esta imagen",
+		"altText": "Texto alternativo",
+		"altTextIs": "Texto alternativo: {alt}",
+		"addAltText": "Añadir texto alternativo",
+		"deleteImage": "Eliminar imagen",
+		"alignments": {
+			"left": "Alinear a la izquierda",
+			"center": "Centrar",
+			"right": "Alinear a la derecha"
+		}
+	},
+	"problems": {
+		"buttonTextAndLink": "A este botón le faltan el texto y el enlace",
+		"buttonLink": "A este botón le falta el enlace",
+		"buttonText": "A este botón le falta el texto",
+		"sectionSegmentDeleted": "Se eliminó el segmento de una sección: elige quién la ve",
+		"sectionUnreadable": "No se pueden leer los lectores de una sección: elige quién la ve"
+	},
+	"tooltipMergeTag": {
+		"eachReader": "El campo «{name}» de cada lector",
+		"sampleSees": "{name} ve",
+		"readerSees": "Un lector ve",
+		"their": "su {name}",
+		"noValue": "Sin {name}",
+		"fromFallback": "«{fallback}» sale de lo que va tras la <code>|</code>.",
+		"fillGap": "Rellena el hueco: añade <code>|</code> y una palabra dentro de las llaves.",
+		"pickReader": "Elige un lector en Vista previa para verlo de verdad."
+	},
+	"blockHtml": {
+		"delete": "Eliminar bloque HTML",
+		"placeholder": "Pega o escribe HTML",
+		"preview": "Vista previa del HTML",
+		"empty": "Nada que mostrar: se quitan los scripts, los formularios y los frames",
+		"add": "Añadir HTML",
+		"hint": "Usa estilos en línea: se quitan los scripts, los formularios y las etiquetas style.",
+		"label": "Bloque HTML"
+	},
+	"blockSection": {
+		"pick": "Elige quién ve esta sección",
+		"places": {
+			"both": "Email y web",
+			"email": "Solo email",
+			"web": "Solo web"
+		},
+		"everyone": "Todos",
+		"readers": "{isExcept, select, true {Todos excepto} other {Solo}} {kind, select, tag {los lectores con la etiqueta «{name}»} segment {los lectores de «{name}»} other {los lectores de un segmento eliminado}}",
+		"group": "{kind, select, tag {Lectores con la etiqueta «{name}»} segment {Lectores de «{name}»} other {Lectores de un segmento eliminado}}",
+		"whoSees": "Quién ve esta sección",
+		"everyoneExcept": "Todos excepto ellos",
+		"showIn": "Mostrar en",
+		"addOpposite": "Añadir una versión para {isExcept, select, true {ellos} other {los demás}}",
+		"remove": "Quitar la sección y conservar su contenido",
+		"howSectionsWork": "Cómo funcionan las secciones",
+		"readersTagged": "Lectores con la etiqueta",
+		"loadingTags": "Cargando etiquetas…",
+		"noTags": "Aún no hay etiquetas.",
+		"taggingContacts": "Etiquetar contactos",
+		"readersInSegment": "Lectores de un segmento",
+		"noSegments": "Aún no hay segmentos.",
+		"addSegments": "Añadir segmentos",
+		"newSegment": "Nuevo segmento"
+	},
+	"dialogCropImage": {
+		"title": "Recorta: {label}",
+		"description": "Arrástrala a su sitio y haz zoom hasta que encaje en el cuadrado.",
+		"picture": "Imagen: arrástrala, o muévela con las flechas y haz zoom con + y -",
+		"openError": "No se pudo abrir esta imagen. Prueba con otra.",
+		"zoomOut": "Alejar",
+		"zoom": "Zoom",
+		"zoomIn": "Acercar",
+		"use": "Usar"
+	},
+	"dialogImagePicker": {
+		"title": "Elige una imagen",
+		"description": "Sube una o usa una imagen que ya subiste.",
+		"drop": "Suelta una imagen aquí o haz clic para subirla",
+		"hint": "PNG, JPEG, GIF o WebP de menos de 4 MB. También puedes pegarla.",
+		"uploading": "Subiendo…",
+		"loadError": "No se pudieron cargar tus imágenes",
+		"emptyTitle": "Aún no hay imágenes",
+		"emptyText": "Las imágenes que subas aparecen aquí, listas para usarlas de nuevo.",
+		"uploadedBefore": "Subidas antes",
+		"uploaded": "Imagen subida el {date}",
+		"showMore": "Mostrar más"
+	},
+	"inputImage": {
+		"changeLabel": "Cambiar: {label}",
+		"addLabel": "Añadir: {label}",
+		"change": "Cambiar",
+		"choose": "Elegir",
+		"dropToUpload": "Suelta para subir",
+		"orDrop": "o suelta un archivo aquí"
+	},
+	"buttonMergeTag": {
+		"copy": "Copiar {tag}",
+		"hint": "Escríbelo en un email para que se rellene"
+	},
+	"navLinks": {
+		"overview": "Resumen",
+		"campaigns": "Campañas",
+		"contacts": "Contactos",
+		"settings": "Ajustes",
+		"domains": "Dominios",
+		"apiKeys": "Claves de API",
+		"admin": "Admin"
+	},
+	"bannerBlocked": {
+		"title": "Cuenta bloqueada",
+		"titleWithReason": "Cuenta bloqueada: {reason}",
+		"nothingSentOrBilled": " · No se envía ni se cobra nada hasta que se desbloquee",
+		"nothingSent": " · No se envía nada hasta que se desbloquee",
+		"chat": "Escríbenos",
+		"adminCanUnblock": "Un administrador puede desbloquearla"
+	},
+	"tableDnsRecords": {
+		"type": "Tipo",
+		"host": "Host",
+		"value": "Valor",
+		"copyHost": "Copiar host",
+		"copyValue": "Copiar valor"
+	},
+	"tableCampaignLinks": {
+		"link": "Enlace",
+		"contacts": "Contactos",
+		"clicks": "Clics",
+		"share": "Porcentaje",
+		"countedSince": "Contados desde el {date}."
+	}
+}

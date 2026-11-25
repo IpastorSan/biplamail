@@ -1,10 +1,12 @@
 import { Ban, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getT } from "@/lib/i18n/server";
 import { siteExtensions } from "@/lib/site-extensions";
 
 // Across the top of every dashboard page while the account is blocked (lib/account-blocks.js), instead of
 // BannerPlan: why, and who unblocks it.
-export default function BannerBlocked({ account }) {
+export default async function BannerBlocked({ account }) {
+	const t = await getT("editor.bannerBlocked");
 	const reason = account.pauseReason?.trim().replace(/\.$/, "");
 	const { supportChatPath } = siteExtensions;
 
@@ -17,20 +19,20 @@ export default function BannerBlocked({ account }) {
 		>
 			<Ban aria-hidden className="size-4 shrink-0" />
 			<p className="line-clamp-2 min-w-0 text-[13px] leading-snug font-medium text-pretty md:truncate md:text-sm" title={reason}>
-				Account blocked{reason && `: ${reason}`}
+				{reason ? t("titleWithReason", { reason }) : t("title")}
 				<span className="hidden font-normal text-white/75 xl:inline">
-					{account.billingPausedAt ? " · Nothing is sent or billed until it's unblocked" : " · Nothing is sent until it's unblocked"}
+					{account.billingPausedAt ? t("nothingSentOrBilled") : t("nothingSent")}
 				</span>
 			</p>
 			{supportChatPath ? (
 				<Button asChild size="sm" variant="secondary" className="shrink-0">
 					<a href={supportChatPath}>
 						<MessageCircle data-icon="inline-start" />
-						Chat with us
+						{t("chat")}
 					</a>
 				</Button>
 			) : (
-				<span className="hidden shrink-0 text-[13px] text-white/75 sm:inline">An admin can unblock it</span>
+				<span className="hidden shrink-0 text-[13px] text-white/75 sm:inline">{t("adminCanUnblock")}</span>
 			)}
 		</div>
 	);

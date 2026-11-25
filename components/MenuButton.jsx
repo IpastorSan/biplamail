@@ -6,7 +6,7 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import { BadgeCheck, CornerDownLeft, Link, Mail, Trash2 } from "lucide-react";
 import ImageFavicon from "@/components/ImageFavicon";
 import { ButtonFormat } from "@/components/MenuFormat";
-import { ALIGNMENTS } from "@/components/MenuImage";
+import { useAlignments } from "@/components/MenuImage";
 import { isButtonLink } from "@/lib/buttons";
 import { findButton } from "@/lib/editor-button";
 import { deleteBlock } from "@/lib/editor-undo-delete";
@@ -20,6 +20,7 @@ import { formatLinkUrl, normalizeUrl } from "@/lib/links";
 export default function MenuButton({ editor, isEditingLink, onEditLink, actionLink = null }) {
 	const menuRef = useRef(null);
 	const t = useT("shell.menuFormat");
+	const alignments = useAlignments();
 	const button = useEditorState({ editor, selector: ({ editor: current }) => readButton(current.state) });
 	const isAction = Boolean(actionLink) && button?.href === actionLink.href;
 	const options = useMemo(
@@ -122,7 +123,7 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 					</form>
 				) : (
 					<>
-						{ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+						{alignments.map(({ value, label, icon: Icon }) => (
 							<ButtonFormat key={value} label={label} isActive={button?.align === value} onClick={() => change({ align: value })}>
 								<Icon />
 							</ButtonFormat>

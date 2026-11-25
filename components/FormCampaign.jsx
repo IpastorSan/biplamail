@@ -37,14 +37,14 @@ import CardTips from "@/components/CardTips";
 import DialogDiscardCampaign from "@/components/DialogDiscardCampaign";
 import DialogPreviewEmail from "@/components/DialogPreviewEmail";
 import DialogSegment from "@/components/DialogSegment";
-import DialogSendTest from "@/components/DialogSendTest";
+import DialogSendTest, { useDescribeTestRecipients } from "@/components/DialogSendTest";
 import EditorRich from "@/components/EditorRich";
 import FooterEmail from "@/components/FooterEmail";
 import IconField from "@/components/IconField";
 import LinkHelpFields from "@/components/LinkHelpFields";
 import ListChecks from "@/components/ListChecks";
 import NavSteps from "@/components/NavSteps";
-import NoticeSendProblems, { ListSendProblems } from "@/components/NoticeSendProblems";
+import NoticeSendProblems, { ListSendProblems, useCheckWords } from "@/components/NoticeSendProblems";
 import OverlayCollaborators from "@/components/OverlayCollaborators";
 import PanelSend from "@/components/PanelSend";
 import PickerAuthor from "@/components/PickerAuthor";
@@ -64,7 +64,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { getAuthorByline } from "@/lib/author-rules";
 import { getCheckFix, getTipFix } from "@/lib/campaign-steps";
 import { toPreviewFrame } from "@/lib/email-preview";
-import { formatCount } from "@/lib/format";
+import { useT } from "@/lib/i18n/client";
 import { markdownToHtml } from "@/lib/markdown";
 import { fieldTag, firstNameTag } from "@/lib/merge-tags";
 import { getNewsletterLanguage } from "@/lib/newsletter-language";
@@ -73,7 +73,6 @@ import { readPublishTo } from "@/lib/publish-to";
 import { renderEmail } from "@/lib/render-email";
 import { describeSectionGroup, forReader, hasSections, listSectionGroups, withEmailSections } from "@/lib/sections";
 import { SEGMENT_DELETED } from "@/lib/segments";
-import { describeTestRecipients } from "@/lib/test-email-rules";
 import { toast } from "@/lib/toast";
 import { useCollapsedSidebar } from "@/lib/use-collapsed-sidebar";
 import { useDraftSync } from "@/lib/use-draft-sync";
@@ -86,8 +85,6 @@ import { useAutosave } from "@/lib/use-autosave";
 import { cn } from "@/lib/utils";
 import { getBodySizeProblem } from "@/lib/validation";
 
-const UPLOADING_MESSAGE = "Wait for images to finish uploading";
-const SEND_BY_ADMIN = "Only the newsletter's admins send and schedule issues. Your draft is saved for them in Campaigns.";
 const NO_FIELDS = [];
 const NO_AUTHORS = [];
 const SUBJECT_MAX = 200;
@@ -120,6 +117,9 @@ export default function FormCampaign({
 	authors: savedAuthors = NO_AUTHORS,
 	authorSuggestion = null,
 }) {
+	const t = useT("compose.formCampaign");
+	const words = useCheckWords();
+	const describeTestRecipients = useDescribeTestRecipients();
 	const isHtml = campaign.format === "html";
 	// The newsletter's authors (components/PickerAuthor.jsx) and the draft's, saved as they're picked.
 	const [authors, setAuthors] = useState(savedAuthors);
@@ -227,7 +227,7 @@ export default function FormCampaign({
 
 	async function persist() {
 		if (await flush()) return true;
-		toast.error("Couldn't save the draft");
+		toast.error(t("saveFailed"));
 		return false;
 	}
 
@@ -295,10 +295,10 @@ export default function FormCampaign({
 		contentWarnings,
 		segmentIds: sections.segments.map(({ id }) => id),
 	});
-	const reviewChecks = checks.map((check) => ({ ...check, fix: getCheckFix(check, { newsletterId: newsletter._id }) }));
+	const reviewChecks = checks.map((check) => words.check({ ...check, fix: getCheckFix(check, { newsletterId: newsletter._id }) }));
 	const blocking = [
-		...(isUploading ? [{ id: "uploading", message: UPLOADING_MESSAGE }] : []),
-		...(isSegmentDeleted && !isWebOnly ? [{ id: "segment", message: SEGMENT_DELETED }] : []),
+		...(isUploading ? [{ id: "uploading", message: t("uploading") }] : []),
+		...(isSegmentDeleted && !isWebOnly ? [words.check({ id: "segment", message: SEGMENT_DELETED })] : []),
 		...reviewChecks.filter(({ isOk, isWarning }) => !isOk && !isWarning),
 	];
 	const sending = useSendCampaign({
@@ -347,8 +347,8 @@ export default function FormCampaign({
 
 	// The draft as it is now, saved first.
 	async function sendTest(values) {
-		if (isUploading) return { error: UPLOADING_MESSAGE };
-		if (!(await flush())) return { error: "Couldn't save the draft" };
+		if (isUploading) return { error: t("uploading") };
+		if (!(await flush())) return { error: t("saveFailed") };
 		return sendTestCampaign(campaign._id, values);
 	}
 
@@ -380,7 +380,7 @@ export default function FormCampaign({
 					? previewTextRef.current
 					: field === "author"
 						? authorRef.current
-						: rootRef.current?.querySelector('[aria-label="Content"]');
+						: rootRef.current?.querySelector("textarea[data-content], .ProseMirror");
 		target?.focus({ preventScroll: true });
 		target?.scrollIntoView({ block: "center" });
 		const start = words && typeof target?.value === "string" ? target.value.toLowerCase().indexOf(words.toLowerCase()) : -1;
@@ -444,16 +444,16 @@ export default function FormCampaign({
 	const sendAction =
 		sending.choice === "now"
 			? {
-					label: isWebOnly ? "Publish now" : "Send now",
+					label: isWebOnly ? t("publishNow") : t("sendNow"),
 					icon: isWebOnly ? Globe : Send,
 					reason: "send",
-					title: isWebOnly ? "Before you publish" : "Before you send",
+					title: isWebOnly ? t("beforePublish") : t("beforeSend"),
 					run: () => sending.setIsConfirmOpen(true),
 				}
-			: { label: "Schedule", icon: CalendarClock, reason: "schedule", title: "Before you schedule", run: sending.schedule };
+			: { label: t("schedule"), icon: CalendarClock, reason: "schedule", title: t("beforeSchedule"), run: sending.schedule };
 	const action = {
-		write: { label: "Next: review", icon: ArrowRight, isIconAfter: true, onClick: () => goToStep("review") },
-		review: { label: "Next: send", icon: ArrowRight, isIconAfter: true, onClick: () => goToStep("send") },
+		write: { label: t("nextReview"), icon: ArrowRight, isIconAfter: true, onClick: () => goToStep("review") },
+		review: { label: t("nextSend"), icon: ArrowRight, isIconAfter: true, onClick: () => goToStep("send") },
 		// A team's members write drafts: the newsletter's admins send them.
 		send: canSend
 			? {
@@ -464,7 +464,7 @@ export default function FormCampaign({
 					problemsTitle: sendAction.title,
 					isPending: sending.isPending,
 				}
-			: { label: "Admins send it", icon: Send, onClick: () => toast.message(SEND_BY_ADMIN), problems: [], isPending: false },
+			: { label: t("adminsSend"), icon: Send, onClick: () => toast.message(t("sendByAdmin")), problems: [], isPending: false },
 	}[step];
 
 	// Saved shows for a moment after each save, first in every step so a step change doesn't replay it. In the top bar its
@@ -486,11 +486,11 @@ export default function FormCampaign({
 				<Button
 					variant="outline"
 					onClick={(event) => openPreview(event.currentTarget)}
-					aria-label="Preview"
+					aria-label={t("preview")}
 					className="max-sm:w-9 max-sm:px-0"
 				>
 					<Eye data-icon="inline-start" />
-					<span className="max-sm:sr-only">Preview</span>
+					<span className="max-sm:sr-only">{t("preview")}</span>
 				</Button>
 			</>
 		);
@@ -533,36 +533,36 @@ export default function FormCampaign({
 					/>
 				)}
 
-				<section ref={writeRef} aria-label="Write" hidden={step !== "write"} className="relative">
+				<section ref={writeRef} aria-label={t("write")} hidden={step !== "write"} className="relative">
 					<div className="overflow-hidden rounded-xl bg-card shadow-border animate-enter">
 						<div className="divide-y divide-border/60 border-b border-border/60">
-							<RowCampaign label="Subject">
+							<RowCampaign label={t("subject")}>
 								<div className="flex min-w-0 items-center gap-1">
 									<input
 										ref={subjectRef}
 										value={values.subject}
 										onChange={update("subject")}
 										onSelect={(event) => (subjectSelectionRef.current = [event.target.selectionStart, event.target.selectionEnd])}
-										placeholder="Subject"
-										aria-label="Subject"
+										placeholder={t("subject")}
+										aria-label={t("subject")}
 										maxLength={SUBJECT_MAX}
 										className="h-11 w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
 									/>
 									<ButtonInsertTag contactFields={contactFields} onInsert={insertTag} />
 								</div>
 							</RowCampaign>
-							<RowCampaign label="Preview text">
+							<RowCampaign label={t("previewText")}>
 								<input
 									ref={previewTextRef}
 									value={values.previewText}
 									onChange={update("previewText")}
-									placeholder="Shown after the subject in inboxes"
-									aria-label="Preview text"
+									placeholder={t("previewTextPlaceholder")}
+									aria-label={t("previewText")}
 									maxLength={300}
 									className="h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
 								/>
 							</RowCampaign>
-							<RowCampaign label="Author">
+							<RowCampaign label={t("author")}>
 								<PickerAuthor ref={authorRef} {...authorPicker} />
 							</RowCampaign>
 						</div>
@@ -574,7 +574,8 @@ export default function FormCampaign({
 									onChange={update("body")}
 									placeholder="<html>"
 									spellCheck={false}
-									aria-label="Content"
+									aria-label={t("content")}
+									data-content
 									className="block min-h-[560px] w-full resize-none bg-transparent px-4 py-4 font-mono text-[13px] leading-6 outline-none [field-sizing:content] placeholder:text-muted-foreground"
 								/>
 							</div>
@@ -597,7 +598,7 @@ export default function FormCampaign({
 					{collaboration && <OverlayCollaborators presence={presence} rootRef={writeRef} editorRef={editorRef} fieldRefs={fieldRefs} />}
 				</section>
 
-				<section aria-label="Review" hidden={step !== "review"} className="flex flex-col gap-6">
+				<section aria-label={t("review")} hidden={step !== "review"} className="flex flex-col gap-6">
 					<ListChecks
 						checks={reviewChecks.filter(({ isAccount }) => !isAccount)}
 						renderFix={({ fix }) =>
@@ -606,28 +607,28 @@ export default function FormCampaign({
 							)
 						}
 					/>
-					{tips.length > 0 && <CardTips tips={tips} renderFix={(tip) => <ButtonFix fix={getTipFix(tip)} onEdit={editField} />} />}
+					{tips.length > 0 && <CardTips tips={tips} renderFix={(tip) => <ButtonFix fix={words.fix(getTipFix(tip))} onEdit={editField} />} />}
 					<p role="status" className="sr-only">
-						{tips.length > 0 ? `${formatCount(tips.length, "tip")} for more opens` : ""}
+						{tips.length > 0 ? t("tipsStatus", { count: tips.length }) : ""}
 					</p>
-					<CardSettings title="Test and preview" stagger={1}>
+					<CardSettings title={t("testAndPreview")} stagger={1}>
 						<ButtonRow
 							icon={FlaskConical}
-							title="Send a test email"
-							description={isTestDisabled ? "Sending is off" : `Goes to ${describeTestRecipients(testRecipients)}`}
+							title={t("sendTest")}
+							description={isTestDisabled ? t("sendingOff") : t("goesTo", { recipients: describeTestRecipients(testRecipients) })}
 							onClick={(event) => openTest(event.currentTarget)}
 							isDisabled={isTestDisabled}
 						/>
 						<ButtonRow
 							icon={Eye}
-							title="Preview"
-							description="On desktop and mobile, at their real width"
+							title={t("preview")}
+							description={t("previewDescription")}
 							onClick={(event) => openPreview(event.currentTarget)}
 						/>
 					</CardSettings>
 				</section>
 
-				<section aria-label="Send" hidden={step !== "send"}>
+				<section aria-label={t("send")} hidden={step !== "send"}>
 					<PanelSend
 						sending={sending}
 						campaign={campaign}
@@ -692,12 +693,8 @@ export default function FormCampaign({
 				}}
 				newsletterId={newsletter._id}
 				defaultRecipients={testRecipients}
-				description="Sends this draft as it is now, with [Test] before its subject."
-				contactHint={
-					isWithSections
-						? "The email as this contact gets it: their first name, fields and sections."
-						: "The email as this contact gets it, with their first name and fields."
-				}
+				description={t("testDescription")}
+				contactHint={isWithSections ? t("contactHintSections") : t("contactHint")}
 				onSend={sendTest}
 			/>
 			<DialogSegment {...sections.dialog} newsletterId={newsletter._id} />
@@ -714,17 +711,18 @@ export default function FormCampaign({
 }
 
 function TitleCampaign({ title, newsletter, status }) {
+	const tc = useT("common");
 	return (
 		<div className="flex min-w-0 flex-1 items-center gap-2">
 			<Link
 				href="/campaigns"
-				aria-label="Back"
+				aria-label={tc("back")}
 				className="-ml-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
 			>
 				<ChevronLeft className="size-5" />
 			</Link>
 			<AvatarNewsletter newsletter={newsletter} size={24} />
-			<h1 className="truncate text-lg font-semibold tracking-tight lg:text-base">{title || "Untitled"}</h1>
+			<h1 className="truncate text-lg font-semibold tracking-tight lg:text-base">{title || tc("untitled")}</h1>
 			<BadgeStatus status={status} />
 		</div>
 	);
@@ -733,6 +731,7 @@ function TitleCampaign({ title, newsletter, status }) {
 // The subject's merge tags: the first name in one click, or with the account's own fields, a menu of them all that ends
 // on how to add them. Once one is picked, the subject keeps the focus onInsert gives it, instead of the menu's button.
 function ButtonInsertTag({ contactFields, onInsert }) {
+	const t = useT("compose.formCampaign");
 	const isInsertingRef = useRef(false);
 	const className = "-mr-2 shrink-0 text-muted-foreground";
 
@@ -744,8 +743,8 @@ function ButtonInsertTag({ contactFields, onInsert }) {
 				size="icon-sm"
 				onMouseDown={(event) => event.preventDefault()}
 				onClick={() => onInsert(firstNameTag())}
-				aria-label="Insert first name"
-				title="Insert first name"
+				aria-label={t("insertFirstName")}
+				title={t("insertFirstName")}
 				className={className}
 			>
 				<UserRound />
@@ -765,8 +764,8 @@ function ButtonInsertTag({ contactFields, onInsert }) {
 					type="button"
 					variant="ghost"
 					size="icon-sm"
-					aria-label="Insert a first name or a field"
-					title="Insert a first name or a field"
+					aria-label={t("insertTag")}
+					title={t("insertTag")}
 					className={className}
 				>
 					<UserRound />
@@ -782,10 +781,10 @@ function ButtonInsertTag({ contactFields, onInsert }) {
 			>
 				<DropdownMenuItem onSelect={() => insert(firstNameTag())}>
 					<UserRound />
-					First name
+					{t("firstName")}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
-				<DropdownMenuLabel>Your fields</DropdownMenuLabel>
+				<DropdownMenuLabel>{t("yourFields")}</DropdownMenuLabel>
 				{contactFields.map((field) => (
 					<DropdownMenuItem key={field.key} onSelect={() => insert(fieldTag(field.key))}>
 						<IconField type={field.type} />
@@ -804,6 +803,8 @@ function ButtonInsertTag({ contactFields, onInsert }) {
 // The test and the preview from any step. A dialog opened from here keeps the focus the menu would give back to its
 // button as it closes; the test and the preview hand it to that button once they close, as the item that opened them is gone.
 function MenuMore({ isWorking, isTestDisabled, onTest, onPreview, onDuplicate, onDiscard }) {
+	const t = useT("compose.formCampaign");
+	const tc = useT("common");
 	const triggerRef = useRef(null);
 	const isOpeningDialogRef = useRef(false);
 
@@ -821,27 +822,27 @@ function MenuMore({ isWorking, isTestDisabled, onTest, onPreview, onDuplicate, o
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button ref={triggerRef} variant="ghost" size="icon" aria-label="More" disabled={isWorking}>
+				<Button ref={triggerRef} variant="ghost" size="icon" aria-label={t("more")} disabled={isWorking}>
 					<MoreHorizontal />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" onCloseAutoFocus={keepDialogFocus} className="w-52">
 				<DropdownMenuItem onSelect={() => openDialog(() => onTest(triggerRef.current))} disabled={isTestDisabled}>
 					<FlaskConical />
-					Send a test email
+					{t("sendTest")}
 				</DropdownMenuItem>
 				<DropdownMenuItem onSelect={() => openDialog(() => onPreview(triggerRef.current))}>
 					<Eye />
-					Preview
+					{t("preview")}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onSelect={onDuplicate}>
 					<Copy />
-					Duplicate
+					{t("duplicate")}
 				</DropdownMenuItem>
 				<DropdownMenuItem variant="destructive" onSelect={() => openDialog(onDiscard)}>
 					<Trash2 />
-					Discard
+					{tc("discard")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
@@ -997,10 +998,11 @@ function useSections({ campaignId, segments }) {
 
 // Stays until a save goes through, unlike Saved.
 function ButtonRetrySave({ error, onRetry }) {
+	const t = useT("compose.formCampaign");
 	return (
 		<button type="button" onClick={onRetry} title={error} className="flex items-center gap-1.5 text-xs text-destructive hover:underline">
 			<CircleAlert className="size-3.5" />
-			Not saved, retry
+			{t("notSaved")}
 		</button>
 	);
 }

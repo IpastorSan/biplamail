@@ -7,12 +7,16 @@ import { NodeSelection } from "@tiptap/pm/state";
 import { AlignCenter, AlignLeft, AlignRight, CornerDownLeft, Trash2 } from "lucide-react";
 import { ButtonFormat } from "@/components/MenuFormat";
 import { deleteBlock } from "@/lib/editor-undo-delete";
+import { useT } from "@/lib/i18n/client";
 
 // A toolbar for the picture under the pointer, or the selected one on touch screens and from the keyboard: where it
 // sits in the column (lib/editor-image.js), its alt text and a way to remove it. It sits inside the picture's top edge,
 // in the editor's parent next to the blocks' grip (lib/editor-block-handle.js), so the pointer gets to it without
 // leaving the picture.
 export default function MenuImage({ editor }) {
+	const t = useT("editor.menuImage");
+	const tCommon = useT("common");
+	const alignments = useAlignments();
 	const [hovered, setHovered] = useState(null);
 	const [isEditingAlt, setIsEditingAlt] = useState(false);
 	const [isFocusInside, setIsFocusInside] = useState(false);
@@ -109,36 +113,36 @@ export default function MenuImage({ editor }) {
 						onMouseDown={(event) => event.target instanceof HTMLInputElement || event.preventDefault()}
 						className="flex items-center gap-0.5"
 					>
-						<span className="pl-2 text-xs font-semibold text-muted-foreground">Alt</span>
+						<span className="pl-2 text-xs font-semibold text-muted-foreground">{t("alt")}</span>
 						<input
 							name="alt"
 							type="text"
 							autoFocus
 							defaultValue={target.alt}
-							placeholder="Describe this picture"
-							aria-label="Alt text"
+							placeholder={t("altPlaceholder")}
+							aria-label={t("altText")}
 							onChange={changeAlt}
 							onKeyDown={(event) => event.key === "Escape" && finishAlt()}
 							onBlur={() => setIsEditingAlt(false)}
 							className="h-8 w-56 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
 						/>
-						<ButtonFormat label="Done" type="submit">
+						<ButtonFormat label={tCommon("done")} type="submit">
 							<CornerDownLeft />
 						</ButtonFormat>
 					</form>
 				) : (
 					// Clicks keep the editor's focus, and its selection, as the format menu's do.
 					<div onMouseDown={(event) => event.preventDefault()} className="flex items-center gap-0.5">
-						{ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+						{alignments.map(({ value, label, icon: Icon }) => (
 							<ButtonFormat key={value} label={label} isActive={target.align === value} onClick={() => setAlign(value)}>
 								<Icon />
 							</ButtonFormat>
 						))}
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-						<ButtonFormat label={target.alt ? `Alt text: ${target.alt}` : "Add alt text"} isActive={Boolean(target.alt)} onClick={editAlt}>
-							<span className="text-xs font-semibold">Alt</span>
+						<ButtonFormat label={target.alt ? t("altTextIs", { alt: target.alt }) : t("addAltText")} isActive={Boolean(target.alt)} onClick={editAlt}>
+							<span className="text-xs font-semibold">{t("alt")}</span>
 						</ButtonFormat>
-						<ButtonFormat label="Delete image" onClick={remove}>
+						<ButtonFormat label={t("deleteImage")} onClick={remove}>
 							<Trash2 />
 						</ButtonFormat>
 					</div>
@@ -185,9 +189,15 @@ function isInside(element, node) {
 }
 
 const INSET = 8;
-// Also a button's (components/MenuButton.jsx).
-export const ALIGNMENTS = [
-	{ value: "left", label: "Align left", icon: AlignLeft },
-	{ value: "center", label: "Center", icon: AlignCenter },
-	{ value: "right", label: "Align right", icon: AlignRight },
+const ALIGNMENTS = [
+	{ value: "left", icon: AlignLeft },
+	{ value: "center", icon: AlignCenter },
+	{ value: "right", icon: AlignRight },
 ];
+
+// Where a picture or a button sits in the column, each labeled in the page's language. Also a button's
+// (components/MenuButton.jsx).
+export function useAlignments() {
+	const t = useT("editor.menuImage.alignments");
+	return ALIGNMENTS.map((alignment) => ({ ...alignment, label: t(alignment.value) }));
+}
