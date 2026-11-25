@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { LOGO_FACETS, LOGO_SHADE, LOGO_VIEWBOX } from "@/components/LogoMailfast";
+import { LOGO_COLOR, LOGO_PATH, LOGO_VIEWBOX } from "@/components/LogoMailfast";
 import { getAppHost } from "@/lib/config";
 
 // The docs' card on every server: what they cover and the server's own address. Mailfast Cloud's marketing pages
@@ -10,13 +10,12 @@ export const alt = "The Mailfast REST API and MCP server, documented";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const COLORS = { site: "#fafafa", ink: "#0a0a0a", muted: "#6b6b6b" };
+const COLORS = { site: "#fafafa", ink: "#171a33", muted: "#646a85" };
 
 function Logo() {
 	return (
 		<svg width="48" height="48" viewBox={LOGO_VIEWBOX}>
-			<path d={LOGO_FACETS.upper} fill={COLORS.ink} />
-			<path d={LOGO_FACETS.lower} fill={COLORS.ink} fillOpacity={LOGO_SHADE} />
+			<path d={LOGO_PATH} fill={LOGO_COLOR} fillRule="evenodd" />
 		</svg>
 	);
 }

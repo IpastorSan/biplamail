@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import ProviderTheme from "@/components/ProviderTheme";
 import Toaster from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,6 +7,7 @@ import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], weight: ["700", "800"] });
 
 // The icon files in app/ apply wherever a page sets no icons; archive pages set the newsletter's logo.
 // favicon.ico sits in public/ because Next links app/favicon.ico on every page, archive pages included.
@@ -21,7 +22,7 @@ export const viewport = { interactiveWidget: "resizes-content" };
 
 export default function RootLayout({ children }) {
 	return (
-		<html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+		<html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable}`}>
 			<body className="min-h-dvh bg-background text-foreground">
 				<ProviderTheme>
 					<TooltipProvider delayDuration={200}>{children}</TooltipProvider>

@@ -22,7 +22,7 @@ export function TitlePage({ title, parent, backHref, icon, meta, details }) {
 				{icon}
 				<div className="flex min-w-0 flex-col gap-1.5">
 					<span className="flex min-w-0 items-center gap-2">
-						<h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+						<h1 className="truncate font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight">{title}</h1>
 						{meta}
 					</span>
 					{details}
@@ -44,7 +44,7 @@ export function TitlePage({ title, parent, backHref, icon, meta, details }) {
 				</span>
 			)}
 			{icon}
-			<h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+			<h1 className="truncate font-heading text-[1.75rem] leading-tight font-extrabold tracking-tight">{title}</h1>
 			{meta}
 		</div>
 	);

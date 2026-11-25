@@ -3,6 +3,7 @@ function font({ variable = "" } = {}) {
 	return { className: "", variable, style: { fontFamily: "serif" } };
 }
 
+export const Bricolage_Grotesque = font;
 export const Geist = font;
 export const Geist_Mono = font;
 export const Newsreader = font;

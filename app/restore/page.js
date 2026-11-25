@@ -26,7 +26,7 @@ export default async function RestorePage() {
 			</header>
 			<div className="flex flex-1 items-center justify-center py-12">
 				<div className="w-full max-w-[24rem] animate-enter">
-					<h1 className="font-display text-[2.5rem] leading-[1.05] font-[480] tracking-[-0.03em] text-balance">
+					<h1 className="font-display text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
 						{canRestore ? "Your account is set to be deleted" : "Your account is being deleted"}
 					</h1>
 					<p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">

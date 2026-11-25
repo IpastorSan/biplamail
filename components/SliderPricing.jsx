@@ -54,7 +54,7 @@ export default function SliderPricing({ plans, freeMonths, initialIndex = 0, ini
 					</fieldset>
 				</div>
 
-				<p className="mt-3 font-display text-6xl leading-none font-[440] tracking-[-0.03em] tabular-nums @sm:mt-8 sm:text-7xl">{plan.emails}</p>
+				<p className="mt-3 font-display text-6xl leading-none font-extrabold tracking-[-0.03em] tabular-nums @sm:mt-8 sm:text-7xl">{plan.emails}</p>
 				<p className="mt-3 text-sm text-muted-foreground tabular-nums">
 					For up to <span className="font-medium text-foreground">{plan.subscribers}</span> subscribers
 				</p>

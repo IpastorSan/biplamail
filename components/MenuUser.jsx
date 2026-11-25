@@ -2,20 +2,15 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { ChevronsUpDown, CircleHelp, CreditCard, LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { ChevronsUpDown, CircleHelp, CreditCard, LogOut, UserRound } from "lucide-react";
 import { signOut } from "@/app/signin/actions";
 import AvatarUser from "@/components/AvatarUser";
-import { RadioGroupTheme } from "@/components/ButtonThemeToggle";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuLabel,
-	DropdownMenuPortal,
 	DropdownMenuSeparator,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { askToSignOut } from "@/lib/sign-out";
@@ -78,18 +73,6 @@ export default function MenuUser({ name, email, image, gravatarHash, status, has
 						Help
 					</a>
 				</DropdownMenuItem>
-				<DropdownMenuSub>
-					<DropdownMenuSubTrigger>
-						<Sun className="dark:hidden" />
-						<Moon className="hidden dark:block" />
-						Theme
-					</DropdownMenuSubTrigger>
-					<DropdownMenuPortal>
-						<DropdownMenuSubContent className="w-36">
-							<RadioGroupTheme />
-						</DropdownMenuSubContent>
-					</DropdownMenuPortal>
-				</DropdownMenuSub>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem disabled={isSigningOut} onSelect={signOutAfterAsking}>
 					<LogOut />

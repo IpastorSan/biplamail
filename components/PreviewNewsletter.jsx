@@ -64,7 +64,7 @@ export default function PreviewNewsletter({ name, description, fromName, image, 
 							</Mark>
 						</div>
 					</div>
-					<h2 className="mt-5 font-display text-[1.9rem] leading-[1.1] font-[480] tracking-[-0.025em] text-balance">
+					<h2 className="mt-5 font-display text-[1.9rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance">
 						<Mark isActive={activeField === "name"} isEmpty={!name}>
 							{title}
 						</Mark>

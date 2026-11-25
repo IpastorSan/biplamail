@@ -149,7 +149,7 @@ describe("the account menu", () => {
 
 	test("holds Account, Billing, the theme menu and Sign out, so the newsletter navigation has no Billing", async () => {
 		const menu = await readFile(join(ROOT, "components/MenuUser.jsx"), "utf8");
-		for (const item of ['href="/account"', 'href="/billing"', "<RadioGroupTheme />", "Sign out"]) assert.ok(menu.includes(item), item);
+		for (const item of ['href="/account"', 'href="/billing"', "Sign out"]) assert.ok(menu.includes(item), item);
 		assert.doesNotMatch(await readFile(join(ROOT, "components/NavLinks.jsx"), "utf8"), /\/billing/);
 	});
 });

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import ButtonThemeToggle from "@/components/ButtonThemeToggle";
 import LogoWordmark from "@/components/LogoWordmark";
 import { FooterCredit, FooterNote } from "@/components/SiteExtensions";
 import { isCloud } from "@/lib/config";
@@ -52,7 +51,6 @@ export default function FooterSite() {
 							© {currentYear()} {company.name}, {company.address}
 						</p>
 					)}
-					<ButtonThemeToggle />
 				</div>
 			</div>
 		</footer>

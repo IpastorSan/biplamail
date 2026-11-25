@@ -1,16 +1,14 @@
 import Link from "next/link";
-import LogoFlight from "@/components/LogoFlight";
 import LogoMailfast from "@/components/LogoMailfast";
 import { cn } from "@/lib/utils";
 
-// canFly: hovering the wordmark flies its plane around a loop (LogoFlight), for the public site's header.
-export default function LogoWordmark({ href, canFly, className, children }) {
+export default function LogoWordmark({ href, className, children }) {
 	const Wordmark = href ? Link : "span";
 
 	return (
-		<Wordmark href={href} className={cn("flex items-center gap-2", canFly && "wordmark-flight", className)}>
-			{canFly ? <LogoFlight /> : <LogoMailfast />}
-			<span className="text-[17px] font-semibold tracking-tight">Mailfast</span>
+		<Wordmark href={href} className={cn("flex items-center gap-2", className)}>
+			<LogoMailfast />
+			<span className="font-heading text-[19px] font-extrabold tracking-tight lowercase">Mailfast</span>
 			{children}
 		</Wordmark>
 	);

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/signin/actions";
 import ButtonSignout from "@/components/ButtonSignout";
-import ButtonThemeToggle from "@/components/ButtonThemeToggle";
 import LogoWordmark from "@/components/LogoWordmark";
 import { Button } from "@/components/ui/button";
 import { SiteAnalytics } from "@/components/SiteExtensions";
@@ -33,9 +32,6 @@ export default async function AdminLayout({ children }) {
 						<Button asChild variant="ghost" size="sm">
 							<Link href="/">Dashboard</Link>
 						</Button>
-						<div className="hidden sm:flex">
-							<ButtonThemeToggle />
-						</div>
 						<form action={signOut}>
 							<ButtonSignout />
 						</form>

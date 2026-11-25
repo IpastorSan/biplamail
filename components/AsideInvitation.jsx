@@ -10,7 +10,7 @@ export default function AsideInvitation({ newsletter, inviter, role }) {
 	return (
 		<div className="absolute inset-0 flex items-center px-12 py-16 xl:px-16">
 			<div className="w-full max-w-md">
-				<p className="font-display text-[2rem] leading-[1.1] font-[480] tracking-[-0.025em] text-balance animate-enter">
+				<p className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance animate-enter">
 					You&apos;re invited to work on {newsletter.name}
 				</p>
 				<div

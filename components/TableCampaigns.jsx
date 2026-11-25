@@ -1,6 +1,8 @@
 import Link from "next/link";
 import BadgeStatus from "@/components/BadgeStatus";
 import MenuCampaign from "@/components/MenuCampaign";
+import ProgressSending from "@/components/ProgressSending";
+import StampSent from "@/components/StampSent";
 import TextEmpty from "@/components/TextEmpty";
 import ThumbnailCampaign from "@/components/ThumbnailCampaign";
 import TimeLocal from "@/components/TimeLocal";
@@ -57,7 +59,16 @@ export default function TableCampaigns({ campaigns, newsletter, hasActions = fal
 									</div>
 								</TableCell>
 								<TableCell>
-									<BadgeStatus status={campaign.status} label={isPublishedOnWebOnly(campaign) ? "Published" : null} />
+									{campaign.status === "sent" && !isPublishedOnWebOnly(campaign) ? (
+										<StampSent date={date} />
+									) : campaign.status === "sending" ? (
+										<span className="flex items-center gap-2">
+											<BadgeStatus status="sending" />
+											<ProgressSending sent={stats.sent} total={stats.recipients} className="max-lg:hidden" />
+										</span>
+									) : (
+										<BadgeStatus status={campaign.status} label={isPublishedOnWebOnly(campaign) ? "Published" : null} />
+									)}
 								</TableCell>
 								<TableCell className="hidden text-right tabular-nums md:table-cell">
 									{stats.recipients ? formatNumber(stats.recipients) : <TextEmpty />}

@@ -32,6 +32,7 @@ const DOT_TONES = {
 	amber: "bg-amber-500",
 	red: "bg-red-500",
 	blue: "bg-sky-500",
+	spark: "bg-spark-foreground",
 	gray: "bg-zinc-400 dark:bg-zinc-500",
 };
 
@@ -47,7 +48,7 @@ const STATUS_TONES = {
 	verified: "green",
 	healthy: "green",
 	scheduled: "blue",
-	sending: "blue",
+	sending: "spark",
 	queued: "blue",
 	paused: "amber",
 	pending: "amber",
