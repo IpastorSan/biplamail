@@ -6,12 +6,14 @@ import { inviteTeamMember } from "@/app/(app)/newsletters/team/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { INVITATION_DAYS, MAX_MEMBER_NAME_LENGTH, ROLE_DESCRIPTIONS, ROLE_LABELS, TEAM_ROLES } from "@/lib/team-rules";
+import { useT } from "@/lib/i18n/client";
+import { INVITATION_DAYS, MAX_MEMBER_NAME_LENGTH, TEAM_ROLES } from "@/lib/team-rules";
 import { toast } from "@/lib/toast";
 
 // Invite someone to the open newsletter's team: their name, the address the invitation goes to, and their role. Closed,
 // it starts over empty.
 export default function DialogInviteMember({ newsletterId, isAtLimit }) {
+	const t = useT("newsletters.dialogInviteMember");
 	const [isOpen, setIsOpen] = useState(false);
 	const [formKey, setFormKey] = useState(0);
 
@@ -26,7 +28,7 @@ export default function DialogInviteMember({ newsletterId, isAtLimit }) {
 			<DialogTrigger asChild>
 				<Button disabled={isAtLimit}>
 					<UserPlus data-icon="inline-start" />
-					Invite
+					{t("invite")}
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-md">
@@ -37,10 +39,12 @@ export default function DialogInviteMember({ newsletterId, isAtLimit }) {
 }
 
 function FormInvite({ newsletterId, onSent }) {
+	const t = useT("newsletters.dialogInviteMember");
+	const tRoles = useT("newsletters.roles");
 	const [state, action, isPending] = useActionState(async (previous, formData) => {
 		const result = await inviteTeamMember(previous, formData);
 		if (result?.ok) {
-			toast.success(`Invitation sent to ${result.email}`);
+			toast.success(t("sent", { email: result.email }));
 			onSent();
 		}
 		return result;
@@ -49,16 +53,14 @@ function FormInvite({ newsletterId, onSent }) {
 	return (
 		<form action={action} className="flex flex-col gap-4">
 			<DialogHeader>
-				<DialogTitle>Invite to your team</DialogTitle>
-				<DialogDescription>
-					They get an email with a link that works for {INVITATION_DAYS} days, and sign in with this address to join.
-				</DialogDescription>
+				<DialogTitle>{t("title")}</DialogTitle>
+				<DialogDescription>{t("description", { days: INVITATION_DAYS })}</DialogDescription>
 			</DialogHeader>
 			<input type="hidden" name="newsletterId" value={newsletterId} />
-			<Input name="name" placeholder="Name" aria-label="Name" required autoFocus maxLength={MAX_MEMBER_NAME_LENGTH} autoComplete="off" />
-			<Input name="email" type="email" placeholder="Email" aria-label="Email" required maxLength={254} autoComplete="off" />
+			<Input name="name" placeholder={t("name")} aria-label={t("name")} required autoFocus maxLength={MAX_MEMBER_NAME_LENGTH} autoComplete="off" />
+			<Input name="email" type="email" placeholder={t("email")} aria-label={t("email")} required maxLength={254} autoComplete="off" />
 			<fieldset className="grid gap-2">
-				<legend className="sr-only">Access</legend>
+				<legend className="sr-only">{t("access")}</legend>
 				{[...TEAM_ROLES].reverse().map((role) => (
 					<label
 						key={role}
@@ -66,8 +68,8 @@ function FormInvite({ newsletterId, onSent }) {
 					>
 						<input type="radio" name="role" value={role} defaultChecked={role === "member"} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-foreground" />
 						<span className="flex flex-col gap-0.5">
-							<span className="text-sm font-medium">{ROLE_LABELS[role]}</span>
-							<span className="text-xs text-pretty text-muted-foreground">{ROLE_DESCRIPTIONS[role]}</span>
+							<span className="text-sm font-medium">{tRoles(role)}</span>
+							<span className="text-xs text-pretty text-muted-foreground">{tRoles(`descriptions.${role}`)}</span>
 						</span>
 					</label>
 				))}
@@ -75,7 +77,7 @@ function FormInvite({ newsletterId, onSent }) {
 			{state?.error && <p className="text-sm text-pretty text-destructive">{state.error}</p>}
 			<DialogFooter>
 				<Button type="submit" disabled={isPending} className="min-w-36">
-					{isPending ? <Loader2 className="animate-spin" /> : "Send invitation"}
+					{isPending ? <Loader2 className="animate-spin" /> : t("send")}
 				</Button>
 			</DialogFooter>
 		</form>

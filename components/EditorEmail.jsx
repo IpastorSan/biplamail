@@ -8,6 +8,7 @@ import RowCampaign from "@/components/RowCampaign";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-links";
 import { toPreviewFrame } from "@/lib/email-preview";
+import { useT } from "@/lib/i18n/client";
 import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { toEditorHtml, toEmailContent } from "@/lib/newsletter-emails";
 import { renderEmail } from "@/lib/render-email";
@@ -33,6 +34,7 @@ export default function EditorEmail({
 	note = null,
 	children,
 }) {
+	const t = useT("newsletters.editorEmail");
 	const [initialHtml] = useState(() => toEditorHtml(email));
 	const [editedFields, setEditedFields] = useState(null);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -57,25 +59,25 @@ export default function EditorEmail({
 		<>
 			<input type="hidden" name={`${name}Format`} value={email.format} />
 			<input type="hidden" name={`${name}Content`} value={email.content} />
-			<RowCampaign label="Subject">
+			<RowCampaign label={t("subject")}>
 				<input
 					name={`${name}Subject`}
 					value={email.subject}
 					onChange={(event) => onChange({ subject: event.target.value })}
 					required={isSubjectRequired}
-					placeholder="Subject"
-					aria-label="Subject"
+					placeholder={t("subject")}
+					aria-label={t("subject")}
 					maxLength={200}
 					className="h-11 w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
 				/>
 			</RowCampaign>
-			<RowCampaign label="Preview text">
+			<RowCampaign label={t("previewText")}>
 				<input
 					name={`${name}PreviewText`}
 					value={email.previewText}
 					onChange={(event) => onChange({ previewText: event.target.value })}
-					placeholder="Shown after the subject in inboxes"
-					aria-label="Preview text"
+					placeholder={t("previewTextPlaceholder")}
+					aria-label={t("previewText")}
 					maxLength={300}
 					className="h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
 				/>
@@ -91,7 +93,7 @@ export default function EditorEmail({
 					</span>
 					<Button type="button" variant="outline" size="sm" onClick={addButton}>
 						<Plus />
-						Add the button
+						{t("addButton")}
 					</Button>
 				</div>
 			)}
@@ -114,7 +116,7 @@ export default function EditorEmail({
 					{children}
 					<Button type="button" variant="outline" size="sm" onClick={() => setIsPreviewOpen(true)}>
 						<Eye />
-						Preview
+						{t("preview")}
 					</Button>
 				</div>
 			</div>

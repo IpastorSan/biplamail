@@ -6,6 +6,7 @@ import { findPreviewContacts } from "@/app/(app)/campaigns/actions";
 import AvatarContact from "@/components/AvatarContact";
 import LinkHelpFields from "@/components/LinkHelpFields";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useT } from "@/lib/i18n/client";
 import { SAMPLE_FIRST_NAME } from "@/lib/merge-tags";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ const FINE_POINTER = "(pointer: fine)";
 // list is dark in both themes, like the preview's controls around it, and opaque, so the dimmed dashboard never shows
 // through it.
 export default function PickerReader({ newsletterId, contact, groups = [], segmentIds = [], onChange }) {
+	const t = useT("newsletters.pickerReader");
 	const listId = useId();
 	const inputRef = useRef(null);
 	const timerRef = useRef(null);
@@ -43,7 +45,7 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 	function search(text) {
 		const request = ++requestRef.current;
 		startSearching(async () => {
-			const result = await findPreviewContacts(newsletterId, text, segmentIds).catch(() => ({ error: "Couldn't load your contacts, try again." }));
+			const result = await findPreviewContacts(newsletterId, text, segmentIds).catch(() => ({ error: t("loadFailed") }));
 			if (request === requestRef.current) setResults({ query: text, ...result });
 		});
 	}
@@ -95,8 +97,8 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 				>
 					<AvatarReader contact={contact} className="bg-white/15 text-white" />
 					<span className="truncate">
-						<span className="sr-only">Preview as </span>
-						{contact ? (contact.isGroup ? contact.name : contact.firstName || contact.email) : "Sample reader"}
+						<span className="sr-only">{`${t("previewAs")} `}</span>
+						{contact ? (contact.isGroup ? contact.name : contact.firstName || contact.email) : t("sampleReader")}
 					</span>
 					<ChevronDown aria-hidden="true" className="size-4 shrink-0 text-white/60" />
 				</button>
@@ -116,12 +118,12 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 						ref={inputRef}
 						type="text"
 						role="combobox"
-						aria-label="Search contacts"
+						aria-label={t("search")}
 						aria-autocomplete="list"
 						aria-expanded="true"
 						aria-controls={listId}
 						aria-activedescendant={optionId(activeIndex)}
-						placeholder="Search contacts"
+						placeholder={t("search")}
 						autoComplete="off"
 						autoCorrect="off"
 						autoCapitalize="off"
@@ -136,11 +138,11 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 					{isSearching && <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin text-muted-foreground" />}
 				</div>
 				<div className="min-h-0 overflow-y-auto overscroll-contain p-1">
-					<div id={listId} role="listbox" aria-label="Preview as">
+					<div id={listId} role="listbox" aria-label={t("previewAs")}>
 						<OptionReader
 							id={optionId(0)}
-							name="Sample reader"
-							detail={`Called ${SAMPLE_FIRST_NAME}`}
+							name={t("sampleReader")}
+							detail={t("called", { name: SAMPLE_FIRST_NAME })}
 							isActive={activeIndex === 0}
 							isPicked={!contact}
 							onPoint={() => setActive(0)}
@@ -149,7 +151,7 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 						{shownGroups.length > 0 && (
 							<div role="group" aria-labelledby={`${listId}-groups`}>
 								<p id={`${listId}-groups`} className="px-2 pt-2.5 pb-1 text-xs font-medium text-muted-foreground">
-									Readers your sections name
+									{t("groups")}
 								</p>
 								{shownGroups.map((item, index) => (
 									<OptionReader
@@ -157,7 +159,7 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 										id={optionId(index + 1)}
 										contact={item}
 										name={item.name}
-										detail={`Sample reader, called ${SAMPLE_FIRST_NAME}`}
+										detail={t("sampleCalled", { name: SAMPLE_FIRST_NAME })}
 										isActive={activeIndex === index + 1}
 										isPicked={contact?.id === item.id}
 										onPoint={() => setActive(index + 1)}
@@ -169,7 +171,7 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 						{contacts.length > 0 && (
 							<div role="group" aria-labelledby={`${listId}-contacts`}>
 								<p id={`${listId}-contacts`} className="px-2 pt-2.5 pb-1 text-xs font-medium text-muted-foreground">
-									{results.query ? "Contacts" : "Newest contacts"}
+									{results.query ? t("contacts") : t("newest")}
 								</p>
 								{contacts.map((item, index) => {
 									const position = shownGroups.length + index + 1;
@@ -179,7 +181,7 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 											id={optionId(position)}
 											contact={item}
 											name={item.firstName || item.email}
-											detail={item.firstName ? item.email : "No first name"}
+											detail={item.firstName ? item.email : t("noFirstName")}
 											isActive={activeIndex === position}
 											isPicked={contact?.id === item.id}
 											onPoint={() => setActive(position)}
@@ -192,7 +194,7 @@ export default function PickerReader({ newsletterId, contact, groups = [], segme
 					</div>
 					{results && contacts.length === 0 && (
 						<p role="status" className="px-2 pt-2 pb-2.5 text-sm text-pretty text-muted-foreground">
-							{results.error ?? (results.query ? `No active contact matches “${results.query}”.` : "No active contacts yet.")}
+							{results.error ?? (results.query ? t("noMatch", { query: results.query }) : t("empty"))}
 						</p>
 					)}
 				</div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { saveTheme } from "@/app/(app)/newsletters/actions";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils";
 // Design page shows each one on the newsletter's website and in an email first. On that page, its own themes do it:
 // two pickers on one screen would disagree about the one in use.
 export default function PickerTheme({ newsletterId, themes, designPath }) {
+	const t = useT("newsletters.pickerTheme");
 	const pathname = usePathname();
 	const router = useRouter();
 	const [pickedId, setPickedId] = useState(null);
@@ -27,7 +29,7 @@ export default function PickerTheme({ newsletterId, themes, designPath }) {
 				setPickedId(null);
 				return void toast.error(result.error);
 			}
-			toast.success(`${name} applied`, { action: { label: "Customize", onClick: () => router.push(`${designPath}?customize`) } });
+			toast.success(t("applied", { name }), { action: { label: t("customize"), onClick: () => router.push(`${designPath}?customize`) } });
 		});
 	}
 
@@ -44,7 +46,7 @@ export default function PickerTheme({ newsletterId, themes, designPath }) {
 				href={designPath}
 				className="group/link inline-flex items-center gap-1 text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors duration-150 hover:decoration-foreground"
 			>
-				Preview all themes
+				{t("previewAll")}
 				<ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-150 group-hover/link:translate-x-0.5" />
 			</Link>
 		</div>
@@ -54,6 +56,7 @@ export default function PickerTheme({ newsletterId, themes, designPath }) {
 // Runs to the step's edges, its first tile under the step's title, and fades out where more tiles wait. A mouse wheel
 // scrolls it sideways while it can go further that way, then the panel.
 function RowScroll({ children }) {
+	const t = useT("newsletters.pickerTheme");
 	const rowRef = useRef(null);
 	const [edges, setEdges] = useState({ isAtStart: true, isAtEnd: false });
 
@@ -81,7 +84,7 @@ function RowScroll({ children }) {
 	return (
 		<ul
 			ref={rowRef}
-			aria-label="Themes"
+			aria-label={t("themes")}
 			style={{ maskImage: mask, WebkitMaskImage: mask }}
 			className="-my-1.5 -mr-3 -ml-12 flex w-[calc(100%+3.75rem)] scroll-pr-6 scroll-pl-12 gap-2 overflow-x-auto overscroll-x-contain py-1.5 pr-3 pl-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 		>
@@ -92,12 +95,13 @@ function RowScroll({ children }) {
 
 // In the dashboard's light or dark mode, as the website shows each reader the one their device uses.
 function TileTheme({ theme: { name, colors, font }, isPicked, isDisabled, onPick }) {
+	const t = useT("newsletters.pickerTheme");
 	return (
 		<button
 			type="button"
 			onClick={onPick}
 			disabled={isDisabled}
-			aria-label={`Use ${name}`}
+			aria-label={t("use", { name })}
 			className="group/tile flex w-15 flex-col items-center gap-1.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none"
 		>
 			<span

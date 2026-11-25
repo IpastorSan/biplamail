@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Welcome emails stopped for the month (lib/sending.js): next to the welcome email setting and on the billing page,
 // which lists the plans itself.
 export default function NoticeWelcomePaused({ title, detail, hasUpgradeLink = true, className }) {
+	const t = useT("newsletters.noticeWelcomePaused");
 	return (
 		<div role="status" className={cn("flex flex-wrap items-center justify-between gap-3 bg-amber-500/10 text-sm", className)}>
 			<p className="flex min-w-0 flex-1 basis-64 gap-2.5">
@@ -16,7 +20,7 @@ export default function NoticeWelcomePaused({ title, detail, hasUpgradeLink = tr
 			</p>
 			{hasUpgradeLink && (
 				<Button asChild size="sm">
-					<Link href="/billing">Upgrade</Link>
+					<Link href="/billing">{t("upgrade")}</Link>
 				</Button>
 			)}
 		</div>

@@ -4,6 +4,7 @@ import CardSettingsSection from "@/components/CardSettingsSection";
 import HeaderPage from "@/components/HeaderPage";
 import LayoutNarrow from "@/components/LayoutNarrow";
 import RedirectSettingsField from "@/components/RedirectSettingsField";
+import { getT } from "@/lib/i18n/server";
 import { DESIGN_SECTION, FORM_SECTION, NOTIFICATIONS_SECTION, SETTINGS_SECTIONS, TEAM_SECTION, getSectionPath } from "@/lib/newsletter-sections";
 import { getSettingsPage } from "@/lib/settings-page";
 import { getDesignSummary, getSettingsSummary, getTeamSummary } from "@/lib/settings-summary";
@@ -11,34 +12,36 @@ import { listTeam } from "@/lib/team";
 import { OWNER_ROLE } from "@/lib/team-rules";
 import { getThemeSummary } from "@/lib/themes";
 
-export const metadata = { title: "Settings" };
+export async function generateMetadata() {
+	return { title: (await getT("newsletters.sections"))("settings") };
+}
 
 // The open newsletter's settings at a glance, a card for each section's page; /newsletters/<id> opens another one first.
 // Its team and the owner's notifications are the owner's alone.
 export default async function SettingsPage() {
-	const page = await getSettingsPage();
+	const [page, t, summaryT] = await Promise.all([getSettingsPage(), getT("newsletters.sections"), getT("newsletters.summary")]);
 	const { newsletter } = page;
-	const summary = getSettingsSummary(page);
-	const design = getDesignSummary(getThemeSummary(newsletter));
+	const summary = getSettingsSummary({ ...page, t: summaryT });
+	const design = getDesignSummary(getThemeSummary(newsletter), summaryT);
 	const isOwner = page.role === OWNER_ROLE;
 	const team = isOwner ? await listTeam(page.account, newsletter._id) : null;
 	const ownerCards = [
-		team && { ...TEAM_SECTION, icon: UsersRound, state: getTeamSummary(team) },
+		team && { ...TEAM_SECTION, icon: UsersRound, state: getTeamSummary(team, summaryT) },
 		isOwner && page.isCloud && { ...NOTIFICATIONS_SECTION, icon: Bell, state: summary.notifications },
 	].filter(Boolean);
 
 	return (
 		<LayoutNarrow>
 			<RedirectSettingsField />
-			<HeaderPage title="Settings" />
+			<HeaderPage title={t("settings")} />
 			<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-				{SETTINGS_SECTIONS.map(({ id, label }, index) => (
+				{SETTINGS_SECTIONS.map(({ id }, index) => (
 					<li key={id}>
 						<CardSettingsSection
 							href={getSectionPath(id)}
 							icon={ICONS[id]}
 							media={id === "general" ? <AvatarNewsletter newsletter={newsletter} size={40} /> : null}
-							label={label}
+							label={t(id)}
 							state={summary[id]}
 							stagger={index + 1}
 						/>
@@ -48,7 +51,7 @@ export default async function SettingsPage() {
 					<CardSettingsSection
 						href={getSectionPath(FORM_SECTION.id)}
 						icon={CodeXml}
-						label={FORM_SECTION.label}
+						label={t(FORM_SECTION.id)}
 						state={summary.form}
 						stagger={SETTINGS_SECTIONS.length + 1}
 					/>
@@ -57,15 +60,15 @@ export default async function SettingsPage() {
 					<CardSettingsSection
 						href={getSectionPath(DESIGN_SECTION.id)}
 						icon={Palette}
-						label={DESIGN_SECTION.label}
+						label={t(DESIGN_SECTION.id)}
 						state={design}
 						swatches={design.swatches}
 						stagger={SETTINGS_SECTIONS.length + 2}
 					/>
 				</li>
-				{ownerCards.map(({ id, label, icon, state }, index) => (
+				{ownerCards.map(({ id, icon, state }, index) => (
 					<li key={id}>
-						<CardSettingsSection href={getSectionPath(id)} icon={icon} label={label} state={state} stagger={SETTINGS_SECTIONS.length + 3 + index} />
+						<CardSettingsSection href={getSectionPath(id)} icon={icon} label={t(id)} state={state} stagger={SETTINGS_SECTIONS.length + 3 + index} />
 					</li>
 				))}
 			</ul>

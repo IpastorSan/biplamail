@@ -5,6 +5,7 @@ import { CircleAlert, Mail } from "lucide-react";
 import LinkHelp from "@/components/LinkHelp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getContrast, normalizeHexColor } from "@/lib/colors";
+import { useT } from "@/lib/i18n/client";
 import { THEME_FONTS, getFont, getFontStack } from "@/lib/theme-fonts";
 import {
 	COLOR_GROUPS,
@@ -21,6 +22,8 @@ import { cn } from "@/lib/utils";
 // The colors are mode's, light or dark, which the switch above them picks. Alignment only shows in emails: a pick calls
 // onEmailChange, for the preview to show one.
 export default function FieldsTheme({ values, onChange, mode, onModeChange, onEmailChange }) {
+	const t = useT("newsletters.fieldsTheme");
+	const modeOptions = MODES.map((value) => ({ value, label: t(`modes.${value}`), content: t(`modes.${value}`) }));
 	const headingFont = getFont(values.fonts.heading);
 	const colorGroup = COLOR_GROUPS[mode];
 	const colors = values[colorGroup];
@@ -47,35 +50,35 @@ export default function FieldsTheme({ values, onChange, mode, onModeChange, onEm
 	return (
 		<div className="flex flex-col divide-y divide-border/60">
 			<Group
-				label="Colors"
+				label={t("colors")}
 				action={
-					<Segmented label="Colors for" size="sm" value={mode} onChange={onModeChange} options={MODE_OPTIONS} />
+					<Segmented label={t("colorsFor")} size="sm" value={mode} onChange={onModeChange} options={modeOptions} />
 				}
 			>
 				<div className="grid grid-cols-3 gap-2">
 					{THEME_COLOR_KEYS.map((key) => (
-						<SwatchColor key={key} label={COLOR_LABELS[key]} value={colors[key]} onChange={(color) => setGroup(colorGroup, key, color)} />
+						<SwatchColor key={key} label={t(`colorLabels.${key}`)} value={colors[key]} onChange={(color) => setGroup(colorGroup, key, color)} />
 					))}
 				</div>
 				{isLowContrast && (
 					<p className="mt-3 flex items-center gap-1.5 text-xs text-amber-600 animate-enter dark:text-amber-400">
 						<CircleAlert className="size-3.5 shrink-0" aria-hidden="true" />
-						Text and page are hard to tell apart
+						{t("lowContrast")}
 					</p>
 				)}
 			</Group>
-			<Group label="Fonts">
+			<Group label={t("fonts")}>
 				<div className="grid gap-2">
-					<SelectFont label={FONT_LABELS.heading} value={values.fonts.heading} onChange={setHeadingFont} />
-					<SelectFont label={FONT_LABELS.body} value={values.fonts.body} onChange={(id) => setGroup("fonts", "body", id)} />
+					<SelectFont label={t("fontLabels.heading")} value={values.fonts.heading} onChange={setHeadingFont} />
+					<SelectFont label={t("fontLabels.body")} value={values.fonts.body} onChange={(id) => setGroup("fonts", "body", id)} />
 				</div>
 				<p className="mt-2.5 text-xs text-pretty text-muted-foreground">
-					Gmail and Outlook show a close system font. <LinkHelp article="design" section="emails" />
+					{t("fontsHint")} <LinkHelp article="design" section="emails" />
 				</p>
 			</Group>
-			<Group label="Heading weight">
+			<Group label={t("headingWeight")}>
 				<Segmented
-					label="Heading weight"
+					label={t("headingWeight")}
 					value={values.headingWeight}
 					onChange={(weight) => set("headingWeight", weight)}
 					options={HEADING_WEIGHTS.map((weight) => ({
@@ -90,14 +93,14 @@ export default function FieldsTheme({ values, onChange, mode, onModeChange, onEm
 					}))}
 				/>
 			</Group>
-			<Group label="Corners">
+			<Group label={t("corners")}>
 				<Segmented
-					label="Corners"
+					label={t("corners")}
 					value={values.radius}
 					onChange={(radius) => set("radius", radius)}
 					options={RADIUS_OPTIONS.map((radius) => ({
 						value: radius,
-						label: OPTION_LABELS[radius],
+						label: t(`options.${radius}`),
 						content: (
 							<span
 								aria-hidden="true"
@@ -108,26 +111,26 @@ export default function FieldsTheme({ values, onChange, mode, onModeChange, onEm
 					}))}
 				/>
 			</Group>
-			<Group label="Shadow">
+			<Group label={t("shadow")}>
 				<Segmented
-					label="Shadow"
+					label={t("shadow")}
 					value={values.shadow}
 					onChange={(shadow) => set("shadow", shadow)}
 					options={SHADOW_OPTIONS.map((shadow) => ({
 						value: shadow,
-						label: OPTION_LABELS[shadow],
+						label: t(`options.${shadow}`),
 						content: <span aria-hidden="true" style={{ boxShadow: SHADOW_PREVIEWS[shadow] }} className="size-4 rounded-[3px] bg-background" />,
 					}))}
 				/>
 			</Group>
-			<Group label="Spacing">
+			<Group label={t("spacing")}>
 				<Segmented
-					label="Spacing"
+					label={t("spacing")}
 					value={values.spacing}
 					onChange={(spacing) => set("spacing", spacing)}
 					options={SPACING_OPTIONS.map((spacing) => ({
 						value: spacing,
-						label: OPTION_LABELS[spacing],
+						label: t(`options.${spacing}`),
 						content: (
 							<span aria-hidden="true" style={{ gap: SPACING_PREVIEWS[spacing] }} className="flex w-5 flex-col">
 								{[0, 1, 2].map((line) => (
@@ -139,16 +142,16 @@ export default function FieldsTheme({ values, onChange, mode, onModeChange, onEm
 				/>
 			</Group>
 			<Group
-				label="Alignment"
+				label={t("alignment")}
 				action={
 					<span className="flex items-center gap-1 text-xs text-muted-foreground">
 						<Mail className="size-3.5" aria-hidden="true" />
-						Emails only
+						{t("emailsOnly")}
 					</span>
 				}
 			>
 				<Segmented
-					label="Email alignment"
+					label={t("emailAlignment")}
 					value={values.emailAlign}
 					onChange={(emailAlign) => {
 						set("emailAlign", emailAlign);
@@ -156,7 +159,7 @@ export default function FieldsTheme({ values, onChange, mode, onModeChange, onEm
 					}}
 					options={EMAIL_ALIGN_OPTIONS.map((align) => ({
 						value: align,
-						label: OPTION_LABELS[align],
+						label: t(`options.${align}`),
 						content: (
 							<span className="flex items-center gap-2 text-sm font-medium">
 								<span
@@ -172,7 +175,7 @@ export default function FieldsTheme({ values, onChange, mode, onModeChange, onEm
 										))}
 									</span>
 								</span>
-								{OPTION_LABELS[align]}
+								{t(`options.${align}`)}
 							</span>
 						),
 					}))}
@@ -199,6 +202,7 @@ function Group({ label, action, children }) {
 
 // The swatch opens the system's color picker; the code under it takes a pasted hex color.
 function SwatchColor({ label, value, onChange }) {
+	const t = useT("newsletters.fieldsTheme");
 	const [text, setText] = useState(null);
 
 	function commit() {
@@ -216,7 +220,7 @@ function SwatchColor({ label, value, onChange }) {
 			<span className="text-xs font-medium">{label}</span>
 			<input
 				value={text ?? value}
-				aria-label={`${label} hex code`}
+				aria-label={t("hexCode", { label })}
 				spellCheck={false}
 				onChange={(event) => setText(event.target.value)}
 				onBlur={commit}
@@ -232,11 +236,12 @@ function SwatchColor({ label, value, onChange }) {
 }
 
 function SelectFont({ label, value, onChange }) {
+	const t = useT("newsletters.fieldsTheme");
 	return (
 		<div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3">
 			<span className="text-sm text-muted-foreground">{label}</span>
 			<Select value={value} onValueChange={onChange}>
-				<SelectTrigger aria-label={`${label} font`} className="w-full">
+				<SelectTrigger aria-label={t("font", { label })} className="w-full">
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent>
@@ -299,27 +304,7 @@ export function Segmented({ label, value, options, onChange, size = "default" })
 	);
 }
 
-const COLOR_LABELS = { background: "Page", text: "Text", accent: "Accent" };
-const MODE_OPTIONS = [
-	{ value: "light", label: "Light", content: "Light" },
-	{ value: "dark", label: "Dark", content: "Dark" },
-];
-const FONT_LABELS = { heading: "Headings", body: "Text" };
-const OPTION_LABELS = {
-	none: "None",
-	small: "Small",
-	medium: "Medium",
-	large: "Large",
-	full: "Full",
-	soft: "Soft",
-	lifted: "Lifted",
-	hard: "Hard",
-	compact: "Compact",
-	comfortable: "Comfortable",
-	spacious: "Spacious",
-	left: "Left",
-	center: "Center",
-};
+const MODES = ["light", "dark"];
 const CORNER_PREVIEWS = { none: "0px", small: "3px", medium: "6px", large: "9px", full: "14px" };
 const SHADOW_PREVIEWS = {
 	none: "0 0 0 1px color-mix(in oklab, currentColor 35%, transparent)",

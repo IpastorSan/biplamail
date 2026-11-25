@@ -2,18 +2,20 @@ import FormNewsletter from "@/components/FormNewsletter";
 import HeaderPage from "@/components/HeaderPage";
 import LayoutNarrow from "@/components/LayoutNarrow";
 import { getFieldOptions } from "@/lib/contact-fields";
-import { SETTINGS_PARENT, getSection } from "@/lib/newsletter-sections";
+import { createT } from "@/lib/i18n/locale";
+import { SETTINGS_PARENT } from "@/lib/newsletter-sections";
 import { serialize } from "@/lib/serialize";
 
 // A section's page of the open newsletter's settings (lib/newsletter-sections.js), back to the overview. page: what
-// lib/settings-page.js loaded for it. The form starts over for each newsletter: its fields keep what they were given
+// lib/settings-page.js loaded for it, in its locale. The form starts over for each newsletter: its fields keep what they were given
 // when it first rendered. authors: the Sender page's (FormNewsletter).
 export default function LayoutSettingsSection({ section, page, preselectDomain = null, authors = null }) {
 	const { newsletter } = page;
+	const t = createT(page.locale, "newsletters.sections");
 
 	return (
 		<LayoutNarrow>
-			<HeaderPage title={getSection(section).label} parent={SETTINGS_PARENT} />
+			<HeaderPage title={t(section)} parent={{ ...SETTINGS_PARENT, label: t("settings") }} />
 			<FormNewsletter
 				key={String(newsletter._id)}
 				section={section}

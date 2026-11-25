@@ -24,8 +24,7 @@ import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-link
 import { getNewsletterHost } from "@/lib/archive-hosts";
 import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupSettings } from "@/lib/cleanup";
 import { getConfirmButtonText } from "@/lib/confirmation-content";
-import { formatNumber } from "@/lib/format";
-import { useT } from "@/lib/i18n/client";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { getKeepButtonText } from "@/lib/last-chance-content";
 import { isSameEmail } from "@/lib/newsletter-emails";
 import { NEWSLETTER_LANGUAGES } from "@/lib/newsletter-language";
@@ -44,7 +43,6 @@ import { getSlugFormatProblem } from "@/lib/newsletter-settings";
 import { ADD_DOMAIN_PATH, DOMAINS_PATH, MAX_AUTHOR_BIO_LENGTH, MAX_DESCRIPTION_LENGTH } from "@/lib/newsletters";
 import { getSharedAddress } from "@/lib/sender-rules";
 import { slugify } from "@/lib/slug";
-import { describeTestRecipients } from "@/lib/test-email-rules";
 import { toast } from "@/lib/toast";
 import { usePaywall } from "@/lib/use-paywall";
 import { cn } from "@/lib/utils";
@@ -183,6 +181,9 @@ export default function FormNewsletter({
 
 function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl, discardCount }) {
 	const t = useT("newsletters.language");
+	const tGeneral = useT("newsletters.formNewsletter.general");
+	const slugChangesT = useT("newsletters.slugChanges");
+	const format = useFormat();
 	const slugId = useId();
 	const { name, slug, imageUrl, language } = draft;
 	const savedSlug = newsletter.slug ?? "";
@@ -191,26 +192,26 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 
 	return (
 		<Section stagger={1}>
-			<Field label="Name">
+			<Field label={tGeneral("name")}>
 				<Input
 					name="name"
 					value={name}
 					required
-					placeholder="Field notes"
+					placeholder={tGeneral("namePlaceholder")}
 					onChange={(event) => {
 						const { value } = event.target;
 						setDraft((current) => ({ ...current, name: value, ...(!current.isSlugEdited && { slug: slugify(value) }) }));
 					}}
 				/>
 			</Field>
-			<Field label="Slug" htmlFor={slugId}>
+			<Field label={tGeneral("slug")} htmlFor={slugId}>
 				<span className="relative flex">
 					<Input
 						id={slugId}
 						name="slug"
 						value={slug}
 						required
-						placeholder="field-notes"
+						placeholder={tGeneral("slugPlaceholder")}
 						aria-invalid={slugCheck.message ? true : undefined}
 						aria-describedby={slugCheck.status === "saved" ? undefined : `${slugId}-check`}
 						className="pr-9 font-mono"
@@ -224,7 +225,7 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 				{slugCheck.status !== "saved" && (
 					<span id={`${slugId}-check`} className="flex flex-col gap-2">
 						<span aria-live="polite" className={cn("text-xs", slugCheck.message ? "text-red-600 dark:text-red-400" : "sr-only")}>
-							{slugCheck.message ?? (slugCheck.status === "available" ? `${slug.trim().toLowerCase()} is available` : "")}
+							{slugCheck.message ?? (slugCheck.status === "available" ? tGeneral("slugAvailable", { slug: slug.trim().toLowerCase() }) : "")}
 						</span>
 						<ListSlugChanges
 							changes={getSlugChanges({
@@ -234,17 +235,17 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 								isShared,
 								sharedDomain,
 								appUrl,
-							})}
+							}, { t: slugChangesT, format })}
 						/>
 					</span>
 				)}
 			</Field>
-			<Field label="Image" hint="Square logo, 128×128 or larger">
+			<Field label={tGeneral("image")} hint={tGeneral("imageHint")}>
 				<InputImage
 					key={discardCount}
 					name="imageUrl"
 					defaultValue={imageUrl}
-					label="newsletter image"
+					label={tGeneral("imageLabel")}
 					isCropped
 					onChange={(value) => set("imageUrl", value)}
 				/>
@@ -268,6 +269,7 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 }
 
 function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, fromEmail, defaultPostalAddress, authors }) {
+	const t = useT("newsletters.formNewsletter.sender");
 	const postalAddressRef = useRef(null);
 	const { slug, fromName, fromLocal, fromDomain, postalAddress } = draft;
 	const sharedAddress = sharedDomain ? getSharedAddress(slug || "slug", sharedDomain) : null;
@@ -279,6 +281,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 		fromDomain,
 		domains,
 		onPickDomain: (domain) => set("fromDomain", domain),
+		t,
 	});
 
 	useEffect(() => {
@@ -287,17 +290,17 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 
 	return (
 		<Section stagger={1}>
-			<Field label="From name">
-				<Input name="fromName" value={fromName} placeholder="Jane Doe" onChange={update("fromName")} />
+			<Field label={t("fromName")}>
+				<Input name="fromName" value={fromName} placeholder={t("fromNamePlaceholder")} onChange={update("fromName")} />
 			</Field>
-			<Field label="From email" hint={fromHint} isWarning={isDomainUnverified}>
+			<Field label={t("fromEmail")} hint={fromHint} isWarning={isDomainUnverified}>
 				<span className="flex flex-wrap items-center gap-2">
 					<span className="flex items-center gap-2">
 						<Input
 							value={isShared ? sharedAddress.split("@")[0] : fromLocal}
 							readOnly={isShared}
 							required
-							aria-label="From email name"
+							aria-label={t("fromEmailName")}
 							placeholder="hi"
 							className={cn("w-32 font-mono", isShared && "text-muted-foreground")}
 							onChange={(event) => set("fromLocal", event.target.value.trim())}
@@ -308,9 +311,9 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 					<Select value={fromDomain} onValueChange={(value) => set("fromDomain", value)}>
 						<SelectTrigger
 							className="min-h-9 min-w-0 flex-auto py-1.5 text-left font-mono whitespace-normal wrap-anywhere data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none"
-							aria-label="From domain"
+							aria-label={t("fromDomain")}
 						>
-							<SelectValue placeholder="Add a domain first" />
+							<SelectValue placeholder={t("addDomainFirst")} />
 						</SelectTrigger>
 						<SelectContent className="max-w-[calc(100vw-20px)] wrap-anywhere">
 							{sharedDomain && <SelectItem value={sharedDomain}>{sharedAddress.split("@")[1]}</SelectItem>}
@@ -326,16 +329,16 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 			</Field>
 			{authors && <FieldAuthor newsletterId={newsletter._id} {...authors} />}
 			<Field
-				label="Postal address"
+				label={t("postalAddress")}
 				htmlFor={POSTAL_ADDRESS_ID}
 				hint={
 					defaultPostalAddress && postalAddress === defaultPostalAddress ? (
-						"Mailfast's address is used by default. Replace it with yours anytime."
+						t("postalDefault")
 					) : postalAddress.trim() ? (
-						"Shown in the footer of every email. Anti-spam laws require one."
+						t("postalShown")
 					) : (
 						<>
-							Shown in the footer of every email. Anti-spam laws require one, so sending waits for it.
+							{t("postalMissing")}
 							{defaultPostalAddress && (
 								<>
 									{" "}
@@ -344,7 +347,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 										onClick={() => set("postalAddress", defaultPostalAddress)}
 										className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors duration-150 hover:decoration-foreground"
 									>
-										Use Mailfast&apos;s address
+										{t("useMailfastAddress")}
 									</button>
 								</>
 							)}
@@ -358,7 +361,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 					name="postalAddress"
 					value={postalAddress}
 					rows={2}
-					placeholder="Company name, street, city, country"
+					placeholder={t("postalPlaceholder")}
 					className="scroll-mt-28"
 					onChange={update("postalAddress")}
 				/>
@@ -370,6 +373,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 // Until it's edited, the built-in confirmation email follows the name and the description. Turned on while the welcome
 // email goes out, it says that saving turns the welcome email off (readSettingsForm sends both).
 function SectionSignups({ draft, setDraft, set, newsletter, sender, previewNewsletter, contactFields, discardCount, isCloud, review }) {
+	const t = useT("newsletters.formNewsletter.signups");
 	const { name, description, language, confirmationEdits, isConfirmationRequired } = draft;
 	const [version, setVersion] = useState(0);
 	const isWelcomeReplaced = isConfirmationRequired && !newsletter.requireConfirmation && Boolean(newsletter.welcome?.enabled);
@@ -378,7 +382,10 @@ function SectionSignups({ draft, setDraft, set, newsletter, sender, previewNewsl
 		[name, description, language, confirmationEdits, newsletter]
 	);
 	const builtIn = useMemo(() => getBuiltInConfirmation({ name, description, language }), [name, description, language]);
-	const confirmAction = useMemo(() => ({ ...CONFIRM_ACTION, buttonText: getConfirmButtonText(language) }), [language]);
+	const confirmAction = useMemo(
+		() => ({ ...CONFIRM_ACTION, label: t("actionLabel"), missing: t("actionMissing"), buttonText: getConfirmButtonText(language) }),
+		[t, language]
+	);
 	const changeConfirmation = useCallback(
 		(changes) => setDraft((current) => ({ ...current, confirmationEdits: { ...getDraftConfirmation(current, newsletter), ...changes } })),
 		[setDraft, newsletter]
@@ -391,24 +398,24 @@ function SectionSignups({ draft, setDraft, set, newsletter, sender, previewNewsl
 
 	return (
 		<Section
-			title="Double opt-in"
+			title={t("title")}
 			stagger={1}
 			action={
 				<Switch
 					name="requireConfirmation"
 					checked={isConfirmationRequired}
 					onCheckedChange={(isChecked) => set("isConfirmationRequired", isChecked)}
-					aria-label="Double opt-in"
+					aria-label={t("title")}
 				/>
 			}
 		>
 			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-				New subscribers get an email and only join once they click its button, so fake and mistyped addresses never reach
-				the list.{isConfirmationRequired && " It's the only email they get: say what comes next."}
-				{isCloud && " Confirmation emails count toward your plan's monthly emails."}
+				{t("intro")}
+				{isConfirmationRequired && ` ${t("onlyEmail")}`}
+				{isCloud && ` ${t("countsCloud")}`}
 			</p>
-			{isWelcomeReplaced && <NoticeSection>Saving turns off the welcome email: new subscribers get this email instead.</NoticeSection>}
-			{isConfirmationRequired && review && <NoticeReview review={review} instead="new subscribers get the built-in confirmation email" />}
+			{isWelcomeReplaced && <NoticeSection>{t("welcomeReplaced")}</NoticeSection>}
+			{isConfirmationRequired && review && <NoticeReview review={review} instead={t("reviewInstead")} />}
 			{isConfirmationRequired && (
 				<EditorEmail
 					key={`${discardCount}-${version}`}
@@ -444,6 +451,7 @@ function SectionWelcome({
 	isCloud,
 	review,
 }) {
+	const t = useT("newsletters.formNewsletter.welcome");
 	const paywall = usePaywall();
 	const hasPlan = paywall?.hasPlan ?? true;
 	const [isTestOpen, setIsTestOpen] = useState(false);
@@ -466,21 +474,19 @@ function SectionWelcome({
 
 	return (
 		<Section
-			title="Send to new subscribers"
+			title={t("title")}
 			stagger={1}
-			action={<Switch name="welcomeEnabled" checked={isWelcomeEnabled} onCheckedChange={switchWelcome} aria-label="Welcome email" />}
+			action={<Switch name="welcomeEnabled" checked={isWelcomeEnabled} onCheckedChange={switchWelcome} aria-label={t("switchLabel")} />}
 		>
 			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-				{isConfirmationOn && !isWelcomeEnabled
-					? "Double opt-in is on, so new subscribers get the confirmation email instead. Turning this on turns double opt-in off."
-					: "Each new subscriber gets it when they join."}
-				{isCloud && " Welcome emails count toward your plan's monthly emails."}
+				{isConfirmationOn && !isWelcomeEnabled ? t("confirmationOn") : t("eachGets")}
+				{isCloud && ` ${t("countsCloud")}`}
 			</p>
 			{isConfirmationOn && isWelcomeEnabled && (
-				<NoticeSection>Saving turns off double opt-in: new subscribers join right away, without confirming their address.</NoticeSection>
+				<NoticeSection>{t("turnsOffOptIn")}</NoticeSection>
 			)}
 			{welcomePause && isWelcomeEnabled && <NoticeWelcomePaused {...welcomePause} className="px-4 py-3" />}
-			{review && isWelcomeEnabled && <NoticeReview review={review} instead="new subscribers don't get it" />}
+			{review && isWelcomeEnabled && <NoticeReview review={review} instead={t("reviewInstead")} />}
 			<EditorEmail
 				key={`${discardCount}-${version}`}
 				name="welcome"
@@ -492,7 +498,7 @@ function SectionWelcome({
 				contactFields={contactFields}
 				note={
 					<p className="text-xs wrap-anywhere text-muted-foreground">
-						{isSendingEnabled || !hasPlan ? `Sends the saved version to ${describeTestRecipients(testRecipients)}` : "Sending is off"}
+						{isSendingEnabled || !hasPlan ? t("sendsTo", { recipients: describeRecipients(testRecipients, t) }) : t("sendingOff")}
 					</p>
 				}
 			>
@@ -505,7 +511,7 @@ function SectionWelcome({
 					disabled={hasPlan && !isSendingEnabled}
 				>
 					<FlaskConical />
-					Send test
+					{t("sendTest")}
 				</Button>
 			</EditorEmail>
 			<DialogSendTest
@@ -517,8 +523,8 @@ function SectionWelcome({
 				}}
 				newsletterId={newsletter._id}
 				defaultRecipients={testRecipients}
-				description="Sends the saved welcome email, with [Test] before its subject."
-				contactHint="The welcome email as this contact would get it, with their first name and fields."
+				description={t("testDescription")}
+				contactHint={t("testContactHint")}
 				onSend={(values) => sendWelcomeTest(newsletter._id, values)}
 			/>
 		</Section>
@@ -527,12 +533,16 @@ function SectionWelcome({
 
 // Until it's edited, the built-in last-chance email follows the name.
 function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsletter, contactFields, discardCount, totals, review }) {
+	const t = useT("newsletters.formNewsletter.cleanup");
 	const { name, language, isCleanupEnabled, cleanup, lastChanceEdits } = draft;
 	const savedCleanup = getCleanupSettings(newsletter);
 	const [version, setVersion] = useState(0);
 	const lastChance = useMemo(() => getDraftLastChance({ name, language, lastChanceEdits }, newsletter), [name, language, lastChanceEdits, newsletter]);
 	const builtIn = useMemo(() => getBuiltInLastChance({ name, language }), [name, language]);
-	const keepAction = useMemo(() => ({ ...KEEP_ACTION, buttonText: getKeepButtonText(language) }), [language]);
+	const keepAction = useMemo(
+		() => ({ ...KEEP_ACTION, label: t("actionLabel"), missing: t("actionMissing"), buttonText: getKeepButtonText(language) }),
+		[t, language]
+	);
 	const changeLastChance = useCallback(
 		(changes) => setDraft((current) => ({ ...current, lastChanceEdits: { ...getDraftLastChance(current, newsletter), ...changes } })),
 		[setDraft, newsletter]
@@ -553,25 +563,25 @@ function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsl
 	return (
 		<>
 			<Section
-				title="Clean up at each send"
+				title={t("title")}
 				stagger={1}
 				action={
 					<Switch
 						name="cleanupEnabled"
 						checked={isCleanupEnabled}
 						onCheckedChange={(isChecked) => set("isCleanupEnabled", isChecked)}
-						aria-label="List cleanup"
+						aria-label={t("switchLabel")}
 					/>
 				}
 			>
 				<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-					Stops sending to contacts who stopped opening, unless they answer a last-chance email. Each time you send an
-					issue, contacts who ignored the last {cleanup.issues || savedCleanup.issues} issues and showed no sign of life
-					for {cleanup.days || savedCleanup.days} days get it instead. A click on its button keeps them. Anyone who
-					doesn&apos;t answer by a send {LAST_CHANCE_DAYS} days later becomes dormant: not unsubscribed, not deleted, and
-					back if they sign up again.
+					{t("intro", {
+						issues: String(cleanup.issues || savedCleanup.issues),
+						days: String(cleanup.days || savedCleanup.days),
+						lastChanceDays: LAST_CHANCE_DAYS,
+					})}
 				</p>
-				<Field label="Ignored issues" hint="In a row, counting from the first issue Mailfast sent">
+				<Field label={t("ignoredIssues")} hint={t("ignoredIssuesHint")}>
 					<Input
 						name="cleanupIssues"
 						type="number"
@@ -583,7 +593,7 @@ function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsl
 						className="w-28 tabular-nums"
 					/>
 				</Field>
-				<Field label="Quiet for" hint="Days since the last open, click or signup">
+				<Field label={t("quietFor")} hint={t("quietForHint")}>
 					<span className="flex items-center gap-2">
 						<Input
 							name="cleanupDays"
@@ -595,17 +605,17 @@ function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsl
 							onChange={updateCleanup("days")}
 							className="w-28 tabular-nums"
 						/>
-						<span className="text-sm text-muted-foreground">days</span>
+						<span className="text-sm text-muted-foreground">{t("days")}</span>
 					</span>
 				</Field>
 				{totals && <CleanupTotals totals={totals} />}
 			</Section>
 			{isCleanupEnabled && (
-				<Section title="Last-chance email" stagger={2}>
+				<Section title={t("lastChanceTitle")} stagger={2}>
 					<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-						Write it in your own words, or in your readers&apos; language. Keep its button: a click on it keeps them.
+						{t("lastChanceIntro")}
 					</p>
-					{review && <NoticeReview review={review} instead="contacts who stopped opening get the built-in one" />}
+					{review && <NoticeReview review={review} instead={t("reviewInstead")} />}
 					<EditorEmail
 						key={`${discardCount}-${version}`}
 						name="lastChance"
@@ -628,16 +638,17 @@ function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsl
 
 // The list hygiene's daily check of subscribers' domains (lib/list-hygiene.js): always on, so only its counts show.
 function SectionStoppedDomains({ totals, stagger }) {
+	const t = useT("newsletters.formNewsletter.cleanup");
+	const { formatNumber } = useFormat();
 	const stats = [
-		{ label: "No mail server", value: totals.noMailServer },
-		...(totals.isSpamListOn || totals.spamDomain > 0 ? [{ label: "Spam domain", value: totals.spamDomain }] : []),
+		{ label: t("noMailServer"), value: totals.noMailServer },
+		...(totals.isSpamListOn || totals.spamDomain > 0 ? [{ label: t("spamDomain"), value: totals.spamDomain }] : []),
 	];
 	return (
-		<Section title="Stopped for their domain" stagger={stagger}>
+		<Section title={t("stoppedTitle")} stagger={stagger}>
 			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-				Mailfast checks your contacts&apos; domains in the background.
-				{totals.isSpamListOn && " Contacts on a known spam domain stop getting issues at once."} Contacts on one that
-				can&apos;t receive email stop after two checks a day apart, and get issues again once it can.{" "}
+				{t("stoppedIntro")}
+				{totals.isSpamListOn && ` ${t("stoppedSpam")}`} {t("stoppedNoMail")}{" "}
 				<LinkHelp article="list-cleanup" section="domains" />
 			</p>
 			<dl className={cn("grid divide-x divide-border/60", stats.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
@@ -665,6 +676,7 @@ function SectionWebsite({
 	hasSentIssue,
 	discardCount,
 }) {
+	const t = useT("newsletters.formNewsletter.website");
 	const paywall = usePaywall();
 	const hasPlan = paywall?.hasPlan ?? true;
 	const { isArchiveEnabled } = draft;
@@ -675,38 +687,38 @@ function SectionWebsite({
 	return (
 		<>
 			<Section
-				title="Publish a website"
+				title={t("title")}
 				stagger={1}
 				action={
 					<Switch
 						name="archiveEnabled"
 						checked={isArchiveEnabled}
 						onCheckedChange={(isChecked) => set("isArchiveEnabled", isChecked)}
-						aria-label="Website"
+						aria-label={t("switchLabel")}
 					/>
 				}
 			>
 				<Field
-					label="Address"
+					label={t("address")}
 					as="div"
 					hint={
 						!isArchiveEnabled ? (
-							"Your website is off. Turn it on above to publish your issues on it."
+							t("off")
 						) : !hasSentIssue ? (
-							"Goes live after your first issue."
+							t("waiting")
 						) : !hasPlan ? (
 							<>
-								It goes online once you pick a plan.{" "}
+								{t("needsPlan")}{" "}
 								<button
 									type="button"
 									onClick={() => paywall.open("website")}
 									className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors duration-150 hover:decoration-foreground"
 								>
-									Pick a plan
+									{t("pickPlan")}
 								</button>
 							</>
 						) : !newsletter.archiveEnabled ? (
-							"It goes online when you save."
+							t("onSave")
 						) : null
 					}
 				>
@@ -724,7 +736,7 @@ function SectionWebsite({
 						) : (
 							<span className="truncate font-mono text-[13px] text-muted-foreground/70">{websiteAddress}</span>
 						)}
-						<ButtonCopy value={websiteAddress} label="Copy address" />
+						<ButtonCopy value={websiteAddress} label={t("copyAddress")} />
 					</span>
 				</Field>
 			</Section>
@@ -736,37 +748,37 @@ function SectionWebsite({
 					stagger={2}
 				/>
 			)}
-			<Section title="Profile" stagger={3}>
-				<Field label="Description" hint="One sentence under the name and in the subscribe popup">
+			<Section title={t("profile")} stagger={3}>
+				<Field label={t("description")} hint={t("descriptionHint")}>
 					<Textarea
 						name="description"
 						value={draft.description}
 						rows={2}
 						maxLength={MAX_DESCRIPTION_LENGTH}
-						placeholder="One idea about building things, every Sunday."
+						placeholder={t("descriptionPlaceholder")}
 						onChange={update("description")}
 					/>
 				</Field>
-				<Field label="Author bio" hint="Under your name on the author page">
+				<Field label={t("authorBio")} hint={t("authorBioHint")}>
 					<Input
 						name="authorBio"
 						value={draft.authorBio}
 						maxLength={MAX_AUTHOR_BIO_LENGTH}
-						placeholder="I write about building small software companies."
+						placeholder={t("authorBioPlaceholder")}
 						onChange={update("authorBio")}
 					/>
 				</Field>
-				<Field label="Author photo" hint="Square photo on the author page. The newsletter image otherwise.">
+				<Field label={t("authorPhoto")} hint={t("authorPhotoHint")}>
 					<InputImage
 						key={discardCount}
 						name="authorImageUrl"
 						defaultValue={draft.authorImageUrl}
-						label="author photo"
+						label={t("authorPhotoLabel")}
 						isCropped
 						onChange={(value) => set("authorImageUrl", value)}
 					/>
 				</Field>
-				<Field label="Social links" hint="One link per line">
+				<Field label={t("socialLinks")} hint={t("socialLinksHint")}>
 					<Textarea
 						name="socialLinks"
 						value={draft.socialLinks}
@@ -790,18 +802,13 @@ function SectionWebsite({
 	);
 }
 
-// Where each tool's ID is, said in the tool's own words.
-const ANALYTICS_HINTS = {
-	googleAnalytics: "Measurement ID: in Google Analytics, Admin, then Data streams",
-	googleTagManager: "Container ID: at the top of your Tag Manager workspace",
-	metaPixel: "Pixel ID: under your pixel's name in Meta Events Manager",
-};
-
 // The analytics tools the website loads (lib/website-analytics.js). A field takes the ID or the code its tool gives, and
 // keeps the ID. Without a host of its own, the website shares the dashboard's address and loads none. Custom code, any
 // other script, runs on the newsletter's own domain only (lib/website-code.js), where the server has them (hasArchiveHost):
 // its tags are checked as it's typed, its JavaScript when it's saved.
+// Where each tool's ID is (analytics.hints) is said in the tool's own words.
 function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiveHost, websiteDomain, stagger }) {
+	const t = useT("newsletters.formNewsletter.analytics");
 	const codeId = useId();
 	const host = getNewsletterHost(newsletter, sharedDomain);
 	const isOwnDomain = Boolean(newsletter.archiveHost);
@@ -816,12 +823,11 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 	}
 
 	return (
-		<Section title="Analytics" stagger={stagger}>
+		<Section title={t("title")} stagger={stagger}>
 			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-				Paste each tool&apos;s ID, or the code it gives you. They load on every page of your website and get an event for each
-				signup there. <LinkHelp article="website-analytics" />
+				{t("intro")} <LinkHelp article="website-analytics" />
 			</p>
-			{!host && <NoticeSection>Your website shares the dashboard&apos;s address on this server, so analytics only load on your own domain.</NoticeSection>}
+			{!host && <NoticeSection>{t("sharedHost")}</NoticeSection>}
 			{ANALYTICS_TOOLS.map(({ key, name, example }) => (
 				<Field
 					key={key}
@@ -831,11 +837,7 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 							{name}
 						</span>
 					}
-					hint={
-						key === "googleTagManager" && host && !isOwnDomain
-							? `${ANALYTICS_HINTS[key]}. On ${host}, it runs Google's own tags; on your own domain, all of them.`
-							: ANALYTICS_HINTS[key]
-					}
+					hint={key === "googleTagManager" && host && !isOwnDomain ? t("tagManagerShared", { host }) : t(`hints.${key}`)}
 				>
 					<Input
 						name={key}
@@ -853,7 +855,7 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 					label={
 						<span className="inline-flex items-center gap-2">
 							<CodeXml className="size-4 shrink-0" aria-hidden="true" />
-							Custom code
+							{t("customCode")}
 						</span>
 					}
 					htmlFor={codeId}
@@ -862,9 +864,7 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 							<HintCodeWaiting host={host} pendingHost={websiteDomain?.isLive === false ? websiteDomain.host : null} />
 						) : (
 							<>
-								{isOwnDomain
-									? "Goes in the head of every page of your website, like the code another tool gives you."
-									: `Runs once your website is on your own domain${host ? `, never on ${host}, which other newsletters share` : ""}.`}{" "}
+								{isOwnDomain ? t("codeOwnDomain") : t("codeRunsOnce", { hasHost: host ? "yes" : "no", host: host ?? "" })}{" "}
 								<LinkHelp article="website-analytics" section="custom-code" />
 							</>
 						)
@@ -892,7 +892,7 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 						aria-live="polite"
 						className={cn("text-xs text-pretty", codeProblem ? "text-red-600 dark:text-red-400" : "sr-only")}
 					>
-						{codeProblem && `Line ${codeProblem.line}: ${codeProblem.message}`}
+						{codeProblem && t("codeProblem", { line: codeProblem.line, message: codeProblem.message })}
 					</span>
 				</Field>
 			)}
@@ -902,14 +902,12 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 
 // Custom code while the website isn't on the newsletter's own domain yet: the way there, in the card above.
 function HintCodeWaiting({ host, pendingHost }) {
+	const t = useT("newsletters.formNewsletter.analytics");
 	return (
 		<>
-			Not running yet:{" "}
-			{pendingHost
-				? `your code runs once ${pendingHost} is live.`
-				: `your code runs on your own domain${host ? `, never on ${host}, which other newsletters share` : ""}.`}{" "}
+			{pendingHost ? t("codeWaitingPending", { host: pendingHost }) : t("codeWaiting", { hasHost: host ? "yes" : "no", host: host ?? "" })}{" "}
 			<a href={`#${OWN_DOMAIN_ID}`} onClick={goToOwnDomain} className={INLINE_LINK}>
-				{pendingHost ? "Finish setting it up" : "Add your domain"}
+				{pendingHost ? t("finishSetup") : t("addYourDomain")}
 			</a>
 		</>
 	);
@@ -941,35 +939,29 @@ export function Section({ title, action, stagger, children }) {
 
 // Back to the built-in confirmation or last-chance email, which follows the newsletter's name from then on.
 function ButtonBuiltIn({ onClick }) {
+	const t = useT("newsletters.formNewsletter");
 	return (
 		<Button type="button" variant="ghost" size="sm" onClick={onClick} className="-ml-2 text-muted-foreground">
 			<RotateCcw />
-			Use the built-in email
+			{t("builtIn")}
 		</Button>
 	);
 }
 
 // The links each reader of these emails gets their own of (lib/action-links.js), which their buttons keep. Their
-// buttons' text is in the newsletter's language.
-const CONFIRM_ACTION = {
-	href: CONFIRM_URL_PLACEHOLDER,
-	label: "Confirms their subscription",
-	missing: "This email needs its button: new subscribers click it to confirm.",
-};
-const KEEP_ACTION = {
-	href: KEEP_URL_PLACEHOLDER,
-	label: "Keeps them on your list",
-	missing: "This email needs its button: a click on it keeps them on your list.",
-};
+// buttons' text is in the newsletter's language, their label and what's said while they're missing in the dashboard's.
+const CONFIRM_ACTION = { href: CONFIRM_URL_PLACEHOLDER };
+const KEEP_ACTION = { href: KEEP_URL_PLACEHOLDER };
 
 // The content check holds the saved email (lib/signup-email-review.js): what new subscribers get meanwhile, never why.
 function NoticeReview({ review, instead }) {
+	const t = useT("newsletters.formNewsletter.review");
 	return (
 		<NoticeSection>
 			<span>
 				{review.status === "in_review"
-					? `In review: a person at Mailfast checks this email before it goes out, usually within a few hours. Until then, ${instead}.`
-					: `This email can't be sent${review.note ? `: ${review.note}` : ""}. Until you change it, ${instead}.`}{" "}
+					? t("inReview", { instead })
+					: t("refused", { hasNote: review.note ? "yes" : "no", note: review.note ?? "", instead })}{" "}
 				<LinkHelp article="sending" section="content-check" />
 			</span>
 		</NoticeSection>
@@ -991,10 +983,12 @@ function NoticeSection({ children }) {
 }
 
 function CleanupTotals({ totals }) {
+	const t = useT("newsletters.formNewsletter.cleanup");
+	const { formatNumber } = useFormat();
 	const stats = [
-		{ label: "Waiting for an answer", value: totals.waiting },
-		{ label: "Kept after the email", value: totals.kept },
-		{ label: "Made dormant", value: totals.dormant },
+		{ label: t("waiting"), value: totals.waiting },
+		{ label: t("kept"), value: totals.kept },
+		{ label: t("dormant"), value: totals.dormant },
 	];
 	return (
 		<dl className="grid grid-cols-3 divide-x divide-border/60">
@@ -1012,6 +1006,7 @@ function CleanupTotals({ totals }) {
 // it's picked, like the authors added and edited here, so Save and Discard leave it as it is. list: its authors as
 // PickerAuthor takes them; defaultId: the default one's, whose place goes to the first of the others once they're removed.
 function FieldAuthor({ newsletterId, list, defaultId, suggestion }) {
+	const t = useT("newsletters.formNewsletter.sender");
 	const [authors, setAuthors] = useState(list);
 	const [chosenId, setChosenId] = useState(defaultId);
 	const authorId = authors.some(({ id }) => id === chosenId) ? chosenId : (authors[0]?.id ?? null);
@@ -1019,19 +1014,11 @@ function FieldAuthor({ newsletterId, list, defaultId, suggestion }) {
 	return (
 		<Field
 			as="div"
-			label="Author"
+			label={t("author")}
 			hint={
-				authors.length > 0 ? (
-					<>
-						New issues start with this author, and each can have its own. Replies to your welcome and confirmation emails go
-						to them too. <LinkHelp article="writing" section="author" />
-					</>
-				) : (
-					<>
-						Who writes your issues: readers see their name, and replies go to their email. Issues need one before they go
-						out. <LinkHelp article="writing" section="author" />
-					</>
-				)
+				<>
+					{authors.length > 0 ? t("authorHint") : t("authorHintEmpty")} <LinkHelp article="writing" section="author" />
+				</>
 			}
 		>
 			<PickerAuthor
@@ -1049,26 +1036,26 @@ function FieldAuthor({ newsletterId, list, defaultId, suggestion }) {
 }
 
 // Each case ends on its way forward: a verified domain is picked right here, the rest is done on the Domains page.
-function getFromHint({ isShared, isDomainUnverified, fromDomain, domains, onPickDomain }) {
+function getFromHint({ isShared, isDomainUnverified, fromDomain, domains, onPickDomain, t }) {
 	if (isShared) {
 		const verified = domains.find((item) => item.verified);
 		const pending = domains.find((item) => !item.verified);
 		return (
 			<>
-				The shared address follows the slug and needs no setup. Replies go to the author below, or to your account email.{" "}
+				{t("sharedHint")}{" "}
 				{verified ? (
 					<button type="button" onClick={() => onPickDomain(verified.domain)} className={INLINE_LINK}>
-						Send from {verified.domain}
+						{t("sendFrom", { domain: verified.domain })}
 					</button>
 				) : pending ? (
 					<Link href={DOMAINS_PATH} className={INLINE_LINK}>
-						Finish verifying {pending.domain}
+						{t("finishVerifying", { domain: pending.domain })}
 					</Link>
 				) : (
 					<>
-						Your own domain helps delivery and your brand.{" "}
+						{t("ownDomainHelps")}{" "}
 						<Link href={ADD_DOMAIN_PATH} className={INLINE_LINK}>
-							Add a domain
+							{t("addDomain")}
 						</Link>
 					</>
 				)}
@@ -1079,28 +1066,25 @@ function getFromHint({ isShared, isDomainUnverified, fromDomain, domains, onPick
 		const hasDnsProblem = domains.some(({ domain, dnsProblems }) => domain === fromDomain && dnsProblems?.length > 0);
 		return (
 			<>
-				{hasDnsProblem
-					? `${fromDomain}'s DNS records need a fix. Nothing sends from it until then.`
-					: `${fromDomain} isn't verified yet. Emails wait until its DNS records are in.`}{" "}
+				{hasDnsProblem ? t("dnsProblem", { domain: fromDomain }) : t("unverified", { domain: fromDomain })}{" "}
 				<Link href={DOMAINS_PATH} className={INLINE_LINK}>
-					{hasDnsProblem ? "Fix on Domains" : "Finish on Domains"}
+					{hasDnsProblem ? t("fixOnDomains") : t("finishOnDomains")}
 				</Link>
 			</>
 		);
 	}
 	if (!fromDomain && domains.length === 0) {
-		return (
-			<>
+		return t.rich("addDomainToSend", {
+			link: (chunks) => (
 				<Link href={ADD_DOMAIN_PATH} className={INLINE_LINK}>
-					Add a domain
-				</Link>{" "}
-				to send from it
-			</>
-		);
+					{chunks}
+				</Link>
+			),
+		});
 	}
 	return (
 		<Link href={DOMAINS_PATH} className={INLINE_LINK}>
-			Manage your domains
+			{t("manageDomains")}
 		</Link>
 	);
 }
@@ -1154,9 +1138,10 @@ function IconSlugCheck({ status }) {
 }
 
 function ListSlugChanges({ changes }) {
+	const t = useT("newsletters.formNewsletter.general");
 	return (
 		<span className="flex flex-col gap-1.5 rounded-lg bg-muted/60 px-3 py-2.5 text-xs text-muted-foreground animate-enter">
-			<span className="font-medium text-foreground">Changing the slug</span>
+			<span className="font-medium text-foreground">{t("slugChanges")}</span>
 			<ul className="flex list-disc flex-col gap-1 pl-4 text-pretty marker:text-muted-foreground/60">
 				{changes.map((change) => (
 					<li key={change}>{change}</li>
@@ -1169,6 +1154,7 @@ function ListSlugChanges({ changes }) {
 // While the slug isn't the saved one, it's checked once typing pauses: its format here, then on the server whether
 // another newsletter has it. An answer counts for the slug it was asked for.
 function useSlugCheck({ slug, savedSlug, newsletterId }) {
+	const t = useT("newsletters.formNewsletter.general");
 	const value = slug.trim().toLowerCase();
 	const isChanged = Boolean(value) && value !== savedSlug;
 	const [answer, setAnswer] = useState(null);
@@ -1180,19 +1166,26 @@ function useSlugCheck({ slug, savedSlug, newsletterId }) {
 			const problem = getSlugFormatProblem(value);
 			const result = problem
 				? { available: false, ...problem }
-				: await checkSlug(value, newsletterId).catch(() => ({ error: "Couldn't check the slug. Saving checks it again." }));
+				: await checkSlug(value, newsletterId).catch(() => ({ error: t("slugCheckFailed") }));
 			if (isCurrent) setAnswer({ slug: value, ...result });
 		}, SLUG_CHECK_DELAY_MS);
 		return () => {
 			isCurrent = false;
 			clearTimeout(timeout);
 		};
-	}, [value, isChanged, newsletterId]);
+	}, [value, isChanged, newsletterId, t]);
 
 	if (!isChanged) return { status: "saved" };
 	if (answer?.slug !== value) return { status: "checking" };
 	if (answer.error) return { status: "error", message: answer.error };
 	return answer.available ? { status: "available" } : { status: "unavailable", message: answer.message };
+}
+
+// lib/test-email-rules.js's describeTestRecipients, in the dashboard's language.
+function describeRecipients(emails, t) {
+	if (emails.length <= 1) return emails[0] ?? "";
+	if (emails.length === 2) return t("recipientsTwo", { first: emails[0], second: emails[1] });
+	return t("recipientsMany", { first: emails[0], others: emails.length - 1 });
 }
 
 const POSTAL_ADDRESS_ID = "postal-address";

@@ -7,18 +7,19 @@ import AvatarUser from "@/components/AvatarUser";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatDate } from "@/lib/format";
-import { OWNER_ROLE, ROLE_LABELS, TEAM_ROLES } from "@/lib/team-rules";
+import { useFormat, useT } from "@/lib/i18n/client";
+import { OWNER_ROLE, TEAM_ROLES } from "@/lib/team-rules";
 import { toast } from "@/lib/toast";
 
 // The newsletter's team on its Team page: its owner, then everyone invited, each with their role, which the owner
 // changes here, and a menu to send a waiting invitation again or remove them. owner and members: { name, email, image,
 // gravatarHash }, members with { id, role, status, joinedAt, expiresAt }.
 export default function TableTeam({ newsletterId, owner, members }) {
+	const tRoles = useT("newsletters.roles");
 	return (
 		<ul className="divide-y divide-border/60 overflow-hidden rounded-xl bg-card shadow-border animate-enter">
 			<RowPerson person={owner} detail={owner.email}>
-				<span className="pr-3 text-sm text-muted-foreground">{ROLE_LABELS[OWNER_ROLE]}</span>
+				<span className="pr-3 text-sm text-muted-foreground">{tRoles(OWNER_ROLE)}</span>
 			</RowPerson>
 			{members.map((member) => (
 				<RowMember key={member.id} newsletterId={newsletterId} member={member} />
@@ -41,6 +42,9 @@ function RowPerson({ person, detail, children }) {
 }
 
 function RowMember({ newsletterId, member }) {
+	const t = useT("newsletters.tableTeam");
+	const tRoles = useT("newsletters.roles");
+	const { formatDate } = useFormat();
 	const [isPending, startTransition] = useTransition();
 
 	function run(action, success) {
@@ -52,42 +56,42 @@ function RowMember({ newsletterId, member }) {
 	}
 
 	function remove() {
-		const what = member.status === "joined" ? `Remove ${member.name} from the team? They lose access now.` : `Cancel ${member.name}'s invitation?`;
+		const what = member.status === "joined" ? t("removeJoined", { name: member.name }) : t("cancelInvitation", { name: member.name });
 		if (!window.confirm(what)) return;
-		run(() => removeTeamMember(newsletterId, member.id), member.status === "joined" ? "Removed from the team" : "Invitation canceled");
+		run(() => removeTeamMember(newsletterId, member.id), member.status === "joined" ? t("removed") : t("canceled"));
 	}
 
 	return (
-		<RowPerson person={member} detail={`${member.email} · ${describeStatus(member)}`}>
+		<RowPerson person={member} detail={`${member.email} · ${describeStatus(member, t, formatDate)}`}>
 			{isPending && <Loader2 aria-hidden="true" className="size-4 animate-spin text-muted-foreground" />}
-			<Select value={member.role} onValueChange={(role) => run(() => changeTeamRole(newsletterId, member.id, role), `${member.name} is now ${role === "admin" ? "an admin" : "a member"}`)} disabled={isPending}>
-				<SelectTrigger size="sm" aria-label={`${member.name}'s role`} className="w-28">
+			<Select value={member.role} onValueChange={(role) => run(() => changeTeamRole(newsletterId, member.id, role), t("roleChanged", { name: member.name, role }))} disabled={isPending}>
+				<SelectTrigger size="sm" aria-label={t("roleLabel", { name: member.name })} className="w-28">
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent align="end">
 					{[...TEAM_ROLES].reverse().map((role) => (
 						<SelectItem key={role} value={role}>
-							{ROLE_LABELS[role]}
+							{tRoles(role)}
 						</SelectItem>
 					))}
 				</SelectContent>
 			</Select>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button variant="ghost" size="icon-sm" aria-label={`More for ${member.name}`} disabled={isPending} className="text-muted-foreground">
+					<Button variant="ghost" size="icon-sm" aria-label={t("more", { name: member.name })} disabled={isPending} className="text-muted-foreground">
 						<MoreHorizontal />
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="min-w-48">
 					{member.status !== "joined" && (
-						<DropdownMenuItem onSelect={() => run(() => resendInvitation(newsletterId, member), `Invitation sent again to ${member.email}`)}>
+						<DropdownMenuItem onSelect={() => run(() => resendInvitation(newsletterId, member), t("resent", { email: member.email }))}>
 							<Send />
-							Send invitation again
+							{t("resend")}
 						</DropdownMenuItem>
 					)}
 					<DropdownMenuItem variant="destructive" onSelect={remove}>
 						<UserMinus />
-						{member.status === "joined" ? "Remove from team" : "Cancel invitation"}
+						{member.status === "joined" ? t("remove") : t("cancel")}
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
@@ -95,8 +99,8 @@ function RowMember({ newsletterId, member }) {
 	);
 }
 
-function describeStatus({ status, joinedAt, expiresAt }) {
-	if (status === "joined") return `Joined ${formatDate(joinedAt)}`;
-	if (status === "expired") return "Invitation expired";
-	return `Invited · link works until ${formatDate(expiresAt)}`;
+function describeStatus({ status, joinedAt, expiresAt }, t, formatDate) {
+	if (status === "joined") return t("joined", { date: formatDate(joinedAt) });
+	if (status === "expired") return t("expired");
+	return t("invited", { date: formatDate(expiresAt) });
 }

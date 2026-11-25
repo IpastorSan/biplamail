@@ -17,9 +17,9 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ADD_NEWSLETTER_PARAM, MAX_NEWSLETTERS_PER_ACCOUNT, NEWSLETTER_COOKIE, NEWSLETTER_LIMIT_MESSAGE } from "@/lib/newsletters";
+import { useT } from "@/lib/i18n/client";
+import { ADD_NEWSLETTER_PARAM, MAX_NEWSLETTERS_PER_ACCOUNT, NEWSLETTER_COOKIE } from "@/lib/newsletters";
 import { readCookie } from "@/lib/storage";
-import { ROLE_LABELS } from "@/lib/team-rules";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,8 @@ let refreshedFor = null;
 // The newsletter the dashboard shows, and the others to switch to. savedId: the cookie the layout was rendered from.
 // addForm: FormAddNewsletter, for Add a newsletter's dialog.
 export default function MenuNewsletter({ newsletters, selectedId, savedId, isCompact = false, addForm }) {
+	const t = useT("newsletters.menuNewsletter");
+	const tNewsletters = useT("newsletters");
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -88,7 +90,7 @@ export default function MenuNewsletter({ newsletters, selectedId, savedId, isCom
 					<span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted">
 						<Plus className="size-3.5" />
 					</span>
-					<span className="truncate text-sm font-medium sidebar-label">Add a newsletter</span>
+					<span className="truncate text-sm font-medium sidebar-label">{t("add")}</span>
 				</button>
 				{dialog}
 			</>
@@ -113,7 +115,7 @@ export default function MenuNewsletter({ newsletters, selectedId, savedId, isCom
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<button type="button" aria-label={`Newsletter: ${shown.name}`} className={cn(TRIGGER, isCompact ? TRIGGER_COMPACT : TRIGGER_FULL)}>
+					<button type="button" aria-label={t("label", { name: shown.name })} className={cn(TRIGGER, isCompact ? TRIGGER_COMPACT : TRIGGER_FULL)}>
 						<AvatarNewsletter newsletter={shown} size={24} />
 						<span className="min-w-0 flex-1 truncate text-left text-sm font-medium sidebar-label">{shown.name}</span>
 						<span className="relative grid size-4 shrink-0 place-items-center text-muted-foreground sidebar-label">
@@ -125,7 +127,7 @@ export default function MenuNewsletter({ newsletters, selectedId, savedId, isCom
 				<DropdownMenuContent align="start" sideOffset={6} className={cn("p-1.5", isCompact ? "w-64" : "min-w-60")}>
 					{own.length > 0 && (
 						<>
-							<DropdownMenuLabel className="px-2 pt-1 pb-1.5">Newsletters</DropdownMenuLabel>
+							<DropdownMenuLabel className="px-2 pt-1 pb-1.5">{t("newsletters")}</DropdownMenuLabel>
 							<DropdownMenuRadioGroup value={shownId} onValueChange={select}>
 								{own.map((newsletter) => (
 									<ItemNewsletter key={newsletter.id} newsletter={newsletter} />
@@ -136,7 +138,7 @@ export default function MenuNewsletter({ newsletters, selectedId, savedId, isCom
 					{shared.length > 0 && (
 						<>
 							{own.length > 0 && <DropdownMenuSeparator className="my-1.5" />}
-							<DropdownMenuLabel className="px-2 pt-1 pb-1.5">Shared with you</DropdownMenuLabel>
+							<DropdownMenuLabel className="px-2 pt-1 pb-1.5">{t("shared")}</DropdownMenuLabel>
 							<DropdownMenuRadioGroup value={shownId} onValueChange={select}>
 								{shared.map((newsletter) => (
 									<ItemNewsletter key={newsletter.id} newsletter={newsletter} />
@@ -148,22 +150,22 @@ export default function MenuNewsletter({ newsletters, selectedId, savedId, isCom
 					{own.length < MAX_NEWSLETTERS_PER_ACCOUNT ? (
 						<DropdownMenuItem className={ITEM} onSelect={() => setAdding(true)}>
 							<Plus />
-							Add a newsletter
+							{t("add")}
 						</DropdownMenuItem>
 					) : (
 						<div className="px-2 py-1.5">
 							<DropdownMenuItem disabled className="h-auto gap-2.5 p-0 text-muted-foreground">
 								<Plus />
-								Add a newsletter
+								{t("add")}
 							</DropdownMenuItem>
-							<p className="mt-1 text-xs text-pretty text-muted-foreground">{NEWSLETTER_LIMIT_MESSAGE}</p>
+							<p className="mt-1 text-xs text-pretty text-muted-foreground">{tNewsletters("limit", { max: MAX_NEWSLETTERS_PER_ACCOUNT })}</p>
 						</div>
 					)}
 					{hasSettings && (
 						<DropdownMenuItem asChild className={ITEM}>
 							<Link href="/newsletters">
 								<Settings />
-								Newsletter settings
+								{t("settings")}
 							</Link>
 						</DropdownMenuItem>
 					)}
@@ -176,11 +178,12 @@ export default function MenuNewsletter({ newsletters, selectedId, savedId, isCom
 
 // A shared newsletter shows the user's role on it.
 function ItemNewsletter({ newsletter }) {
+	const tRoles = useT("newsletters.roles");
 	return (
 		<DropdownMenuRadioItem value={newsletter.id} className="h-9 gap-2.5 rounded-lg pl-2">
 			<AvatarNewsletter newsletter={newsletter} size={20} />
 			<span className="truncate">{newsletter.name}</span>
-			{newsletter.role && <span className="ml-auto shrink-0 pr-5 text-xs text-muted-foreground">{ROLE_LABELS[newsletter.role]}</span>}
+			{newsletter.role && <span className="ml-auto shrink-0 pr-5 text-xs text-muted-foreground">{tRoles(newsletter.role)}</span>}
 		</DropdownMenuRadioItem>
 	);
 }

@@ -19,6 +19,7 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { usePaywall } from "@/lib/use-paywall";
 
@@ -29,6 +30,7 @@ export const OWN_DOMAIN_ID = "own-domain";
 // own and never send the form. setup: lib/website-domain-rules.js getWebsiteDomainSetup, null without a domain.
 // sharedAddress: where the website goes back to without one.
 export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, stagger }) {
+	const t = useT("newsletters.cardWebsiteDomain");
 	const paywall = usePaywall();
 	const [hostInput, setHostInput] = useState("");
 	const [isPending, startPending] = useTransition();
@@ -41,8 +43,8 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 			const result = await setWebsiteDomain(newsletterId, host);
 			if (result?.error) return void toast.error(result.error);
 			setHostInput("");
-			if (result.live) toast.success("Your website is live on your domain");
-			else toast.message("Add the DNS records below, then check.");
+			if (result.live) toast.success(t("live"));
+			else toast.message(t("addRecords"));
 		});
 	}
 
@@ -51,26 +53,26 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 		startPending(async () => {
 			const result = await checkWebsiteDomain(newsletterId);
 			if (result?.error) return void toast.error(result.error);
-			if (result.live && result.pointed) toast.success(`${setup.host} is live`);
-			else if (result.live) toast.error(`${setup.host} doesn't point at Mailfast anymore. Add its CNAME record back.`);
-			else toast.message("Some records aren't there yet. DNS changes can take up to a few hours.");
+			if (result.live && result.pointed) toast.success(t("isLive", { host: setup.host }));
+			else if (result.live) toast.error(t("notPointing", { host: setup.host }));
+			else toast.message(t("notYet"));
 		});
 	}
 
 	if (!setup) {
 		return (
 			<section id={OWN_DOMAIN_ID} style={{ "--stagger": stagger }} className="scroll-mt-24 rounded-xl bg-card shadow-border animate-enter">
-				<h2 className="flex h-12 items-center px-4 text-sm font-medium">Your own domain</h2>
+				<h2 className="flex h-12 items-center px-4 text-sm font-medium">{t("title")}</h2>
 				<div className="flex flex-col gap-3 border-t border-border/60 px-4 py-3">
 					<p className="text-sm text-pretty text-muted-foreground">
-						Put your website and the links in your emails on a subdomain of yours, like news.example.com.{" "}
+						{t("intro")}{" "}
 						<LinkHelp article="website" section="own-domain" />
 					</p>
 					<div className="flex flex-col gap-2 sm:flex-row">
 						<Input
 							value={hostInput}
-							aria-label="Subdomain for your website"
-							placeholder="news.yourdomain.com"
+							aria-label={t("subdomainLabel")}
+							placeholder={t("subdomainPlaceholder")}
 							inputMode="url"
 							autoComplete="off"
 							autoCapitalize="none"
@@ -85,7 +87,7 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 						/>
 						<Button type="button" onClick={add} disabled={isPending} className="sm:min-w-32">
 							{isPending ? <Loader2 className="animate-spin" /> : <Plus data-icon="inline-start" />}
-							Add domain
+							{t("addDomain")}
 						</Button>
 					</div>
 				</div>
@@ -93,6 +95,7 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 		);
 	}
 
+	const statusKey = STATUS_KEYS[setup.status.label];
 	return (
 		<section
 			id={OWN_DOMAIN_ID}
@@ -106,20 +109,20 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 					</div>
 					<div className="min-w-0">
 						<p className="truncate font-medium">{setup.host}</p>
-						<TextStatus {...setup.status} className="text-xs" />
+						<TextStatus tone={setup.status.tone} label={statusKey ? t(`status.${statusKey}`) : setup.status.label} className="text-xs" />
 					</div>
 				</div>
 				<div className="flex items-center gap-1">
 					<Button type="button" variant="outline" size="sm" onClick={check} disabled={isPending}>
 						{isPending ? <Loader2 className="animate-spin" /> : <RefreshCw data-icon="inline-start" />}
-						Check now
+						{t("checkNow")}
 					</Button>
 					<DialogRemove newsletterId={newsletterId} host={setup.host} isLive={setup.isLive} sharedAddress={sharedAddress} />
 				</div>
 			</div>
 			{!setup.isLive && (
 				<p className="border-t border-border/60 bg-muted/40 px-4 py-3 text-sm text-pretty text-muted-foreground">
-					Add these records where your domain&apos;s DNS is managed, then check. DNS changes can take up to a few hours.{" "}
+					{t("recordsHint")}{" "}
 					<LinkHelp article="website" section="own-domain" />
 				</p>
 			)}
@@ -129,6 +132,8 @@ export default function CardWebsiteDomain({ newsletterId, setup, sharedAddress, 
 }
 
 function DialogRemove({ newsletterId, host, isLive, sharedAddress }) {
+	const t = useT("newsletters.cardWebsiteDomain");
+	const tCommon = useT("common");
 	const [isOpen, setIsOpen] = useState(false);
 	const [isRemoving, startRemoving] = useTransition();
 
@@ -137,37 +142,44 @@ function DialogRemove({ newsletterId, host, isLive, sharedAddress }) {
 			const result = await removeWebsiteDomain(newsletterId);
 			if (result?.error) return void toast.error(result.error);
 			setIsOpen(false);
-			toast.success(`${host} removed`);
+			toast.success(t("removed", { host }));
 		});
 	}
 
 	return (
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
-				<Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${host}`} className="text-muted-foreground hover:text-foreground">
+				<Button type="button" variant="ghost" size="icon-sm" aria-label={t("removeLabel", { host })} className="text-muted-foreground hover:text-foreground">
 					<Trash2 />
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle>Remove {host}?</DialogTitle>
+					<DialogTitle>{t("removeTitle", { host })}</DialogTitle>
 					<DialogDescription>
-						{isLive
-							? `Your website and the links in your next emails go back to ${sharedAddress}. Links in emails you already sent keep working while ${host} points at Mailfast.`
-							: "You can add it again later."}
+						{isLive ? t("removeLive", { sharedAddress, host }) : t("removeLater")}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose asChild>
 						<Button type="button" variant="outline">
-							Cancel
+							{tCommon("cancel")}
 						</Button>
 					</DialogClose>
 					<Button type="button" variant="destructive" onClick={remove} disabled={isRemoving} className="min-w-20">
-						{isRemoving ? <Loader2 className="animate-spin" /> : "Remove"}
+						{isRemoving ? <Loader2 className="animate-spin" /> : tCommon("remove")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
 	);
 }
+
+// lib/website-domain-rules.js's statuses, which the API keeps in English.
+const STATUS_KEYS = {
+	Found: "found",
+	"Waiting for DNS": "waiting",
+	"Not found": "notFound",
+	Live: "live",
+	"Not pointing at Mailfast": "notPointing",
+};
