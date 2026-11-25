@@ -4,9 +4,9 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { addDays, addMonths, clampMonth, isSameMonth, moveDay, startOfDay, startOfMonth, toDayKey } from "@/lib/calendar";
+import { addDays, addMonths, clampMonth, isSameMonth, moveDay, startOfDay, startOfMonth, startOfWeek, toDayKey } from "@/lib/calendar";
 import { useLocale, useT } from "@/lib/i18n/client";
-import { INTL_LOCALES } from "@/lib/i18n/config";
+import { INTL_LOCALES, WEEK_STARTS } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 const WEEKS_SHOWN = 6;
@@ -22,8 +22,10 @@ const CAPTION_SELECT =
 export default function CalendarMonth({ selected = null, onSelect, min = null, max = null, autoFocus = false }) {
 	const captionId = useId();
 	const t = useT("campaigns.calendarMonth");
-	const intlLocale = INTL_LOCALES[useLocale()];
-	const { weekdays, months } = useMemo(() => getNames(intlLocale), [intlLocale]);
+	const locale = useLocale();
+	const intlLocale = INTL_LOCALES[locale];
+	const weekStartsOn = WEEK_STARTS[locale];
+	const { weekdays, months } = useMemo(() => getNames(intlLocale, weekStartsOn), [intlLocale, weekStartsOn]);
 	const gridRef = useRef(null);
 	const shouldFocusRef = useRef(autoFocus);
 	const today = startOfDay(new Date());
@@ -65,7 +67,7 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 
 	function moveFocus(event) {
 		if (event.altKey || event.ctrlKey || event.metaKey) return;
-		const day = moveDay(tabbableDay, event, { min, max });
+		const day = moveDay(tabbableDay, event, { min, max, weekStartsOn });
 		if (!day) return;
 		event.preventDefault();
 		if (toDayKey(day) === tabbableKey) return;
@@ -138,7 +140,7 @@ export default function CalendarMonth({ selected = null, onSelect, min = null, m
 						</span>
 					))}
 				</div>
-				{getWeeks(month).map((week) => (
+				{getWeeks(month, weekStartsOn).map((week) => (
 					<div key={week[0].getTime()} role="row" className="grid grid-cols-7">
 						{week.map((day) => {
 							const key = toDayKey(day);
@@ -190,20 +192,21 @@ function ButtonDay({ day, isOutside, isToday, isSelected, isDisabled, isTabbable
 	);
 }
 
-// The weekdays from Sunday and the months in the locale's words, capitalized as labels: "Domingo", "Enero".
-function getNames(intlLocale) {
+// The weekdays from the one weeks start on and the months in the locale's words, capitalized as labels: "Lunes",
+// "Enero".
+function getNames(intlLocale, weekStartsOn) {
 	const capitalize = (name) => name.charAt(0).toLocaleUpperCase(intlLocale) + name.slice(1);
 	const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: "long" });
 	const month = new Intl.DateTimeFormat(intlLocale, { month: "long" });
 	return {
-		weekdays: Array.from({ length: 7 }, (_, index) => capitalize(weekday.format(new Date(2000, 0, 2 + index)))),
+		weekdays: Array.from({ length: 7 }, (_, index) => capitalize(weekday.format(new Date(2000, 0, 2 + weekStartsOn + index)))),
 		months: Array.from({ length: 12 }, (_, index) => capitalize(month.format(new Date(2000, index, 1)))),
 	};
 }
 
-// Six weeks from the Sunday the month starts in, so the calendar keeps its height from a month to the next.
-function getWeeks(month) {
-	const start = addDays(month, -month.getDay());
+// Six weeks from the start of the week the month starts in, so the calendar keeps its height from a month to the next.
+function getWeeks(month, weekStartsOn) {
+	const start = startOfWeek(month, weekStartsOn);
 	return Array.from({ length: WEEKS_SHOWN }, (_, week) => Array.from({ length: 7 }, (_, weekday) => addDays(start, week * 7 + weekday)));
 }
 

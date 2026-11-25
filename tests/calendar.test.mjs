@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import CalendarMonth from "../components/CalendarMonth.jsx";
 import InputDate from "../components/InputDate.jsx";
 import { fromDayKey, moveDay, toDayKey } from "../lib/calendar.js";
+import { ProviderI18n } from "../lib/i18n/client.js";
+import { getMessages } from "../lib/i18n/messages.js";
 
 // Date fields pick a day on Mailfast's calendar instead of the browser's date input, and still take and send the
 // YYYY-MM-DD keys that contacts' fields, segments and free plans read.
@@ -31,6 +33,20 @@ test("the keyboard moves through a calendar by days, weeks and months, never pas
 	assert.equal(at("2026-10-23", { key: "ArrowUp" }, range), "2026-10-22");
 	assert.equal(at("2026-11-01", { key: "PageDown" }, range), "2026-11-05");
 	assert.equal(moveDay(fromDayKey("2026-10-21"), { key: "Enter" }), null, "Enter picks the day, it doesn't move");
+
+	const monday = { weekStartsOn: 1 };
+	assert.equal(at("2026-10-21", { key: "Home" }, monday), "2026-10-19", "the week's Monday where weeks start on it");
+	assert.equal(at("2026-10-25", { key: "Home" }, monday), "2026-10-19", "a Sunday ends its week");
+	assert.equal(at("2026-10-21", { key: "End" }, monday), "2026-10-25");
+});
+
+test("in Spanish, weeks start on Monday", () => {
+	const html = renderToStaticMarkup(
+		createElement(ProviderI18n, { locale: "es", messages: getMessages("es") }, createElement(CalendarMonth, { selected: fromDayKey("2026-11-25"), onSelect() {} }))
+	);
+	const headers = [...html.matchAll(/role="columnheader" aria-label="([^"]+)"/g)].map(([, name]) => name);
+	assert.deepEqual(headers, ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]);
+	assert.match(html, /<div role="row" class="grid grid-cols-7"><div role="gridcell"[^>]*><button type="button" data-day="2026-10-26"/, "November 2026 opens on Monday, October 26");
 });
 
 test("the calendar opens on the day picked, marks it, and can't pick or reach the days out of range", () => {
