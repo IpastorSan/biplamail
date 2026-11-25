@@ -38,7 +38,8 @@ import { cn } from "@/lib/utils";
 // the next look. contactFields: the account's fields, whose tags print the reader's values. sections: for an issue with
 // sections (lib/sections.js), the email each reader gets, getHtml(reader), the sample reader's tags and segments, the
 // readers its sections name (groups) and their segments' IDs, which each contact listed gets its own of. clicks: a sent issue's clicked
-// links, shown on the email until Clicks hides them (components/OverlayClicks.jsx).
+// links, shown on the email until Clicks hides them (components/OverlayClicks.jsx). language: the newsletter's, which
+// the reader's values print in.
 export default function DialogPreviewEmail({ isOpen, onOpenChange, onCloseAutoFocus, ...email }) {
 	const [contact, setContact] = useState(null);
 
@@ -68,6 +69,7 @@ function Stage({
 	previewText: emailPreviewText,
 	sender,
 	newsletterId,
+	language,
 	contactFields,
 	clicks,
 	sections,
@@ -79,8 +81,8 @@ function Stage({
 		const source = sections ? sections.getHtml(contact ?? sections.sample) : emailHtml;
 		const email = { html: source, subject: emailSubject, previewText: emailPreviewText };
 		// The readers a section names are all called Jane.
-		return newsletterId ? fillForReader(email, contact && !contact.isGroup ? contact : SAMPLE_READER, contactFields) : email;
-	}, [emailHtml, emailSubject, emailPreviewText, newsletterId, contact, contactFields, sections]);
+		return newsletterId ? fillForReader(email, contact && !contact.isGroup ? contact : SAMPLE_READER, contactFields, language) : email;
+	}, [emailHtml, emailSubject, emailPreviewText, newsletterId, language, contact, contactFields, sections]);
 	const [device, setDevice] = useState(() => (window.matchMedia(SMALL_SCREEN).matches ? "mobile" : "desktop"));
 	const [space, setSpace] = useState(null);
 	const [hasOpenedEmail, setHasOpenedEmail] = useState(false);

@@ -22,6 +22,7 @@ process.env.APP_URL = "https://mail.example.com";
 const newsletter = {
 	_id: "74f1a2b3c4d5e6f7a8b9c0d2",
 	name: "Field notes",
+	language: "en",
 	fromName: "Jane Doe",
 	fromEmail: "jane@example.net",
 	replyTo: "",

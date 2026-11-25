@@ -75,7 +75,7 @@ test("the confirmation button takes the accent, its readable label and the theme
 		renderEmail({ ...content, newsletter: { name: "Field notes", theme: { preset } } }).html.match(
 			/<a href="\{\{confirm_url\}\}" style="([^"]*)">Confirm my subscription<\/a>/
 		)?.[1];
-	const builtIn = getConfirmationContent({ name: "Field notes" });
+	const builtIn = getConfirmationContent({ name: "Field notes", language: "en" });
 	assert.match(buttonStyle(builtIn, "poster"), /border-radius:0px;background:#ffd23f;color:#0a0a0a;/);
 	assert.match(buttonStyle(builtIn, "sunset"), /border-radius:999px;/);
 

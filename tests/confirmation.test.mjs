@@ -49,7 +49,7 @@ test("the confirm page has no form to post before its script runs, only the butt
 });
 
 test("the confirmation email carries a clean link in both versions", () => {
-	const content = getConfirmationContent({ name: "Field notes" });
+	const content = getConfirmationContent({ name: "Field notes", language: "en" });
 	assert.equal(content.subject, "Confirm your subscription to Field notes");
 	assert.equal(content.format, "rich", "written as the editor writes it, where its owner can change it");
 	assert.ok(content.html.includes(`<div data-button=""><a href="${CONFIRM_URL_PLACEHOLDER}">Confirm my subscription</a></div>`));
@@ -81,7 +81,7 @@ Every Sunday, you'll get:
 
 - One idea about building things`,
 	};
-	const content = getConfirmationContent({ name: "Field notes", confirmation });
+	const content = getConfirmationContent({ name: "Field notes", language: "en", confirmation });
 	assert.equal(content.subject, "[Action Required] Confirm your Field notes subscription");
 	assert.equal(content.previewText, "One click and you're in.");
 
@@ -102,7 +102,7 @@ Every Sunday, you'll get:
 });
 
 test("a confirmation email without its button can't be saved and never goes out", () => {
-	const builtIn = getConfirmationContent({ name: "Field notes" });
+	const builtIn = getConfirmationContent({ name: "Field notes", language: "en" });
 	assert.equal(getConfirmationProblem(builtIn), null);
 	assert.equal(getConfirmationProblem({ ...builtIn, subject: " " }), "Confirmation email needs a subject");
 
@@ -123,7 +123,7 @@ test("a confirmation email without its button can't be saved and never goes out"
 	assert.equal(getConfirmationProblem(inEditor(`<p>Hi</p><div data-button=""><a href="${CONFIRM_URL_PLACEHOLDER}">Confirmar</a></div>`)), null);
 	assert.equal(getConfirmationProblem(inEditor(`<p><a href="${CONFIRM_URL_PLACEHOLDER}">Confirm</a> to get it.</p>`)), null, "a link in the text works too");
 
-	const withoutButton = { name: "Field notes", confirmation: { subject: "Welcome", markdown: "No button here" } };
+	const withoutButton = { name: "Field notes", language: "en", confirmation: { subject: "Welcome", markdown: "No button here" } };
 	assert.deepEqual(getConfirmationContent(withoutButton), builtIn, "the built-in email goes out instead");
 });
 
@@ -133,7 +133,7 @@ test("one written in the editor goes out with each subscriber's link on its butt
 		format: "rich",
 		html: `<p><strong>Falta só um clique.</strong></p><div data-button="" data-align="left"><a href="${CONFIRM_URL_PLACEHOLDER}">Confirmar</a></div>`,
 	};
-	const content = getConfirmationContent({ name: "Field notes", confirmation });
+	const content = getConfirmationContent({ name: "Field notes", language: "en", confirmation });
 	assert.deepEqual(content, { format: "rich", subject: "Confirme sua inscrição", previewText: "", html: confirmation.html });
 	const email = buildRecipientEmail({
 		campaign: content,
@@ -149,24 +149,24 @@ test("one written in the editor goes out with each subscriber's link on its butt
 
 test("the built-in confirmation email says what the newsletter is about; one it wrote or saved stays as it is", () => {
 	const firstLine = (newsletter) => paragraphs(getConfirmationContent(newsletter))[1];
-	assert.equal(firstLine({ name: "Field notes", description: " One idea\n\na week " }), "You asked to get Field notes. One idea a week.");
-	assert.equal(firstLine({ name: "Field notes", description: "Who's in?" }), "You asked to get Field notes. Who's in?");
+	assert.equal(firstLine({ name: "Field notes", language: "en", description: " One idea\n\na week " }), "You asked to get Field notes. One idea a week.");
+	assert.equal(firstLine({ name: "Field notes", language: "en", description: "Who's in?" }), "You asked to get Field notes. Who's in?");
 	assert.equal(
-		firstLine({ name: "Field notes" }),
+		firstLine({ name: "Field notes", language: "en" }),
 		"You asked to get Field notes. Confirm your email and the next issue lands in your inbox.",
 		"no description, no change"
 	);
-	assert.equal(firstLine({ name: "Tips & <tricks>" }).startsWith("You asked to get Tips &amp; &lt;tricks&gt;."), true, "the name is text");
-	const described = getConfirmationContent({ name: "Field notes", description: "One idea a week." });
+	assert.equal(firstLine({ name: "Tips & <tricks>", language: "en" }).startsWith("You asked to get Tips &amp; &lt;tricks&gt;."), true, "the name is text");
+	const described = getConfirmationContent({ name: "Field notes", language: "en", description: "One idea a week." });
 	assert.equal(paragraphs(described)[2], "Confirm your email and the next issue lands in your inbox.");
 	assert.equal(getConfirmationProblem(described), null);
 
-	const saved = getConfirmationContent({ name: "Field notes" });
-	assert.deepEqual(getConfirmationContent({ name: "Field notes", description: "One idea a week.", confirmation: saved }), saved);
+	const saved = getConfirmationContent({ name: "Field notes", language: "en" });
+	assert.deepEqual(getConfirmationContent({ name: "Field notes", language: "en", description: "One idea a week.", confirmation: saved }), saved);
 });
 
 test("the built-in confirmation email sent back by the settings form is still the built-in one; any edit makes it the newsletter's own", () => {
-	const newsletter = { name: "Field notes", description: "One idea a week." };
+	const newsletter = { name: "Field notes", language: "en", description: "One idea a week." };
 	const builtIn = getConfirmationContent(newsletter);
 	assert.equal(isDefaultConfirmation({ ...builtIn, html: `${builtIn.html}\r\n` }, newsletter), true, "spaces around it aside");
 	const renamed = { ...newsletter, name: "Weekly notes" };
@@ -188,7 +188,7 @@ test("newsletters that confirm signups send no welcome email; the others still d
 
 test("a welcome email switched on with no subject and no content starts from the description; anything written stays", () => {
 	const empty = { subject: "", previewText: "", format: "markdown", content: " " };
-	const welcome = prefillWelcome(empty, { name: "Field notes", description: "One idea a week" });
+	const welcome = prefillWelcome(empty, { name: "Field notes", language: "en", description: "One idea a week" });
 	assert.equal(welcome.subject, "Welcome to Field notes");
 	assert.equal(welcome.format, "rich", "in the editor");
 	assert.deepEqual(paragraphs({ html: welcome.content }), [
@@ -196,12 +196,12 @@ test("a welcome email switched on with no subject and no content starts from the
 		"The next issue lands in your inbox. Hit reply to say hi.",
 	]);
 	assert.ok(getWelcomeContent({ welcome: { ...welcome, enabled: true } }), "once saved, it can go out");
-	assert.equal(paragraphs({ html: prefillWelcome(empty, { name: "Field notes" }).content })[0], "Thanks for joining Field notes.");
-	assert.equal(prefillWelcome({ ...empty, previewText: "Hey" }, { name: "Field notes" }).previewText, "Hey");
-	assert.equal(prefillWelcome({ ...empty, format: "rich", content: "<p></p>" }, { name: "Field notes" }).subject, "Welcome to Field notes", "the editor's empty email is empty");
+	assert.equal(paragraphs({ html: prefillWelcome(empty, { name: "Field notes", language: "en" }).content })[0], "Thanks for joining Field notes.");
+	assert.equal(prefillWelcome({ ...empty, previewText: "Hey" }, { name: "Field notes", language: "en" }).previewText, "Hey");
+	assert.equal(prefillWelcome({ ...empty, format: "rich", content: "<p></p>" }, { name: "Field notes", language: "en" }).subject, "Welcome to Field notes", "the editor's empty email is empty");
 
 	for (const written of [{ ...empty, subject: "Hi" }, { ...empty, content: "Hello" }, { ...empty, format: "rich", content: "<p>Olá</p>" }]) {
-		assert.equal(prefillWelcome(written, { name: "Field notes", description: "One idea a week" }), written);
+		assert.equal(prefillWelcome(written, { name: "Field notes", language: "en", description: "One idea a week" }), written);
 	}
 });
 

@@ -32,6 +32,7 @@ import { REVIEW_CODES, REVIEW_PAUSE_CODE } from "@/lib/content-review-codes";
 import { rateTone } from "@/lib/health";
 import { getFormat, getT } from "@/lib/i18n/server";
 import { toPreviewFrame } from "@/lib/email-preview";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { withLinkKeys } from "@/lib/link-stats";
 import { PROVIDER_DOMAINS, PROVIDER_LABELS } from "@/lib/providers";
 import { isOnWebsite, readPublishTo } from "@/lib/publish-to";
@@ -132,6 +133,7 @@ export default async function CampaignReport({
 		subject: campaign.subject,
 		previewText: campaign.previewText,
 		newsletterId: String(newsletter._id),
+		language: getNewsletterLanguage(newsletter),
 		contactFields,
 	};
 	const clickMap = !readOnly && !isWebOnly && (

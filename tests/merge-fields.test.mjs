@@ -29,7 +29,7 @@ const FIELDS = [
 	{ key: "seats", label: "Seats", type: "number" },
 	{ key: "birthday", label: "Birthday", type: "date" },
 ];
-const NEWSLETTER = { _id: "74f1a2b3c4d5e6f7a8b9c0d2", name: "Field notes", fromEmail: "hello@example.net", postalAddress: "1 Main St, Paris" };
+const NEWSLETTER = { _id: "74f1a2b3c4d5e6f7a8b9c0d2", name: "Field notes", fromEmail: "hello@example.net", postalAddress: "1 Main St, Paris", language: "en" };
 const CAMPAIGN = {
 	format: "rich",
 	subject: "{{first_name|Friend}}, your {{plan|free}} plan",
@@ -217,7 +217,7 @@ describe("field tags in sends, tests and previews", () => {
 		const slug = email.split("@")[0];
 		const url = await as(user, () =>
 			catchRedirect(
-				m.newsletters.saveNewsletter(null, form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.mailfastmail.com`, postalAddress: "1 Main St, Paris" }))
+				m.newsletters.saveNewsletter(null, form({ name: `${slug} news`, slug, language: "en", fromEmail: `hello@${slug}.mailfastmail.com`, postalAddress: "1 Main St, Paris" }))
 			)
 		);
 		user.newsletterId = url.split("/").at(-1);

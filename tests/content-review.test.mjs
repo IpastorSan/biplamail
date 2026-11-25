@@ -248,7 +248,7 @@ async function customer(email) {
 	const slug = email.split("@")[0];
 	const url = await as(user, () =>
 		catchRedirect(
-			m.newsletters.saveNewsletter(null, form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.mailfastmail.com`, postalAddress: "1 Main St, Paris" }))
+			m.newsletters.saveNewsletter(null, form({ name: `${slug} news`, slug, language: "en", fromEmail: `hello@${slug}.mailfastmail.com`, postalAddress: "1 Main St, Paris" }))
 		)
 	);
 	user.newsletterId = url.split("/").at(-1);

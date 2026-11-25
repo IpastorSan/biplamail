@@ -172,7 +172,7 @@ test("Preview, right above Duplicate in a sent campaign's ⋯ menu, shows the em
 		stats: STATS,
 		archiveSlug: "hello",
 	};
-	const newsletter = { _id: "6ad87a2affc219b3be2cc72d", name: "Weekly", slug: "weekly", fromName: "Weekly", fromEmail: "hi@example.com", archiveEnabled: true };
+	const newsletter = { _id: "6ad87a2affc219b3be2cc72d", name: "Weekly", slug: "weekly", fromName: "Weekly", fromEmail: "hi@example.com", archiveEnabled: true, language: "en" };
 	const links = { links: [{ key: "story", url: "https://example.com/story", clickers: 40, clicks: 50 }], clickers: 40, isComplete: true };
 	const report = await CampaignReport({ campaign, newsletter, contactFields: [{ key: "city", label: "City" }], providers: [], links, timeZone: "UTC" });
 	const { html, ...email } = findElement(report, MenuReport).props.preview;

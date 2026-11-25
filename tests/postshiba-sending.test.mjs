@@ -43,7 +43,7 @@ const subscription = (id) => ({
 
 async function createNewsletter(user, slug, fields = {}) {
 	const url = await as(user, () =>
-		catchRedirect(m.newsletters.saveNewsletter(null, form({ name: slug, slug, fromName: "Jane", postalAddress: "1 Main St, Paris", ...fields })))
+		catchRedirect(m.newsletters.saveNewsletter(null, form({ name: slug, slug, language: "en", fromName: "Jane", postalAddress: "1 Main St, Paris", ...fields })))
 	);
 	user.newsletterId = url.split("/").at(-1);
 	user.slug = slug;

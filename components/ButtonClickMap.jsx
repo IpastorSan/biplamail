@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 
 // A sent issue's email as it went out, in a mail app's window or in Gmail on a phone, rendered on the server. clicks:
 // its clicked links, which the preview shows on the email.
-export default function ButtonClickMap({ html, sender, subject, previewText, newsletterId, contactFields, clicks }) {
+export default function ButtonClickMap({ html, sender, subject, previewText, newsletterId, language, contactFields, clicks }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const buttonRef = useRef(null);
 	const t = useT("campaigns.buttonClickMap");
@@ -31,6 +31,7 @@ export default function ButtonClickMap({ html, sender, subject, previewText, new
 				subject={subject}
 				previewText={previewText}
 				newsletterId={newsletterId}
+				language={language}
 				contactFields={contactFields}
 				clicks={clicks}
 			/>
