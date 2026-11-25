@@ -1,4 +1,5 @@
 import { Link2Off } from "lucide-react";
+import { cache } from "react";
 import CardNotice from "@/components/CardNotice";
 import FormConfirm from "@/components/FormConfirm";
 import StyleTheme from "@/components/StyleTheme";
@@ -6,42 +7,55 @@ import { hasPublishedIssue } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { verifyConfirmToken } from "@/lib/confirmation";
 import { connectDb } from "@/lib/db";
+import { ProviderI18n } from "@/lib/i18n/client";
+import { getMessages } from "@/lib/i18n/messages";
+import { getLanguageT } from "@/lib/newsletter-i18n";
 import { findOpenNewsletter } from "@/lib/public-newsletters";
+import { getReaderLanguage } from "@/lib/reader-language";
 
 // The URL carries the confirmation token: keep it out of search results and referrer headers.
-export const metadata = {
-	title: "Confirm your subscription",
-	robots: { index: false, follow: false },
-	referrer: "no-referrer",
-};
+export async function generateMetadata({ searchParams }) {
+	const { newsletter } = await getPage(searchParams);
+	const t = getLanguageT(getReaderLanguage(newsletter), "reader.confirm");
+	return { title: t("metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
 
-export default async function ConfirmPage({ searchParams }) {
+async function getPage(searchParams) {
 	const { token } = await searchParams;
 	const validToken = typeof token === "string" ? token : null;
 	const reference = verifyConfirmToken(validToken);
-	const newsletter = reference ? await getNewsletter(reference.newsletterId) : null;
+	return { validToken, newsletter: reference ? await getNewsletter(String(reference.newsletterId)) : null };
+}
+
+export default async function ConfirmPage({ searchParams }) {
+	const { validToken, newsletter } = await getPage(searchParams);
+	const language = getReaderLanguage(newsletter);
+	const t = getLanguageT(language, "reader");
 
 	return (
-		<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
-			<StyleTheme theme={newsletter?.theme} />
-			{newsletter ? (
-				<FormConfirm
-					token={validToken}
-					newsletterName={newsletter.name}
-					fromName={newsletter.fromName}
-					fromEmail={newsletter.fromEmail}
-					archiveUrl={newsletter.isArchiveLive ? getArchiveUrls(newsletter).siteIndex : null}
-				/>
-			) : (
-				<CardNotice icon={Link2Off} title="This link doesn't work">
-					It may be older than 30 days. Sign up again and use the newest confirmation email.
-				</CardNotice>
-			)}
-		</main>
+		<ProviderI18n locale={language} messages={getMessages(language)}>
+			<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
+				<StyleTheme theme={newsletter?.theme} />
+				{newsletter ? (
+					<FormConfirm
+						token={validToken}
+						newsletterName={newsletter.name}
+						fromName={newsletter.fromName}
+						fromEmail={newsletter.fromEmail}
+						archiveUrl={newsletter.isArchiveLive ? getArchiveUrls(newsletter).siteIndex : null}
+					/>
+				) : (
+					<CardNotice icon={Link2Off} title={t("linkBroken")}>
+						{t("confirm.invalidText")}
+					</CardNotice>
+				)}
+			</main>
+		</ProviderI18n>
 	);
 }
 
-async function getNewsletter(newsletterId) {
+// Once per request: the metadata and the page both ask.
+const getNewsletter = cache(async (newsletterId) => {
 	try {
 		await connectDb();
 		const newsletter = await findOpenNewsletter({ _id: newsletterId });
@@ -50,4 +64,4 @@ async function getNewsletter(newsletterId) {
 		console.error("[confirm] Could not load the newsletter:", error.message);
 		return null;
 	}
-}
+});

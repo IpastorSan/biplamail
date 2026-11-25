@@ -13,7 +13,9 @@ import { ScopeTheme } from "@/components/PreviewTheme";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { forwardEscape, openLinksOutside } from "@/lib/email-preview";
 import { getThemeStyleSheet, resolveTheme } from "@/lib/themes";
-import { useT } from "@/lib/i18n/client";
+import { ProviderI18n, useT } from "@/lib/i18n/client";
+import { getMessages } from "@/lib/i18n/messages";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { cn } from "@/lib/utils";
 
 const SMALL_SCREEN = "(max-width: 639px)";
@@ -193,14 +195,26 @@ function FramePage({ newsletter, className, ...page }) {
 				}}
 				className={cn("block w-full bg-background", className)}
 			/>
-			{body && createPortal(<PageIssue newsletter={newsletter} {...page} />, body)}
+			{body && createPortal(<PageIssueInLanguage newsletter={newsletter} {...page} />, body)}
 		</>
+	);
+}
+
+// In the newsletter's language, as its website is, whatever the dashboard's.
+function PageIssueInLanguage(props) {
+	const language = getNewsletterLanguage(props.newsletter);
+	return (
+		<ProviderI18n locale={language} messages={getMessages(language)}>
+			<PageIssue {...props} />
+		</ProviderI18n>
 	);
 }
 
 // The archive's issue page (app/archive/[slug]/p/[post]/page.js) in its own classes: its header, the issue's title,
 // description, author and date, its content and the newsletter's pitch.
 function PageIssue({ newsletter, title, description, author, byline, date, body }) {
+	const t = useT("reader.subscribe");
+
 	return (
 		<div className="flex min-h-dvh flex-col">
 			<header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
@@ -209,7 +223,7 @@ function PageIssue({ newsletter, title, description, author, byline, date, body 
 						<AvatarNewsletter newsletter={newsletter} size={28} />
 						<span className="truncate">{newsletter.name}</span>
 					</span>
-					<ButtonMock>Subscribe</ButtonMock>
+					<ButtonMock>{t("button")}</ButtonMock>
 				</div>
 			</header>
 			<main className="flex-1">
@@ -241,8 +255,8 @@ function PageIssue({ newsletter, title, description, author, byline, date, body 
 						<p className="text-2xl font-theme-heading text-balance">{newsletter.name}</p>
 						{newsletter.description && <p className="max-w-md text-pretty text-muted-foreground">{newsletter.description}</p>}
 						<div className="flex w-full max-w-sm items-center gap-1.5 rounded-xl bg-background p-1.5 shadow-border">
-							<span className="min-w-0 flex-1 truncate px-2.5 text-left text-sm text-muted-foreground">you@example.com</span>
-							<ButtonMock>Subscribe</ButtonMock>
+							<span className="min-w-0 flex-1 truncate px-2.5 text-left text-sm text-muted-foreground">{t("placeholder")}</span>
+							<ButtonMock>{t("button")}</ButtonMock>
 						</div>
 					</div>
 				</section>

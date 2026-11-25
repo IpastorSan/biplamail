@@ -1,1 +1,127 @@
-{}
+{
+	"linkBroken": "This link doesn't work",
+	"readPastIssues": "Read past issues",
+	"subscribe": {
+		"button": "Subscribe",
+		"placeholder": "you@example.com",
+		"emailLabel": "Email",
+		"done": "You're in. The next issue lands in your inbox.",
+		"pendingTitle": "You're not subscribed yet",
+		"pendingText": "Click the link we just sent to <strong>{email}</strong>. Until you do, you won't get a single issue.",
+		"openInbox": "Open {name}",
+		"notThere": "Not in your inbox? Check Promotions or Spam.",
+		"errors": {
+			"invalidEmail": "Enter a valid email",
+			"bot": "Couldn't sign you up. Try again in a minute.",
+			"busy": "Too many signups from your network. Try again in a few minutes.",
+			"closed": "This newsletter is not taking signups"
+		}
+	},
+	"pitch": {
+		"joinReaders": "Join {count} readers",
+		"subscribeTo": "Subscribe to {name}",
+		"free": "Free. Unsubscribe anytime."
+	},
+	"home": {
+		"joinReaders": "Join {count} readers. Free, unsubscribe anytime.",
+		"featured": "Featured",
+		"latest": "Latest issue",
+		"all": "All issues"
+	},
+	"issue": {
+		"keepReading": "Keep reading",
+		"allIssues": "All issues →"
+	},
+	"author": {
+		"writes": "Writes <link>{name}</link> · {count, plural, one {{shown} issue} other {{shown} issues}}",
+		"issuesBy": "Issues by {name}"
+	},
+	"views": {
+		"label": "{count, plural, one {view} other {views}}",
+		"readBy": "{count, plural, one {{shown} human read this} other {{shown} humans read this}}"
+	},
+	"mode": {
+		"label": "Appearance",
+		"system": "System",
+		"light": "Light",
+		"dark": "Dark"
+	},
+	"shareOn": "Share on {platform}",
+	"shareCard": {
+		"joinReaders": "Join {count} readers"
+	},
+	"unsubscribe": {
+		"metaTitle": "Unsubscribe",
+		"button": "Unsubscribe",
+		"thisNewsletter": "this newsletter",
+		"invalidText": "Open the unsubscribe link from the email again, or reply to the email to ask to be removed.",
+		"confirmTitle": "Unsubscribe from {name}?",
+		"confirmText": "You'll stop receiving its emails.",
+		"errorTitle": "Something went wrong",
+		"errorText": "You're still subscribed to {name}. Try again in a minute.",
+		"doneTitle": "You're unsubscribed",
+		"doneText": "You won't receive emails from {name} anymore."
+	},
+	"confirm": {
+		"metaTitle": "Confirm your subscription",
+		"invalidText": "It may be older than 30 days. Sign up again and use the newest confirmation email.",
+		"doneTitle": "You're in",
+		"doneText": "The next issue of {name} comes from <from>{sender}</from>{address, select, none {} other { ({address})}}. If it lands in Promotions, drag it to Primary.",
+		"title": "Confirm your subscription to {name}",
+		"text": "One click and the next issue lands in your inbox.",
+		"button": "Confirm my subscription",
+		"pending": "Confirming…"
+	},
+	"keep": {
+		"metaTitle": "Keep getting the newsletter",
+		"invalidText": "It may be older than 90 days. Sign up again to keep getting the newsletter.",
+		"doneTitle": "You'll keep getting {name}",
+		"doneText": "Thanks for letting me know. The next issue lands in your inbox.",
+		"refusedText": "It may be older than 90 days, or you unsubscribed. Sign up again to get {name}.",
+		"signUpAgain": "Sign up again",
+		"title": "Keep getting {name}?",
+		"text": "One click and it keeps coming.",
+		"busy": "Too many clicks from your network. Try again in a few minutes.",
+		"button": "Yes, keep sending it",
+		"pending": "Saving…"
+	},
+	"signupForm": {
+		"button": "Subscribe",
+		"placeholder": "you@example.com",
+		"firstName": "First name",
+		"emailLabel": "Email",
+		"title": "Subscribe to {name}",
+		"subscribedTitle": "You're in",
+		"subscribedText": "The next issue lands in your inbox.",
+		"pendingTitle": "Check your inbox",
+		"pendingText": "Click the link we sent to {email} to confirm. Until you do, you won't get a single issue.",
+		"notThere": "Not there? Look in Promotions or Spam.",
+		"openInbox": "Open {name}",
+		"failed": "Something went wrong. Try again.",
+		"doneSubscribedText": "The next issue of {name} lands in your inbox.",
+		"donePendingText": "Click the link we just sent you to confirm. Until you do, you won't get a single issue.",
+		"doneFailedTitle": "That didn't work",
+		"doneExpired": "This page expired. Go back and sign up again.",
+		"backTo": "Back to {site}",
+		"noticeTitle": "Signup form",
+		"notices": {
+			"missing": "This signup form doesn't exist.",
+			"busy": "Too many visits from your network. Try again in a few minutes.",
+			"closed": "Signups are closed for now.",
+			"otherSite": "This form doesn't work on this site."
+		},
+		"errors": {
+			"invalidEmail": "Enter a valid email",
+			"closed": "This form isn't taking signups",
+			"busy": "Too many signups from your network. Try again in a few minutes.",
+			"expired": "This form expired. Reload the page and try again.",
+			"tooFast": "One second, then try again.",
+			"notBrowser": "Couldn't sign you up. Try again from the form.",
+			"otherSite": "This form doesn't take signups on this site",
+			"emailBusy": "This address signed up too many times today. Try again tomorrow.",
+			"formBusy": "This form is busy. Try again in a few minutes.",
+			"used": "This form was already used. Reload the page to sign up another address."
+		}
+	},
+	"byline": "By <author>{name}</author>"
+}

@@ -10,7 +10,9 @@ import { readCountry } from "@/lib/countries";
 import { connectDb } from "@/lib/db";
 import { formatNumber } from "@/lib/format";
 import { resolveArchiveHost } from "@/lib/host-routing";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { getInbox } from "@/lib/inbox-links";
+import { getLanguageT } from "@/lib/newsletter-i18n";
 import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { queueConfirmationEmail, queueWelcomeEmail } from "@/lib/sending";
@@ -21,20 +23,22 @@ const PER_IP = { name: "subscribe-ip", limit: 5, window: "10 m" };
 // A flood from many IPs (list bombing) still needs a look: it fills the list with spam traps. Starter's: bigger plans
 // multiply it (lib/plans.js getSignupScale), so a bigger list's viral moment isn't a flood.
 const PER_NEWSLETTER = { name: "subscribe-newsletter", limit: 300, window: "10 m" };
-const NOT_TAKING_SIGNUPS = "This newsletter is not taking signups";
 
 export async function subscribe(_state, formData) {
 	// People never see this field; bots fill in every input they find.
 	if (formData.get("website")) return { ok: true };
 
+	// The language the website's form is in: its newsletter's, without looking it up first.
+	const language = formData.get("language");
+	const t = getLanguageT(isLocale(language) ? language : DEFAULT_LOCALE, "reader.subscribe.errors");
 	const email = normalizeEmail(formData.get("email"));
-	if (!email) return { error: "Enter a valid email" };
+	if (!email) return { error: t("invalidEmail") };
 
 	// Before the rate limit, so a script doesn't use up the signups of the network it shares with readers.
-	if (await isBotRequest("signup")) return { error: "Couldn't sign you up. Try again in a minute." };
+	if (await isBotRequest("signup")) return { error: t("bot") };
 	const requestHeaders = await headers();
 	if (await isRateLimited({ ...PER_IP, key: getClientIp(requestHeaders) })) {
-		return { error: "Too many signups from your network. Try again in a few minutes." };
+		return { error: t("busy") };
 	}
 	const emailProblem = await getSignupProblem(email);
 	if (emailProblem) return { error: emailProblem };
@@ -42,11 +46,11 @@ export async function subscribe(_state, formData) {
 	const slug = String(formData.get("newsletter") ?? "");
 	// A newsletter's website takes its own signups only, so a script on one can't sign people up to another.
 	const site = await resolveArchiveHost(requestHeaders.get("host"));
-	if (site.isArchiveHost && site.slug !== slug) return { error: NOT_TAKING_SIGNUPS };
+	if (site.isArchiveHost && site.slug !== slug) return { error: t("closed") };
 
 	await connectDb();
 	const found = await findSignupNewsletterWithScale({ slug, archiveEnabled: true });
-	if (!found) return { error: NOT_TAKING_SIGNUPS };
+	if (!found) return { error: t("closed") };
 	const { newsletter, signupScale } = found;
 
 	const perNewsletter = { ...PER_NEWSLETTER, limit: PER_NEWSLETTER.limit * signupScale };

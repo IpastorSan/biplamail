@@ -1,27 +1,35 @@
 import { CircleAlert, Link2Off, MailCheck, MailX } from "lucide-react";
+import { cache } from "react";
 import StyleTheme from "@/components/StyleTheme";
 import { Button } from "@/components/ui/button";
 import { connectDb } from "@/lib/db";
+import { getLanguageT } from "@/lib/newsletter-i18n";
 import { findNewsletterAnywhere } from "@/lib/public-newsletters";
+import { getReaderLanguage } from "@/lib/reader-language";
 import { verifyUnsubscribeToken } from "@/lib/unsubscribe";
 import Contact from "@/models/Contact";
 
-// The URL carries the unsubscribe token: keep it out of search results and referrer headers.
-export const metadata = {
-	title: "Unsubscribe",
-	robots: { index: false, follow: false },
-	referrer: "no-referrer",
-};
-
 const SUBSCRIBED_STATUSES = ["active", "dormant"];
 
-export default async function UnsubscribePage({ searchParams }) {
+// The URL carries the unsubscribe token: keep it out of search results and referrer headers.
+export async function generateMetadata({ searchParams }) {
+	const { t } = await getPage(searchParams);
+	return { title: t("unsubscribe.metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
+
+async function getPage(searchParams) {
 	const { token, status } = await searchParams;
 	const validToken = typeof token === "string" ? token : null;
 	const reference = verifyUnsubscribeToken(validToken);
-	const subscription = reference ? await getSubscription(reference) : null;
+	const subscription = reference ? await getSubscription(String(reference.contactId), String(reference.newsletterId)) : null;
+	const language = subscription?.language ?? getReaderLanguage(null);
+	return { validToken, reference, status, subscription, t: getLanguageT(language, "reader") };
+}
+
+export default async function UnsubscribePage({ searchParams }) {
+	const { validToken, reference, status, subscription, t } = await getPage(searchParams);
 	const view = getView({ reference, status, subscription });
-	const { icon: Icon, title, description } = getCopy(view, subscription?.newsletterName);
+	const { icon: Icon, title, description } = getCopy(view, subscription?.newsletterName, t);
 	const hasForm = view === "confirm" || view === "error";
 
 	return (
@@ -40,7 +48,7 @@ export default async function UnsubscribePage({ searchParams }) {
 					<form method="post" action={`/api/unsubscribe?token=${validToken}`} className="mt-6">
 						<input type="hidden" name="source" value="page" />
 						<Button type="submit" size="lg" className="w-full">
-							Unsubscribe
+							{t("unsubscribe.button")}
 						</Button>
 					</form>
 				)}
@@ -49,7 +57,8 @@ export default async function UnsubscribePage({ searchParams }) {
 	);
 }
 
-async function getSubscription({ contactId, newsletterId }) {
+// Once per request: the metadata and the page both ask.
+const getSubscription = cache(async (contactId, newsletterId) => {
 	try {
 		await connectDb();
 		const newsletter = await findNewsletterAnywhere({ _id: newsletterId });
@@ -60,14 +69,15 @@ async function getSubscription({ contactId, newsletterId }) {
 				.lean());
 		return {
 			newsletterName: newsletter?.name,
+			language: getReaderLanguage(newsletter),
 			theme: newsletter?.theme,
 			isSubscribed: !contact || SUBSCRIBED_STATUSES.includes(contact.status),
 		};
 	} catch (error) {
 		console.error("[unsubscribe] Could not load the subscription:", error.message);
-		return { isSubscribed: true };
+		return { language: getReaderLanguage(null), isSubscribed: true };
 	}
-}
+});
 
 function getView({ reference, status, subscription }) {
 	if (!reference) return "invalid";
@@ -75,29 +85,12 @@ function getView({ reference, status, subscription }) {
 	return subscription?.isSubscribed === false ? "done" : "confirm";
 }
 
-function getCopy(view, newsletterName) {
-	const name = newsletterName || "this newsletter";
+function getCopy(view, newsletterName, t) {
+	const name = newsletterName || t("unsubscribe.thisNewsletter");
 	return {
-		invalid: {
-			icon: Link2Off,
-			title: "This link doesn't work",
-			description:
-				"Open the unsubscribe link from the email again, or reply to the email to ask to be removed.",
-		},
-		confirm: {
-			icon: MailX,
-			title: `Unsubscribe from ${name}?`,
-			description: "You'll stop receiving its emails.",
-		},
-		error: {
-			icon: CircleAlert,
-			title: "Something went wrong",
-			description: `You're still subscribed to ${name}. Try again in a minute.`,
-		},
-		done: {
-			icon: MailCheck,
-			title: "You're unsubscribed",
-			description: `You won't receive emails from ${name} anymore.`,
-		},
+		invalid: { icon: Link2Off, title: t("linkBroken"), description: t("unsubscribe.invalidText") },
+		confirm: { icon: MailX, title: t("unsubscribe.confirmTitle", { name }), description: t("unsubscribe.confirmText") },
+		error: { icon: CircleAlert, title: t("unsubscribe.errorTitle"), description: t("unsubscribe.errorText", { name }) },
+		done: { icon: MailCheck, title: t("unsubscribe.doneTitle"), description: t("unsubscribe.doneText", { name }) },
 	}[view];
 }

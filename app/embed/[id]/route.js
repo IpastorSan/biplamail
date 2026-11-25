@@ -1,5 +1,6 @@
 import { isBotIdEnabled } from "@/lib/bot-check";
 import { connectDb } from "@/lib/db";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { findSignupNewsletter } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import {
@@ -22,20 +23,20 @@ const HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "
 // address, and a visitor gets a few dozen tokens per newsletter every 10 minutes.
 export async function GET(request, { params }) {
 	const { id } = await params;
-	if (!isObjectIdString(id)) return respond(renderNoticePage("This signup form doesn't exist."), 404);
+	if (!isObjectIdString(id)) return respond(renderNoticePage("missing"), 404);
 	const visitor = getClientIp(request.headers);
 	if (await isRateLimited({ ...SIGNUP_FORM_RATE_LIMITS.frameLoads, key: `${id}:${visitor}` })) {
-		return respond(renderNoticePage("Too many visits from your network. Try again in a few minutes."), 429);
+		return respond(renderNoticePage("busy"), 429);
 	}
 
 	await connectDb();
 	const newsletter = await findSignupNewsletter({ _id: id });
-	const settings = toSignupFormSettings(newsletter?.signupForm);
-	if (!newsletter || !settings.enabled) return respond(renderNoticePage("Signups are closed for now."), 404);
+	const settings = toSignupFormSettings(newsletter?.signupForm, newsletter && getNewsletterLanguage(newsletter));
+	if (!newsletter || !settings.enabled) return respond(renderNoticePage("closed", newsletter), 404);
 
 	const referer = request.headers.get("referer");
 	const host = getHost(referer);
-	if (!isAllowedHost(host, settings.allowedDomains)) return respond(renderNoticePage("This form doesn't work on this site."), 403);
+	if (!isAllowedHost(host, settings.allowedDomains)) return respond(renderNoticePage("otherSite", newsletter), 403);
 
 	const token = createFormToken({ newsletterId: id, origin: host ? new URL(referer).origin : "" });
 	const html = renderFormPage({ newsletter, settings, endpoint: getSignupFormPaths(id).endpoint, token, botId: isBotIdEnabled() });
