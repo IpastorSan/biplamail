@@ -62,6 +62,7 @@ before(async () => {
 		confirmPage: (await import("../app/confirm/page.js")).default,
 		keepPage: (await import("../app/keep/page.js")).default,
 		embedRoute: await import("../app/embed/[id]/route.js"),
+		embedApi: await import("../app/api/embed/[id]/route.js"),
 		archive: await import("../app/archive/actions.js"),
 		proxy: (await import("../proxy.js")).proxy,
 		NextRequest: (await import("next/server")).NextRequest,
@@ -114,6 +115,12 @@ describe("the website", () => {
 		const subscribe = (language) => runWithRequest({}, () => m.archive.subscribe(null, form({ newsletter: es.slug, email: "nope", language })));
 		assert.deepEqual(await subscribe("es"), { error: "Escribe un email válido" });
 		assert.deepEqual(await subscribe("en"), { error: "Enter a valid email" });
+	});
+
+	test("so do the checks on the address itself", async () => {
+		const subscribe = (language) => runWithRequest({}, () => m.archive.subscribe(null, form({ newsletter: es.slug, email: "ana@gmial.com", language })));
+		assert.deepEqual(await subscribe("es"), { error: "¿Querías decir ana@gmail.com?" });
+		assert.deepEqual(await subscribe("en"), { error: "Did you mean ana@gmail.com?" });
 	});
 });
 
@@ -180,5 +187,19 @@ describe("the signup form for other sites", () => {
 		assert.match(html, /<title>Subscribe to Field notes<\/title>/);
 		assert.match(html, />Subscribe<\/button>/);
 		assert.match(html, /Click the link we sent to <span data-email><\/span> to confirm\. Until you do, you won&#39;t get a single issue\./);
+	});
+
+	test("tells a reader what's wrong with their address in its newsletter's language", async () => {
+		const signup = async (newsletter) => {
+			const request = new Request(`http://localhost:3000/api/embed/${newsletter.id}`, {
+				method: "POST",
+				headers: { "content-type": "application/json", origin: "https://site.example", "x-forwarded-for": "198.51.100.78" },
+				body: JSON.stringify({ email: "ana@gmial.com" }),
+			});
+			const response = await m.embedApi.POST(request, { params: Promise.resolve({ id: newsletter.id }) });
+			return { status: response.status, body: await response.json() };
+		};
+		assert.deepEqual(await signup(es), { status: 400, body: { error: "¿Querías decir ana@gmail.com?" } });
+		assert.deepEqual(await signup(en), { status: 400, body: { error: "Did you mean ana@gmail.com?" } });
 	});
 });
