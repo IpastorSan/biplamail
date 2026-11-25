@@ -4,9 +4,13 @@ import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useT } from "@/lib/i18n/client";
 
 // hasLabel: the label shows next to the icon, in an outlined button, for code that's the page's point to copy.
-export default function ButtonCopy({ value, label = "Copy", hasLabel = false }) {
+// label: what it copies, "Copy" by default.
+export default function ButtonCopy({ value, label: ownLabel, hasLabel = false }) {
+	const t = useT("common");
+	const label = ownLabel ?? t("copy");
 	const [isCopied, setIsCopied] = useState(false);
 	const timeout = useRef(null);
 
@@ -23,7 +27,7 @@ export default function ButtonCopy({ value, label = "Copy", hasLabel = false }) 
 		return (
 			<Button type="button" variant="outline" size="sm" onClick={copy} className="min-w-20">
 				<Icon key={String(isCopied)} data-icon="inline-start" className="animate-icon-in" />
-				<span aria-live="polite">{isCopied ? "Copied" : label}</span>
+				<span aria-live="polite">{isCopied ? t("copied") : label}</span>
 			</Button>
 		);
 	}
@@ -42,7 +46,7 @@ export default function ButtonCopy({ value, label = "Copy", hasLabel = false }) 
 					<Icon key={String(isCopied)} className="animate-icon-in" />
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>{isCopied ? "Copied" : label}</TooltipContent>
+			<TooltipContent>{isCopied ? t("copied") : label}</TooltipContent>
 		</Tooltip>
 	);
 }

@@ -1,15 +1,18 @@
+"use client";
+
 import { toRatio } from "@/lib/charts";
-import { formatNumber } from "@/lib/format";
+import { useFormat } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Gridlines with their values on the left and labels under the plot; the chart draws inside.
 // Labels are placed by x (0 to 1) and shift by the same ratio, so the first and last stay inside. A centered one
 // sits right under its x, to point at one bar. className: the plot's, frameClassName: the whole frame's.
-export default function ChartFrame({ scale, xLabels, formatTick = formatNumber, className, frameClassName, children }) {
+export default function ChartFrame({ scale, xLabels, formatTick, className, frameClassName, children }) {
+	const { formatNumber } = useFormat();
 	const ticks = scale.ticks.map((tick) => ({
 		tick,
 		top: `${(1 - toRatio(tick, scale)) * 100}%`,
-		label: formatTick(tick),
+		label: (formatTick ?? formatNumber)(tick),
 	}));
 	const widest = ticks.reduce((longest, { label }) => (label.length > longest.length ? label : longest), "");
 

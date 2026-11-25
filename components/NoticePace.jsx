@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import NoticeWarmup from "@/components/NoticeWarmup";
-import { formatNumber } from "@/lib/format";
 import { getFirstSendSteps } from "@/lib/first-send";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { GMAIL_WHY, STEPS_WHY, getGmailTrack, getStepItems } from "@/lib/warmup-status";
 
 // In the send step and the send-more dialog, only when a send won't go out at once, a section for each reason: the steps
@@ -9,6 +11,8 @@ import { GMAIL_WHY, STEPS_WHY, getGmailTrack, getStepItems } from "@/lib/warmup-
 // (lib/send-spread.js), with a way to skip that from a domain of their own. gmailShare: the audience's share of Gmail
 // addresses. Self-hosted servers have no pace (null): only the steps.
 export default function NoticePace({ pace, emails, newContacts = 0, gmailShare = 0, isSharedSender = false }) {
+	const t = useT("shell.noticePace");
+	const { formatNumber } = useFormat();
 	const sender = pace?.sender ?? null;
 	const neverMailed = Math.min(newContacts, emails);
 	const steps = getFirstSendSteps(neverMailed);
@@ -19,24 +23,27 @@ export default function NoticePace({ pace, emails, newContacts = 0, gmailShare =
 		<NoticeWarmup
 			sections={[
 				steps && {
-					title: `${formatNumber(neverMailed)} new contacts get it in ${steps.length} steps`,
+					title: t("steps", { count: neverMailed, contacts: formatNumber(neverMailed), steps: steps.length }),
 					steps: getStepItems(steps),
 					why: STEPS_WHY,
 					help: { article: "sending", section: "first-send" },
 				},
 				gmail && {
-					title: sender.isGradual ? "Gmail gets it more slowly for now" : "Some Gmail readers get it tomorrow",
+					title: sender.isGradual ? t("gmailSlower") : t("gmailTomorrow"),
 					tracks: [gmail],
 					why: isSharedSender ? (
 						<>
 							{GMAIL_WHY}{" "}
-							<Link
-								href="/domains"
-								className="font-medium whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
-							>
-								Add a domain
-							</Link>{" "}
-							you already send newsletters with, and it all goes today.
+							{t.rich("gmailSkip", {
+								link: (chunks) => (
+									<Link
+										href="/domains"
+										className="font-medium whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
+									>
+										{chunks}
+									</Link>
+								),
+							})}
 						</>
 					) : (
 						GMAIL_WHY

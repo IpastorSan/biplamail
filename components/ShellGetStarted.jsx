@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { dismissGetStarted } from "@/app/welcome/actions";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { readStoredNumber, storeValue } from "@/lib/storage";
 import { useIsClient } from "@/lib/use-is-client";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ function Dock({ newsletterId, done, total, isFinished, children }) {
 	const panelRef = useRef(null);
 	const pillRef = useRef(null);
 	const panelId = useId();
+	const t = useT("shell.getStarted");
 	const isOpen = view === "open";
 	const isMinimized = view === "minimized";
 	const isClosed = view === "closed";
@@ -79,14 +81,14 @@ function Dock({ newsletterId, done, total, isFinished, children }) {
 				inert={!isMinimized}
 				aria-expanded={isOpen}
 				aria-controls={panelId}
-				aria-label={`Get started, ${done} of ${total} done`}
+				aria-label={t("pillLabel", { done, total })}
 				className={cn(
 					"flex h-10 items-center gap-1.5 rounded-full bg-card pr-3 pl-4 text-sm font-medium shadow-float transition-[opacity,scale,background-color] hover:bg-muted active:scale-[0.96]",
 					MOTION,
 					isMinimized ? SHOWN : HIDDEN
 				)}
 			>
-				Get started
+				{t("title")}
 				<span className="text-muted-foreground tabular-nums">
 					· {done}/{total}
 				</span>
@@ -107,10 +109,10 @@ function Dock({ newsletterId, done, total, isFinished, children }) {
 			>
 				{children}
 				<div className="absolute top-4 right-3 flex gap-1">
-					<Button variant="ghost" size="icon-sm" onClick={minimize} aria-label="Minimize" title="Minimize" className={CONTROL}>
+					<Button variant="ghost" size="icon-sm" onClick={minimize} aria-label={t("minimize")} title={t("minimize")} className={CONTROL}>
 						<ChevronDown />
 					</Button>
-					<Button variant="ghost" size="icon-sm" onClick={close} aria-label="Hide for good" title="Hide for good" className={CONTROL}>
+					<Button variant="ghost" size="icon-sm" onClick={close} aria-label={t("hide")} title={t("hide")} className={CONTROL}>
 						<X />
 					</Button>
 				</div>

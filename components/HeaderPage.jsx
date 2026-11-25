@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 // parent: { label, href } of the page this one is under, named before the title as in Settings / General, which the
 // back arrow goes to. backHref: a back arrow alone, where the title needs the room. details: a line under the title.
@@ -51,10 +54,11 @@ export function TitlePage({ title, parent, backHref, icon, meta, details }) {
 }
 
 function LinkBack({ href }) {
+	const t = useT("common");
 	return (
 		<Link
 			href={href}
-			aria-label="Back"
+			aria-label={t("back")}
 			className="-ml-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
 		>
 			<ChevronLeft className="size-5" />

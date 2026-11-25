@@ -1,24 +1,29 @@
-import ChartPageViews from "@/components/ChartPageViews";
-import { formatNumber } from "@/lib/format";
-import { formatDateKey } from "@/lib/time-zone";
+"use client";
+
+import ChartPageViews, { useFormatDateKey } from "@/components/ChartPageViews";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // An issue's page views (lib/page-views.js): in all, today's, the last 7 days' and its best day's, and each day's since
 // it went on the website. days: null without them, for the total alone.
 export default function CardPageViews({ views: { total, days, today, published, since }, className, style }) {
+	const t = useT("shell.pageViews");
+	const tCommon = useT("common");
+	const { formatNumber } = useFormat();
+	const formatDateKey = useFormatDateKey();
 	const counted = days?.filter(({ views }) => views !== null) ?? [];
 	const best = counted.reduce((top, day) => (day.views > (top?.views ?? 0) ? day : top), null);
 	const stats = days && [
-		{ label: "Today", value: formatNumber(counted.find(({ key }) => key === today)?.views ?? 0) },
-		{ label: "Last 7 days", value: formatNumber(counted.slice(-7).reduce((sum, { views }) => sum + views, 0)) },
-		best && { label: "Best day", value: formatNumber(best.views), detail: formatDateKey(best.key) },
+		{ label: tCommon("today"), value: formatNumber(counted.find(({ key }) => key === today)?.views ?? 0) },
+		{ label: t("lastWeek"), value: formatNumber(counted.slice(-7).reduce((sum, { views }) => sum + views, 0)) },
+		best && { label: t("bestDay"), value: formatNumber(best.views), detail: formatDateKey(best.key) },
 	].filter(Boolean);
 
 	return (
 		<section style={style} className={cn("flex flex-col gap-5 rounded-xl bg-card p-5 shadow-border sm:p-6", className)}>
 			<div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
 				<div className="flex flex-col gap-1">
-					<h2 className="text-sm font-medium text-muted-foreground">Page views</h2>
+					<h2 className="text-sm font-medium text-muted-foreground">{t("title")}</h2>
 					<p className="text-3xl font-semibold tracking-tight tabular-nums">{formatNumber(total)}</p>
 				</div>
 				{stats && (
@@ -37,7 +42,7 @@ export default function CardPageViews({ views: { total, days, today, published, 
 			</div>
 			{days && <ChartPageViews days={days} today={today} published={published} />}
 			<p className="-mt-1 text-xs text-muted-foreground">
-				Once per reader a day{since && `, and day by day since ${formatDateKey(since)}`}
+				{since ? t("noteSince", { since: formatDateKey(since) }) : t("note")}
 			</p>
 		</section>
 	);

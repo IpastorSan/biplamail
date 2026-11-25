@@ -9,5 +9,164 @@
 	"locales": {
 		"es": "Español",
 		"en": "English"
+	},
+	"barSave": {
+		"unsaved": "You have unsaved changes",
+		"unsavedShort": "Unsaved",
+		"leave": "Leave without saving your changes?"
+	},
+	"buttonPinPage": {
+		"pin": "Pin to top",
+		"unpin": "Unpin",
+		"pinned": "Pinned to the top of your website",
+		"unpinned": "Unpinned from your website"
+	},
+	"notifications": {
+		"title": "Notifications",
+		"labelUnread": "Notifications, {count} unread",
+		"fresh": "{count} new",
+		"clearAll": "Clear all",
+		"showOlder": "Show older",
+		"new": "New:",
+		"empty": "No notifications",
+		"emptyHint": "A paused campaign, a finished import or anything else that needs you shows up here.",
+		"clearFailed": "Could not clear your notifications"
+	},
+	"pageViews": {
+		"title": "Page views",
+		"lastWeek": "Last 7 days",
+		"bestDay": "Best day",
+		"note": "Once per reader a day",
+		"noteSince": "Once per reader a day, and day by day since {since}",
+		"published": "{day} · Published",
+		"views": "Views",
+		"toCome": "To come",
+		"chartLabel": "{total} page views from {from} to {to}",
+		"empty": "Each day's views show here as readers open the page"
+	},
+	"cardPublishedPage": {
+		"viewPage": "View page",
+		"pinned": "Pinned",
+		"edit": "Edit web page",
+		"copyLink": "Copy link"
+	},
+	"gutterProblems": {
+		"label": "{severity, select, error {To fix} other {To check}}: {messages}{more, plural, =0 {} other {, and # more}}",
+		"more": "{count} more"
+	},
+	"inputDate": {
+		"pick": "Pick a date",
+		"clear": "Clear the date"
+	},
+	"inputSearch": {
+		"clear": "Clear the search"
+	},
+	"getStarted": {
+		"title": "Get started",
+		"pillLabel": "Get started, {done} of {total} done",
+		"minimize": "Minimize",
+		"hide": "Hide for good",
+		"progress": "Steps done",
+		"count": "{done} of {total}",
+		"done": "(done)",
+		"newDraft": "New draft",
+		"openDraft": "Open draft",
+		"steps": {
+			"design": {
+				"title": "Choose your design",
+				"description": "Pick the look of your website and emails. You can change it anytime.",
+				"action": "Open design"
+			},
+			"write": {
+				"title": "Write your first issue",
+				"description": "Start a draft in the editor. It saves as you type.",
+				"action": "Open campaigns"
+			},
+			"subscribers": {
+				"title": "Add your subscribers",
+				"description": "Import a CSV, take signups on your site, or add them with the API or by hand.",
+				"action": "Add contacts"
+			},
+			"agent": {
+				"title": "Connect your AI agent",
+				"description": "Write, test and schedule issues from ChatGPT, Claude, Cursor, Codex or Grok Bot.",
+				"action": "Connect"
+			},
+			"domain": {
+				"title": "Send from your domain",
+				"description": "Add its DNS records, then send from your address.",
+				"action": "Add a domain"
+			},
+			"send": {
+				"title": "Send your first issue",
+				"description": "Open your draft, then send it now or schedule it.",
+				"action": "Open campaigns"
+			}
+		}
+	},
+	"nav": {
+		"menu": "Menu",
+		"keepOpen": "Keep sidebar open",
+		"collapse": "Collapse sidebar",
+		"expand": "Expand sidebar"
+	},
+	"noticePace": {
+		"steps": "{contacts} new contacts get it in {steps} steps",
+		"gmailSlower": "Gmail gets it more slowly for now",
+		"gmailTomorrow": "Some Gmail readers get it tomorrow",
+		"gmailSkip": "<link>Add a domain</link> you already send newsletters with, and it all goes today."
+	},
+	"listCleanupPreview": {
+		"title": "List cleanup",
+		"error": "Couldn't count the list cleanup. It still runs when the issue goes out.",
+		"lastChance": "<number>{formatted}</number> get the last-chance email instead",
+		"dormant": "<number>{formatted}</number> become dormant",
+		"waiting": "<number>{formatted}</number> skip it while they have time to answer",
+		"none": "Nobody in this send is cold."
+	},
+	"zoneUpload": {
+		"drop": "Drop to upload"
+	},
+	"menuFormat": {
+		"pasteLink": "Paste a link",
+		"link": "Link",
+		"removeLink": "Remove link",
+		"applyLink": "Apply link",
+		"bold": "Bold",
+		"italic": "Italic",
+		"strikethrough": "Strikethrough",
+		"linkShortcut": "Link (⌘K)",
+		"heading1": "Heading 1",
+		"heading2": "Heading 2",
+		"quote": "Quote",
+		"section": "Who sees this",
+		"buttonLink": "Button link",
+		"deleteButton": "Delete button",
+		"addLink": "Add a link",
+		"linkTo": "Link: {href}",
+		"actionLink": "Each reader gets their own link"
+	},
+	"paywall": {
+		"description": "Every plan has every feature. Your newsletter and drafts are saved.",
+		"titles": {
+			"default": "Pick a plan to start sending",
+			"send": "Pick a plan to send your campaign",
+			"schedule": "Pick a plan to schedule your campaign",
+			"test": "Pick a plan to send test emails",
+			"import": "Pick a plan to add subscribers",
+			"contact": "Pick a plan to add more contacts",
+			"domain": "Pick a plan to send from your own domain",
+			"apiKey": "Pick a plan to use the API",
+			"upload": "Pick a plan to upload more images",
+			"website": "Pick a plan to put your website online",
+			"websiteDomain": "Pick a plan to put your website on your own domain",
+			"team": "Pick a plan to invite your team"
+		}
+	},
+	"skeletonOverview": {
+		"title": "Overview",
+		"campaigns": "Campaigns",
+		"sendingCapacity": "Sending capacity",
+		"sharedCapacity": "Shared by every account"
 	}
 }

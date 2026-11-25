@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Click to pick a file, or drop one: on the zone, or on whatever has the drop props (lib/use-file-drop.js), like the
@@ -8,7 +9,7 @@ export default function ZoneUpload({
 	icon: Icon,
 	title,
 	hint,
-	dropTitle = "Drop to upload",
+	dropTitle,
 	accept,
 	isDragging,
 	isBusy,
@@ -16,6 +17,7 @@ export default function ZoneUpload({
 	className,
 	children,
 }) {
+	const t = useT("shell.zoneUpload");
 	return (
 		<label
 			className={cn(
@@ -35,7 +37,7 @@ export default function ZoneUpload({
 					>
 						<Icon className="size-4.5" />
 					</span>
-					<span className="max-w-full truncate text-sm font-medium">{isDragging ? dropTitle : title}</span>
+					<span className="max-w-full truncate text-sm font-medium">{isDragging ? (dropTitle ?? t("drop")) : title}</span>
 					{hint && <span className="text-xs text-pretty text-muted-foreground">{hint}</span>}
 				</>
 			)}

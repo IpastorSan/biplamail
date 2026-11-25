@@ -1,15 +1,19 @@
+"use client";
+
 import CardSettings from "@/components/CardSettings";
 import HeaderPage from "@/components/HeaderPage";
 import SkeletonCampaigns from "@/components/SkeletonCampaigns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The overview while it loads (loading.js): the same sections, each section's skeleton the size of
 // what replaces it, and the period's button.
 export default function SkeletonOverview() {
+	const t = useT("shell.skeletonOverview");
 	return (
 		<>
-			<HeaderPage title="Overview">
+			<HeaderPage title={t("title")}>
 				<Skeleton aria-hidden="true" className="h-9 w-40 rounded-lg" />
 			</HeaderPage>
 			<div className="flex flex-col gap-8">
@@ -24,7 +28,7 @@ export default function SkeletonOverview() {
 				<SectionSkeleton>
 					<SkeletonSends />
 				</SectionSkeleton>
-				<SectionSkeleton title="Campaigns">
+				<SectionSkeleton title={t("campaigns")}>
 					<SkeletonCampaigns rows={5} />
 				</SectionSkeleton>
 			</div>
@@ -111,10 +115,11 @@ export function SkeletonSesAccount() {
 
 // CardSendingCapacity while the email provider answers: its two lanes of two meters.
 export function SkeletonSendingCapacity() {
+	const t = useT("shell.skeletonOverview");
 	return (
 		<CardSettings
-			title="Sending capacity"
-			action={<span className="text-xs text-muted-foreground">Shared by every account</span>}
+			title={t("sendingCapacity")}
+			action={<span className="text-xs text-muted-foreground">{t("sharedCapacity")}</span>}
 			stagger={1}
 			className="overflow-hidden"
 		>

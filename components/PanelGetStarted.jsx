@@ -7,6 +7,7 @@ import PickerTheme from "@/components/PickerTheme";
 import ShellGetStarted from "@/components/ShellGetStarted";
 import { Button } from "@/components/ui/button";
 import { getGetStartedSteps, isGetStartedOpen } from "@/lib/get-started";
+import { getT } from "@/lib/i18n/server";
 import { DESIGN_SECTION, getSectionPath } from "@/lib/newsletter-sections";
 import { ADD_DOMAIN_PATH } from "@/lib/newsletters";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
@@ -23,6 +24,7 @@ export default async function PanelGetStarted({ account }) {
 	if (!isGetStartedOpen(account, selected)) return null;
 	const newsletterId = String(selected._id);
 	const { steps, draftId, isFinished } = await getGetStartedSteps(account, selected._id);
+	const t = await getT("shell.getStarted");
 	const doneCount = steps.filter(({ isDone }) => isDone).length;
 	const nextId = steps.find(({ isDone, isOptional }) => !isDone && !isOptional)?.id;
 
@@ -30,20 +32,20 @@ export default async function PanelGetStarted({ account }) {
 		<ShellGetStarted key={newsletterId} newsletterId={newsletterId} done={doneCount} total={steps.length} isFinished={isFinished}>
 			<header className="px-3 pt-2.5 pb-3">
 				<h2 id="get-started-title" className="pr-16 font-semibold tracking-tight">
-					Get started
+					{t("title")}
 				</h2>
-				<ProgressSteps done={doneCount} total={steps.length} />
+				<ProgressSteps done={doneCount} total={steps.length} t={t} />
 			</header>
 			<ListSteps
 				nextId={nextId}
 				steps={steps.map((step, index) => ({
 					id: step.id,
 					number: index + 1,
-					title: STEPS[step.id].title,
+					title: t(`steps.${step.id}.title`),
 					isDone: step.isDone,
 					isOptional: Boolean(step.isOptional),
 					decoration: step.id === "agent" ? <IconsAgents /> : null,
-					content: <ContentStep id={step.id} link={getLink(step.id, draftId)} newsletterId={newsletterId} />,
+					content: <ContentStep id={step.id} link={getLink(step.id, draftId, t)} newsletterId={newsletterId} t={t} />,
 				}))}
 			/>
 		</ShellGetStarted>
@@ -51,19 +53,19 @@ export default async function PanelGetStarted({ account }) {
 }
 
 // The docs open in a new tab, so the dashboard and this list stay where they were.
-function ContentStep({ id, link, newsletterId }) {
+function ContentStep({ id, link, newsletterId, t }) {
 	const isDocs = link.href.startsWith("/docs");
 	const Arrow = isDocs ? ArrowUpRight : ArrowRight;
 	return (
 		<>
-			<p className="text-sm text-pretty text-muted-foreground">{STEPS[id].description}</p>
+			<p className="text-sm text-pretty text-muted-foreground">{t(`steps.${id}.description`)}</p>
 			{id === "design" ? (
 				<>
 					<style dangerouslySetInnerHTML={{ __html: THEME_FONT_FACES }} />
 					<PickerTheme newsletterId={newsletterId} themes={THEME_TILES} designPath={DESIGN_PATH} />
 				</>
 			) : id === "write" ? (
-				<ButtonNewCampaign newsletterId={newsletterId} label="New draft" size="sm" />
+				<ButtonNewCampaign newsletterId={newsletterId} label={t("newDraft")} size="sm" />
 			) : (
 				<Button asChild size="sm">
 					<Link href={link.href} target={isDocs ? "_blank" : undefined}>
@@ -86,16 +88,16 @@ function IconsAgents() {
 	);
 }
 
-function ProgressSteps({ done, total }) {
+function ProgressSteps({ done, total, t }) {
 	return (
 		<div className="mt-2.5 flex items-center gap-3">
 			<div
 				role="progressbar"
-				aria-label="Steps done"
+				aria-label={t("progress")}
 				aria-valuemin={0}
 				aria-valuemax={total}
 				aria-valuenow={done}
-				aria-valuetext={`${done} of ${total}`}
+				aria-valuetext={t("count", { done, total })}
 				className="flex flex-1 gap-1"
 			>
 				{Array.from({ length: total }, (_, index) => (
@@ -109,56 +111,27 @@ function ProgressSteps({ done, total }) {
 				))}
 			</div>
 			<span aria-hidden="true" className="text-sm text-muted-foreground tabular-nums">
-				{done} of {total}
+				{t("count", { done, total })}
 			</span>
 		</div>
 	);
 }
 
-function getLink(id, draftId) {
-	if (id === "send" && draftId) return { href: `/campaigns/${draftId}`, label: "Open draft" };
-	return { href: STEPS[id].href, label: STEPS[id].action };
+function getLink(id, draftId, t) {
+	if (id === "send" && draftId) return { href: `/campaigns/${draftId}`, label: t("openDraft") };
+	return { href: STEP_PATHS[id], label: t(`steps.${id}.action`) };
 }
 
 const DESIGN_PATH = getSectionPath(DESIGN_SECTION.id);
 
-const STEPS = {
-	design: {
-		title: "Choose your design",
-		description: "Pick the look of your website and emails. You can change it anytime.",
-		href: DESIGN_PATH,
-		action: "Open design",
-	},
-	write: {
-		title: "Write your first issue",
-		description: "Start a draft in the editor. It saves as you type.",
-		href: "/campaigns",
-		action: "Open campaigns",
-	},
-	subscribers: {
-		title: "Add your subscribers",
-		description: "Import a CSV, take signups on your site, or add them with the API or by hand.",
-		href: "/contacts",
-		action: "Add contacts",
-	},
-	agent: {
-		title: "Connect your AI agent",
-		description: "Write, test and schedule issues from ChatGPT, Claude, Cursor, Codex or Grok Bot.",
-		href: "/docs/mcp",
-		action: "Connect",
-	},
-	domain: {
-		title: "Send from your domain",
-		description: "Add its DNS records, then send from your address.",
-		href: ADD_DOMAIN_PATH,
-		action: "Add a domain",
-	},
-	send: {
-		title: "Send your first issue",
-		description: "Open your draft, then send it now or schedule it.",
-		href: "/campaigns",
-		action: "Open campaigns",
-	},
+// Each step's link; its words are in shell.getStarted.steps.
+const STEP_PATHS = {
+	design: DESIGN_PATH,
+	write: "/campaigns",
+	subscribers: "/contacts",
+	agent: "/docs/mcp",
+	domain: ADD_DOMAIN_PATH,
+	send: "/campaigns",
 };
 
 // The design step's tiles: each theme's light and dark colors, the dashboard's mode picking one, and its heading font,

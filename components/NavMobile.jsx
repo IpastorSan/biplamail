@@ -7,11 +7,13 @@ import LogoMailfast from "@/components/LogoMailfast";
 import NavLinks from "@/components/NavLinks";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useT } from "@/lib/i18n/client";
 
 // The newsletter menu stays in the top bar, so a phone always shows which newsletter is open, and so does the
 // notifications' bell (notifications).
 export default function NavMobile({ isAdmin, role, switcher, notifications, footer }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const t = useT("shell.nav");
 
 	// The account menu's items render in a portal, but React still bubbles their clicks up to the footer.
 	function closeAfterLink(event) {
@@ -33,12 +35,12 @@ export default function NavMobile({ isAdmin, role, switcher, notifications, foot
 				{notifications}
 				<Sheet open={isOpen} onOpenChange={setIsOpen}>
 					<SheetTrigger asChild>
-						<Button variant="ghost" size="icon" aria-label="Menu">
+						<Button variant="ghost" size="icon" aria-label={t("menu")}>
 							<Menu />
 						</Button>
 					</SheetTrigger>
 					<SheetContent side="left" className="w-64 gap-0 p-3 pt-14">
-						<SheetTitle className="sr-only">Menu</SheetTitle>
+						<SheetTitle className="sr-only">{t("menu")}</SheetTitle>
 						<NavLinks isAdmin={isAdmin} role={role} onNavigate={() => setIsOpen(false)} />
 						<div className="mt-auto pt-4" onClick={closeAfterLink}>
 							{footer}

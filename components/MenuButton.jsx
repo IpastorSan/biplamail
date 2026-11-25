@@ -10,6 +10,7 @@ import { ALIGNMENTS } from "@/components/MenuImage";
 import { isButtonLink } from "@/lib/buttons";
 import { findButton } from "@/lib/editor-button";
 import { deleteBlock } from "@/lib/editor-undo-delete";
+import { useT } from "@/lib/i18n/client";
 import { formatLinkUrl, normalizeUrl } from "@/lib/links";
 
 // The toolbar of the button being written in (lib/editor-button.js), above it: where it sits in the column, where it
@@ -18,6 +19,7 @@ import { formatLinkUrl, normalizeUrl } from "@/lib/links";
 // (lib/action-links.js), which its button keeps: the toolbar says what it does instead of where it goes, and has no field.
 export default function MenuButton({ editor, isEditingLink, onEditLink, actionLink = null }) {
 	const menuRef = useRef(null);
+	const t = useT("shell.menuFormat");
 	const button = useEditorState({ editor, selector: ({ editor: current }) => readButton(current.state) });
 	const isAction = Boolean(actionLink) && button?.href === actionLink.href;
 	const options = useMemo(
@@ -105,8 +107,8 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 							type="text"
 							inputMode="url"
 							defaultValue={button?.href ?? ""}
-							placeholder="Paste a link"
-							aria-label="Button link"
+							placeholder={t("pasteLink")}
+							aria-label={t("buttonLink")}
 							onKeyDown={(event) => event.key === "Escape" && closeLink()}
 							autoCapitalize="off"
 							autoComplete="off"
@@ -114,7 +116,7 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 							spellCheck={false}
 							className="h-8 w-60 bg-transparent px-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
 						/>
-						<ButtonFormat label="Apply link" type="submit">
+						<ButtonFormat label={t("applyLink")} type="submit">
 							<CornerDownLeft />
 						</ButtonFormat>
 					</form>
@@ -127,7 +129,7 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 						))}
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
 						{isAction ? <LabelActionLink label={actionLink.label} /> : <ButtonLink href={button?.href} onClick={() => onEditLink(true)} />}
-						<ButtonFormat label="Delete button" onClick={remove}>
+						<ButtonFormat label={t("deleteButton")} onClick={remove}>
 							<Trash2 />
 						</ButtonFormat>
 					</>
@@ -139,14 +141,15 @@ export default function MenuButton({ editor, isEditingLink, onEditLink, actionLi
 
 // Where the button goes, with its site's icon, or a way to add it.
 function ButtonLink({ href, onClick }) {
+	const t = useT("shell.menuFormat");
 	const isMail = /^mailto:/i.test(href ?? "");
 	const host = isButtonLink(href) && !isMail ? getHost(href) : null;
-	const text = !isButtonLink(href) ? "Add a link" : isMail ? href.slice("mailto:".length) : formatLinkUrl(href);
+	const text = !isButtonLink(href) ? t("addLink") : isMail ? href.slice("mailto:".length) : formatLinkUrl(href);
 	return (
 		<button
 			type="button"
 			onClick={onClick}
-			title={isButtonLink(href) ? `Link: ${href}` : "Add a link"}
+			title={isButtonLink(href) ? t("linkTo", { href }) : t("addLink")}
 			className="flex h-8 max-w-40 min-w-0 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground sm:max-w-56"
 		>
 			{host ? <ImageFavicon domain={host} size={14} /> : isMail ? <Mail className="size-4 shrink-0" /> : <Link className="size-4 shrink-0" />}
@@ -157,9 +160,10 @@ function ButtonLink({ href, onClick }) {
 
 // Each reader gets their own link there, so it says what it does.
 function LabelActionLink({ label }) {
+	const t = useT("shell.menuFormat");
 	return (
 		<span
-			title="Each reader gets their own link"
+			title={t("actionLink")}
 			className="flex h-8 max-w-40 min-w-0 items-center gap-1.5 px-2 text-sm text-muted-foreground sm:max-w-56"
 		>
 			<BadgeCheck className="size-4 shrink-0" />

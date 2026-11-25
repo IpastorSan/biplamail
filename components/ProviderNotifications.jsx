@@ -2,6 +2,7 @@
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearNotifications, getNotifications, markNotificationsRead } from "@/app/(app)/(notifications)/actions";
+import { useT } from "@/lib/i18n/client";
 import { hasNewNotifications } from "@/lib/notification-rules";
 import { toast } from "@/lib/toast";
 
@@ -26,6 +27,7 @@ export default function ProviderNotifications({ initial, supportChatPath = null,
 	const [fresh, setFresh] = useState(() => new Set());
 	const [isOpen, setIsOpen] = useState(false);
 	const [isLoadingMore, setIsLoadingMore] = useState(false);
+	const t = useT("shell.notifications");
 	const isOpenRef = useRef(false);
 	// Bumped by each marking and clearing: a look that started before it still has those as unread or listed, and
 	// doesn't count.
@@ -123,11 +125,11 @@ export default function ProviderNotifications({ initial, supportChatPath = null,
 				});
 				const result = await clearNotifications(until).catch(() => null);
 				if (Number.isInteger(result?.unread)) return void setState((current) => ({ ...current, unread: result.unread }));
-				toast.error(result?.error ?? "Could not clear your notifications");
+				toast.error(result?.error ?? t("clearFailed"));
 				look();
 			},
 		}),
-		[notifications, unread, nextCursor, ringKey, isOpen, isLoadingMore, fresh, supportChatPath, look, markShown]
+		[notifications, unread, nextCursor, ringKey, isOpen, isLoadingMore, fresh, supportChatPath, look, markShown, t]
 	);
 
 	return <NotificationsContext value={value}>{children}</NotificationsContext>;
