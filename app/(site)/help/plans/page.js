@@ -7,12 +7,16 @@ import { LIMITS } from "@/lib/config";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import PlansEs from "./es.jsx";
 import { PLANS, YEARLY_MONTHS } from "@/lib/plans";
 import { SIGNUP_FORM_RATE_LIMITS } from "@/lib/signup-form";
 
 export const generateMetadata = () => getHelpPageMetadata("plans");
 
-export default function PlansPage() {
+export default async function PlansPage() {
+	if ((await getLocale()) === "es") return <PlansEs />;
+
 	const largest = PLANS.at(-1);
 
 	return (

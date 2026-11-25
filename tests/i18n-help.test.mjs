@@ -3,8 +3,9 @@ import { describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HELP_ARTICLES, getHelpArticles, localizeHelpArticle } from "../lib/help.js";
+import { PLANS } from "../lib/plans.js";
 import { ProviderI18n } from "../lib/i18n/client.js";
-import { createT } from "../lib/i18n/locale.js";
+import { createLocaleFormat, createT } from "../lib/i18n/locale.js";
 import { getMessages } from "../lib/i18n/messages.js";
 import { runWithRequest } from "./stubs/next-headers.mjs";
 
@@ -40,6 +41,18 @@ async function renderPage(path, locale) {
 	return result;
 }
 
+// Runs code on Mailfast Cloud ("true") or a self-hosted server (""), and puts the setting back after.
+async function withCloud(cloud, run) {
+	const previous = process.env.MAILFAST_CLOUD;
+	process.env.MAILFAST_CLOUD = cloud;
+	try {
+		return await run();
+	} finally {
+		if (previous === undefined) delete process.env.MAILFAST_CLOUD;
+		else process.env.MAILFAST_CLOUD = previous;
+	}
+}
+
 describe("the help center's frame", () => {
 	test("the English messages say what lib/help.js says about each article", () => {
 		const t = createT("en", "help");
@@ -72,7 +85,7 @@ describe("the help center's frame", () => {
 
 describe("the help center's articles", () => {
 	// Translated so far: each has an es.jsx next to its page.js.
-	const TRANSLATED = ["getting-started", "newsletters", "sender-addresses", "website", "website-analytics", "team", "design", "writing", "sending", "deliverability", "warm-up", "list-cleanup", "account", "api-and-ai", "notifications"];
+	const TRANSLATED = ["getting-started", "newsletters", "sender-addresses", "website", "website-analytics", "team", "design", "writing", "sending", "deliverability", "warm-up", "list-cleanup", "account", "api-and-ai", "notifications", "plans", "importing-contacts", "contacts"];
 	const ids = (html) => [...html.matchAll(/<h2 id="([^"]+)"/g)].map(([, id]) => id);
 	const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map(([, href]) => href.replace(/^\/en(?=\/|$)/, "") || "/");
 
@@ -91,12 +104,39 @@ describe("the help center's articles", () => {
 		assert.match(english, /<a href="\/newsletters\/sender">/, "dashboard links have no prefix");
 	});
 
+	test("/help/plans is in Spanish with the plans' prices in Spanish, and in English at /en/help/plans", () =>
+		withCloud("true", async () => {
+			const { formatNumber, formatUsd } = createLocaleFormat("es");
+			const spanish = await renderPage("plans", "es");
+			assert.match(spanish, /<h1[^>]*>Planes y facturación<\/h1>/);
+			assert.match(spanish, /<h2 id="emails">Qué cuenta como email<\/h2>/);
+			for (const plan of PLANS) {
+				assert.ok(spanish.includes(`<td>${formatUsd(plan.monthlyPrice)}</td>`), `${plan.name}: ${formatUsd(plan.monthlyPrice)}`);
+				assert.ok(spanish.includes(`<td>${formatNumber(plan.emailsPerMonth)}</td>`), plan.name);
+			}
+			assert.doesNotMatch(spanish, /What counts as an email|Plans and billing/);
+
+			const english = await renderPage("plans", "en");
+			assert.match(english, /<h1[^>]*>Plans and billing<\/h1>/);
+			assert.match(english, /<h2 id="emails">What counts as an email<\/h2>/);
+			assert.match(english, /href="\/en\/help\/account#delete"/);
+		}));
+
+	test("/help/contacts names the segment presets in Spanish, and in English at /en/help/contacts", async () => {
+		const spanish = await renderPage("contacts", "es");
+		assert.match(spanish, /<h2 id="segments">Segmentos<\/h2>/);
+		assert.match(spanish, /<strong>Comprometidos<\/strong>: abrió en los últimos 30 días\./);
+		assert.doesNotMatch(spanish, /Engaged|Searching and filtering/);
+
+		const english = await renderPage("contacts", "en");
+		assert.match(english, /<h2 id="segments">Segments<\/h2>/);
+		assert.match(english, /<strong>Engaged<\/strong>: opened in the last 30 days\./);
+	});
+
 	// On Mailfast Cloud and on a self-hosted server, which leaves out the cloud-only articles and the cloud-only parts.
 	test("each Spanish article has the English one's sections, links and screenshots, in the same order", async () => {
-		const previous = process.env.MAILFAST_CLOUD;
-		try {
-			for (const cloud of ["true", ""]) {
-				process.env.MAILFAST_CLOUD = cloud;
+		for (const cloud of ["true", ""]) {
+			await withCloud(cloud, async () => {
 				const served = new Set(getHelpArticles().map(({ slug }) => slug));
 				for (const slug of TRANSLATED.filter((slug) => served.has(slug))) {
 					const name = `${slug}${cloud ? "" : " (self-hosted)"}`;
@@ -105,10 +145,7 @@ describe("the help center's articles", () => {
 					assert.deepEqual(hrefs(spanish), hrefs(english), `${name}: links`);
 					assert.deepEqual([...spanish.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), [...english.matchAll(/src="([^"]+)"/g)].map(([, src]) => src), name);
 				}
-			}
-		} finally {
-			if (previous === undefined) delete process.env.MAILFAST_CLOUD;
-			else process.env.MAILFAST_CLOUD = previous;
+			});
 		}
 	});
 });

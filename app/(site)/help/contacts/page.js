@@ -8,11 +8,15 @@ import { MAX_CONTACT_FIELDS, MAX_TAGS, MAX_TAG_LENGTH } from "@/lib/contact-fiel
 import { isSpamListEnabled } from "@/lib/domain-reputation";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import ContactsEs from "./es.jsx";
 import { ACTIVITY_DAYS, MAX_SEGMENT_CONDITIONS, SEGMENT_PRESETS, describeSegment } from "@/lib/segments";
 
 export const generateMetadata = () => getHelpPageMetadata("contacts");
 
-export default function ContactsPage() {
+export default async function ContactsPage() {
+	if ((await getLocale()) === "es") return <ContactsEs />;
+
 	return (
 		<ArticleHelp slug="contacts">
 			<h2 id="statuses">Statuses</h2>

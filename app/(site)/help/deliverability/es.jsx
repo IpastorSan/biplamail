@@ -55,8 +55,8 @@ export default function DeliverabilityEs() {
 				Por encima del {formatPercent(block.bounceRate)} de rebotes duros (al menos {block.minBounces}) o del{" "}
 				{formatPercent(block.complaintRate)} de quejas (al menos {block.minComplaints}), se bloquea toda la cuenta. También una
 				cuenta cuyo email llega a una trampa de spam, una dirección que solo existe en listas compradas, extraídas de webs o
-				antiguas. Mailfast suma además los envíos de cada cuenta de los últimos {ACCOUNT_CHECK_DAYS} días, así que los envíos que
-				se quedan cada uno justo por debajo de los niveles también cuentan juntos
+				antiguas. Mailfast suma además los envíos de cada cuenta de los últimos {ACCOUNT_CHECK_DAYS} días, así que también suman
+				los envíos que, uno a uno, se quedan justo por debajo de los niveles
 				{isCloud() && ", igual que una tasa de spam alta según Gmail"}.
 			</p>
 			<p>
