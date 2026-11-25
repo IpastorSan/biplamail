@@ -10,6 +10,7 @@ import CardWebPage from "@/components/CardWebPage";
 import DialogSegment from "@/components/DialogSegment";
 import ListCleanupPreview from "@/components/ListCleanupPreview";
 import NoticeOwnDomain from "@/components/NoticeOwnDomain";
+import { useCheckWords } from "@/components/NoticeSendProblems";
 import NoticePace from "@/components/NoticePace";
 import PickerSendTime from "@/components/PickerSendTime";
 import RowCampaign from "@/components/RowCampaign";
@@ -34,7 +35,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getTipFix } from "@/lib/campaign-steps";
-import { formatCount, formatNumber, formatSendTime } from "@/lib/format";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { useFormat, useLocale, useT } from "@/lib/i18n/client";
 import { PUBLISH_OPTIONS } from "@/lib/publish-to";
 import { toast } from "@/lib/toast";
 import { useIsClient } from "@/lib/use-is-client";
@@ -73,6 +75,9 @@ export default function PanelSend({
 	domainNudge = null,
 	onEdit,
 }) {
+	const t = useT("compose.panelSend");
+	const tc = useT("common");
+	const { formatNumber, formatSendTime } = useFormat();
 	const isClient = useIsClient();
 	const [segmentId, setSegmentId] = useState(campaign.segmentId ?? null);
 	const [isCreatingSegment, setIsCreatingSegment] = useState(false);
@@ -134,15 +139,15 @@ export default function PanelSend({
 
 	return (
 		<div className="flex flex-col gap-6">
-			<CardSettings title="Where it goes">
+			<CardSettings title={t("whereItGoes")}>
 				<div className="flex flex-col gap-3 p-3">
-					<div role="radiogroup" aria-label="Where it goes" className="grid gap-2 sm:grid-cols-3">
-						{PUBLISH_OPTIONS.map(({ value, label, description }) => (
+					<div role="radiogroup" aria-label={t("whereItGoes")} className="grid gap-2 sm:grid-cols-3">
+						{PUBLISH_OPTIONS.map(({ value }) => (
 							<CardChoice
 								key={value}
 								icon={PUBLISH_ICONS[value]}
-								title={label}
-								description={description}
+								title={t(`publishTo.${value}`)}
+								description={t(`publishTo.${value}Description`)}
 								isSelected={publishTo === value}
 								isDisabled={(value === "web" && !isWebsiteOn && publishTo !== "web") || isChangingPublishTo}
 								onSelect={() => onPublishToChange(value)}
@@ -151,10 +156,10 @@ export default function PanelSend({
 					</div>
 					{!isWebsiteOn && (
 						<p className="px-1 text-sm text-pretty text-muted-foreground">
-							Your website is off, so issues only go out by email.{" "}
+							{t("websiteOff")}{" "}
 							{websiteHref && (
 								<Link href={websiteHref} className="font-medium text-foreground underline underline-offset-4">
-									Turn it on
+									{t("turnOn")}
 								</Link>
 							)}
 						</p>
@@ -163,19 +168,19 @@ export default function PanelSend({
 			</CardSettings>
 
 			{isEmail && (
-				<CardSettings title="Who gets it" stagger={1}>
+				<CardSettings title={t("whoGetsIt")} stagger={1}>
 					<div>
-						<RowCampaign label="From">
+						<RowCampaign label={t("from")}>
 							<span className="truncate text-sm">{from}</span>
 						</RowCampaign>
 						{domainNudge && <NoticeOwnDomain nudge={domainNudge} newsletter={newsletter} className="mx-3 mb-3" />}
 					</div>
-					<RowCampaign label="To">
+					<RowCampaign label={t("to")}>
 						<span className="flex min-w-0 items-center gap-3">
 							<MenuAudience
 								segments={segments}
 								segmentId={segmentId}
-								label={isDeleted ? "Deleted segment" : segmentId ? segment?.name : "Everyone"}
+								label={isDeleted ? t("deletedSegment") : segmentId ? segment?.name : t("everyone")}
 								isDeleted={isDeleted}
 								onSegmentChange={changeSegment}
 								onNewSegment={createSegment}
@@ -189,8 +194,8 @@ export default function PanelSend({
 									)}
 								>
 									{recipients < everyoneCount
-										? `${formatNumber(recipients)} of ${formatCount(everyoneCount, "contact")}`
-										: formatCount(recipients, "contact")}
+										? t("recipientsOf", { recipients: formatNumber(recipients), count: everyoneCount })
+										: t("contacts", { count: recipients })}
 								</span>
 							)}
 						</span>
@@ -198,13 +203,13 @@ export default function PanelSend({
 					{/* A cap set through the API or kept from an earlier send: the dashboard sets none, so removing it holds from
 					    the next send or schedule. */}
 					{sending.limit && (
-						<RowCampaign label="Limit">
+						<RowCampaign label={t("limit")}>
 							<span className="flex min-w-0 items-center gap-2 text-sm">
-								<span className="truncate tabular-nums">The {formatNumber(Number.parseInt(sending.limit, 10))} most engaged</span>
+								<span className="truncate tabular-nums">{t("mostEngaged", { count: formatNumber(Number.parseInt(sending.limit, 10)) })}</span>
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									aria-label="Remove the limit"
+									aria-label={t("removeLimit")}
 									onClick={() => sending.setLimit("")}
 									className="ml-auto text-muted-foreground"
 								>
@@ -220,7 +225,7 @@ export default function PanelSend({
 							</div>
 						) : (
 							<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-								The list cleanup runs when it goes out, so cold contacts get the last-chance email instead.
+								{t("cleanupLater")}
 							</p>
 						))}
 				</CardSettings>
@@ -241,22 +246,22 @@ export default function PanelSend({
 				/>
 			)}
 
-			<CardSettings title="When" stagger={2}>
+			<CardSettings title={t("when")} stagger={2}>
 				<div className="flex flex-col gap-4 p-3">
-					<div role="radiogroup" aria-label="When" className="grid gap-2 sm:grid-cols-2">
+					<div role="radiogroup" aria-label={t("when")} className="grid gap-2 sm:grid-cols-2">
 						<CardChoice
 							icon={isEmail ? Send : Globe}
-							title={isEmail ? "Send now" : "Publish now"}
+							title={isEmail ? t("sendNow") : t("publishNow")}
 							description={
-								scheduledTime ? `Instead of ${scheduledTime}` : isEmail ? "Goes out right away" : "Goes on your website right away"
+								scheduledTime ? t("insteadOf", { time: scheduledTime }) : isEmail ? t("goesOutNow") : t("goesLiveNow")
 							}
 							isSelected={isNow}
 							onSelect={() => sending.setChoice("now")}
 						/>
 						<CardChoice
 							icon={CalendarClock}
-							title="Schedule"
-							description={scheduledTime ? `Scheduled for ${scheduledTime}` : "Pick a day and time"}
+							title={t("schedule")}
+							description={scheduledTime ? t("scheduledFor", { time: scheduledTime }) : t("pickDay")}
 							isSelected={!isNow}
 							onSelect={() => sending.setChoice("later")}
 						/>
@@ -265,10 +270,10 @@ export default function PanelSend({
 						<div className="flex flex-col gap-4 px-1 pt-1 animate-enter">
 							<PickerSendTime value={sending.sendAt} onChange={sending.setSendAt} />
 							<div className="flex min-h-10 items-center justify-between gap-3 rounded-lg bg-muted/60 py-1 pr-1 pl-3">
-								<TextSendTime value={sending.sendAt} isLastIssueTime={sending.isLastIssueTime} verb={isEmail ? "Goes out" : "Goes live"} />
+								<TextSendTime value={sending.sendAt} isLastIssueTime={sending.isLastIssueTime} verb={isEmail ? t("goesOut") : t("goesLive")} />
 								{scheduledAt && (
 									<Button variant="ghost" size="sm" onClick={sending.unschedule} disabled={sending.isPending}>
-										Unschedule
+										{t("unschedule")}
 									</Button>
 								)}
 							</div>
@@ -296,28 +301,29 @@ export default function PanelSend({
 							<DialogHeader>
 								{isEmail ? (
 									<>
-										<DialogTitle className="tabular-nums">Send to {formatCount(sending.sendRecipients, "contact")}?</DialogTitle>
+										<DialogTitle className="tabular-nums">{t("confirmSend", { count: sending.sendRecipients })}</DialogTitle>
 										<DialogDescription>
-											{scheduledTime ? `It goes out now instead of ${scheduledTime}.` : "Most engaged contacts receive it first."}
-											{sending.sendRecipients < sending.issueAudience && " Send it to more later from its page."}
-											{publishTo === "email" && " It won't be on your website."}
+											{scheduledTime ? t("goesOutInstead", { time: scheduledTime }) : t("engagedFirst")}
+											{sending.sendRecipients < sending.issueAudience && t("sendMoreLater")}
+											{publishTo === "email" && t("notOnWebsite")}
 										</DialogDescription>
 									</>
 								) : (
 									<>
-										<DialogTitle>Publish on your website?</DialogTitle>
+										<DialogTitle>{t("confirmPublish")}</DialogTitle>
 										<DialogDescription>
-											{scheduledTime ? `It goes live now instead of ${scheduledTime}.` : "It goes live right away."} No email goes out.
+											{scheduledTime ? t("goesLiveInstead", { time: scheduledTime }) : t("goesLiveRightAway")}
+											{t("noEmail")}
 										</DialogDescription>
 									</>
 								)}
 							</DialogHeader>
 							<DialogFooter>
 								<DialogClose asChild>
-									<Button variant="outline">Cancel</Button>
+									<Button variant="outline">{tc("cancel")}</Button>
 								</DialogClose>
 								<Button onClick={() => sending.send()} disabled={sending.isPending} className="min-w-20">
-									{sending.isPending ? <Loader2 className="animate-spin" /> : isEmail ? "Send" : "Publish"}
+									{sending.isPending ? <Loader2 className="animate-spin" /> : isEmail ? t("send") : t("publish")}
 								</Button>
 							</DialogFooter>
 						</>
@@ -331,6 +337,7 @@ export default function PanelSend({
 // Everyone, or one of the newsletter's segments, picked or made here. Without a label yet, a segment just made is on
 // its way from the server.
 function MenuAudience({ segments, segmentId, label, isDeleted, onSegmentChange, onNewSegment, onCloseAutoFocus }) {
+	const t = useT("compose.panelSend");
 	const hasSegments = segments.length > 0;
 
 	return (
@@ -338,7 +345,7 @@ function MenuAudience({ segments, segmentId, label, isDeleted, onSegmentChange, 
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
-					aria-label={label ? `Who gets it: ${label}` : "Who gets it"}
+					aria-label={label ? t("whoGetsItLabel", { label }) : t("whoGetsIt")}
 					className={cn(
 						"-ml-2 flex h-8 min-w-0 items-center gap-1.5 rounded-md px-2 text-sm font-medium outline-none transition-[background-color,scale] duration-150 ease-out hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] data-[state=open]:bg-muted",
 						isDeleted && "text-destructive"
@@ -354,11 +361,11 @@ function MenuAudience({ segments, segmentId, label, isDeleted, onSegmentChange, 
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" collisionPadding={12} onCloseAutoFocus={onCloseAutoFocus} className="w-72">
 				<DropdownMenuRadioGroup value={segmentId ?? EVERYONE} onValueChange={(value) => onSegmentChange(value === EVERYONE ? null : value)}>
-					<DropdownMenuRadioItem value={EVERYONE}>Everyone</DropdownMenuRadioItem>
+					<DropdownMenuRadioItem value={EVERYONE}>{t("everyone")}</DropdownMenuRadioItem>
 					{hasSegments && (
 						<>
 							<DropdownMenuSeparator />
-							<DropdownMenuLabel className="text-xs text-muted-foreground">Segments</DropdownMenuLabel>
+							<DropdownMenuLabel className="text-xs text-muted-foreground">{t("segments")}</DropdownMenuLabel>
 						</>
 					)}
 					{segments.map(({ id, name, description }) => (
@@ -374,11 +381,11 @@ function MenuAudience({ segments, segmentId, label, isDeleted, onSegmentChange, 
 				<DropdownMenuItem onSelect={onNewSegment} className={cn(hasSegments ? "text-muted-foreground" : "items-start py-2")}>
 					<Plus className={cn(!hasSegments && "mt-0.5")} />
 					{hasSegments ? (
-						"New segment"
+						t("newSegment")
 					) : (
 						<span className="flex flex-col gap-0.5">
-							<span>New segment</span>
-							<span className="text-xs text-pretty text-muted-foreground">Like your most engaged contacts</span>
+							<span>{t("newSegment")}</span>
+							<span className="text-xs text-pretty text-muted-foreground">{t("newSegmentHint")}</span>
 						</span>
 					)}
 				</DropdownMenuItem>
@@ -389,20 +396,21 @@ function MenuAudience({ segments, segmentId, label, isDeleted, onSegmentChange, 
 
 // What stopped a send or a schedule: the content check's tips, each with its fix, and the way to go ahead as it is.
 function ContentTips({ tips, isPending, onGoAhead, onEdit }) {
+	const t = useT("compose.panelSend");
+	const tc = useT("common");
+	const words = useCheckWords();
 	const isSend = tips.choice === "now";
 
 	return (
 		<>
 			<DialogHeader>
-				<DialogTitle>{formatCount(tips.list.length, "tip")} for more opens</DialogTitle>
-				<DialogDescription>
-					Spam filters tend to catch these. Change them first, or {isSend ? "send" : "schedule"} it as it is.
-				</DialogDescription>
+				<DialogTitle>{t("tipsTitle", { count: tips.list.length })}</DialogTitle>
+				<DialogDescription>{isSend ? t("tipsSend") : t("tipsSchedule")}</DialogDescription>
 			</DialogHeader>
 			<ListTips
 				tips={tips.list}
 				renderFix={(tip) => {
-					const fix = getTipFix(tip);
+					const fix = words.fix(getTipFix(tip));
 					return (
 						<Button variant="outline" size="sm" onClick={() => onEdit(fix)}>
 							{fix.label}
@@ -413,10 +421,10 @@ function ContentTips({ tips, isPending, onGoAhead, onEdit }) {
 			/>
 			<DialogFooter>
 				<DialogClose asChild>
-					<Button variant="outline">Cancel</Button>
+					<Button variant="outline">{tc("cancel")}</Button>
 				</DialogClose>
 				<Button onClick={onGoAhead} disabled={isPending} className="min-w-28">
-					{isPending ? <Loader2 className="animate-spin" /> : isSend ? "Send as is" : "Schedule as is"}
+					{isPending ? <Loader2 className="animate-spin" /> : isSend ? t("sendAsIs") : t("scheduleAsIs")}
 				</Button>
 			</DialogFooter>
 		</>
@@ -458,7 +466,10 @@ function CardChoice({ icon: Icon, title, description, isSelected, isDisabled = f
 }
 
 function TextSendTime({ value, isLastIssueTime, verb }) {
-	const zone = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" })
+	const t = useT("compose.panelSend");
+	const { formatSendTime } = useFormat();
+	const locale = useLocale();
+	const zone = new Intl.DateTimeFormat(INTL_LOCALES[locale], { timeZoneName: "short" })
 		.formatToParts(value)
 		.find(({ type }) => type === "timeZoneName")?.value;
 
@@ -466,7 +477,7 @@ function TextSendTime({ value, isLastIssueTime, verb }) {
 		<p className="text-sm text-pretty tabular-nums">
 			<span className="text-muted-foreground">{verb} </span>
 			<span className="font-medium">{formatSendTime(value)}</span> <span className="text-muted-foreground">{zone}</span>
-			{isLastIssueTime && <span className="text-muted-foreground"> · Same time as your last issue</span>}
+			{isLastIssueTime && <span className="text-muted-foreground">{t("sameTime")}</span>}
 		</p>
 	);
 }

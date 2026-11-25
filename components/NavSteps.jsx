@@ -1,12 +1,14 @@
 import { CAMPAIGN_STEPS } from "@/lib/campaign-steps";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Compact tabs on phones and tablets, a numbered stepper from lg. Any step is one click away, in either direction.
 export default function NavSteps({ step, onStep, className }) {
+	const t = useT("compose.navSteps");
 	return (
-		<nav aria-label="Steps" className={className}>
+		<nav aria-label={t("label")} className={className}>
 			<ol className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 lg:flex lg:items-center lg:gap-1.5 lg:bg-transparent lg:p-0">
-				{CAMPAIGN_STEPS.map(({ id, label }, index) => {
+				{CAMPAIGN_STEPS.map(({ id }, index) => {
 					const isCurrent = id === step;
 					return (
 						<li key={id} className="flex items-center lg:gap-1.5">
@@ -30,7 +32,7 @@ export default function NavSteps({ step, onStep, className }) {
 								>
 									{index + 1}
 								</span>
-								{label}
+								{t(id)}
 							</button>
 						</li>
 					);

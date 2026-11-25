@@ -31,7 +31,8 @@ test("a fingertip taps the previewed issue's row until it has been opened, with 
 	assert.match(preview, /animate-tap-finger/);
 	assert.match(preview, /animate-tap-ripple/);
 	assert.doesNotMatch(preview, /animate-pulse|>Open</);
-	assert.match(preview, /Open the email from/, "screen readers still hear what the row does");
+	assert.match(preview, /aria-label=\{t\("openEmail", \{ name, subject \}\)\}/, "screen readers still hear what the row does");
+	assert.match(JSON.parse(read("messages/en/compose.json")).dialogPreviewEmail.openEmail, /Open the email from/);
 
 	const css = read("app/globals.css");
 	for (const name of ["tap-finger", "tap-ripple", "tap-fade"]) assert.match(css, new RegExp(`@keyframes ${name} \\{`));
