@@ -6,18 +6,30 @@ import LinkHelp from "@/components/LinkHelp";
 import StateEmpty from "@/components/StateEmpty";
 import { Button } from "@/components/ui/button";
 import { getFieldOptions } from "@/lib/contact-fields";
-import { formatNumber, formatRate } from "@/lib/format";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { getFormat, getLocale, getT } from "@/lib/i18n/server";
+import { createSegmentText } from "@/lib/segment-text";
 import { countActivity, listLiveSegments } from "@/lib/segment-queries";
-import { ACTIVITY_DAYS, compileSegment, describeSegment } from "@/lib/segments";
+import { ACTIVITY_DAYS, compileSegment } from "@/lib/segments";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
 import { hasRole } from "@/lib/team-rules";
 
-export const metadata = { title: "Segments" };
+export async function generateMetadata() {
+	const t = await getT("contacts.segmentsPage");
+	return { title: t("title") };
+}
 
 // The open newsletter's segments: the active contacts each picks now, their share of the list, and how many of them
 // opened lately.
 export default async function SegmentsPage() {
-	const { account, selected, role } = await getSelectedNewsletter();
+	const [{ account, selected, role }, t, tRules, format, locale] = await Promise.all([
+		getSelectedNewsletter(),
+		getT("contacts.segmentsPage"),
+		getT("contacts.segmentRules"),
+		getFormat(),
+		getLocale(),
+	]);
+	const { describeSegment } = createSegmentText(tRules, INTL_LOCALES[locale]);
 	const newsletterId = selected ? String(selected._id) : null;
 	// Segments are the newsletter's admins' to make.
 	const canCreate = hasRole(role, "admin");
@@ -32,7 +44,7 @@ export default async function SegmentsPage() {
 			trigger={
 				<Button>
 					<Plus data-icon="inline-start" />
-					New segment
+					{t("new")}
 				</Button>
 			}
 		/>
@@ -40,15 +52,14 @@ export default async function SegmentsPage() {
 
 	return (
 		<>
-			<HeaderPage title="Segments" parent={{ label: "Contacts", href: "/contacts" }}>
+			<HeaderPage title={t("title")} parent={{ label: t("parent"), href: "/contacts" }}>
 				{segments.length > 0 && newSegment}
 			</HeaderPage>
 
 			{segments.length === 0 ? (
-				<StateEmpty icon={ChartPie} title="No segments yet">
+				<StateEmpty icon={ChartPie} title={t("empty")}>
 					<p className="max-w-sm text-sm text-pretty text-muted-foreground">
-						A segment picks contacts by what they do or who they are, like those who opened lately, and stays up to date.
-						Send a campaign to one, or see how its people read. <LinkHelp article="contacts" section="segments" />
+						{t("emptyHint")} <LinkHelp article="contacts" section="segments" />
 					</p>
 					{newSegment}
 				</StateEmpty>
@@ -62,6 +73,8 @@ export default async function SegmentsPage() {
 								description={describeSegment(segment, fields)}
 								activity={activities[index]}
 								listContacts={list.contacts}
+								t={t}
+								format={format}
 							/>
 						</li>
 					))}
@@ -71,7 +84,7 @@ export default async function SegmentsPage() {
 	);
 }
 
-function CardSegment({ id, name, description, activity, listContacts }) {
+function CardSegment({ id, name, description, activity, listContacts, t, format: { formatNumber, formatRate } }) {
 	const share = listContacts > 0 ? activity.contacts / listContacts : 0;
 	return (
 		<Link
@@ -93,19 +106,19 @@ function CardSegment({ id, name, description, activity, listContacts }) {
 					<span className="flex flex-col">
 						<span className="text-2xl leading-tight font-semibold tracking-tight">{formatNumber(activity.contacts)}</span>
 						<span className="text-xs text-muted-foreground">
-							{listContacts > 0 ? `${formatRate(activity.contacts, listContacts, 0)} of your list` : "Active contacts"}
+							{listContacts > 0 ? t("ofList", { share: formatRate(activity.contacts, listContacts, 0) }) : t("active")}
 						</span>
 					</span>
 					{activity.contacts > 0 && (
 						<span className="flex flex-col text-right">
 							<span className="text-sm font-medium">{formatRate(activity.opened, activity.contacts, 0)}</span>
-							<span className="text-xs text-muted-foreground">opened in {ACTIVITY_DAYS} days</span>
+							<span className="text-xs text-muted-foreground">{t("openedIn", { days: ACTIVITY_DAYS })}</span>
 						</span>
 					)}
 				</span>
 				<span
 					role="meter"
-					aria-label="Share of your list"
+					aria-label={t("share")}
 					aria-valuemin={0}
 					aria-valuemax={100}
 					aria-valuenow={Math.round(share * 100)}
