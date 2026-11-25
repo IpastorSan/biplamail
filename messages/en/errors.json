@@ -59,7 +59,24 @@
 		"url": "Not a valid URL",
 		"format": "Not in the right format",
 		"oneOf": "Use one of: {values}",
-		"invalid": "Not valid"
+		"invalid": "Not valid",
+		"types": {
+			"string": "string",
+			"number": "number",
+			"int": "int",
+			"boolean": "boolean",
+			"array": "array",
+			"object": "object",
+			"date": "date",
+			"bigint": "bigint",
+			"null": "null",
+			"record": "record",
+			"tuple": "tuple",
+			"map": "map",
+			"set": "set",
+			"file": "file",
+			"nan": "nan"
+		}
 	},
 	"send": {
 		"authorNeeded": "Choose an author for this issue",
@@ -174,7 +191,13 @@
 		"welcome": "Welcome email needs a subject and content",
 		"tooMany": "An account has up to {max} newsletters",
 		"createFirst": "Create a newsletter first",
-		"ownerNotifications": "Only the account's owner can change the newsletter's notifications"
+		"ownerNotifications": "Only the account's owner can change the newsletter's notifications",
+		"welcomeWithDoubleOptIn": "Double opt-in is on, and new subscribers get the confirmation email instead of the welcome email. Send requireConfirmation: false with welcome.enabled: true to switch to the welcome email.",
+		"doubleOptInWithWelcome": "The welcome email is on. With double opt-in, new subscribers get the confirmation email instead: send welcome.enabled: false with requireConfirmation: true to switch.",
+		"confirmationSubject": "Confirmation email needs a subject",
+		"confirmationButton": "Confirmation email needs its button: a link to {placeholder}, which becomes each subscriber's own link",
+		"lastChanceSubject": "Last-chance email needs a subject",
+		"lastChanceButton": "Last-chance email needs its button: a link to {placeholder}, which keeps each contact who clicks it"
 	},
 	"contacts": {
 		"alreadyContact": "{email} is already a contact",
@@ -199,7 +222,8 @@
 	},
 	"billing": {
 		"stripeDown": "Stripe can't be reached right now. Try again in a minute.",
-		"noCustomer": "Pick a plan first: the account has no billing details yet"
+		"noCustomer": "Pick a plan first: the account has no billing details yet",
+		"notOnSale": "{plan} isn't on sale yet. get_billing lists the plans on sale"
 	},
 	"apiKeys": {
 		"tooMany": "An account has up to {max} active API keys. Revoke one to create another."
@@ -229,7 +253,9 @@
 		"invitesLimit": "You can send {limit} invitations {window}. Try again tomorrow.",
 		"addressInvites": "This address got enough invitations today. Try again tomorrow.",
 		"alreadyInvited": "{email} is already invited",
-		"sendFailed": "Couldn't send the invitation. Try again in a minute."
+		"sendFailed": "Couldn't send the invitation. Try again in a minute.",
+		"notAllowed": "Only the emails this server allows can sign in: add {email} to ALLOWED_EMAILS first",
+		"throwaway": "Throwaway inboxes can't join a team"
 	},
 	"warnings": {
 		"mergeTagAsWritten": "{tag} goes out as written: only {firstName} and your contact fields are filled in",
@@ -253,5 +279,113 @@
 		"blockEmpty": "An HTML block shows nothing once it's cleaned",
 		"placeholder": "Your issue still says “{text}”",
 		"formatting": "“{text}” {kind, select, html {shows as text: HTML goes in an HTML block} link {shows as text: add the link to the words instead} bold {shows its asterisks: make the words bold instead} other {shows its #: make the line a heading instead}}"
+	},
+	"dns": {
+		"purposes": {
+			"dkim": "signature (DKIM)",
+			"mailFrom": "return path",
+			"other": "DNS"
+		},
+		"and": "{first} and {second}",
+		"proxied": "{domain}'s {names} {count, plural, one {record is behind a proxy, which hides it from inboxes. On Cloudflare, set it to DNS only.} other {records are behind a proxy, which hides them from inboxes. On Cloudflare, set them to DNS only.}}{checkNow, select, yes { Then click Check now on the Domains page.} other {}}",
+		"different": "{domain}'s {names} {count, plural, one {record doesn't match the Domains page. Copy it again from there.} other {records don't match the Domains page. Copy them again from there.}}{checkNow, select, yes { Then click Check now on the Domains page.} other {}}",
+		"missing": "{domain}'s {names} {count, plural, one {record isn't in its DNS anymore. Add it back.} other {records aren't in its DNS anymore. Add them back.}}{checkNow, select, yes { Then click Check now on the Domains page.} other {}}"
+	},
+	"contactStatuses": {
+		"active": "active",
+		"dormant": "dormant",
+		"pending": "pending",
+		"unsubscribed": "unsubscribed",
+		"bounced": "bounced",
+		"complained": "complained"
+	},
+	"statusChange": {
+		"bounced": "Their address bounced, so their status can't change",
+		"complained": "They marked an email as spam, so their status can't change",
+		"noMailServer": "Their domain can't receive email, so they stay stopped until it can",
+		"spamDomain": "Their domain is a known spam domain, so their status can't change",
+		"resubscribeOnly": "Someone who unsubscribed can only be resubscribed",
+		"notAllowed": "A {from} contact can't become {to}",
+		"consentResubscribe": "consent must be true: only resubscribe someone who asked to get your emails again",
+		"consentPending": "consent must be true: only make a pending contact active if they asked to get your emails",
+		"suppressedBounce": "Their address bounced, so it can't be emailed again",
+		"suppressedComplaint": "They marked an email as spam, so they can't be emailed again",
+		"suppressedProvider": "The email provider refused this address, so it can't be emailed again",
+		"suppressedManual": "This address is on your account's do-not-email list"
+	},
+	"imports": {
+		"tooManyRows": "An import takes {max, number, grouped} rows at most",
+		"noRows": "No rows",
+		"tooManyPerRequest": "{max} rows at most per request",
+		"stopped": "This import stopped: start a new one",
+		"accountGone": "The account is gone",
+		"partFailed": "Part of the file couldn't be imported",
+		"uploadStopped": "The upload stopped before the end of the file",
+		"notLeftOut": "This import didn't leave this address out",
+		"cantBringBack": "Only role addresses and throwaway inboxes can be brought back",
+		"suppressed": "This address unsubscribed, bounced or complained before"
+	},
+	"signupForm": {
+		"layout": "The form's layout is {layouts}",
+		"headline": "Keep the headline under {max} characters",
+		"subheadline": "Keep the text under the headline under {max} characters",
+		"button": "Keep the button under {max} characters",
+		"placeholder": "Keep the placeholder under {max} characters",
+		"sites": "List {max} sites at most",
+		"site": "{site} isn't a site's address. Use one like example.com",
+		"or": "{first} or {second}"
+	},
+	"social": {
+		"link": "{link} is not an https:// link",
+		"tooMany": "Add at most {max} social links"
+	},
+	"analytics": {
+		"universal": "Google Analytics takes a GA4 measurement ID, which starts with G-. UA- IDs are Universal Analytics', which no longer collects data",
+		"tagManagerId": "That's a Tag Manager container ID: paste it under Tag Manager",
+		"googleAnalytics": "Google Analytics takes a measurement ID, which starts with G-",
+		"googleAnalyticsId": "That's a Google Analytics measurement ID: paste it under Google Analytics",
+		"tagManager": "Tag Manager takes a container ID, which starts with GTM-",
+		"metaPixel": "The Meta pixel takes its pixel ID, the 15 or 16 digits under its name in Events Manager"
+	},
+	"customCode": {
+		"line": "Custom code, line {line}: {message}",
+		"textOutside": "text outside a tag. Put JavaScript between {open} and {close}.",
+		"wholePage": "paste only the code the tool gives you, not a whole page.",
+		"head": "leave out {tag}: custom code already goes in the head of your pages.",
+		"body": "leave out {tag}: code a tool says to put in the body works here too.",
+		"base": "leave out {tag}: it would change where every link on your website goes.",
+		"meta": "meta tags are read before custom code runs, so this one would do nothing. To verify your domain for a tool, use the DNS record it offers instead.",
+		"comment": "this comment isn't closed. End it with -->.",
+		"unfinished": "the {tag} tag isn't finished. End it with >.",
+		"quote": "a quote in the {tag} tag isn't closed.",
+		"stray": "{tag} closes a tag that isn't open.",
+		"tooManyTags": "custom code takes up to {max} tags.",
+		"selfClosing": "end the {tag} tag with {close}, not />.",
+		"unclosed": "the {tag} tag isn't closed. Add {close} at its end.",
+		"otherTag": "custom code takes {script}, {style}, {link} and {noscript} tags, not {tag}.",
+		"handler": "{handler} doesn't run on your website. Put its code in a {script} tag.",
+		"linkHref": "this {tag} needs an href that starts with https://.",
+		"http": "use https:// for this address: browsers block http:// scripts and styles on your website.",
+		"url": "the {attribute} should be a web address that starts with https://.",
+		"srcAndCode": "browsers skip the code inside a {script} that has a src. Put it in a {script} of its own.",
+		"toolCode": "that's {tool} code. Paste it under {tool} instead, where it also gets an event for each signup.",
+		"jsonLd": "this JSON-LD isn't valid JSON. Check its commas, quotes and brackets.",
+		"documentWrite": "this script uses document.write, which would erase your website's page. Use the tool's async code instead.",
+		"tooDeep": "this script nests too deeply for browsers to read.",
+		"curlyQuotes": "this script has curly quotes (“ ”), which JavaScript doesn't read. Type straight quotes (\") instead.",
+		"endsEarly": "this script ends too early: a '}' or a ) is missing.",
+		"syntax": "this script has a JavaScript error: {error}."
+	},
+	"websiteDomain": {
+		"format": "Enter a subdomain like news.example.com",
+		"reserved": "This domain can't be used",
+		"subdomain": "Use a subdomain, like {host}",
+		"off": "This server doesn't put websites on your own domain",
+		"taken": "{host} is already used by another Mailfast newsletter",
+		"onVercel": "{host} is used by another site on Vercel, where Mailfast runs. Remove it there, then check again.",
+		"connectFailed": "Couldn't connect {host} yet. Try again later.",
+		"addFirst": "Add a domain for the website first",
+		"oneAtATime": "Remove {host} first: a newsletter has one domain at a time",
+		"none": "The newsletter has no website domain"
 	}
 }
