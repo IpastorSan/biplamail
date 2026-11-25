@@ -16,14 +16,16 @@ import { getCampaignActivity, getCampaignComparison } from "@/lib/campaign-repor
 import { countCampaignGmail, countRemainingContacts, sendTimesPipeline } from "@/lib/campaign-queries";
 import { getSharedDomain, isSendingEnabled } from "@/lib/config";
 import { getFieldOptions } from "@/lib/contact-fields";
-import { getT } from "@/lib/i18n/server";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { getStoredTips } from "@/lib/content-review";
 import { gravatarHash } from "@/lib/gravatar";
 import { getPageViews } from "@/lib/page-views";
 import { getPostalAddress } from "@/lib/postal-address";
 import { sendsEmail } from "@/lib/publish-to";
 import { countAudience, countSegmentCards, findCampaignSegmentFilter, listLiveSegments } from "@/lib/segment-queries";
-import { compileSegment, describeSegment } from "@/lib/segments";
+import { createSegmentText } from "@/lib/segment-text";
+import { compileSegment } from "@/lib/segments";
 import { findInNewsletters, getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
 import { getPace } from "@/lib/send-spread";
 import { serialize } from "@/lib/serialize";
@@ -128,7 +130,7 @@ export default async function CampaignPage({ params, searchParams }) {
 	const segments = await listLiveSegments(account, newsletter._id);
 	const segment = campaign.segmentId ? segments.find(({ _id }) => _id.equals(campaign.segmentId)) : null;
 	const isSegmentDeleted = Boolean(campaign.segmentId && !segment);
-	const [audience, everyone, sender, sendTimes, domains, tips, otherPictures, isTeamDraft, authors, testRecipients] = await Promise.all([
+	const [audience, everyone, sender, sendTimes, domains, tips, otherPictures, isTeamDraft, authors, testRecipients, tRules, locale] = await Promise.all([
 		isSegmentDeleted ? { contacts: 0, neverMailed: 0, gmail: 0 } : countAudience(account, newsletter._id, segment && compileSegment(segment)),
 		campaign.segmentId ? countSegmentCards(account, newsletter._id, []) : null,
 		loadSender(account, newsletter),
@@ -139,7 +141,10 @@ export default async function CampaignPage({ params, searchParams }) {
 		hasTeam(account, newsletter._id),
 		listLiveAuthors(account, newsletter._id),
 		findDefaultTestRecipients({ account, user }),
+		getT("contacts.segmentRules"),
+		getLocale(),
 	]);
+	const { describeSegment } = createSegmentText(tRules, INTL_LOCALES[locale]);
 	const senderVolumes = sender.identity ? await getSenderVolumes(account, newsletter, sender.identity) : null;
 	const sharedDomain = getSharedDomain();
 	const domainNudge = getOwnDomainNudge({ fromEmail: newsletter.fromEmail, domains, sharedDomain });
