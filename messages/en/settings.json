@@ -1,1 +1,403 @@
-{}
+{
+	"period": {
+		"label": "{days, select, 1 {Last 24 hours} 365 {Last 12 months} other {Last {days} days}}",
+		"span": "{days, select, 1 {24 hours} 365 {12 months} other {{days} days}}",
+		"rangeSpan": "{days, plural, one {# day} other {# days}}"
+	},
+	"overview": {
+		"title": "Overview",
+		"emailsSent": "Emails sent",
+		"campaigns": "Campaigns",
+		"noNewsletters": "No newsletters yet",
+		"addNewsletter": "Add a newsletter",
+		"plan": "{plan} plan",
+		"yourPlan": "Your plan",
+		"subscribers": "Subscribers",
+		"growthIn": "{growth} in {span}",
+		"previous": "Previous {span}",
+		"sentPer": "Emails sent per {unit}",
+		"inPrevious": "{count} in the previous {span}",
+		"noCampaigns": "No campaigns yet"
+	},
+	"buttonPeriod": {
+		"period": "Period",
+		"lastDays": "Last days",
+		"customRange": "Custom range",
+		"from": "From",
+		"to": "To",
+		"apply": "Apply"
+	},
+	"listStats": {
+		"sent": "Sent",
+		"delivered": "Delivered",
+		"opened": "Opened",
+		"clicked": "Clicked",
+		"bounced": "Bounced",
+		"complaints": "Complaints",
+		"inPrevious": "{value} in the previous {span}",
+		"noEarlierData": "No earlier data"
+	},
+	"chartSends": {
+		"sent": "Sent",
+		"aria": "{sent} emails sent",
+		"empty": "No emails sent in this period",
+		"now": "Now"
+	},
+	"chartSubscribers": {
+		"subscribers": "Subscribers",
+		"joined": "Joined",
+		"left": "Left",
+		"aria": "Subscribers from {from} to {to}: {first} to {last}"
+	},
+	"cardUsage": {
+		"emails": "Emails this month",
+		"subscribers": "Subscribers",
+		"resets": "Resets {date}",
+		"allNewsletters": "All newsletters",
+		"activeContacts": "Active contacts",
+		"of": "of {limit}"
+	},
+	"bannerUsage": {
+		"upgrade": "Upgrade",
+		"campaignsToo": "Campaigns can't go out either.",
+		"overSubscribers": "You have {subscribers} subscribers and your plan allows {limit}. Campaigns can't go out until you upgrade.",
+		"emailsUsed": "This month's emails are used up. Campaigns can't go out until you upgrade or the month resets.",
+		"nearLimit": "You've sent {sent} of your {limit} emails this month."
+	},
+	"welcomePause": {
+		"title": "Welcome emails paused: you've used this month's {limit} emails",
+		"detail": "They resume when your emails reset, or as soon as you upgrade. Subscribers who join before then won't get one later.",
+		"detailOn": "They resume when your emails reset on {date}, or as soon as you upgrade. Subscribers who join before then won't get one later."
+	},
+	"noticeOwnDomain": {
+		"label": "Your own domain",
+		"switch": {
+			"title": "{domain} is verified",
+			"text": "{newsletter} still sends from the shared address.",
+			"action": "Send from {domain}",
+			"line": "{domain} is verified.",
+			"link": "Send from it"
+		},
+		"verify": {
+			"title": "Finish setting up {domain}",
+			"text": "Add its DNS records, then send from your own address.",
+			"action": "Open Domains",
+			"line": "{domain} isn't verified yet.",
+			"link": "Finish on Domains"
+		},
+		"add": {
+			"title": "Send from your own domain",
+			"text": "It helps your emails reach inboxes and puts your name in the from line.",
+			"action": "Add a domain",
+			"line": "Shared address. Your own domain helps delivery and your brand.",
+			"link": "Add a domain"
+		}
+	},
+	"domains": {
+		"title": "Domains",
+		"postmaster": "See how Gmail rates your domain",
+		"sharedAddress": "Shared address",
+		"shared": {
+			"notInUse": "Not in use",
+			"noProvider": "Email provider not set up",
+			"withPlan": "Starts with a plan",
+			"ready": "Used until you switch",
+			"settingUp": "Setting up"
+		},
+		"stillShared": "{newsletter} still sends from the shared address",
+		"verifiedInstead": "<domain></domain> is verified. Send from it instead.",
+		"editSender": "Edit sender",
+		"dnsRecords": "DNS records",
+		"allFound": "All found",
+		"sendsFrom": "<strong>{newsletter}</strong> sends from <email></email>",
+		"sendsFromOnce": "<strong>{newsletter}</strong> sends from <email></email> once {until, select, fixed {its records are fixed} other {it's verified}}",
+		"onceSwitch": "Once {until, select, fixed {its records are fixed} other {it's verified}}, you can send <strong>{newsletter}</strong> from it here.",
+		"sender": "Sender",
+		"status": {
+			"found": "Found",
+			"foundOn": "Found on {host}",
+			"waiting": "Waiting for DNS",
+			"retrying": "Retrying",
+			"notFound": "Not found, check the records",
+			"notSetUp": "Not set up",
+			"multiple": "More than one record, keep one",
+			"invalid": "Not valid, check the record",
+			"recommended": "Recommended",
+			"proxied": "Behind a proxy, set it to DNS only",
+			"different": "Doesn't match, copy it again",
+			"missing": "Not found anymore, add it back",
+			"needsFix": "Records need a fix",
+			"ready": "Ready",
+			"recordsNotFound": "Records not found"
+		},
+		"steps": {
+			"dkim": {
+				"title": "Signature (DKIM)",
+				"description": "Proves the emails come from you.",
+				"descriptionCount": "Proves the emails come from you. {count, select, 1 {One} 2 {Two} other {Three}} {type} {count, plural, one {record} other {records}}."
+			},
+			"mail-from": {
+				"title": "Return path",
+				"description": "Bounces come back to {mailFrom}, so SPF passes for your domain."
+			},
+			"dmarc": {
+				"title": "DMARC",
+				"description": "Tells inboxes what to do with emails that fail the checks. Gmail and Yahoo require one from bulk senders. Start with p=none, then move to p=quarantine once your reports look clean."
+			}
+		}
+	},
+	"listDnsSteps": {
+		"fullName": "If your DNS provider asks for the full name, use <name></name>",
+		"cloudflare": "On Cloudflare, set each CNAME to DNS only (grey cloud). Proxied (orange cloud), it hides where it points."
+	},
+	"buttonCheckDomain": {
+		"check": "Check now",
+		"verified": "Everything is in place",
+		"notYet": "Some records aren't there yet. DNS changes can take up to a few hours."
+	},
+	"dialogRemoveDomain": {
+		"label": "Remove {domain}",
+		"title": "Remove {domain}?",
+		"description": "Newsletters can't send from it anymore. You can add it again later.",
+		"removed": "{domain} removed"
+	},
+	"formAddDomain": {
+		"title": "Add your domain",
+		"description": "Send from an address at your domain.",
+		"domain": "Domain",
+		"add": "Add domain",
+		"sendsFrom": "Sends from",
+		"added": "{domain} added. Add its DNS records next."
+	},
+	"formSwitchToDomain": {
+		"label": "Send <strong>{newsletter}</strong> from",
+		"use": "Use this address",
+		"switched": "{newsletter} sends from {email}"
+	},
+	"apiKeys": {
+		"title": "API keys",
+		"docs": "API docs",
+		"empty": "No API keys yet",
+		"name": "Name",
+		"key": "Key",
+		"access": "Access",
+		"created": "Created",
+		"lastUsed": "Last used",
+		"never": "Never",
+		"levels": {
+			"full": "Full access",
+			"signups": "Signups only"
+		},
+		"revokeConfirm": "Revoke \"{name}\"? Apps using it stop working.",
+		"revoked": "Key revoked",
+		"connectedApps": "Connected apps",
+		"agents": {
+			"title": "Run your newsletter with your AI agent",
+			"text": "Connect Mailfast to your AI agent. It writes, schedules and sends for you.",
+			"reference": "API reference"
+		}
+	},
+	"tableConnectedApps": {
+		"empty": "ChatGPT, Claude and Grok Bot connect with your Mailfast sign-in instead of a key. Add this URL to the app, <link>step by step</link>.",
+		"copyUrl": "Copy URL",
+		"app": "App",
+		"connected": "Connected",
+		"lastUsed": "Last used",
+		"never": "Never",
+		"disconnectConfirm": "Disconnect {name}? It loses access to your account now.",
+		"disconnected": "App disconnected"
+	},
+	"buttonRevoke": {
+		"revoke": "Revoke"
+	},
+	"dialogCreateApiKey": {
+		"new": "New",
+		"copyTitle": "Copy your key",
+		"shownOnceSignups": "It is shown once. It can only add contacts, so it can go in your website's code.",
+		"shownOnce": "It is shown once. Keep it on a server or in your AI assistant's settings, never in a web page.",
+		"copyKey": "Copy key",
+		"title": "New API key",
+		"description": "For the REST API and the MCP server.",
+		"namePlaceholder": "Name, e.g. Website signups",
+		"access": "Access",
+		"levels": {
+			"full": {
+				"label": "Full access",
+				"description": "Everything the dashboard does: campaigns, contacts, domains, billing. For scripts and AI assistants."
+			},
+			"signups": {
+				"label": "Signups only",
+				"description": "Adds contacts and nothing else, for signup forms on your website."
+			}
+		},
+		"create": "Create"
+	},
+	"account": {
+		"title": "Account",
+		"email": "Email",
+		"address": "Address",
+		"signInGoogle": "You sign in with Google or with a code sent here.",
+		"signInCode": "You sign in with a code sent here.",
+		"locked": "Can't be changed",
+		"billing": "Billing",
+		"manageBilling": "Manage billing",
+		"pickPlan": "Pick a plan",
+		"plan": "Plan",
+		"yourPlan": "Your plan",
+		"noPlan": "No plan",
+		"untitled": "Untitled",
+		"delete": {
+			"title": "Delete account",
+			"text": "Your account stops at once. {days} days later, its newsletters, contacts, campaigns and images are deleted for good. Signing in before then restores it.",
+			"planEnds": "Your plan ends on {date}",
+			"cancelPlan": "Cancel your plan first",
+			"onceEnded": "You can delete your account once it has ended.",
+			"stripeBills": "Deleting your account doesn't stop Stripe from billing it. Cancel it in the billing portal.",
+			"portal": "Billing portal",
+			"stopCampaigns": "Stop your campaigns first",
+			"stopCampaignsText": "Pause the ones sending, and cancel the scheduled ones."
+		},
+		"errors": {
+			"blocked": "Your account can't be deleted yet. This page says what to do first.",
+			"tooManyCodes": "Too many codes. Try again in 15 minutes.",
+			"sendFailed": "Couldn't send the code. Try again in a minute.",
+			"typeEmail": "Type your email address to confirm",
+			"enterCode": "Enter the 6-digit code",
+			"tooManyTries": "Too many tries. Try again in 15 minutes.",
+			"wrongCode": "This code is wrong or expired",
+			"deleteFailed": "Couldn't delete your account. Try again in a minute."
+		}
+	},
+	"deletionEmail": {
+		"subject": "{code} is your code to delete your {appName} account",
+		"purpose": "Your code to delete your {appName} account",
+		"sentence": "Your code to delete your {appName} account is {code}.",
+		"expires": "It expires in 5 minutes.",
+		"ifNotAsked": "If you didn't ask for it, don't share it: your account stays as it is."
+	},
+	"formProfile": {
+		"title": "Profile",
+		"photo": "Photo",
+		"photoHint": "Square, 128×128 or larger",
+		"photoLabel": "photo",
+		"name": "Name",
+		"namePlaceholder": "Jane Doe"
+	},
+	"dialogDeleteAccount": {
+		"delete": "Delete account",
+		"codeSent": "New code sent to {email}",
+		"title": "Delete your account?",
+		"description": "It stops at once: you're signed out everywhere, API keys and connected apps stop working, and nothing more is sent.",
+		"grace": "In {days} days, its newsletters, contacts, campaigns and images are deleted for good. Sign in before then to restore it.",
+		"emailCode": "Email me a code",
+		"confirmTitle": "Confirm it's you",
+		"confirmDescription": "Enter the code sent to <strong>{email}</strong>, then type your email address.",
+		"code": "Code",
+		"email": "Email address",
+		"sending": "Sending…",
+		"newCode": "Send a new code"
+	},
+	"cardSubscription": {
+		"noPlan": "No plan",
+		"pastDue": "Your last payment failed. Update your card in billing to keep sending.",
+		"free": "Free {plan} plan from Mailfast",
+		"ends": "Ends {date}",
+		"price": "{price} per {interval, select, year {year} other {month}}",
+		"notBilled": "Not billed while blocked",
+		"endsUnlessUnblocked": "Ends {date} unless unblocked",
+		"renews": "Renews {date}",
+		"blocked": "This account is blocked{hasReason, select, yes {: {reason}} other {}}. {isCloud, select, yes {Chat with us to unblock it.} other {An admin can unblock it on the admin page.}}"
+	},
+	"billing": {
+		"title": "Billing",
+		"pickPlan": "Pick a plan",
+		"everyFeature": "Every plan has every feature. They differ in emails sent each month and subscribers.",
+		"thisMonth": "This month",
+		"changePlan": "Change plan",
+		"paidTakesOver": "A paid plan takes over from your free plan.",
+		"blockedTitle": "Pick a plan once your account is unblocked",
+		"manageBilling": "Manage billing",
+		"off": {
+			"title": "Billing is off on this server",
+			"text": "Every account has every feature, without plan limits on emails or subscribers."
+		},
+		"notices": {
+			"blocked": "Your account is blocked, so plans can't change until it's unblocked.",
+			"stripe": "Stripe can't be reached right now. Try again in a minute.",
+			"rate_limited": "You opened Stripe too many times in the last hour. Try again later.",
+			"pending": "Payment received. Your plan turns on in a few seconds.",
+			"inactive": "Your plan isn't active. Your newsletter, contacts and campaigns are kept: pick a plan to send again."
+		}
+	},
+	"bannerPlan": {
+		"pick": "Pick a plan to start sending",
+		"fits": "{plan} fits your list, at {price} a month",
+		"from": "From {price} a month",
+		"seePlans": "See plans"
+	},
+	"sliderPricing": {
+		"emailsMonth": "Emails a month",
+		"billing": "Billing",
+		"periods": {
+			"month": "Monthly",
+			"year": "Yearly"
+		},
+		"monthsFree": "{count} months free",
+		"subscribers": "For up to <strong>{count}</strong> subscribers",
+		"current": "Current",
+		"valueText": "{emails} emails a month, the {plan} plan{isCurrent, select, yes {, your current plan} other {}}",
+		"stopLabel": "{emails} emails a month",
+		"currentPlan": "Current plan",
+		"perThousand": "{price} per {thousand} emails",
+		"per": "/{period, select, year {year} other {month}}",
+		"billedYearly": "{monthly} a month, billed yearly",
+		"billedMonthly": "Billed monthly",
+		"includes": "Every plan includes",
+		"included": {
+			"campaigns": "Campaigns",
+			"scheduling": "Scheduling",
+			"website": "Website",
+			"domain": "Your own domain",
+			"forms": "Signup forms",
+			"welcome": "Welcome emails",
+			"imports": "Imports",
+			"stats": "Stats",
+			"agents": "AI agents and API",
+			"support": "Chat support"
+		},
+		"subscribe": "Subscribe",
+		"switch": "Switch"
+	},
+	"textContactUs": {
+		"text": "More than {emails} emails? <link>Chat with us</link>"
+	},
+	"warmup": {
+		"stepsWhy": "To keep your emails out of spam, a small part of your new contacts gets it first, to check the addresses work and the readers want it. It's only the first time: your next issues go to them at once.",
+		"gmailWhy": "Gmail is careful with the first emails from a new domain, so a little at a time keeps them out of spam.",
+		"backoffWhy": "Waiting protects your reputation with Gmail. Resuming earlier still waits for those {hours} hours.",
+		"time": "{unit, select, minute {{count, plural, one {# minute} other {# minutes}}} hour {{count, plural, one {# hour} other {# hours}}} day {{count, plural, one {# day} other {# days}}} other {about {count, plural, one {# day} other {# days}}}}",
+		"under": "under {share}",
+		"inAbout": "in about {time}",
+		"in": "in {time}",
+		"later": "{wait} later",
+		"afterThat": "{wait} after that",
+		"stepFirst": "{count} first ({share})",
+		"stepMore": "{count} more ({share}), {when}",
+		"stepLast": "The other {count}, {when}",
+		"thisDomain": "This newsletter's domain",
+		"laterNow": "The other {count} Gmail readers get it {when}.",
+		"overNext": "over the next {time}",
+		"tomorrow": "tomorrow",
+		"next": "the other {count} {then}.",
+		"waiting": "Gmail gets it again in {hours}: {count} of your Gmail readers that day.",
+		"allLater": "Your {count} Gmail readers get it {then}.",
+		"today": "{count} of your {total} Gmail readers today."
+	},
+	"noticeWarmup": {
+		"progress": "Progress",
+		"day": "Day {day} of {days}",
+		"days": "{days} days",
+		"gmailDays": "{label}: Gmail's days",
+		"next": "Next: {next}"
+	}
+}

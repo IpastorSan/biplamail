@@ -22,7 +22,7 @@ export default function ListDnsSteps({ steps, locale }) {
 							</div>
 							<TextStatus {...step.status} className="text-xs" />
 						</div>
-						{step.records.length > 0 && <TableDnsRecords records={step.records} />}
+						{step.records.length > 0 && <TableDnsRecords records={step.records} locale={locale} />}
 					</li>
 				))}
 			</ol>
