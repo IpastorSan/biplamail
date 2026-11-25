@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { MAX_TAGS, cleanTag } from "@/lib/contact-fields";
-import { formatCount, formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // Tags as chips: Enter, a comma or Tab adds what's typed, Backspace in the empty field takes the last one off. Under it,
@@ -15,11 +15,13 @@ export default function InputTags({
 	suggestions = [],
 	maxSuggestions = 12,
 	max = MAX_TAGS,
-	placeholder = "Type a tag, then press Enter",
-	label = "Tags",
-	suggestionsLabel = "Tags you've used",
+	placeholder,
+	label,
+	suggestionsLabel,
 	autoFocus,
 }) {
+	const t = useT("contacts.inputTags");
+	const { formatNumber } = useFormat();
 	const listId = useId();
 	const [text, setText] = useState("");
 	const [activeIndex, setActiveIndex] = useState(-1);
@@ -75,7 +77,7 @@ export default function InputTags({
 						<button
 							type="button"
 							onClick={() => remove(tag)}
-							aria-label={`Remove ${tag}`}
+							aria-label={t("remove", { tag })}
 							className="grid size-5 place-items-center rounded text-muted-foreground transition-colors duration-150 hover:bg-background hover:text-foreground"
 						>
 							<X className="size-3" />
@@ -92,8 +94,8 @@ export default function InputTags({
 					onChange={onTextChange}
 					onKeyDown={onKeyDown}
 					onBlur={() => text.trim() && add(text)}
-					placeholder={isFull ? "" : value.length > 0 ? "Add another" : placeholder}
-					aria-label={label}
+					placeholder={isFull ? "" : value.length > 0 ? t("addAnother") : (placeholder ?? t("placeholder"))}
+					aria-label={label ?? t("label")}
 					disabled={isFull}
 					autoFocus={autoFocus}
 					maxLength={60}
@@ -101,14 +103,14 @@ export default function InputTags({
 				/>
 				{text.trim() && (
 					<kbd aria-hidden="true" className="mr-0.5 shrink-0 rounded-md px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground shadow-border animate-fade-in">
-						Enter ↵
+						{t("enter")}
 					</kbd>
 				)}
 			</div>
 			{shown.length > 0 && (
 				<div className="flex flex-col gap-1.5">
 					<span id={`${listId}-label`} className="text-xs text-muted-foreground">
-						{suggestionsLabel}
+						{suggestionsLabel ?? t("suggestions")}
 					</span>
 					{/* Picked from the field, which keeps the focus: a click doesn't take it, so what's typed isn't added on the way. */}
 					<ul id={listId} role="listbox" aria-labelledby={`${listId}-label`} className="flex flex-wrap gap-1.5">
@@ -118,7 +120,7 @@ export default function InputTags({
 								id={`${listId}-${index}`}
 								role="option"
 								aria-selected={index === activeIndex}
-								title={formatCount(contacts, "contact")}
+								title={t("count", { count: contacts })}
 								onMouseDown={(event) => event.preventDefault()}
 								onClick={() => add(name)}
 								className={cn(

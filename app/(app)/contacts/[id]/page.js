@@ -43,8 +43,9 @@ import { MAX_CONTACT_FIELDS, contactFieldValues } from "@/lib/contact-fields";
 import { getContactHistory } from "@/lib/contact-history";
 import { UNDELIVERABLE_LABELS } from "@/lib/contact-status";
 import { listContactTags } from "@/lib/contacts";
-import { formatDate, formatDateTime, formatNumber, formatRate, formatRelative } from "@/lib/format";
 import { gravatarHash } from "@/lib/gravatar";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { getFormat, getLocale, getT } from "@/lib/i18n/server";
 import { formatLinkUrl } from "@/lib/link-stats";
 import { fieldTag, fillSubject, firstNameTag } from "@/lib/merge-tags";
 import { PROVIDER_DOMAINS, PROVIDER_LABELS, mailboxProvider } from "@/lib/providers";
@@ -57,7 +58,10 @@ import { isObjectIdString } from "@/lib/validation";
 import Contact from "@/models/Contact";
 import ContactImport from "@/models/ContactImport";
 
-export const metadata = { title: "Contact" };
+export async function generateMetadata() {
+	const t = await getT("contacts.contactPage");
+	return { title: t("title") };
+}
 
 // The emails the timeline shows at first, and how many more each Show older emails adds (?emails=).
 const EMAILS_STEP = 30;
@@ -67,7 +71,18 @@ const MAX_EMAILS = 600;
 // the rest of their history, where they came from with their segments and other newsletters, and their fields and tags.
 // Its newsletter opens with it, like a campaign's.
 export default async function ContactPage({ params, searchParams }) {
-	const [{ id }, query, view, cookieStore] = await Promise.all([params, searchParams, getSelectedNewsletter(), cookies()]);
+	const [{ id }, query, view, cookieStore, t, format, locale] = await Promise.all([
+		params,
+		searchParams,
+		getSelectedNewsletter(),
+		cookies(),
+		getT("contacts.contactPage"),
+		getFormat(),
+		getLocale(),
+	]);
+	// What the page's parts below say and format with.
+	const i18n = { t, ...format, intlLocale: INTL_LOCALES[locale] };
+	const { formatDate, formatNumber, formatRelative } = format;
 	if (!isObjectIdString(id)) notFound();
 	const { account, newsletters } = view;
 	const contact = await findInNewsletters(view, Contact, id);
@@ -104,7 +119,7 @@ export default async function ContactPage({ params, searchParams }) {
 				<div className="flex min-w-0 flex-1 items-center gap-2 sm:mr-auto sm:flex-initial sm:pr-4">
 					<Link
 						href="/contacts"
-						aria-label="Back"
+						aria-label={t("backLink")}
 						className="-ml-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
 					>
 						<ChevronLeft className="size-5" />
@@ -113,12 +128,12 @@ export default async function ContactPage({ params, searchParams }) {
 					<div className="ml-2 flex min-w-0 flex-col gap-0.5">
 						<div className="flex min-w-0 items-center gap-1">
 							<h1 className="truncate text-2xl font-semibold tracking-tight">{name ?? contact.email}</h1>
-							{!name && <ButtonCopy value={contact.email} label="Copy email address" />}
+							{!name && <ButtonCopy value={contact.email} label={t("copyEmail")} />}
 						</div>
 						{name && (
 							<p className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
 								<span className="truncate">{contact.email}</span>
-								<ButtonCopy value={contact.email} label="Copy email address" />
+								<ButtonCopy value={contact.email} label={t("copyEmail")} />
 							</p>
 						)}
 					</div>
@@ -128,7 +143,7 @@ export default async function ContactPage({ params, searchParams }) {
 						id={id}
 						email={contact.email}
 						status={contact.status}
-						label={contact.undeliverableAt && (UNDELIVERABLE_LABELS[contact.undeliverableReason] ?? "Undeliverable")}
+						label={contact.undeliverableAt && t(`undeliverable.${contact.undeliverableReason in UNDELIVERABLE_LABELS ? contact.undeliverableReason : "other"}`)}
 						undeliverableReason={contact.undeliverableReason}
 					/>
 				</div>
@@ -138,26 +153,26 @@ export default async function ContactPage({ params, searchParams }) {
 
 			<div className="flex flex-col gap-6">
 				<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-					<CardLocation country={contact.country} source={contact.source} stagger={1} />
+					<CardLocation country={contact.country} source={contact.source} stagger={1} locale={locale} />
 					<div style={{ "--stagger": 2 }} className="grid grid-cols-2 gap-3 animate-enter md:grid-cols-4 lg:grid-cols-2">
 						<CardStat
-							label="Emails received"
+							label={t("emailsReceived")}
 							value={formatNumber(counts.sent)}
-							detail={contact.lastSentAt ? `Last on ${formatDate(contact.lastSentAt, timeZone)}` : "None yet"}
+							detail={contact.lastSentAt ? t("lastOn", { date: formatDate(contact.lastSentAt, timeZone) }) : t("noneYet")}
 						/>
-						<CardStat label="Opened" {...getRateCard(counts.opened, counts.sent, contact.imported?.openRate)} />
-						<CardStat label="Clicked" {...getRateCard(counts.clicked, counts.sent, contact.imported?.clickRate)} />
+						<CardStat label={t("opened")} {...getRateCard(counts.opened, counts.sent, contact.imported?.openRate, i18n)} />
+						<CardStat label={t("clicked")} {...getRateCard(counts.clicked, counts.sent, contact.imported?.clickRate, i18n)} />
 						<CardStat
-							label="Last opened"
+							label={t("lastOpened")}
 							value={formatRelative(contact.lastOpenAt)}
-							detail={formatDate(contact.lastOpenAt, timeZone) ?? "Never"}
+							detail={formatDate(contact.lastOpenAt, timeZone) ?? t("never")}
 						/>
 					</div>
 				</div>
 
-				<TabsPage tabs={CONTACT_TABS} style={{ "--stagger": 3 }}>
+				<TabsPage tabs={CONTACT_TABS.map((tab) => ({ ...tab, label: t(`tabs.${tab.value}`) }))} style={{ "--stagger": 3 }}>
 					<PanelTab value="activity">
-						<section aria-label="Activity" className="rounded-xl bg-card shadow-border">
+						<section aria-label={t("tabs.activity")} className="rounded-xl bg-card shadow-border">
 							<ol className="flex flex-col p-4">
 								{timeline.map((item) =>
 									item.email ? (
@@ -167,9 +182,10 @@ export default async function ContactPage({ params, searchParams }) {
 											contact={contact}
 											contactFields={account.contactFields}
 											timeZone={timeZone}
+											i18n={i18n}
 										/>
 									) : (
-										<ItemEvent key={item.key} event={item.event} source={source} timeZone={timeZone} />
+										<ItemEvent key={item.key} event={item.event} source={source} timeZone={timeZone} i18n={i18n} />
 									)
 								)}
 							</ol>
@@ -177,7 +193,7 @@ export default async function ContactPage({ params, searchParams }) {
 								<div className="border-t border-border/60 p-2">
 									<Button asChild variant="ghost" className="w-full text-muted-foreground">
 										<Link href={`/contacts/${id}?emails=${limit + EMAILS_STEP}`} scroll={false}>
-											Show older emails
+											{t("showOlder")}
 										</Link>
 									</Button>
 								</div>
@@ -186,28 +202,28 @@ export default async function ContactPage({ params, searchParams }) {
 					</PanelTab>
 
 					<PanelTab value="about" className="flex flex-col gap-4">
-						<section aria-label="About" className="rounded-xl bg-card p-4 shadow-border sm:p-5">
+						<section aria-label={t("tabs.about")} className="rounded-xl bg-card p-4 shadow-border sm:p-5">
 							<dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-								<Property label="Subscribed">{formatDate(contact.subscribedAt, timeZone)}</Property>
-								<Property label="Source">
-									<TextSource contact={source} />
+								<Property label={t("subscribed")}>{formatDate(contact.subscribedAt, timeZone)}</Property>
+								<Property label={t("source")}>
+									<TextSource contact={source} t={t} />
 								</Property>
-								<Property label="Email provider">
+								<Property label={t("emailProvider")}>
 									<span className="flex min-w-0 items-center gap-1.5">
 										<ImageFavicon domain={inbox.domain} size={14} />
 										<span className="truncate">{inbox.label}</span>
 									</span>
 								</Property>
-								{contact.confirmedAt && <Property label="Confirmed">{formatDate(contact.confirmedAt, timeZone)}</Property>}
-								<Property label="Last click">{formatDate(contact.lastClickAt, timeZone) ?? <TextEmpty label="Never" />}</Property>
-								{hasImportedNumbers(contact.imported) && <Property label="Before Mailfast">{describeImported(contact.imported)}</Property>}
+								{contact.confirmedAt && <Property label={t("confirmed")}>{formatDate(contact.confirmedAt, timeZone)}</Property>}
+								<Property label={t("lastClick")}>{formatDate(contact.lastClickAt, timeZone) ?? <TextEmpty label={t("never")} />}</Property>
+								{hasImportedNumbers(contact.imported) && <Property label={t("beforeMailfast")}>{describeImported(contact.imported, i18n)}</Property>}
 							</dl>
 						</section>
 
 						{(segments.hasAny || otherNewsletters.length > 0) && (
 							<div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
 								{segments.hasAny && (
-									<CardSettings title="Segments">
+									<CardSettings title={t("segments")}>
 										{segments.matched.length > 0 ? (
 											segments.matched.map((segment) => (
 												<RowLink key={String(segment._id)} href={`/contacts/segments/${segment._id}`}>
@@ -215,12 +231,12 @@ export default async function ContactPage({ params, searchParams }) {
 												</RowLink>
 											))
 										) : (
-											<p className="px-4 py-3 text-sm text-muted-foreground">In none of your segments</p>
+											<p className="px-4 py-3 text-sm text-muted-foreground">{t("noSegments")}</p>
 										)}
 									</CardSettings>
 								)}
 								{otherNewsletters.length > 0 && (
-									<CardSettings title="Other newsletters">
+									<CardSettings title={t("otherNewsletters")}>
 										{otherNewsletters.map((other) => {
 											const newsletter = byNewsletter.get(String(other.newsletterId));
 											return (
@@ -241,27 +257,26 @@ export default async function ContactPage({ params, searchParams }) {
 
 					<PanelTab value="fields" className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 						<CardSettings
-							title="Fields"
+							title={t("fields")}
 							action={
 								<ButtonEditContact contact={details} variant="ghost" size="sm">
-									Edit
+									{t("edit")}
 								</ButtonEditContact>
 							}
 						>
 							<dl className="grid grid-cols-1 gap-x-6 gap-y-5 p-4 sm:grid-cols-2">
-								<PropertyField label="First name" tag={firstNameTag("")}>
+								<PropertyField label={t("firstName")} tag={firstNameTag("")}>
 									{name ?? <TextEmpty />}
 								</PropertyField>
 								{fields.map((field) => (
 									<PropertyField key={field.key} label={field.label} tag={fieldTag(field.key)}>
-										<TextFieldValue field={field} value={values[field.key]} />
+										<TextFieldValue field={field} value={values[field.key]} i18n={i18n} />
 									</PropertyField>
 								))}
 							</dl>
 							<div className="flex flex-col items-start gap-2.5 px-4 py-3">
 								<p className="text-xs text-pretty text-muted-foreground">
-									Type a field between double braces in an email, like {firstNameTag("")}, to print each reader&apos;s value.
-									Fields you add, like a company, are on every contact.
+									{t("fieldsHint", { tag: firstNameTag("") })}
 								</p>
 								<div className="-ml-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
 									{fields.length < MAX_CONTACT_FIELDS && <ButtonAddField />}
@@ -271,10 +286,10 @@ export default async function ContactPage({ params, searchParams }) {
 						</CardSettings>
 
 						<CardSettings
-							title="Tags"
+							title={t("tags")}
 							action={
 								<ButtonEditTags contact={details} variant="ghost" size="sm">
-									Edit
+									{t("edit")}
 								</ButtonEditTags>
 							}
 						>
@@ -292,12 +307,12 @@ export default async function ContactPage({ params, searchParams }) {
 										))}
 									</span>
 								) : (
-									<p className="text-sm text-muted-foreground">No tags yet</p>
+									<p className="text-sm text-muted-foreground">{t("noTags")}</p>
 								)}
 							</div>
 							<div className="flex flex-col items-start gap-2.5 px-4 py-3">
 								<p className="text-xs text-pretty text-muted-foreground">
-									Tags sort contacts for your list and segments. They never show in emails.
+									{t("tagsHint")}
 								</p>
 								<LinkHelpTags />
 							</div>
@@ -332,8 +347,8 @@ function PropertyField({ label, tag, children }) {
 }
 
 // A value as the contact's page shows it: a link with its site's icon for a web address.
-function TextFieldValue({ field, value }) {
-	const text = formatFieldValue(field, value);
+function TextFieldValue({ field, value, i18n }) {
+	const text = formatFieldValue(field, value, i18n);
 	if (text === null) return <TextEmpty />;
 	const host = field.type === "text" && /^https?:\/\//i.test(text) ? hostOf(text) : null;
 	if (!host) return text;
@@ -365,7 +380,7 @@ function RowLink({ href, children }) {
 
 // One step of the timeline: its icon on the line, what happened, when, and anything under it. before: for a step whose
 // date wasn't recorded, the date of the step that revealed it.
-function ItemTimeline({ icon: Icon, tone = "muted", title, at, before = null, timeZone, children }) {
+function ItemTimeline({ icon: Icon, tone = "muted", title, at, before = null, timeZone, i18n, children }) {
 	return (
 		<li className="group relative flex gap-3 pb-5 last:pb-0">
 			<span aria-hidden="true" className="absolute top-8 bottom-0 left-3.5 w-px -translate-x-1/2 bg-border group-last:hidden" />
@@ -376,16 +391,16 @@ function ItemTimeline({ icon: Icon, tone = "muted", title, at, before = null, ti
 				<div className="flex items-baseline justify-between gap-3">
 					<p className="min-w-0 text-sm text-pretty">{title}</p>
 					{before ? (
-						<span title="Its date wasn't recorded" className="shrink-0 text-xs text-muted-foreground tabular-nums">
-							Before {formatDay(before, timeZone)}
+						<span title={i18n.t("dateUnrecorded")} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+							{i18n.t("before", { date: formatDay(before, timeZone, i18n) })}
 						</span>
 					) : (
 						<time
 							dateTime={new Date(at).toISOString()}
-							title={formatDateTime(at, timeZone)}
+							title={i18n.formatDateTime(at, timeZone)}
 							className="shrink-0 text-xs text-muted-foreground tabular-nums"
 						>
-							{formatDay(at, timeZone)}
+							{formatDay(at, timeZone, i18n)}
 						</time>
 					)}
 				</div>
@@ -397,15 +412,20 @@ function ItemTimeline({ icon: Icon, tone = "muted", title, at, before = null, ti
 
 // An email, by what it came to: the furthest of delivered, opened and clicked, or what stopped it. Its subject shows as
 // they got it, with their first name and field values.
-function ItemEmail({ email, contact, contactFields, timeZone }) {
+function ItemEmail({ email, contact, contactFields, timeZone, i18n }) {
+	const { t } = i18n;
 	const { outcome } = email;
-	const { verb, icon, tone } = EMAIL_OUTCOME_LOOKS[outcome];
+	const { icon, tone } = EMAIL_OUTCOME_LOOKS[outcome];
 	const links = email.clickedLinks.filter((url) => /^https?:\/\//i.test(url));
 	const moments = [
-		email.openedAt && `Opened ${formatMoment(email.openedAt, timeZone)}`,
-		email.clickedAt && `Clicked ${formatMoment(email.clickedAt, timeZone)}`,
+		email.openedAt && t("openedAt", { moment: formatMoment(email.openedAt, timeZone, i18n) }),
+		email.clickedAt && t("clickedAt", { moment: formatMoment(email.clickedAt, timeZone, i18n) }),
 	].filter(Boolean);
-	const note = OUTCOME_NOTES[outcome] ?? (outcome === "unsent" ? UNSENT_REASONS[email.status] : moments.join(" · "));
+	const note = OUTCOME_NOTES.has(outcome)
+		? t(`outcomeNotes.${outcome}`)
+		: outcome === "unsent"
+			? UNSENT_REASONS.has(email.status) && t(`unsentReasons.${email.status}`)
+			: moments.join(" · ");
 
 	return (
 		<ItemTimeline
@@ -413,18 +433,19 @@ function ItemEmail({ email, contact, contactFields, timeZone }) {
 			tone={tone}
 			at={email.sentAt ?? email.createdAt}
 			timeZone={timeZone}
+			i18n={i18n}
 			title={
 				<>
-					<span className="text-muted-foreground">{verb}</span>{" "}
+					<span className="text-muted-foreground">{t(`outcomes.${outcome}`)}</span>{" "}
 					{email.campaign ? (
 						<Link
 							href={`/campaigns/${email.campaign.id}`}
 							className="font-medium underline decoration-foreground/0 underline-offset-4 transition-colors duration-150 hover:decoration-foreground/40"
 						>
-							{fillSubject(email.campaign.subject || "Untitled", { firstName: contact.firstName, values: contact.fields, contactFields })}
+							{fillSubject(email.campaign.subject || t("untitled"), { firstName: contact.firstName, values: contact.fields, contactFields })}
 						</Link>
 					) : (
-						<span className="font-medium">{KIND_LABELS[email.kind] ?? "An email"}</span>
+						<span className="font-medium">{t(`kinds.${KIND_LABELS.has(email.kind) ? email.kind : "other"}`)}</span>
 					)}
 				</>
 			}
@@ -452,17 +473,17 @@ function ItemEmail({ email, contact, contactFields, timeZone }) {
 }
 
 // Joining, or a change of status, whatever made it (lib/contact-history.js).
-function ItemEvent({ event, source, timeZone }) {
-	const { icon, tone, title, note } = describeEvent(event, source);
+function ItemEvent({ event, source, timeZone, i18n }) {
+	const { icon, tone, title, note } = describeEvent(event, source, i18n.t);
 	return (
-		<ItemTimeline icon={icon} tone={tone} title={title} at={event.at} before={event.before} timeZone={timeZone}>
+		<ItemTimeline icon={icon} tone={tone} title={title} at={event.at} before={event.before} timeZone={timeZone} i18n={i18n}>
 			{note && <p className="text-xs text-muted-foreground">{note}</p>}
 		</ItemTimeline>
 	);
 }
 
 // Where the contact came from, with the site of the form they used.
-function TextSource({ contact }) {
+function TextSource({ contact, t }) {
 	if (contact.source === "embed" && contact.sourceDomain) {
 		return (
 			<span className="flex min-w-0 items-center gap-1.5">
@@ -471,8 +492,9 @@ function TextSource({ contact }) {
 			</span>
 		);
 	}
-	if (contact.source === "import" && contact.fileName) return <span className="truncate">Import · {contact.fileName}</span>;
-	return SOURCE_LABELS[contact.source] ?? (contact.source ? `API · ${contact.source}` : <TextEmpty />);
+	if (contact.source === "import" && contact.fileName) return <span className="truncate">{t("sourceImport", { file: contact.fileName })}</span>;
+	if (SOURCE_LABELS.has(contact.source)) return t(`sourceLabels.${contact.source}`);
+	return contact.source ? t("sourceApi", { source: contact.source }) : <TextEmpty />;
 }
 
 async function readSegments(account, contact) {
@@ -492,49 +514,47 @@ function getTimeline({ emails, hasMore, history }) {
 	].toSorted((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }
 
-function describeEvent(event, contact) {
-	if (event.type === "added") return { icon: UserPlus, tone: "green", title: describeJoin(contact) };
-	if (event.type === "signed-up-again") return { icon: UserPlus, tone: "green", title: "Signed up again" };
-	if (event.type === "confirmed") return { icon: MailCheck, tone: "green", title: "Confirmed their subscription" };
-	if (event.type === "unsubscribed") return { icon: UserX, tone: "red", title: "Unsubscribed" };
-	if (event.type === "stopped") return { icon: Ban, tone: "red", title: STOP_TITLES[event.reason] ?? STOP_TITLES.default };
-	return describeStatusChange(event);
+function describeEvent(event, contact, t) {
+	if (event.type === "added") return { icon: UserPlus, tone: "green", title: describeJoin(contact, t) };
+	if (event.type === "signed-up-again") return { icon: UserPlus, tone: "green", title: t("events.signedUpAgain") };
+	if (event.type === "confirmed") return { icon: MailCheck, tone: "green", title: t("events.confirmed") };
+	if (event.type === "unsubscribed") return { icon: UserX, tone: "red", title: t("events.unsubscribed") };
+	if (event.type === "stopped") return { icon: Ban, tone: "red", title: t(`stopped.${toReasonKey(event.reason)}`) };
+	return describeStatusChange(event, t);
 }
 
 // A change of status, by what made it (lib/status-changes.js). One without a cause went unrecorded.
-function describeStatusChange({ from, to, via, source, reason, consent }) {
-	const look = CHANGE_LOOKS[to] ?? CHANGE_LOOKS.active;
-	if (!via) return { ...look, title: UNRECORDED_TITLES[to] ?? look.title };
-	const cause = CAUSES[via]?.({ to, source, reason });
+function describeStatusChange({ from, to, via, source, reason, consent }, t) {
+	const status = Object.hasOwn(CHANGE_LOOKS, to) ? to : "active";
+	const look = CHANGE_LOOKS[status];
+	if (!via) return { ...look, title: t(`unrecorded.${status}`) };
+	const cause = CAUSES[via]?.({ to, source, reason, t });
 	if (cause) return { ...look, ...cause };
-	const title = from === "unsubscribed" && to === "active" ? "Resubscribed" : look.title;
-	return { ...look, title: [title, ACTORS[via]].filter(Boolean).join(" "), note: consent ? "They asked for it" : null };
+	const change = from === "unsubscribed" && to === "active" ? "resubscribed" : status;
+	return { ...look, title: t("changedBy", { change, via: ACTORS.has(via) ? via : "other" }), note: consent ? t("askedForIt") : null };
 }
 
-function describeJoin(contact) {
+function describeJoin(contact, t) {
 	if (contact.source === "embed") {
-		return contact.sourceDomain ? (
-			<>
-				Signed up with the form on{" "}
-				<span className="inline-flex items-center gap-1 align-bottom font-medium">
-					<ImageFavicon domain={contact.sourceDomain} size={14} />
-					{contact.sourceDomain}
-				</span>
-			</>
-		) : (
-			"Signed up with the form on your site"
-		);
+		return contact.sourceDomain
+			? t.rich("joined.embedOn", {
+					domain: contact.sourceDomain,
+					site: (chunks) => (
+						<span className="inline-flex items-center gap-1 align-bottom font-medium">
+							<ImageFavicon domain={contact.sourceDomain} size={14} />
+							{chunks}
+						</span>
+					),
+				})
+			: t("joined.embed");
 	}
 	if (contact.source === "import") {
-		return contact.fileName ? (
-			<>
-				Imported from <span className="font-medium break-all">{contact.fileName}</span>
-			</>
-		) : (
-			"Imported"
-		);
+		return contact.fileName
+			? t.rich("joined.importFrom", { file: contact.fileName, strong: (chunks) => <span className="font-medium break-all">{chunks}</span> })
+			: t("joined.import");
 	}
-	return JOIN_TITLES[contact.source] ?? (contact.source ? `Added through the API (${contact.source})` : "Added");
+	if (JOIN_TITLES.has(contact.source)) return t(`joined.${contact.source}`);
+	return contact.source ? t("joined.apiSource", { source: contact.source }) : t("joined.added");
 }
 
 function hostOf(url) {
@@ -553,10 +573,10 @@ function getInbox(email) {
 }
 
 // A rate of the emails Mailfast sent them, else the one an import brought from their previous platform.
-function getRateCard(part, sent, importedRate) {
-	if (sent > 0) return { value: formatRate(part, sent, 0), detail: `${formatNumber(part)} of ${formatNumber(sent)}` };
-	if (Number.isFinite(importedRate)) return { value: `${Math.round(importedRate * 100)}%`, detail: "Before Mailfast" };
-	return { value: null, detail: "No emails yet" };
+function getRateCard(part, sent, importedRate, { t, formatNumber, formatRate }) {
+	if (sent > 0) return { value: formatRate(part, sent, 0), detail: t("ofSent", { part: formatNumber(part), sent: formatNumber(sent) }) };
+	if (Number.isFinite(importedRate)) return { value: formatRate(Math.round(importedRate * 100), 100, 0), detail: t("beforeMailfast") };
+	return { value: null, detail: t("noEmails") };
 }
 
 function hasImportedNumbers(imported) {
@@ -564,18 +584,19 @@ function hasImportedNumbers(imported) {
 }
 
 // "40 emails, 62% opened, 8% clicked"
-function describeImported({ emailsReceived, openRate, clickRate }) {
+function describeImported({ emailsReceived, openRate, clickRate }, { t, formatRate }) {
+	const percent = (rate) => formatRate(Math.round(rate * 100), 100, 0);
 	return [
-		Number.isFinite(emailsReceived) && `${formatNumber(emailsReceived)} ${emailsReceived === 1 ? "email" : "emails"}`,
-		Number.isFinite(openRate) && `${Math.round(openRate * 100)}% opened`,
-		Number.isFinite(clickRate) && `${Math.round(clickRate * 100)}% clicked`,
+		Number.isFinite(emailsReceived) && t("imported.emails", { count: emailsReceived }),
+		Number.isFinite(openRate) && t("imported.opened", { rate: percent(openRate) }),
+		Number.isFinite(clickRate) && t("imported.clicked", { rate: percent(clickRate) }),
 	]
 		.filter(Boolean)
 		.join(", ");
 }
 
 // Dates are days, kept at midnight UTC (lib/contact-fields.js).
-function formatFieldValue(field, value) {
+function formatFieldValue(field, value, { formatDate, formatNumber }) {
 	if (value === undefined || value === null) return null;
 	if (field.type === "date") return formatDate(`${value}T00:00:00Z`, "UTC");
 	if (field.type === "number") return formatNumber(value);
@@ -583,105 +604,75 @@ function formatFieldValue(field, value) {
 }
 
 // "Oct 7", with the year when it isn't this one.
-function formatDay(value, timeZone) {
-	const yearOf = (date) => date.toLocaleDateString("en-US", { year: "numeric", timeZone });
+function formatDay(value, timeZone, { intlLocale }) {
+	const yearOf = (date) => date.toLocaleDateString(intlLocale, { year: "numeric", timeZone });
 	const date = new Date(value);
 	const isThisYear = yearOf(date) === yearOf(new Date());
-	return date.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(!isThisYear && { year: "numeric" }), timeZone });
+	return date.toLocaleDateString(intlLocale, { month: "short", day: "numeric", ...(!isThisYear && { year: "numeric" }), timeZone });
 }
 
 // "Oct 7, 4:12 PM"
-function formatMoment(value, timeZone) {
-	return new Date(value).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone });
+function formatMoment(value, timeZone, { intlLocale }) {
+	return new Date(value).toLocaleString(intlLocale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone });
 }
 
+// Their labels are contacts.contactPage.tabs'.
 const CONTACT_TABS = [
-	{ value: "activity", icon: History, label: "Activity" },
-	{ value: "about", icon: UserRound, label: "About" },
-	{ value: "fields", icon: TagsIcon, label: "Fields and tags" },
+	{ value: "activity", icon: History },
+	{ value: "about", icon: UserRound },
+	{ value: "fields", icon: TagsIcon },
 ];
 
-const OUTCOME_NOTES = { waiting: "Waiting to go out", undelivered: "It never reached their inbox" };
+// What has words in contacts.contactPage: outcomeNotes, unsentReasons, kinds, joined, sourceLabels.
+const OUTCOME_NOTES = new Set(["waiting", "undelivered"]);
+const UNSENT_REASONS = new Set(["failed", "suppressed", "skipped"]);
+const KIND_LABELS = new Set(["welcome", "confirmation", "last-chance"]);
+const JOIN_TITLES = new Set(["website", "dashboard", "api"]);
+const SOURCE_LABELS = new Set(["website", "embed", "import", "dashboard", "api"]);
 
-const UNSENT_REASONS = {
-	failed: "It couldn't be sent",
-	suppressed: "Their address is on your do-not-email list",
-	skipped: "This month's emails were used up",
-};
-
-const KIND_LABELS = { welcome: "Welcome email", confirmation: "Confirmation email", "last-chance": "Last-chance email" };
-
-const JOIN_TITLES = {
-	website: "Signed up on your website",
-	dashboard: "Added by hand",
-	api: "Added through the API",
-};
-
-const SOURCE_LABELS = {
-	website: "Your website",
-	embed: "Form on your site",
-	import: "Import",
-	dashboard: "Added by hand",
-	api: "API",
-};
-
-// Each status's icon, and its title for a change someone made.
+// Each status's icon; its title for a change someone made is contacts.contactPage.changedBy's.
 const CHANGE_LOOKS = {
-	active: { title: "Marked active", icon: UserCheck, tone: "green" },
-	pending: { title: "Waiting to confirm", icon: UserPlus, tone: "green" },
-	dormant: { title: "Marked dormant", icon: Moon, tone: "amber" },
-	unsubscribed: { title: "Unsubscribed", icon: UserX, tone: "red" },
-	bounced: { title: "Bounced", icon: Ban, tone: "red" },
-	complained: { title: "Marked an email as spam", icon: ShieldAlert, tone: "red" },
+	active: { icon: UserCheck, tone: "green" },
+	pending: { icon: UserPlus, tone: "green" },
+	dormant: { icon: Moon, tone: "amber" },
+	unsubscribed: { icon: UserX, tone: "red" },
+	bounced: { icon: Ban, tone: "red" },
+	complained: { icon: ShieldAlert, tone: "red" },
 };
 
-const ACTORS = { dashboard: "by you", api: "through the API", mcp: "by an AI assistant" };
+const ACTORS = new Set(["dashboard", "api", "mcp"]);
 
-const STOP_TITLES = {
-	"no-mail-server": "Stopped: their domain can't receive email",
-	"spam-domain": "Stopped: their domain is a known spam domain",
-	default: "Stopped: their address can't receive email",
-};
+// The list hygiene's reasons with their own words in contacts.contactPage.stopped and back.
+function toReasonKey(reason, keys = ["no-mail-server", "spam-domain"]) {
+	return keys.includes(reason) ? reason : "default";
+}
 
-const BACK_TITLES = {
-	"no-mail-server": "Back: their domain can receive email again",
-	"spam-domain": "Back: their domain is off the spam list",
-	admin: "Back: their address can receive email after all",
-	default: "Back: their domain is fine again",
-};
-
-const SIGNUP_PLACES = { website: " on your website", embed: " with the form on your site" };
+// Where someone signed up again from: contacts.contactPage.causes.signup's place.
+function toSignupPlace(source) {
+	if (source === "website" || source === "embed") return source;
+	return source ? "api" : "none";
+}
 
 // The changes nobody made by hand, by what made them.
 const CAUSES = {
-	signup: ({ to, source }) => ({
+	signup: ({ to, source, t }) => ({
 		icon: UserPlus,
 		tone: "green",
-		title: `Signed up again${SIGNUP_PLACES[source] ?? (source ? " through the API" : "")}`,
-		note: to === "pending" ? "Waiting for them to confirm" : null,
+		title: t("causes.signup", { place: toSignupPlace(source) }),
+		note: to === "pending" ? t("causes.waitingToConfirm") : null,
 	}),
-	confirmation: () => ({ icon: MailCheck, title: "Confirmed their subscription" }),
-	keep: () => ({ title: "Asked to keep getting your emails", note: "In the last-chance email" }),
-	cleanup: () => ({ title: "Went dormant", note: "No answer to the last-chance email" }),
-	link: () => ({ title: "Unsubscribed", note: "With the link in your email" }),
-	"mail-app": () => ({ title: "Unsubscribed", note: "With their mail app's unsubscribe button" }),
-	provider: () => ({ title: "Unsubscribed", note: "Through their email provider" }),
-	bounce: () => ({ icon: MailX, title: "Stopped: their address bounced" }),
-	complaint: () => ({ title: "Stopped: they marked an email as spam" }),
-	undeliverable: () => ({ title: STOP_TITLES.default }),
-	hygiene: ({ to, reason }) => ({
-		title: to === "bounced" ? (STOP_TITLES[reason] ?? STOP_TITLES.default) : (BACK_TITLES[reason] ?? BACK_TITLES.default),
+	confirmation: ({ t }) => ({ icon: MailCheck, title: t("events.confirmed") }),
+	keep: ({ t }) => ({ title: t("causes.keep"), note: t("causes.inLastChance") }),
+	cleanup: ({ t }) => ({ title: t("causes.cleanup"), note: t("causes.noAnswer") }),
+	link: ({ t }) => ({ title: t("events.unsubscribed"), note: t("causes.link") }),
+	"mail-app": ({ t }) => ({ title: t("events.unsubscribed"), note: t("causes.mailApp") }),
+	provider: ({ t }) => ({ title: t("events.unsubscribed"), note: t("causes.provider") }),
+	bounce: ({ t }) => ({ icon: MailX, title: t("causes.bounce") }),
+	complaint: ({ t }) => ({ title: t("causes.complaint") }),
+	undeliverable: ({ t }) => ({ title: t("stopped.default") }),
+	hygiene: ({ to, reason, t }) => ({
+		title: to === "bounced" ? t(`stopped.${toReasonKey(reason)}`) : t(`back.${toReasonKey(reason, ["no-mail-server", "spam-domain", "admin"])}`),
 	}),
-	admin: () => ({ title: BACK_TITLES.admin }),
-	import: () => ({ note: "From an import" }),
-};
-
-// A change only a later one revealed, when nothing recorded what made it.
-const UNRECORDED_TITLES = {
-	active: "Back to active",
-	pending: "Signed up again",
-	dormant: "Went dormant",
-	unsubscribed: "Unsubscribed",
-	bounced: "Bounced",
-	complained: "Marked an email as spam",
+	admin: ({ t }) => ({ title: t("back.admin") }),
+	import: ({ t }) => ({ note: t("causes.import") }),
 };

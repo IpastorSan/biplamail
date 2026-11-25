@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { MAX_CONTACT_FIELDS, MAX_FIRST_NAME } from "@/lib/contact-fields";
+import { useT } from "@/lib/i18n/client";
 import { fieldTag, firstNameTag } from "@/lib/merge-tags";
 import { toast } from "@/lib/toast";
 
@@ -43,6 +44,7 @@ export default function DialogContactDetails({ contact, isOpen, onOpenChange, on
 }
 
 function FormContactDetails({ contact, onDone }) {
+	const t = useT("contacts.dialogContactDetails");
 	const { fields } = useContactOptions();
 	const nameId = useId();
 	const [firstName, setFirstName] = useState(contact.firstName ?? "");
@@ -61,7 +63,7 @@ function FormContactDetails({ contact, onDone }) {
 			});
 			if (result?.error) return void toast.error(result.error);
 			onDone();
-			toast.success("Contact saved");
+			toast.success(t("saved"));
 		});
 	}
 
@@ -70,16 +72,19 @@ function FormContactDetails({ contact, onDone }) {
 		<>
 			<form onSubmit={save} className="flex flex-col gap-5">
 				<DialogHeader>
-					<DialogTitle>Edit fields</DialogTitle>
+					<DialogTitle>{t("title")}</DialogTitle>
 					<DialogDescription className="text-pretty">
-						<span className="font-medium wrap-anywhere text-foreground">{contact.email}</span>. In your emails, what&apos;s on the right of
-						a field, like {firstNameTag("")}, prints their value.
+						{t.rich("description", {
+							email: contact.email,
+							tag: firstNameTag(""),
+							strong: (chunks) => <span className="font-medium wrap-anywhere text-foreground">{chunks}</span>,
+						})}
 					</DialogDescription>
 					<LinkHelpFields className="self-start text-sm" />
 				</DialogHeader>
 
 				<div className="flex flex-col gap-4">
-					<RowField htmlFor={nameId} label="First name" tag={firstNameTag("")}>
+					<RowField htmlFor={nameId} label={t("firstName")} tag={firstNameTag("")}>
 						<Input
 							id={nameId}
 							value={firstName}
@@ -105,16 +110,16 @@ function FormContactDetails({ contact, onDone }) {
 					{fields.length < MAX_CONTACT_FIELDS && (
 						<Button type="button" variant="ghost" onClick={() => setIsFieldsOpen(true)} className="text-muted-foreground sm:mr-auto">
 							<Plus data-icon="inline-start" />
-							Add a field
+							{t("addField")}
 						</Button>
 					)}
 					<DialogClose asChild>
 						<Button type="button" variant="outline">
-							Cancel
+							{t("cancel")}
 						</Button>
 					</DialogClose>
 					<Button type="submit" disabled={isSaving} className="min-w-20">
-						{isSaving ? <Loader2 className="animate-spin" /> : "Save"}
+						{isSaving ? <Loader2 className="animate-spin" /> : t("save")}
 					</Button>
 				</DialogFooter>
 			</form>

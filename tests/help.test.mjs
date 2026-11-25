@@ -9,6 +9,7 @@ import sharp from "sharp";
 import NoticePace from "../components/NoticePace.jsx";
 import { getArticleSections } from "../lib/article-sections.js";
 import { HELP_ARTICLES, getHelpArticles } from "../lib/help.js";
+import contactsMessages from "../messages/en/contacts.json" with { type: "json" };
 import { listAppPages } from "./helpers/app-pages.mjs";
 
 // The help center (app/(site)/help): its articles, the dashboard's links into it and its links into the dashboard, and
@@ -95,7 +96,8 @@ test("every list of the contact fields, and the dialog that makes them, links to
 	assert.match(await readSource("components/MenuSlash.jsx"), /<ChipAddField\b/, "the slash menu's end on Add a field");
 	assert.match(await readSource("components/EditorRich.jsx"), /<DialogContactFields\b/, "which opens the dialog");
 	const dialog = await readSource("components/DialogContactFields.jsx");
-	assert.match(dialog, /between\s+double\s+braces/, "the dialog says how an email prints a field");
+	assert.match(dialog, /\{t\("description"\)\}/);
+	assert.match(contactsMessages.dialogContactFields.description, /between\s+double\s+braces/, "the dialog says how an email prints a field");
 	assert.match(dialog, /<ButtonMergeTag tag=\{fieldTag\(field\.key\)\}/, "and shows each field's own, to copy");
 });
 

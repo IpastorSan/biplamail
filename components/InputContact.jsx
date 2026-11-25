@@ -6,6 +6,7 @@ import { RemoveScroll } from "react-remove-scroll";
 import { findPreviewContacts } from "@/app/(app)/campaigns/actions";
 import AvatarContact from "@/components/AvatarContact";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const SEARCH_DELAY_MS = 200;
@@ -14,7 +15,8 @@ const SEARCH_DELAY_MS = 200;
 // address or first name, each with their picture as the Contacts page shows it. value: the contact picked,
 // { id, email, firstName, gravatarHash }, or null; Backspace in the empty field takes it off. The field keeps the focus
 // while its list is announced as its options, so Enter picks one and otherwise submits the form.
-export default function InputContact({ id, newsletterId, value, onChange, placeholder = "Search your contacts", describedBy }) {
+export default function InputContact({ id, newsletterId, value, onChange, placeholder, describedBy }) {
+	const t = useT("contacts.inputContact");
 	const listId = useId();
 	const inputRef = useRef(null);
 	const anchorRef = useRef(null);
@@ -38,7 +40,7 @@ export default function InputContact({ id, newsletterId, value, onChange, placeh
 	function search(text) {
 		const request = ++requestRef.current;
 		startSearching(async () => {
-			const result = await findPreviewContacts(newsletterId, text).catch(() => ({ error: "Couldn't load your contacts, try again." }));
+			const result = await findPreviewContacts(newsletterId, text).catch(() => ({ error: t("loadFailed") }));
 			if (request === requestRef.current) setResults({ query: text, ...result });
 		});
 	}
@@ -115,7 +117,7 @@ export default function InputContact({ id, newsletterId, value, onChange, placeh
 						aria-controls={listId}
 						aria-activedescendant={isListShown && contacts.length > 0 ? optionId(activeIndex) : undefined}
 						aria-describedby={describedBy}
-						placeholder={value ? "" : placeholder}
+						placeholder={value ? "" : (placeholder ?? t("placeholder"))}
 						autoComplete="off"
 						autoCorrect="off"
 						autoCapitalize="off"
@@ -143,7 +145,7 @@ export default function InputContact({ id, newsletterId, value, onChange, placeh
 				<RemoveScroll allowPinchZoom className="min-h-0 overflow-y-auto overscroll-contain p-1">
 					{contacts.length > 0 && (
 						<p id={`${listId}-label`} className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
-							{results.query ? "Contacts" : "Newest contacts"}
+							{results.query ? t("contacts") : t("newest")}
 						</p>
 					)}
 					<div id={listId} role="listbox" aria-labelledby={`${listId}-label`}>
@@ -162,7 +164,7 @@ export default function InputContact({ id, newsletterId, value, onChange, placeh
 								<AvatarContact email={contact.email} gravatarHash={contact.gravatarHash} size={28} />
 								<span className="min-w-0 flex-1">
 									<span className="block truncate text-sm font-medium">{contact.firstName || contact.email}</span>
-									<span className="block truncate text-xs text-muted-foreground">{contact.firstName ? contact.email : "No first name"}</span>
+									<span className="block truncate text-xs text-muted-foreground">{contact.firstName ? contact.email : t("noFirstName")}</span>
 								</span>
 								{contact.id === value?.id && <Check aria-hidden="true" className="size-4 shrink-0" />}
 							</div>
@@ -170,7 +172,7 @@ export default function InputContact({ id, newsletterId, value, onChange, placeh
 					</div>
 					{contacts.length === 0 && (
 						<p role="status" className="px-2 py-2 text-sm text-pretty text-muted-foreground">
-							{results?.error ?? (results?.query ? `No active contact matches “${results.query}”.` : "No active contacts yet.")}
+							{results?.error ?? (results?.query ? t("noMatch", { query: results.query }) : t("empty"))}
 						</p>
 					)}
 				</RemoveScroll>
@@ -180,6 +182,7 @@ export default function InputContact({ id, newsletterId, value, onChange, placeh
 }
 
 function ChipContact({ contact, onRemove }) {
+	const t = useT("contacts.inputContact");
 	const name = contact.firstName || contact.email;
 	return (
 		<span className="inline-flex h-7 max-w-[80%] min-w-0 shrink-0 items-center gap-1.5 rounded-md bg-muted pr-0.5 pl-1 text-sm animate-enter">
@@ -192,7 +195,7 @@ function ChipContact({ contact, onRemove }) {
 					event.stopPropagation();
 					onRemove();
 				}}
-				aria-label={`Remove ${name}`}
+				aria-label={t("remove", { name })}
 				className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground transition-colors duration-150 hover:bg-background hover:text-foreground"
 			>
 				<X className="size-3.5" />
