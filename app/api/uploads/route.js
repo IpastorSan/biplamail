@@ -1,4 +1,5 @@
-import { getErrorStatus, toActionError } from "@/lib/actions/errors";
+import { toActionMessage, toDashboardFailure } from "@/lib/actions/dashboard";
+import { getErrorStatus } from "@/lib/actions/errors";
 import { runAction } from "@/lib/actions/run-action";
 import { getCurrentAccount } from "@/lib/auth";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
@@ -21,7 +22,7 @@ export async function GET(request) {
 		const { images, nextCursor } = await runAction("list_images", { ...current, via: "dashboard", input: { cursor: cursor || undefined } });
 		return Response.json({ images, nextCursor });
 	} catch (error) {
-		const { code, message } = toActionError(error);
+		const { code, message } = await toDashboardFailure(error);
 		return Response.json({ error: message, code }, { status: getErrorStatus(code) });
 	}
 }
@@ -36,7 +37,7 @@ export async function POST(request) {
 	if (!current) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
 	const bytes = Buffer.from(await request.arrayBuffer());
-	if (bytes.length > MAX_UPLOAD_BYTES) return Response.json({ error: "Images must be under 4 MB" }, { status: 413 });
+	if (bytes.length > MAX_UPLOAD_BYTES) return Response.json(await toActionMessage("uploads.tooBig"), { status: 413 });
 	try {
 		const { url } = await runAction("upload_image", {
 			...current,
@@ -49,7 +50,7 @@ export async function POST(request) {
 		});
 		return Response.json({ url });
 	} catch (error) {
-		const { code, message } = toActionError(error);
+		const { code, message } = await toDashboardFailure(error);
 		return Response.json({ error: message, code }, { status: code === "validation_failed" ? 415 : getErrorStatus(code) });
 	}
 }

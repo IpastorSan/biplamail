@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CircleAlert, CircleX } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isBeingWritten, problemsKey } from "@/lib/editor-problems";
+import { translateMessage } from "@/lib/error-words";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 	const [hovered, setHovered] = useState(null);
 	const t = useT("shell.gutterProblems");
 	const tProblems = useT("editor.problems");
+	const tErrors = useT("errors");
 
 	useEffect(() => {
 		const { view } = editor;
@@ -100,7 +102,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 					<button
 						type="button"
 						data-problem-dot=""
-						aria-label={describeDot(dot, t, tProblems)}
+						aria-label={describeDot(dot, t, tProblems, tErrors)}
 						onClick={() => onReveal(dot)}
 						style={{ width: dot.width, transform: `translate(${dot.left}px, ${dot.top}px)` }}
 						className="group/dot absolute top-0 left-0 z-10 grid h-8 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -114,7 +116,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 					</button>
 				</TooltipTrigger>
 				<TooltipContent side={dot.side} align={dot.side === "left" ? "center" : "start"} className="px-2.5 py-1.5">
-					<ListProblems problems={dot.problems} t={t} tProblems={tProblems} />
+					<ListProblems problems={dot.problems} t={t} tProblems={tProblems} tErrors={tErrors} />
 				</TooltipContent>
 			</Tooltip>
 		)),
@@ -133,13 +135,13 @@ export function placeDots({ editorLeft, paddingLeft, pageLeft, hasGutter = true 
 }
 
 // What a screen reader says for a dot: the same first few problems as its message.
-function describeDot({ severity, problems }, t, tProblems) {
-	const messages = problems.slice(0, MAX_SHOWN).map((problem) => readProblem(problem, tProblems));
+function describeDot({ severity, problems }, t, tProblems, tErrors) {
+	const messages = problems.slice(0, MAX_SHOWN).map((problem) => readProblem(problem, tProblems, tErrors));
 	return t("label", { severity, messages: messages.join(". "), more: Math.max(0, problems.length - MAX_SHOWN) });
 }
 
 // What each problem says, with the review step's icon for it (components/ListChecks.jsx).
-function ListProblems({ problems, t, tProblems }) {
+function ListProblems({ problems, t, tProblems, tErrors }) {
 	return (
 		<ul className="flex max-w-56 flex-col gap-1.5">
 			{problems.slice(0, MAX_SHOWN).map((problem, index) => {
@@ -148,7 +150,7 @@ function ListProblems({ problems, t, tProblems }) {
 				return (
 					<li key={index} className="flex gap-1.5">
 						<Icon aria-hidden="true" className={cn("mt-0.5 size-3 shrink-0", isError ? "text-red-400" : "text-amber-400")} />
-						<span className="text-pretty">{readProblem(problem, tProblems)}</span>
+						<span className="text-pretty">{readProblem(problem, tProblems, tErrors)}</span>
 					</li>
 				);
 			})}
@@ -157,9 +159,10 @@ function ListProblems({ problems, t, tProblems }) {
 	);
 }
 
-// A problem's message in the page's language, where the editor names it by its code (lib/editor-problems.js).
-function readProblem({ code, message }, tProblems) {
-	return code ? tProblems(code) : message;
+// A problem's message in the page's language: by its code where the editor names it (lib/editor-problems.js), else by
+// the English a content warning keeps for the API (lib/error-words.js).
+function readProblem({ code, message }, tProblems, tErrors) {
+	return code ? tProblems(code) : translateMessage(tErrors, message);
 }
 
 // Each block's dot, where its first line is, or the top of an HTML block, as the grip is, in the element that holds them.

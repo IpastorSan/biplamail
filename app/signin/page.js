@@ -45,6 +45,7 @@ export default async function SigninPage({ searchParams }) {
 		gravatarHash: invitation.ownerEmail ? gravatarHash(invitation.ownerEmail) : null,
 	};
 	const t = await getT("auth.signin");
+	const refusals = await getT("errors.signin");
 	const intro = invitation
 		? t("introInvitation", { inviter: inviter.name ?? inviter.email, role: invitation.member.role })
 		: getIntro(t, oauthRequest, deleted !== undefined, nextPath.startsWith(`${JOIN_PATH}/`));
@@ -75,7 +76,7 @@ export default async function SigninPage({ searchParams }) {
 							)}
 							{typeof error === "string" && (
 								<p role="alert" className="mb-3 text-sm text-pretty text-destructive">
-									{getSignupError(error) ?? t("googleFailed")}
+									{getSignupError(error) ? refusals(error) : t("googleFailed")}
 								</p>
 							)}
 							<FormSignin next={nextPath} oauthQuery={oauthQuery} invitation={invitation && { token, email: invitation.member.email }} />

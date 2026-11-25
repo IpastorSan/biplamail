@@ -7,9 +7,10 @@ import ZoneUpload from "@/components/ZoneUpload";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { translateMessage } from "@/lib/error-words";
 import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
-import { IMAGE_TYPES, IMAGE_TYPE_ERROR, fetchImages, loadImageLibrary, readImageSize, uploadImageFile } from "@/lib/upload-image";
+import { IMAGE_TYPES, fetchImages, loadImageLibrary, readImageSize, uploadImageFile } from "@/lib/upload-image";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { cn } from "@/lib/utils";
 
@@ -41,12 +42,13 @@ export default function DialogImagePicker({ open, onOpenChange, onSelect, onFile
 // The whole dialog takes drops and pastes, so a file let go next to the zone isn't opened by the browser.
 function PickerImage({ currentUrl, onSelect, onFile }) {
 	const t = useT("editor.dialogImagePicker");
+	const tErrors = useT("errors");
 	const [library] = useState(loadImageLibrary);
 	const [upload, setUpload] = useState(null);
 	const { isDragging, dropProps } = useFileDrop({
 		accept: IMAGE_TYPES,
 		onFile: uploadFile,
-		onReject: () => toast.error(IMAGE_TYPE_ERROR),
+		onReject: () => toast.error(tErrors("uploads.imageType")),
 	});
 
 	useEffect(() => () => upload?.previewUrl && URL.revokeObjectURL(upload.previewUrl), [upload]);
@@ -58,7 +60,7 @@ function PickerImage({ currentUrl, onSelect, onFile }) {
 		try {
 			onSelect(await uploadImageFile(file));
 		} catch (error) {
-			toast.error(error.message);
+			toast.error(translateMessage(tErrors, error.message));
 			setUpload(null);
 		}
 	}
@@ -107,6 +109,7 @@ function PickerImage({ currentUrl, onSelect, onFile }) {
 
 function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
 	const t = useT("editor.dialogImagePicker");
+	const tErrors = useT("errors");
 	const { formatDate } = useFormat();
 	const firstPage = use(request);
 	const [more, setMore] = useState({ images: [], nextCursor: firstPage.nextCursor });
@@ -119,7 +122,7 @@ function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
 				const page = await fetchImages(more.nextCursor);
 				setMore((current) => ({ images: [...current.images, ...page.images], nextCursor: page.nextCursor }));
 			} catch (error) {
-				toast.error(error.message);
+				toast.error(translateMessage(tErrors, error.message));
 			}
 		});
 	}
@@ -133,7 +136,7 @@ function GridLibrary({ request, currentUrl, isDisabled, onSelect }) {
 		onSelect({ url: image.url, ...size });
 	}
 
-	if (firstPage.error) return <NoteLibrary title={t("loadError")} text={firstPage.error} />;
+	if (firstPage.error) return <NoteLibrary title={t("loadError")} text={translateMessage(tErrors, firstPage.error)} />;
 	if (images.length === 0) {
 		return <NoteLibrary title={t("emptyTitle")} text={t("emptyText")} />;
 	}

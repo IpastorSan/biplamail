@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { runAccountAction, runDashboardAction, toFormError } from "@/lib/actions/dashboard";
+import { runAccountAction, runDashboardAction, toActionMessage, toFormError } from "@/lib/actions/dashboard";
 import { SETTINGS_PATH, readSettingsForm } from "@/lib/newsletter-sections";
 import { getSelectedNewsletter, saveSelectedNewsletter, switchNewsletter } from "@/lib/selected-newsletter";
 
@@ -54,7 +54,7 @@ export async function selectNewsletter(id, pathname) {
 // shared domain, the form also asks for its address.
 export async function createNewsletter(_state, formData) {
 	const name = readText(formData, "name");
-	if (!name) return { error: "Name your newsletter" };
+	if (!name) return toActionMessage("newsletters.nameMissing");
 	const { selected } = await getSelectedNewsletter();
 	const from = selected?.team ? null : selected;
 	const fromEmail = readText(formData, "fromEmail");

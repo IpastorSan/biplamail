@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { CircleX } from "lucide-react";
+import { translateMessage } from "@/lib/error-words";
 import { useT } from "@/lib/i18n/client";
 import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { cn } from "@/lib/utils";
@@ -30,10 +31,12 @@ export function ListSendProblems({ problems, renderFix, className }) {
 }
 
 // The checks and send problems (lib/presend-checks.js, lib/campaign-steps.js, lib/schedule.js) keep their English for
-// the API: their words here come from their id, or from their English for a fix or a schedule problem. A message the
-// check builds from what's wrong, like a link's, stays as it is. emailsLeft: the count an emails-left problem is about.
+// the API: their words here come from their id, or from their English for a fix or a schedule problem, or for a message
+// the check builds from what's wrong, like a sender's (lib/error-words.js). emailsLeft: the count an emails-left problem
+// is about.
 export function useCheckWords() {
 	const t = useT("compose.checks");
+	const tErrors = useT("errors");
 	return useMemo(() => {
 		function fix(value) {
 			if (!value) return value;
@@ -47,6 +50,8 @@ export function useCheckWords() {
 			if (value.label !== undefined && t.has(`labels.${id}`)) translated.label = t(`labels.${id}`);
 			if (value.message && t.has(`messages.${id}`) && (id !== "emails-left" || emailsLeft !== undefined)) {
 				translated.message = t(`messages.${id}`, { tag: UNSUBSCRIBE_PLACEHOLDER, count: emailsLeft ?? 0 });
+			} else if (value.message) {
+				translated.message = translateMessage(tErrors, value.message);
 			}
 			if (id === "time" && SCHEDULE_PROBLEMS[value.message]) translated.message = t(`time.${SCHEDULE_PROBLEMS[value.message]}`);
 			if (id === "domain" && value.detail) translated.detail = t("sharedAddress");
@@ -58,7 +63,7 @@ export function useCheckWords() {
 		}
 
 		return { check, fix };
-	}, [t]);
+	}, [t, tErrors]);
 }
 
 const FIX_KEYS = {

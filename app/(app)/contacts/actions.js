@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { runDashboardAction, toFormError } from "@/lib/actions/dashboard";
+import { runDashboardAction, toActionMessage, toFormError } from "@/lib/actions/dashboard";
 import { gravatarHash } from "@/lib/gravatar";
 
 // One chunk of a file: the first starts the import (with the file's name and its row count), the next ones pass its
@@ -62,7 +62,7 @@ export async function addContact(_state, formData) {
 	});
 	if (failure) return toFormError(failure);
 	revalidatePath("/contacts");
-	if (!output.created) return { error: `${output.email} is already a contact` };
+	if (!output.created) return toActionMessage("contacts.alreadyContact", { email: output.email });
 	return { email: output.email, status: output.status };
 }
 

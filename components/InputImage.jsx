@@ -7,9 +7,10 @@ import DialogCropImage from "@/components/DialogCropImage";
 import DialogImagePicker, { CHECKERBOARD } from "@/components/DialogImagePicker";
 import { Button } from "@/components/ui/button";
 import { isSquare } from "@/lib/crop-image";
+import { translateMessage } from "@/lib/error-words";
 import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
-import { IMAGE_TYPES, IMAGE_TYPE_ERROR, readImageSize, uploadImageFile } from "@/lib/upload-image";
+import { IMAGE_TYPES, readImageSize, uploadImageFile } from "@/lib/upload-image";
 import { useFileDrop } from "@/lib/use-file-drop";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 export default function InputImage({ name, defaultValue, label, isRound, isCropped = false, onChange }) {
 	const t = useT("editor.inputImage");
 	const tCommon = useT("common");
+	const tErrors = useT("errors");
 	const [url, setUrl] = useState(defaultValue ?? "");
 	const [isPickerOpen, setIsPickerOpen] = useState(false);
 	const [isUploading, setIsUploading] = useState(false);
@@ -26,7 +28,7 @@ export default function InputImage({ name, defaultValue, label, isRound, isCropp
 	const { isDragging, dropProps } = useFileDrop({
 		accept: IMAGE_TYPES,
 		onFile: isCropped ? cropFile : upload,
-		onReject: () => toast.error(IMAGE_TYPE_ERROR),
+		onReject: () => toast.error(tErrors("uploads.imageType")),
 	});
 
 	function update(value) {
@@ -40,7 +42,7 @@ export default function InputImage({ name, defaultValue, label, isRound, isCropp
 		try {
 			update((await uploadImageFile(file)).url);
 		} catch (error) {
-			toast.error(error.message);
+			toast.error(translateMessage(tErrors, error.message));
 		} finally {
 			setIsUploading(false);
 		}
@@ -48,7 +50,7 @@ export default function InputImage({ name, defaultValue, label, isRound, isCropp
 
 	async function cropFile(file) {
 		if (isUploading) return;
-		if (!IMAGE_TYPES.includes(file?.type)) return void toast.error(IMAGE_TYPE_ERROR);
+		if (!IMAGE_TYPES.includes(file?.type)) return void toast.error(tErrors("uploads.imageType"));
 		const src = URL.createObjectURL(file);
 		if (!isSquare(await readImageSize(src))) return setCropSource({ src, name: file.name, isOwn: true });
 		URL.revokeObjectURL(src);
