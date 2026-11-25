@@ -17,13 +17,13 @@ let m;
 let processed = 0;
 
 const PICTURE = "https://cdn.example.com/jane.webp";
-const newsletter = { name: "Field notes", postalAddress: "1 Main St, Paris" };
+const newsletter = { name: "Field notes", postalAddress: "1 Main St, Paris", language: "en" };
 
 async function customer(email, settings = {}) {
 	const user = await signIn(email);
 	await activate(user);
 	user.slug = email.split("@")[0];
-	const fields = { name: `${user.slug} news`, slug: user.slug, postalAddress: "1 Main St, Paris", archiveEnabled: "on", ...settings };
+	const fields = { name: `${user.slug} news`, slug: user.slug, language: "en", postalAddress: "1 Main St, Paris", archiveEnabled: "on", ...settings };
 	user.newsletterId = (await as(user, () => catchRedirect(m.newsletters.saveNewsletter(null, form(fields))))).split("/").at(-1);
 	user.key = (await as(user, () => m.apiKeys.createApiKey(null, form({ name: "Agent", level: "full" })))).key;
 	const rows = [{ email: `reader@${user.slug}.example.org`, status: "active" }];

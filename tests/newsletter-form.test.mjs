@@ -17,6 +17,7 @@ const newsletter = {
 	_id: "n1",
 	name: "Field notes",
 	slug: "field-notes",
+	language: "en",
 	fromName: "Jane",
 	fromEmail: "hello@field-notes.mailfastmail.com",
 	postalAddress: "1 Main St, Paris",

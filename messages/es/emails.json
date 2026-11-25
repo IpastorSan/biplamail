@@ -1,1 +1,41 @@
-{}
+{
+	"readOnline": "Leer en la web",
+	"readOnlineText": "Leer en la web: {url}",
+	"byline": "Por {name}",
+	"footer": {
+		"reason": "Recibes este email porque te suscribiste a {name}.",
+		"thisNewsletter": "esta newsletter",
+		"unsubscribe": "Darse de baja",
+		"unsubscribeText": "Darse de baja: {url}"
+	},
+	"footerEditor": {
+		"addedToEvery": "Se añade a cada email",
+		"editName": "Editar nombre",
+		"editAddress": "Editar dirección",
+		"addAddress": "Añadir una dirección postal"
+	},
+	"confirmation": {
+		"theNewsletter": "la newsletter",
+		"subject": "Confirma tu suscripción a {name}",
+		"previewText": "Un clic y estás dentro. Hasta entonces, no recibirás {name}.",
+		"lead": "Un clic y estás dentro.",
+		"intro": "Has pedido recibir {name}.",
+		"nextStep": "Confirma tu email y el próximo número llegará a tu bandeja de entrada.",
+		"button": "Confirmar mi suscripción",
+		"ignore": "¿No te has suscrito? Ignora este email y no volverás a saber de nosotros."
+	},
+	"welcome": {
+		"theNewsletter": "la newsletter",
+		"subject": "Te damos la bienvenida a {name}",
+		"intro": "Gracias por unirte a {name}.",
+		"nextStep": "El próximo número llegará a tu bandeja de entrada. Responde a este email para saludar."
+	},
+	"lastChance": {
+		"thisNewsletter": "esta newsletter",
+		"subject": "¿Sigues queriendo recibir {name}?",
+		"previewText": "Haz clic en el botón y seguirás recibiéndola.",
+		"notOpened": "Hace tiempo que no la abres, así que te lo pregunto antes de dejar de enviártela.",
+		"button": "Sí, quiero seguir recibiéndola",
+		"lastEmail": "Si no sé nada de ti, este será el último email de {name} que recibas."
+	}
+}

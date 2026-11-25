@@ -59,7 +59,7 @@ async function customer(email, { limits, postalAddress = "1 Main St, Paris" } = 
 	await activate(user, limits ? { limitOverrides: limits } : {});
 	user.slug = email.split("@")[0].replace(/[^a-z0-9]/g, "-");
 	const url = await as(user, () =>
-		catchRedirect(m.newsletters.saveNewsletter(null, form({ name: `${user.slug} news`, slug: user.slug, postalAddress })))
+		catchRedirect(m.newsletters.saveNewsletter(null, form({ name: `${user.slug} news`, slug: user.slug, language: "en", postalAddress })))
 	);
 	user.newsletterId = url.split("/").at(-1);
 	await addAuthor(user);
@@ -503,7 +503,7 @@ describe("contacts", () => {
 		assert.deepEqual(await add("jane.doe@gmial.com"), { error: "Did you mean jane.doe@gmail.com?" });
 		assert.deepEqual(await add("hand..doe@example.org"), { error: "email is invalid" });
 
-		assert.equal((await saveSettingsForm(user, { confirmation: getConfirmationContent({ name: `${user.slug} news` }) })).ok, true);
+		assert.equal((await saveSettingsForm(user, { confirmation: getConfirmationContent({ name: `${user.slug} news`, language: "en" }) })).ok, true);
 		const fromSite = await api(user.signupsKey, "POST", "/contacts", { email: "site@example.org", consent: true, source: "dashboard" });
 		assert.deepEqual([fromSite.status, fromSite.body.status], [201, "pending"], "an API signup still confirms, whatever its body says");
 		await flushAfter();
@@ -629,7 +629,7 @@ describe("newsletters and images", () => {
 	test("a confirmation email saved as the settings form filled it in stays the built-in one, which follows later changes", async () => {
 		const user = await customer("built-in-confirmation@example.com");
 		const name = `${user.slug} news`;
-		const filledIn = getConfirmationContent({ name, description: "One idea a week." });
+		const filledIn = getConfirmationContent({ name, language: "en", description: "One idea a week." });
 		assert.equal((await saveSettingsForm(user, { description: "One idea a week.", confirmation: filledIn })).ok, true);
 		const stored = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
 		assert.deepEqual(stored.confirmation, { subject: "", previewText: "", format: "markdown", markdown: "", html: "" }, "no copy of the built-in one");
@@ -654,7 +654,7 @@ describe("newsletters and images", () => {
 
 	test("an edited confirmation email is stored and kept; one stored before stays through saves that leave it out", async () => {
 		const user = await customer("own-confirmation@example.com");
-		const builtIn = getConfirmationContent({ name: `${user.slug} news` });
+		const builtIn = getConfirmationContent({ name: `${user.slug} news`, language: "en" });
 		const edited = { ...builtIn, html: `${builtIn.html}<p>P.S. Reply to say hi.</p>` };
 		assert.equal((await saveSettingsForm(user, { confirmation: edited })).ok, true);
 		await api(user.key, "PATCH", `/newsletters/${user.slug}`, { description: "One idea a week." });

@@ -67,6 +67,7 @@ import { toPreviewFrame } from "@/lib/email-preview";
 import { formatCount } from "@/lib/format";
 import { markdownToHtml } from "@/lib/markdown";
 import { fieldTag, firstNameTag } from "@/lib/merge-tags";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { getContentWarnings, getPresendChecks } from "@/lib/presend-checks";
 import { readPublishTo } from "@/lib/publish-to";
 import { renderEmail } from "@/lib/render-email";
@@ -678,6 +679,7 @@ export default function FormCampaign({
 				subject={deferredValues.subject}
 				previewText={deferredValues.previewText}
 				newsletterId={newsletter._id}
+				language={getNewsletterLanguage(newsletter)}
 				contactFields={contactFields}
 				sections={sectionPreview}
 			/>

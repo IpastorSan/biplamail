@@ -9,7 +9,7 @@ import { TeamRoleContext } from "../lib/use-team-role.js";
 // The footer every email ends with, under the issue in the campaign editor (components/FooterEmail.jsx): the email's own
 // lines, which can't be removed there, and for the newsletter's admins, links to edit its name and postal address in its
 // settings, in a new tab.
-const newsletter = { _id: "6650f0c2a1b2c3d4e5f60718", name: "Field notes", postalAddress: "1 Main St, Springfield" };
+const newsletter = { _id: "6650f0c2a1b2c3d4e5f60718", name: "Field notes", postalAddress: "1 Main St, Springfield", language: "en" };
 
 function renderFooter({ role = "owner", ...changes } = {}) {
 	const footer = createElement(FooterEmail, { newsletter: { ...newsletter, ...changes } });

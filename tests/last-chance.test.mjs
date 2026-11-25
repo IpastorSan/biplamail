@@ -14,6 +14,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const NEWSLETTER = {
 	_id: REFERENCE.newsletterId,
 	name: "Field notes",
+	language: "en",
 	fromName: "Jane Doe",
 	fromEmail: "hi@mail.example.com",
 	replyTo: "jane@example.com",

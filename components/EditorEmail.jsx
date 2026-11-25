@@ -8,6 +8,7 @@ import RowCampaign from "@/components/RowCampaign";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-links";
 import { toPreviewFrame } from "@/lib/email-preview";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { toEditorHtml, toEmailContent } from "@/lib/newsletter-emails";
 import { renderEmail } from "@/lib/render-email";
 
@@ -125,6 +126,7 @@ export default function EditorEmail({
 				subject={email.subject}
 				previewText={email.previewText}
 				newsletterId={newsletter._id}
+				language={getNewsletterLanguage(previewNewsletter ?? newsletter)}
 				contactFields={fields}
 			/>
 		</>

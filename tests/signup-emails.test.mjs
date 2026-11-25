@@ -26,7 +26,7 @@ async function customer(email) {
 	const user = await signIn(email);
 	await activate(user);
 	const slug = email.split("@")[0];
-	const url = await as(user, () => catchRedirect(m.newsletters.saveNewsletter(null, form({ name: slug, slug, postalAddress: "1 Main St, Paris" }))));
+	const url = await as(user, () => catchRedirect(m.newsletters.saveNewsletter(null, form({ name: slug, slug, language: "en", postalAddress: "1 Main St, Paris" }))));
 	user.newsletterId = url.split("/").at(-1);
 	user.key = (await as(user, () => m.apiKeys.createApiKey(null, form({ name: "Agent", level: "full" })))).key;
 	return user;
@@ -119,7 +119,7 @@ test("the list cleanup page saves the newsletter's own last-chance email; the bu
 	assert.match(refused.error, /^Last-chance email needs its button/);
 	assert.equal((await find()).lastChance.html, content, "nothing changed");
 
-	const builtIn = getLastChanceContent({ name: (await find()).name });
+	const builtIn = getLastChanceContent({ name: (await find()).name, language: "en" });
 	assert.equal((await save({ lastChanceSubject: builtIn.subject, lastChancePreviewText: builtIn.previewText, lastChanceContent: builtIn.html })).ok, true);
 	assert.equal((await find()).lastChance.subject, "", "Use the built-in email keeps no copy of it");
 });

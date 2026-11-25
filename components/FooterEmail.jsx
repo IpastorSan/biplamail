@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Lock } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import { getNewsletterT } from "@/lib/newsletter-i18n";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { getFieldPath, getSectionPath } from "@/lib/newsletter-sections";
 import { getNewsletterPagePath } from "@/lib/newsletters";
 import { getFooterReason } from "@/lib/render-email";
@@ -10,11 +13,12 @@ import { useHasRole } from "@/lib/use-team-role";
 import { cn } from "@/lib/utils";
 
 // The footer every email ends with (lib/render-email.js), under the issue in the campaign editor, where it can't be
-// removed. The newsletter's admins edit its name and postal address in its settings, in a new tab: coming back to the
+// removed: in the newsletter's language, as readers get it, and its links in the dashboard's. The newsletter's admins edit its name and postal address in its settings, in a new tab: coming back to the
 // editor brings the page up to date, its checks included. Settings pages are the admins' only.
 export default function FooterEmail({ newsletter }) {
 	const router = useRouter();
 	const canEdit = useHasRole("admin");
+	const t = useT("emails.footerEditor");
 	const [hasOpenedSettings, setHasOpenedSettings] = useState(false);
 	const address = newsletter.postalAddress?.trim();
 
@@ -31,22 +35,23 @@ export default function FooterEmail({ newsletter }) {
 		<footer className="px-5 pb-6 text-xs leading-relaxed text-muted-foreground [@media(pointer:fine)]:pl-12">
 			<div className="border-t border-border pt-5">
 				<p>
-					{getFooterReason(newsletter.name)} <span className="underline underline-offset-2">Unsubscribe</span>
+					{getFooterReason(newsletter.name, getNewsletterLanguage(newsletter))}{" "}
+					<span className="underline underline-offset-2">{getNewsletterT(newsletter, "emails.footer")("unsubscribe")}</span>
 				</p>
 				{address && <p>{address}</p>}
 			</div>
 			<div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 				<span className="flex items-center gap-1.5">
 					<Lock aria-hidden="true" className="size-3" />
-					Added to every email
+					{t("addedToEvery")}
 				</span>
 				{canEdit && (
 					<span className="flex flex-wrap items-center gap-x-4 gap-y-2">
 						<LinkSettings href={getNewsletterPagePath(newsletter._id, getSectionPath("general"))} onClick={openSettings}>
-							Edit name
+							{t("editName")}
 						</LinkSettings>
 						<LinkSettings href={getFieldPath("postal-address")} onClick={openSettings} isWarning={!address}>
-							{address ? "Edit address" : "Add a postal address"}
+							{address ? t("editAddress") : t("addAddress")}
 						</LinkSettings>
 					</span>
 				)}

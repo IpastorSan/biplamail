@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { getPresendChecks } from "../lib/presend-checks.js";
 import { UNSUBSCRIBE_PLACEHOLDER, renderEmail } from "../lib/render-email.js";
 
-const newsletter = { name: "Jane Doe", postalAddress: "1 Main St, Paris" };
+const newsletter = { name: "Jane Doe", postalAddress: "1 Main St, Paris", language: "en" };
 
 test("markdown emails get a footer with the unsubscribe placeholder and address", () => {
 	const { html, text, bytes } = renderEmail({

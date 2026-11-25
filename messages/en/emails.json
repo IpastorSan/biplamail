@@ -1,1 +1,41 @@
-{}
+{
+	"readOnline": "Read online",
+	"readOnlineText": "Read online: {url}",
+	"byline": "By {name}",
+	"footer": {
+		"reason": "You're receiving this because you subscribed to {name}.",
+		"thisNewsletter": "this newsletter",
+		"unsubscribe": "Unsubscribe",
+		"unsubscribeText": "Unsubscribe: {url}"
+	},
+	"footerEditor": {
+		"addedToEvery": "Added to every email",
+		"editName": "Edit name",
+		"editAddress": "Edit address",
+		"addAddress": "Add a postal address"
+	},
+	"confirmation": {
+		"theNewsletter": "the newsletter",
+		"subject": "Confirm your subscription to {name}",
+		"previewText": "One click and you're in. Until then, you won't get {name}.",
+		"lead": "One click and you're in.",
+		"intro": "You asked to get {name}.",
+		"nextStep": "Confirm your email and the next issue lands in your inbox.",
+		"button": "Confirm my subscription",
+		"ignore": "Didn't sign up? Ignore this email and you won't hear from us again."
+	},
+	"welcome": {
+		"theNewsletter": "the newsletter",
+		"subject": "Welcome to {name}",
+		"intro": "Thanks for joining {name}.",
+		"nextStep": "The next issue lands in your inbox. Hit reply to say hi."
+	},
+	"lastChance": {
+		"thisNewsletter": "this newsletter",
+		"subject": "Do you still want {name}?",
+		"previewText": "Click the button, and it keeps coming.",
+		"notOpened": "You haven't opened it in a while, so I'm checking before I stop sending it.",
+		"button": "Yes, keep sending it",
+		"lastEmail": "If I don't hear from you, this is the last {name} email you'll get."
+	}
+}

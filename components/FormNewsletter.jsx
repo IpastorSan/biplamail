@@ -23,10 +23,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-links";
 import { getNewsletterHost } from "@/lib/archive-hosts";
 import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupSettings } from "@/lib/cleanup";
-import { CONFIRM_BUTTON_TEXT } from "@/lib/confirmation-content";
+import { getConfirmButtonText } from "@/lib/confirmation-content";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n/client";
-import { KEEP_BUTTON_TEXT } from "@/lib/last-chance-content";
+import { getKeepButtonText } from "@/lib/last-chance-content";
 import { isSameEmail } from "@/lib/newsletter-emails";
 import { NEWSLETTER_LANGUAGES } from "@/lib/newsletter-language";
 import {
@@ -135,8 +135,8 @@ export default function FormNewsletter({
 
 	// What the newsletter's own emails are previewed in (components/EditorEmail.jsx).
 	const previewNewsletter = useMemo(
-		() => ({ name: draft.name, postalAddress: draft.postalAddress, theme: newsletter.theme }),
-		[draft.name, draft.postalAddress, newsletter.theme]
+		() => ({ name: draft.name, postalAddress: draft.postalAddress, language: draft.language, theme: newsletter.theme }),
+		[draft.name, draft.postalAddress, draft.language, newsletter.theme]
 	);
 	const form = { draft, setDraft, set, update, newsletter, sender, previewNewsletter, contactFields, discardCount, isCloud };
 
@@ -370,14 +370,15 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 // Until it's edited, the built-in confirmation email follows the name and the description. Turned on while the welcome
 // email goes out, it says that saving turns the welcome email off (readSettingsForm sends both).
 function SectionSignups({ draft, setDraft, set, newsletter, sender, previewNewsletter, contactFields, discardCount, isCloud, review }) {
-	const { name, description, confirmationEdits, isConfirmationRequired } = draft;
+	const { name, description, language, confirmationEdits, isConfirmationRequired } = draft;
 	const [version, setVersion] = useState(0);
 	const isWelcomeReplaced = isConfirmationRequired && !newsletter.requireConfirmation && Boolean(newsletter.welcome?.enabled);
 	const confirmation = useMemo(
-		() => getDraftConfirmation({ name, description, confirmationEdits }, newsletter),
-		[name, description, confirmationEdits, newsletter]
+		() => getDraftConfirmation({ name, description, language, confirmationEdits }, newsletter),
+		[name, description, language, confirmationEdits, newsletter]
 	);
-	const builtIn = useMemo(() => getBuiltInConfirmation({ name, description }), [name, description]);
+	const builtIn = useMemo(() => getBuiltInConfirmation({ name, description, language }), [name, description, language]);
+	const confirmAction = useMemo(() => ({ ...CONFIRM_ACTION, buttonText: getConfirmButtonText(language) }), [language]);
 	const changeConfirmation = useCallback(
 		(changes) => setDraft((current) => ({ ...current, confirmationEdits: { ...getDraftConfirmation(current, newsletter), ...changes } })),
 		[setDraft, newsletter]
@@ -418,7 +419,7 @@ function SectionSignups({ draft, setDraft, set, newsletter, sender, previewNewsl
 					previewNewsletter={previewNewsletter}
 					sender={sender}
 					contactFields={contactFields}
-					action={CONFIRM_ACTION}
+					action={confirmAction}
 					isSubjectRequired
 					note={!isSameEmail(confirmation, builtIn) && <ButtonBuiltIn onClick={restoreBuiltIn} />}
 				/>
@@ -453,7 +454,7 @@ function SectionWelcome({
 	const changeWelcome = useCallback((changes) => setDraft((current) => ({ ...current, welcome: { ...current.welcome, ...changes } })), [setDraft]);
 
 	function switchWelcome(isEnabled) {
-		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description }) : welcome;
+		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description, language: draft.language }) : welcome;
 		setDraft((current) => ({ ...current, isWelcomeEnabled: isEnabled, welcome: next }));
 		if (next !== welcome) setVersion((count) => count + 1);
 	}
@@ -526,11 +527,12 @@ function SectionWelcome({
 
 // Until it's edited, the built-in last-chance email follows the name.
 function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsletter, contactFields, discardCount, totals, review }) {
-	const { name, isCleanupEnabled, cleanup, lastChanceEdits } = draft;
+	const { name, language, isCleanupEnabled, cleanup, lastChanceEdits } = draft;
 	const savedCleanup = getCleanupSettings(newsletter);
 	const [version, setVersion] = useState(0);
-	const lastChance = useMemo(() => getDraftLastChance({ name, lastChanceEdits }, newsletter), [name, lastChanceEdits, newsletter]);
-	const builtIn = useMemo(() => getBuiltInLastChance({ name }), [name]);
+	const lastChance = useMemo(() => getDraftLastChance({ name, language, lastChanceEdits }, newsletter), [name, language, lastChanceEdits, newsletter]);
+	const builtIn = useMemo(() => getBuiltInLastChance({ name, language }), [name, language]);
+	const keepAction = useMemo(() => ({ ...KEEP_ACTION, buttonText: getKeepButtonText(language) }), [language]);
 	const changeLastChance = useCallback(
 		(changes) => setDraft((current) => ({ ...current, lastChanceEdits: { ...getDraftLastChance(current, newsletter), ...changes } })),
 		[setDraft, newsletter]
@@ -613,7 +615,7 @@ function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsl
 						previewNewsletter={previewNewsletter}
 						sender={sender}
 						contactFields={contactFields}
-						action={KEEP_ACTION}
+						action={keepAction}
 						isSubjectRequired
 						note={!isSameEmail(lastChance, builtIn) && <ButtonBuiltIn onClick={restoreBuiltIn} />}
 					/>
@@ -947,17 +949,16 @@ function ButtonBuiltIn({ onClick }) {
 	);
 }
 
-// The links each reader of these emails gets their own of (lib/action-links.js), which their buttons keep.
+// The links each reader of these emails gets their own of (lib/action-links.js), which their buttons keep. Their
+// buttons' text is in the newsletter's language.
 const CONFIRM_ACTION = {
 	href: CONFIRM_URL_PLACEHOLDER,
 	label: "Confirms their subscription",
-	buttonText: CONFIRM_BUTTON_TEXT,
 	missing: "This email needs its button: new subscribers click it to confirm.",
 };
 const KEEP_ACTION = {
 	href: KEEP_URL_PLACEHOLDER,
 	label: "Keeps them on your list",
-	buttonText: KEEP_BUTTON_TEXT,
 	missing: "This email needs its button: a click on it keeps them on your list.",
 };
 

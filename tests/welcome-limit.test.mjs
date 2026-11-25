@@ -52,6 +52,7 @@ async function addNewsletter(user, { requireConfirmation = false } = {}) {
 				form({
 					name: `${user.slug} news`,
 					slug: user.slug,
+					language: "en",
 					fromEmail: `hello@${user.slug}.mailfastmail.com`,
 					postalAddress: "1 Main St, Paris",
 					archiveEnabled: "on",
