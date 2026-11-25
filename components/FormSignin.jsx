@@ -5,6 +5,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { sendSigninCode, verifySigninCode } from "@/app/signin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const CODE_PATTERN = /^\d{6}$/;
@@ -16,6 +17,7 @@ export default function FormSignin({ next, oauthQuery, invitation = null }) {
 	const [sent, sendAction, isSending] = useActionState(sendSigninCode, null);
 	const [checked, verifyAction, isVerifying] = useActionState(verifySigninCode, null);
 	const [dismissed, setDismissed] = useState(null);
+	const t = useT("auth.formSignin");
 	const email = sent?.email && sent !== dismissed ? sent.email : null;
 	const invitationField = invitation && <input type="hidden" name="invitation" value={invitation.token} />;
 
@@ -34,18 +36,18 @@ export default function FormSignin({ next, oauthQuery, invitation = null }) {
 					key={value}
 					name="email"
 					type="email"
-					placeholder="Email"
+					placeholder={t("email")}
 					autoComplete="email"
 					defaultValue={value}
 					readOnly={Boolean(invitation)}
-					aria-label="Email"
+					aria-label={t("email")}
 					required
 					autoFocus={!invitation}
 					className={cn("h-11", invitation && "bg-muted/60 text-muted-foreground")}
 				/>
 				{sent?.error && <p className="text-sm text-destructive">{sent.error}</p>}
 				<Button type="submit" size="lg" disabled={isSending} autoFocus={Boolean(invitation)} className="mt-1 h-11">
-					{isSending ? <Loader2 className="animate-spin" /> : "Email me a code"}
+					{isSending ? <Loader2 className="animate-spin" /> : t("emailMeCode")}
 					{!isSending && <ArrowRight data-icon="inline-end" />}
 				</Button>
 			</form>
@@ -60,7 +62,7 @@ export default function FormSignin({ next, oauthQuery, invitation = null }) {
 				{oauthQuery && <input type="hidden" name="oauth_query" value={oauthQuery} />}
 				{invitationField}
 				<p className="text-sm text-pretty text-muted-foreground">
-					Enter the code sent to <span className="font-medium text-foreground">{email}</span>
+					{t.rich("codeSent", { email, strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })}
 				</p>
 				<Input
 					name="code"
@@ -70,13 +72,13 @@ export default function FormSignin({ next, oauthQuery, invitation = null }) {
 					maxLength={10}
 					required
 					autoFocus
-					aria-label="Code"
+					aria-label={t("code")}
 					onChange={submitFullCode}
 					className="h-11 text-center font-mono text-lg tracking-[0.4em] tabular-nums"
 				/>
 				{checked?.error && <p className="text-sm text-destructive">{checked.error}</p>}
 				<Button type="submit" size="lg" disabled={isVerifying} className="h-11">
-					{isVerifying ? <Loader2 className="animate-spin" /> : "Sign in"}
+					{isVerifying ? <Loader2 className="animate-spin" /> : t("signIn")}
 				</Button>
 			</form>
 			<div className={cn("flex items-center gap-3 text-sm", invitation ? "justify-end" : "justify-between")}>
@@ -86,7 +88,7 @@ export default function FormSignin({ next, oauthQuery, invitation = null }) {
 						onClick={() => setDismissed(sent)}
 						className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
 					>
-						Use another email
+						{t("useAnotherEmail")}
 					</button>
 				)}
 				<form action={sendAction}>
@@ -97,7 +99,7 @@ export default function FormSignin({ next, oauthQuery, invitation = null }) {
 						disabled={isSending}
 						className="text-muted-foreground transition-colors duration-150 hover:text-foreground disabled:opacity-50"
 					>
-						{isSending ? "Sending…" : "Send a new code"}
+						{isSending ? t("sending") : t("sendNewCode")}
 					</button>
 				</form>
 			</div>

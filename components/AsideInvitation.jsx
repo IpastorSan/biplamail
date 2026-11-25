@@ -1,17 +1,20 @@
+"use client";
+
 import { Check } from "lucide-react";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import AvatarUser from "@/components/AvatarUser";
-import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/team-rules";
+import { useT } from "@/lib/i18n/client";
 
 // Sign-in's right side for someone a team invitation brought there (lib/team.js), in place of the dashboard's demo: the
 // newsletter they're about to join, who invited them and what their role lets them do. inviter: { name, email, image,
 // gravatarHash }.
 export default function AsideInvitation({ newsletter, inviter, role }) {
+	const t = useT("auth");
 	return (
 		<div className="absolute inset-0 flex items-center px-12 py-16 xl:px-16">
 			<div className="w-full max-w-md">
 				<p className="font-display text-[2rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-balance animate-enter">
-					You&apos;re invited to work on {newsletter.name}
+					{t("asideInvitation.title", { newsletter: newsletter.name })}
 				</p>
 				<div
 					style={{ "--stagger": 1 }}
@@ -21,21 +24,21 @@ export default function AsideInvitation({ newsletter, inviter, role }) {
 						<AvatarNewsletter newsletter={newsletter} size={56} className="rounded-xl" />
 						<div className="min-w-0">
 							<p className="truncate text-lg font-semibold tracking-tight">{newsletter.name}</p>
-							<p className="text-sm text-muted-foreground">Joining as {role === "admin" ? "an admin" : "a member"}</p>
+							<p className="text-sm text-muted-foreground">{t("asideInvitation.joiningAs", { role })}</p>
 						</div>
 					</div>
 					<div className="flex items-center gap-3 border-t border-border/60 px-6 py-4">
 						<AvatarUser name={inviter.name} email={inviter.email} image={inviter.image} gravatarHash={inviter.gravatarHash} size={32} />
 						<p className="min-w-0 text-sm">
 							<span className="block truncate font-medium">{inviter.name ?? inviter.email}</span>
-							<span className="block truncate text-muted-foreground">invited you{inviter.name ? `, from ${inviter.email}` : ""}</span>
+							<span className="block truncate text-muted-foreground">{inviter.name ? t("asideInvitation.invitedYouFrom", { email: inviter.email }) : t("asideInvitation.invitedYou")}</span>
 						</p>
 					</div>
 					<div className="flex gap-3 border-t border-border/60 bg-muted/30 px-6 py-4">
 						<Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 						<p className="text-sm text-pretty text-muted-foreground">
-							<span className="font-medium text-foreground">{ROLE_LABELS[role]}: </span>
-							{ROLE_DESCRIPTIONS[role]}
+							<span className="font-medium text-foreground">{t(`roles.${role}`)}: </span>
+							{t(`roles.${role}Description`)}
 						</p>
 					</div>
 				</div>
