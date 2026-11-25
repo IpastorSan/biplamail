@@ -14,6 +14,7 @@ import {
 	normalizeDomains,
 	toSignupFormSettings,
 } from "../lib/signup-form.js";
+import { createT } from "../lib/i18n/locale.js";
 import { renderFormPage } from "../lib/signup-form-page.js";
 import { activate, as, callApi, catchRedirect, form, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 import { setBotIdVerdict } from "./stubs/botid-server.mjs";
@@ -86,7 +87,7 @@ test("the prompt for an AI agent says what Mailfast is, gives both codes and the
 	function prompt(signupForm, options) {
 		const settings = toSignupFormSettings(signupForm);
 		const code = getEmbedCode({ appUrl, newsletterId: NEWSLETTER_ID, settings, theme: {}, newsletter });
-		return { code, text: getAgentPrompt({ appUrl, newsletterId: NEWSLETTER_ID, newsletter, settings, code, ...options }) };
+		return { code, text: getAgentPrompt({ appUrl, newsletterId: NEWSLETTER_ID, newsletter, settings, code, t: createT("en", "newsletters"), ...options }) };
 	}
 
 	const { code, text } = prompt({ enabled: true });
@@ -116,6 +117,10 @@ test("the prompt for an AI agent says what Mailfast is, gives both codes and the
 	assert.ok(listed.text.includes("It only works on the sites I listed in Mailfast (example.com, blog.dev), so use the script"));
 	assert.ok(!listed.text.includes("## HTML") && !listed.text.includes("<form"), "no plain form to pick");
 	assert.ok(listed.text.endsWith(`- Add my site under Where it works at ${appUrl}/newsletters/form if it isn't one of example.com, blog.dev: the form only shows on the sites listed there.`));
+
+	const spanish = prompt({}, { isOn: false, t: createT("es", "newsletters") }).text;
+	assert.ok(spanish.startsWith("Añade a mi web el formulario de suscripción de mi newsletter, Field notes."), "in the dashboard's language");
+	assert.ok(spanish.includes(`- Activar «Recibe altas en tu web» en ${appUrl}/newsletters/form y guardar.`), "naming the settings as the page does");
 });
 
 test("the frame proves a browser sent its form only where BotID runs, and never in the preview", () => {

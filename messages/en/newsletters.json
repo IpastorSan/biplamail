@@ -463,5 +463,25 @@
 		"button": "Read the full issue",
 		"sampleIntro": "Thanks for reading. Here's what I found this week, in five minutes or less.",
 		"sampleEssay": "An [essay on doing fewer things](https://example.com) that I keep coming back to, and **one thing I'd do again**."
+	},
+	"agentPrompt": {
+		"intro": "Add the signup form of my newsletter, {name}, to my website. Whoever signs up there joins my list on Mailfast ({appUrl}), the newsletter app I use.",
+		"where": "Put it where I ask. If I didn't say, put it where readers will see it, like the footer or the end of a post, and tell me where it went.",
+		"twoVersions": "It comes in two versions: pick the one that fits my site.",
+		"scriptOnly": "It only works on the sites I listed in Mailfast ({sites}), so use the script: a plain HTML form can't prove which site it's on.",
+		"scriptTitle": "Script",
+		"script": "The form in my newsletter's design, in a frame that fits its content. What I change in Mailfast reaches the site on its own. Put this tag in the page's HTML where the form goes: it adds the form right after itself.",
+		"frameworks": "In React, Next.js, Vue or Svelte, a script tag in a component doesn't add the form where it sits. Render the frame it adds instead:",
+		"height": "Then set its height from the messages it posts to the page, {message}, checking they come from {origin}.",
+		"htmlTitle": "HTML",
+		"html": "A plain form that works without JavaScript and takes my site's font. Restyle it to match the site, but keep its action, method and field names, and leave the hidden website field empty: only bots fill it in. After a signup, it opens a Mailfast page that says what happened, with a link back. To stay on the page instead, post the same fields with fetch and the header Accept: application/json. It answers {ok}, where pending means the reader confirms by email first, or {error} to show.",
+		"docsTitle": "Docs",
+		"docsForm": "How the form works: {url}",
+		"docsAgents": "Mailfast's docs for AI agents: {url}",
+		"todoTitle": "When you're done, remind me to",
+		"todoTurnOn": "Turn on {setting} at {url}, then save. Until then, the form says signups are closed.",
+		"todoPlan": "Pick a plan at {url}: the form takes signups once I have one.",
+		"todoListSite": "List my site under {setting} at {url} if you used the script, so the form only shows there. With the HTML form, leave that list empty: a plain form stops working once sites are listed.",
+		"todoAddSite": "Add my site under {setting} at {url} if it isn't one of {sites}: the form only shows on the sites listed there."
 	}
 }

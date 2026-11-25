@@ -38,6 +38,7 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 	const t = useT("newsletters.formEmbed");
 	const tSections = useT("newsletters.sections");
 	const tCommon = useT("common");
+	const tNewsletters = useT("newsletters");
 	const layoutOptions = LAYOUTS.map((value) => ({ value, label: t(`layouts.${value}`), content: t(`layouts.${value}`) }));
 	const paywall = usePaywall();
 	const hasPlan = paywall?.hasPlan ?? true;
@@ -49,7 +50,7 @@ export default function FormEmbed({ newsletter, appUrl, hasBotCheck = true }) {
 	const defaults = getSignupFormDefaults(language);
 	const settings = toSignupFormSettings(toInput(draft, newsletter), language);
 	const code = getEmbedCode({ appUrl, newsletterId: newsletter._id, settings, theme: newsletter.theme, newsletter });
-	const prompt = getAgentPrompt({ appUrl, newsletterId: newsletter._id, newsletter, settings, code, isOn: saved.enabled, hasPlan });
+	const prompt = getAgentPrompt({ appUrl, newsletterId: newsletter._id, newsletter, settings, code, isOn: saved.enabled, hasPlan, t: tNewsletters });
 
 	function set(key, value) {
 		setDraft((current) => ({ ...current, [key]: value }));
