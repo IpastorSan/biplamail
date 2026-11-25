@@ -241,7 +241,9 @@
 		"showInEmailsHint": "Al principio de los emails de sus números",
 		"removeConfirm": "¿Eliminar a {name}? Su nombre desaparece de las páginas de sus números.",
 		"keep": "Mantener",
-		"addAuthor": "Añadir autor"
+		"addAuthor": "Añadir autor",
+		"namePlaceholder": "Lucía Pérez",
+		"emailPlaceholder": "lucia@example.com"
 	},
 	"stackCollaborators": {
 		"label": "{names} también {count, plural, one {está} other {están}} en este borrador"

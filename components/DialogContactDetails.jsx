@@ -89,7 +89,7 @@ function FormContactDetails({ contact, onDone }) {
 							id={nameId}
 							value={firstName}
 							onChange={(event) => setFirstName(event.target.value)}
-							placeholder="Jane"
+							placeholder={t("firstNamePlaceholder")}
 							maxLength={MAX_FIRST_NAME}
 							autoComplete="off"
 							autoFocus
