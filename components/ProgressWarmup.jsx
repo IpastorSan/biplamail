@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 
 // A send's progress through its pace (lib/warmup-status.js): a step per first-send step, or per day a domain holds Gmail's
 // readers back. value: the step or day reached, 0 before it starts. progress: how far along, for a bar without steps.
-export default function ProgressWarmup({ value, max, progress = value / max, isStepped = false, label = "Progress", className }) {
+// label: what it measures, in the page's language.
+export default function ProgressWarmup({ value, max, progress = value / max, isStepped = false, label, className }) {
 	return (
 		<div
 			role="progressbar"
