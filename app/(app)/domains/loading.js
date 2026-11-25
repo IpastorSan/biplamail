@@ -1,10 +1,12 @@
 import HeaderPage from "@/components/HeaderPage";
 import SkeletonDomains from "@/components/SkeletonDomains";
+import { getT } from "@/lib/i18n/server";
 
-export default function Loading() {
+export default async function Loading() {
+	const t = await getT("settings.domains");
 	return (
 		<>
-			<HeaderPage title="Domains" />
+			<HeaderPage title={t("title")} />
 			<SkeletonDomains />
 		</>
 	);

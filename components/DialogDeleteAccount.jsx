@@ -16,16 +16,18 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 
 const CODE_PATTERN = /^\d{6}$/;
 
 export default function DialogDeleteAccount({ email, graceDays, isDisabled }) {
+	const t = useT("settings.dialogDeleteAccount");
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
 				<Button type="button" variant="destructive" disabled={isDisabled}>
-					Delete account
+					{t("delete")}
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-md">
@@ -37,6 +39,8 @@ export default function DialogDeleteAccount({ email, graceDays, isDisabled }) {
 
 // Inside the dialog's content, which unmounts on close: each opening starts from the first step.
 function StepsDelete({ email, graceDays }) {
+	const t = useT("settings.dialogDeleteAccount");
+	const tCommon = useT("common");
 	const [isCodeSent, setIsCodeSent] = useState(false);
 	const [isSending, startSending] = useTransition();
 	const [state, action, isDeleting] = useActionState(deleteAccount, null);
@@ -48,7 +52,7 @@ function StepsDelete({ email, graceDays }) {
 		startSending(async () => {
 			const result = await sendDeletionCode();
 			if (result?.error) return void toast.error(result.error);
-			if (isCodeSent) toast.success(`New code sent to ${email}`);
+			if (isCodeSent) toast.success(t("codeSent", { email }));
 			setIsCodeSent(true);
 		});
 	}
@@ -57,20 +61,20 @@ function StepsDelete({ email, graceDays }) {
 		return (
 			<>
 				<DialogHeader>
-					<DialogTitle>Delete your account?</DialogTitle>
+					<DialogTitle>{t("title")}</DialogTitle>
 					<DialogDescription>
-						It stops at once: you&apos;re signed out everywhere, API keys and connected apps stop working, and nothing more is sent.
+						{t("description")}
 					</DialogDescription>
 				</DialogHeader>
 				<p className="text-sm text-pretty text-muted-foreground">
-					In {graceDays} days, its newsletters, contacts, campaigns and images are deleted for good. Sign in before then to restore it.
+					{t("grace", { days: graceDays })}
 				</p>
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">{tCommon("cancel")}</Button>
 					</DialogClose>
 					<Button onClick={sendCode} disabled={isSending} className="min-w-32">
-						{isSending ? <Loader2 className="animate-spin" /> : "Email me a code"}
+						{isSending ? <Loader2 className="animate-spin" /> : t("emailCode")}
 					</Button>
 				</DialogFooter>
 			</>
@@ -80,13 +84,13 @@ function StepsDelete({ email, graceDays }) {
 	return (
 		<form action={action} className="grid gap-4">
 			<DialogHeader>
-				<DialogTitle>Confirm it&apos;s you</DialogTitle>
+				<DialogTitle>{t("confirmTitle")}</DialogTitle>
 				<DialogDescription>
-					Enter the code sent to <span className="font-medium text-foreground">{email}</span>, then type your email address.
+					{t.rich("confirmDescription", { email, strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })}
 				</DialogDescription>
 			</DialogHeader>
 			<div className="grid gap-2">
-				<Label htmlFor="deletion-code">Code</Label>
+				<Label htmlFor="deletion-code">{t("code")}</Label>
 				<Input
 					id="deletion-code"
 					name="code"
@@ -102,7 +106,7 @@ function StepsDelete({ email, graceDays }) {
 				/>
 			</div>
 			<div className="grid gap-2">
-				<Label htmlFor="deletion-email">Email address</Label>
+				<Label htmlFor="deletion-email">{t("email")}</Label>
 				<Input
 					id="deletion-email"
 					name="email"
@@ -127,15 +131,15 @@ function StepsDelete({ email, graceDays }) {
 					disabled={isSending}
 					className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground disabled:opacity-50 sm:mr-auto"
 				>
-					{isSending ? "Sending…" : "Send a new code"}
+					{isSending ? t("sending") : t("newCode")}
 				</button>
 				<DialogClose asChild>
 					<Button type="button" variant="outline">
-						Cancel
+						{tCommon("cancel")}
 					</Button>
 				</DialogClose>
 				<Button type="submit" variant="destructive" disabled={!isConfirmed || isDeleting} className="min-w-32">
-					{isDeleting ? <Loader2 className="animate-spin" /> : "Delete account"}
+					{isDeleting ? <Loader2 className="animate-spin" /> : t("delete")}
 				</Button>
 			</DialogFooter>
 		</form>

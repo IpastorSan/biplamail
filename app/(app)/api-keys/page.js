@@ -22,28 +22,33 @@ import { getKeyLevel, listApiKeys } from "@/lib/api-keys";
 import { getAppUrl } from "@/lib/config";
 import { connectDb } from "@/lib/db";
 import { getMcpClients, getMcpConnectors, getMcpUrl } from "@/lib/docs/mcp-clients";
-import { formatDate, formatRelative } from "@/lib/format";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { listConnectedApps } from "@/lib/oauth";
 import { requireRole } from "@/lib/selected-newsletter";
 import { OWNER_ROLE } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "API keys" };
-
-const LEVEL_LABELS = { full: "Full access", signups: "Signups only" };
+export async function generateMetadata() {
+	const t = await getT("settings.apiKeys");
+	return { title: t("title") };
+}
 
 export default async function ApiKeysPage() {
 	const { account } = await requireRole(OWNER_ROLE);
 	await connectDb();
 	const [apiKeys, connectedApps] = await Promise.all([listApiKeys(account), listConnectedApps(account)]);
 	const appUrl = getAppUrl();
+	const locale = await getLocale();
+	const t = createT(locale, "settings.apiKeys");
+	const { formatDate, formatRelative } = createLocaleFormat(locale);
 
 	return (
 		<>
-			<HeaderPage title="API keys">
+			<HeaderPage title={t("title")}>
 				<Button asChild variant="outline">
 					<Link href="/docs">
-						API docs
+						{t("docs")}
 						<ArrowUpRight data-icon="inline-end" className="opacity-60" />
 					</Link>
 				</Button>
@@ -54,17 +59,17 @@ export default async function ApiKeysPage() {
 
 			<div className="flex flex-col gap-8">
 				{apiKeys.length === 0 ? (
-					<StateEmpty icon={KeyRound} title="No API keys yet" />
+					<StateEmpty icon={KeyRound} title={t("empty")} />
 				) : (
 					<div className="overflow-hidden rounded-xl shadow-border animate-enter">
 						<Table>
 							<TableHeader>
 								<TableRow className="hover:bg-transparent">
-									<TableHead className="pl-4">Name</TableHead>
-									<TableHead>Key</TableHead>
-									<TableHead className="hidden md:table-cell">Access</TableHead>
-									<TableHead className="hidden sm:table-cell">Created</TableHead>
-									<TableHead className="hidden sm:table-cell">Last used</TableHead>
+									<TableHead className="pl-4">{t("name")}</TableHead>
+									<TableHead>{t("key")}</TableHead>
+									<TableHead className="hidden md:table-cell">{t("access")}</TableHead>
+									<TableHead className="hidden sm:table-cell">{t("created")}</TableHead>
+									<TableHead className="hidden sm:table-cell">{t("lastUsed")}</TableHead>
 									<TableHead className="w-24 pr-2" />
 								</TableRow>
 							</TableHeader>
@@ -74,13 +79,13 @@ export default async function ApiKeysPage() {
 										<TableCell className="py-2.5 pl-4 font-medium">{apiKey.name}</TableCell>
 										<TableCell className="font-mono text-xs text-muted-foreground">{apiKey.prefix}</TableCell>
 										<TableCell className="hidden text-muted-foreground md:table-cell">
-											{LEVEL_LABELS[getKeyLevel(apiKey)]}
+											{t(`levels.${getKeyLevel(apiKey)}`)}
 										</TableCell>
 										<TableCell className="hidden text-muted-foreground sm:table-cell">
 											{formatDate(apiKey.createdAt)}
 										</TableCell>
 										<TableCell className="hidden text-muted-foreground sm:table-cell">
-											{apiKey.lastUsedAt ? formatRelative(apiKey.lastUsedAt) : "Never"}
+											{apiKey.lastUsedAt ? formatRelative(apiKey.lastUsedAt) : t("never")}
 										</TableCell>
 										<TableCell className="pr-2 text-right">
 											{apiKey.revokedAt ? (
@@ -89,8 +94,8 @@ export default async function ApiKeysPage() {
 												<ButtonRevoke
 													id={apiKey._id.toString()}
 													revoke={revokeApiKey}
-													confirmMessage={`Revoke "${apiKey.name}"? Apps using it stop working.`}
-													successMessage="Key revoked"
+													confirmMessage={t("revokeConfirm", { name: apiKey.name })}
+													successMessage={t("revoked")}
 												/>
 											)}
 										</TableCell>
@@ -102,23 +107,23 @@ export default async function ApiKeysPage() {
 				)}
 
 				<section style={{ "--stagger": 1 }} className="flex flex-col gap-3 animate-enter">
-					<h2 className="text-sm font-medium text-muted-foreground">Connected apps</h2>
-					<TableConnectedApps apps={connectedApps} mcpUrl={getMcpUrl(appUrl)} />
+					<h2 className="text-sm font-medium text-muted-foreground">{t("connectedApps")}</h2>
+					<TableConnectedApps apps={connectedApps} mcpUrl={getMcpUrl(appUrl)} locale={locale} />
 				</section>
 
-				<CardAgents agents={getAgentLinks(appUrl)} />
+				<CardAgents agents={getAgentLinks(appUrl)} t={t} />
 			</div>
 		</>
 	);
 }
 
-function CardAgents({ agents }) {
+function CardAgents({ agents, t }) {
 	return (
 		<section style={{ "--stagger": 2 }} className="@container rounded-xl bg-card p-4 shadow-border animate-enter sm:p-5">
 			<div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
 				<div className="max-w-lg">
-					<h2 className="font-semibold tracking-tight">Run your newsletter with your AI agent</h2>
-					<p className="mt-1 text-sm text-muted-foreground">Connect Mailfast to your AI agent. It writes, schedules and sends for you.</p>
+					<h2 className="font-semibold tracking-tight">{t("agents.title")}</h2>
+					<p className="mt-1 text-sm text-muted-foreground">{t("agents.text")}</p>
 				</div>
 				<Link
 					href="/docs/api"
@@ -126,7 +131,7 @@ function CardAgents({ agents }) {
 					rel="noopener noreferrer"
 					className="relative -my-1 inline-flex items-center gap-1 py-1 text-sm text-muted-foreground transition-colors duration-150 after:absolute after:-inset-x-2 after:-inset-y-2 hover:text-foreground"
 				>
-					API reference
+					{t("agents.reference")}
 					<ArrowUpRight className="size-3.5" />
 				</Link>
 			</div>

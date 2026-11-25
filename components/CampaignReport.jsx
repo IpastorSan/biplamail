@@ -30,7 +30,7 @@ import { getAuthorByline } from "@/lib/author-rules";
 import { LIMITS, isSendingEnabled } from "@/lib/config";
 import { REVIEW_CODES, REVIEW_PAUSE_CODE } from "@/lib/content-review-codes";
 import { rateTone } from "@/lib/health";
-import { getFormat, getT } from "@/lib/i18n/server";
+import { getFormat, getLocale, getT } from "@/lib/i18n/server";
 import { toPreviewFrame } from "@/lib/email-preview";
 import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { withLinkKeys } from "@/lib/link-stats";
@@ -43,7 +43,7 @@ import { getIssueWebUrl } from "@/lib/sending-rules";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
 import { timeZoneLabel } from "@/lib/time-zone";
 import { cn } from "@/lib/utils";
-import { BACKOFF_WHY, GMAIL_WHY, STEPS_WHY, getGmailLaterTrack, getGmailTrack, getStepItems } from "@/lib/warmup-status";
+import { createWarmupStatus } from "@/lib/warmup-status";
 
 // A sent campaign: its numbers on top, the details in tabs under them. readOnly: an admin looking at a customer's
 // campaign (app/admin/campaigns/[id]): its numbers without its owner's actions, and children above them. contactFields:
@@ -77,7 +77,8 @@ export default async function CampaignReport({
 	role = OWNER_ROLE,
 	children,
 }) {
-	const [t, format] = await Promise.all([getT("campaigns"), getFormat()]);
+	const [t, format, tWarmup, locale] = await Promise.all([getT("campaigns"), getFormat(), getT("settings.warmup"), getLocale()]);
+	const { BACKOFF_WHY, GMAIL_WHY, STEPS_WHY, getGmailLaterTrack, getGmailTrack, getStepItems } = createWarmupStatus(tWarmup, format);
 	const canManage = !readOnly && hasRole(role, "admin");
 	const { stats } = campaign;
 	const id = campaign._id.toString();
@@ -229,6 +230,7 @@ export default async function CampaignReport({
 			<div className="flex flex-col gap-6">
 				{campaign.status === "paused" && campaign.pauseCode === "rate_limited" ? (
 					<NoticeWarmup
+						locale={locale}
 						sections={[
 							{
 								title: t("campaignReport.pausedGmail"),
@@ -262,6 +264,7 @@ export default async function CampaignReport({
 				)}
 				{(isInSteps || gmailLater || isSpread) && (
 					<NoticeWarmup
+						locale={locale}
 						sections={[
 							isInSteps && {
 								title: t("campaignReport.steps", { step, total: stepSizes.length }),

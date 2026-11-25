@@ -1,25 +1,30 @@
-import { formatDate, formatNumber } from "@/lib/format";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
-// isShared: the account has several newsletters, and these count all of them.
-export default function CardUsage({ usage, isShared = false, now = new Date() }) {
-	const resetsAt = usage.periodEnd && new Date(usage.periodEnd) > now ? `Resets ${formatDate(usage.periodEnd)}` : null;
+// isShared: the account has several newsletters, and these count all of them. locale: the page's.
+export default function CardUsage({ usage, isShared = false, now = new Date(), locale }) {
+	const t = createT(locale, "settings.cardUsage");
+	const { formatDate, formatNumber } = createLocaleFormat(locale);
+	const resetsAt = usage.periodEnd && new Date(usage.periodEnd) > now ? t("resets", { date: formatDate(usage.periodEnd) }) : null;
+	const of = (limit) => t("of", { limit: formatNumber(limit) });
 
 	return (
 		<div className="grid gap-px overflow-hidden rounded-xl bg-border/60 shadow-border sm:grid-cols-2">
-			<MeterUsage label="Emails this month" used={usage.emailsSent} limit={usage.emailsLimit} detail={resetsAt} />
+			<MeterUsage label={t("emails")} used={formatNumber(usage.emailsSent)} of={of(usage.emailsLimit)} count={usage.emailsSent} limit={usage.emailsLimit} detail={resetsAt} />
 			<MeterUsage
-				label="Subscribers"
-				used={usage.subscribers}
+				label={t("subscribers")}
+				used={formatNumber(usage.subscribers)}
+				of={of(usage.subscribersLimit)}
+				count={usage.subscribers}
 				limit={usage.subscribersLimit}
-				detail={isShared ? "All newsletters" : "Active contacts"}
+				detail={isShared ? t("allNewsletters") : t("activeContacts")}
 			/>
 		</div>
 	);
 }
 
-function MeterUsage({ label, used, limit, detail }) {
-	const ratio = limit > 0 ? used / limit : used > 0 ? 1 : 0;
+function MeterUsage({ label, used, of, count, limit, detail }) {
+	const ratio = limit > 0 ? count / limit : count > 0 ? 1 : 0;
 
 	return (
 		<div className="flex flex-col gap-3 bg-card p-4 sm:p-5">
@@ -28,15 +33,15 @@ function MeterUsage({ label, used, limit, detail }) {
 				{detail && <span className="text-xs text-muted-foreground">{detail}</span>}
 			</div>
 			<p className="flex items-baseline gap-1.5 tabular-nums">
-				<span className="text-2xl font-semibold tracking-tight">{formatNumber(used)}</span>
-				<span className="text-sm text-muted-foreground">of {formatNumber(limit)}</span>
+				<span className="text-2xl font-semibold tracking-tight">{used}</span>
+				<span className="text-sm text-muted-foreground">{of}</span>
 			</p>
 			<div
 				role="meter"
 				aria-label={label}
 				aria-valuemin={0}
 				aria-valuemax={limit}
-				aria-valuenow={Math.min(used, limit)}
+				aria-valuenow={Math.min(count, limit)}
 				className="h-1.5 overflow-hidden rounded-full bg-muted"
 			>
 				<div

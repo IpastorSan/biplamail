@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getWelcomePauseNotice } from "@/lib/account-state";
-import { formatNumber } from "@/lib/format";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
 
 // Shown near or over a plan limit: campaign sends stop at the limit, and so do welcome emails; signups don't.
-// isWelcomePaused: the month's emails are used up while a newsletter has its welcome email on.
-export default function BannerUsage({ usage, isWelcomePaused = false }) {
-	const message = getMessage(usage, isWelcomePaused);
+// isWelcomePaused: the month's emails are used up while a newsletter has its welcome email on. locale: the page's.
+export default function BannerUsage({ usage, isWelcomePaused = false, locale }) {
+	const t = createT(locale, "settings.bannerUsage");
+	const message = getMessage(usage, isWelcomePaused, locale, t);
 	if (!message) return null;
 
 	return (
@@ -17,31 +17,39 @@ export default function BannerUsage({ usage, isWelcomePaused = false }) {
 				<span className="text-pretty">{message}</span>
 			</p>
 			<Button asChild size="sm">
-				<Link href="/billing">Upgrade</Link>
+				<Link href="/billing">{t("upgrade")}</Link>
 			</Button>
 		</div>
 	);
 }
 
-function getMessage(usage, isWelcomePaused) {
+// lib/account-state.js getWelcomePauseNotice in the page's language: the API and emails keep that one.
+export function describeWelcomePause({ emailsLimit, periodEnd }, locale) {
+	const t = createT(locale, "settings.welcomePause");
+	const { formatDate, formatNumber } = createLocaleFormat(locale);
+	const resetsOn = formatDate(periodEnd);
+	return {
+		title: t("title", { limit: formatNumber(emailsLimit) }),
+		detail: resetsOn ? t("detailOn", { date: resetsOn }) : t("detail"),
+	};
+}
+
+function getMessage(usage, isWelcomePaused, locale, t) {
 	const { emailsSent, emailsLimit, subscribers, subscribersLimit } = usage;
+	const { formatNumber } = createLocaleFormat(locale);
 	if (emailsLimit === null) return null;
 	if (isWelcomePaused) {
-		const { title, detail } = getWelcomePauseNotice(usage);
+		const { title, detail } = describeWelcomePause(usage, locale);
 		return (
 			<>
-				<span className="font-medium">{title}.</span> {detail} Campaigns can&apos;t go out either.
+				<span className="font-medium">{title}.</span> {detail} {t("campaignsToo")}
 			</>
 		);
 	}
 	if (subscribers > subscribersLimit) {
-		return `You have ${formatNumber(subscribers)} subscribers and your plan allows ${formatNumber(subscribersLimit)}. Campaigns can't go out until you upgrade.`;
+		return t("overSubscribers", { subscribers: formatNumber(subscribers), limit: formatNumber(subscribersLimit) });
 	}
-	if (emailsSent >= emailsLimit) {
-		return "This month's emails are used up. Campaigns can't go out until you upgrade or the month resets.";
-	}
-	if (emailsSent >= emailsLimit * 0.9) {
-		return `You've sent ${formatNumber(emailsSent)} of your ${formatNumber(emailsLimit)} emails this month.`;
-	}
+	if (emailsSent >= emailsLimit) return t("emailsUsed");
+	if (emailsSent >= emailsLimit * 0.9) return t("nearLimit", { sent: formatNumber(emailsSent), limit: formatNumber(emailsLimit) });
 	return null;
 }

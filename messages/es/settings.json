@@ -1,1 +1,403 @@
-{}
+{
+	"period": {
+		"label": "{days, select, 1 {Últimas 24 horas} 365 {Últimos 12 meses} other {Últimos {days} días}}",
+		"span": "{days, select, 1 {24 horas} 365 {12 meses} other {{days} días}}",
+		"rangeSpan": "{days, plural, one {# día} other {# días}}"
+	},
+	"overview": {
+		"title": "Resumen",
+		"emailsSent": "Emails enviados",
+		"campaigns": "Campañas",
+		"noNewsletters": "Aún no tienes newsletters",
+		"addNewsletter": "Añadir una newsletter",
+		"plan": "Plan {plan}",
+		"yourPlan": "Tu plan",
+		"subscribers": "Suscriptores",
+		"growthIn": "{growth} en {span}",
+		"previous": "Periodo anterior",
+		"sentPer": "Emails enviados por {unit, select, hour {hora} day {día} week {semana} other {mes}}",
+		"inPrevious": "{count} en el periodo anterior",
+		"noCampaigns": "Aún no hay campañas"
+	},
+	"buttonPeriod": {
+		"period": "Periodo",
+		"lastDays": "Últimos días",
+		"customRange": "Fechas a medida",
+		"from": "Desde",
+		"to": "Hasta",
+		"apply": "Aplicar"
+	},
+	"listStats": {
+		"sent": "Enviados",
+		"delivered": "Entregados",
+		"opened": "Abiertos",
+		"clicked": "Con clic",
+		"bounced": "Rebotes",
+		"complaints": "Quejas de spam",
+		"inPrevious": "{value} en el periodo anterior ({span})",
+		"noEarlierData": "Sin datos anteriores"
+	},
+	"chartSends": {
+		"sent": "Enviados",
+		"aria": "{count, plural, one {{sent} email enviado} other {{sent} emails enviados}}",
+		"empty": "No se enviaron emails en este periodo",
+		"now": "Ahora"
+	},
+	"chartSubscribers": {
+		"subscribers": "Suscriptores",
+		"joined": "Altas",
+		"left": "Bajas",
+		"aria": "Suscriptores del {from} al {to}: de {first} a {last}"
+	},
+	"cardUsage": {
+		"emails": "Emails este mes",
+		"subscribers": "Suscriptores",
+		"resets": "Se renueva el {date}",
+		"allNewsletters": "Todas las newsletters",
+		"activeContacts": "Contactos activos",
+		"of": "de {limit}"
+	},
+	"bannerUsage": {
+		"upgrade": "Mejorar plan",
+		"campaignsToo": "Las campañas tampoco pueden salir.",
+		"overSubscribers": "Tienes {subscribers} suscriptores y tu plan permite {limit}. Las campañas no pueden salir hasta que mejores tu plan.",
+		"emailsUsed": "Has gastado los emails de este mes. Las campañas no pueden salir hasta que mejores tu plan o empiece el mes siguiente.",
+		"nearLimit": "Has enviado {sent} de tus {limit} emails de este mes."
+	},
+	"welcomePause": {
+		"title": "Emails de bienvenida en pausa: has gastado los {limit} emails de este mes",
+		"detail": "Vuelven cuando se renueven tus emails, o en cuanto mejores tu plan. Quien se suscriba antes no lo recibirá más tarde.",
+		"detailOn": "Vuelven cuando se renueven tus emails el {date}, o en cuanto mejores tu plan. Quien se suscriba antes no lo recibirá más tarde."
+	},
+	"noticeOwnDomain": {
+		"label": "Tu propio dominio",
+		"switch": {
+			"title": "{domain} está verificado",
+			"text": "{newsletter} todavía envía desde la dirección compartida.",
+			"action": "Enviar desde {domain}",
+			"line": "{domain} está verificado.",
+			"link": "Envía desde él"
+		},
+		"verify": {
+			"title": "Termina de configurar {domain}",
+			"text": "Añade sus registros DNS y envía desde tu propia dirección.",
+			"action": "Abrir Dominios",
+			"line": "{domain} aún no está verificado.",
+			"link": "Termina en Dominios"
+		},
+		"add": {
+			"title": "Envía desde tu propio dominio",
+			"text": "Ayuda a que tus emails lleguen a la bandeja de entrada y pone tu nombre en el remitente.",
+			"action": "Añadir un dominio",
+			"line": "Dirección compartida. Tu propio dominio ayuda a la entrega y a tu marca.",
+			"link": "Añade un dominio"
+		}
+	},
+	"domains": {
+		"title": "Dominios",
+		"postmaster": "Mira cómo valora Gmail tu dominio",
+		"sharedAddress": "Dirección compartida",
+		"shared": {
+			"notInUse": "Sin usar",
+			"noProvider": "Proveedor de email sin configurar",
+			"withPlan": "Empieza con un plan",
+			"ready": "En uso hasta que cambies",
+			"settingUp": "Configurando"
+		},
+		"stillShared": "{newsletter} todavía envía desde la dirección compartida",
+		"verifiedInstead": "<domain></domain> está verificado. Envía desde él.",
+		"editSender": "Editar remitente",
+		"dnsRecords": "Registros DNS",
+		"allFound": "Todos encontrados",
+		"sendsFrom": "<strong>{newsletter}</strong> envía desde <email></email>",
+		"sendsFromOnce": "<strong>{newsletter}</strong> envía desde <email></email> cuando {until, select, fixed {se arreglen sus registros} other {esté verificado}}",
+		"onceSwitch": "Cuando {until, select, fixed {se arreglen sus registros} other {esté verificado}}, podrás enviar <strong>{newsletter}</strong> desde él aquí.",
+		"sender": "Remitente",
+		"status": {
+			"found": "Encontrado",
+			"foundOn": "Encontrado en {host}",
+			"waiting": "Esperando al DNS",
+			"retrying": "Reintentando",
+			"notFound": "No encontrado, revisa los registros",
+			"notSetUp": "Sin configurar",
+			"multiple": "Hay más de un registro, deja uno",
+			"invalid": "No es válido, revisa el registro",
+			"recommended": "Recomendado",
+			"proxied": "Detrás de un proxy, ponlo en solo DNS",
+			"different": "No coincide, cópialo de nuevo",
+			"missing": "Ya no está, vuelve a añadirlo",
+			"needsFix": "Hay registros que arreglar",
+			"ready": "Listo",
+			"recordsNotFound": "Registros no encontrados"
+		},
+		"steps": {
+			"dkim": {
+				"title": "Firma (DKIM)",
+				"description": "Demuestra que los emails vienen de ti.",
+				"descriptionCount": "Demuestra que los emails vienen de ti. {count, select, 1 {Un registro {type}} 2 {Dos registros {type}} other {Tres registros {type}}}."
+			},
+			"mail-from": {
+				"title": "Ruta de retorno",
+				"description": "Los rebotes vuelven a {mailFrom}, así SPF se cumple para tu dominio."
+			},
+			"dmarc": {
+				"title": "DMARC",
+				"description": "Dice a las bandejas de entrada qué hacer con los emails que no pasan las comprobaciones. Gmail y Yahoo lo exigen a quien envía en volumen. Empieza con p=none y pasa a p=quarantine cuando tus informes estén limpios."
+			}
+		}
+	},
+	"listDnsSteps": {
+		"fullName": "Si tu proveedor de DNS pide el nombre completo, usa <name></name>",
+		"cloudflare": "En Cloudflare, pon cada CNAME en solo DNS (nube gris). Con proxy (nube naranja), oculta adónde apunta."
+	},
+	"buttonCheckDomain": {
+		"check": "Comprobar ahora",
+		"verified": "Todo está en su sitio",
+		"notYet": "Aún faltan algunos registros. Los cambios de DNS pueden tardar unas horas."
+	},
+	"dialogRemoveDomain": {
+		"label": "Quitar {domain}",
+		"title": "¿Quitar {domain}?",
+		"description": "Las newsletters ya no podrán enviar desde él. Puedes volver a añadirlo más adelante.",
+		"removed": "{domain} quitado"
+	},
+	"formAddDomain": {
+		"title": "Añade tu dominio",
+		"description": "Envía desde una dirección de tu dominio.",
+		"domain": "Dominio",
+		"add": "Añadir dominio",
+		"sendsFrom": "Envía desde",
+		"added": "{domain} añadido. Ahora añade sus registros DNS."
+	},
+	"formSwitchToDomain": {
+		"label": "Enviar <strong>{newsletter}</strong> desde",
+		"use": "Usar esta dirección",
+		"switched": "{newsletter} envía desde {email}"
+	},
+	"apiKeys": {
+		"title": "Claves de API",
+		"docs": "Docs de la API",
+		"empty": "Aún no tienes claves de API",
+		"name": "Nombre",
+		"key": "Clave",
+		"access": "Acceso",
+		"created": "Creada",
+		"lastUsed": "Último uso",
+		"never": "Nunca",
+		"levels": {
+			"full": "Acceso completo",
+			"signups": "Solo suscripciones"
+		},
+		"revokeConfirm": "¿Revocar «{name}»? Las apps que la usan dejarán de funcionar.",
+		"revoked": "Clave revocada",
+		"connectedApps": "Apps conectadas",
+		"agents": {
+			"title": "Lleva tu newsletter con tu agente de IA",
+			"text": "Conecta Mailfast a tu agente de IA. Escribe, programa y envía por ti.",
+			"reference": "Referencia de la API"
+		}
+	},
+	"tableConnectedApps": {
+		"empty": "ChatGPT, Claude y Grok Bot se conectan con tu sesión de Mailfast en lugar de una clave. Añade esta URL a la app, <link>paso a paso</link>.",
+		"copyUrl": "Copiar URL",
+		"app": "App",
+		"connected": "Conectada",
+		"lastUsed": "Último uso",
+		"never": "Nunca",
+		"disconnectConfirm": "¿Desconectar {name}? Pierde el acceso a tu cuenta ahora mismo.",
+		"disconnected": "App desconectada"
+	},
+	"buttonRevoke": {
+		"revoke": "Revocar"
+	},
+	"dialogCreateApiKey": {
+		"new": "Nueva",
+		"copyTitle": "Copia tu clave",
+		"shownOnceSignups": "Solo se muestra una vez. Solo puede añadir contactos, así que puede ir en el código de tu web.",
+		"shownOnce": "Solo se muestra una vez. Guárdala en un servidor o en los ajustes de tu asistente de IA, nunca en una página web.",
+		"copyKey": "Copiar clave",
+		"title": "Nueva clave de API",
+		"description": "Para la API REST y el servidor MCP.",
+		"namePlaceholder": "Nombre, p. ej. Suscripciones de la web",
+		"access": "Acceso",
+		"levels": {
+			"full": {
+				"label": "Acceso completo",
+				"description": "Todo lo que hace el dashboard: campañas, contactos, dominios, facturación. Para scripts y asistentes de IA."
+			},
+			"signups": {
+				"label": "Solo suscripciones",
+				"description": "Añade contactos y nada más, para formularios de suscripción en tu web."
+			}
+		},
+		"create": "Crear"
+	},
+	"account": {
+		"title": "Cuenta",
+		"email": "Email",
+		"address": "Dirección",
+		"signInGoogle": "Inicias sesión con Google o con un código que llega aquí.",
+		"signInCode": "Inicias sesión con un código que llega aquí.",
+		"locked": "No se puede cambiar",
+		"billing": "Facturación",
+		"manageBilling": "Gestionar facturación",
+		"pickPlan": "Elegir un plan",
+		"plan": "Plan",
+		"yourPlan": "Tu plan",
+		"noPlan": "Sin plan",
+		"untitled": "Sin título",
+		"delete": {
+			"title": "Eliminar cuenta",
+			"text": "Tu cuenta se detiene al momento. {days} días después, sus newsletters, contactos, campañas e imágenes se eliminan para siempre. Si inicias sesión antes, la recuperas.",
+			"planEnds": "Tu plan termina el {date}",
+			"cancelPlan": "Cancela antes tu plan",
+			"onceEnded": "Podrás eliminar tu cuenta cuando haya terminado.",
+			"stripeBills": "Eliminar tu cuenta no impide que Stripe te la cobre. Cancélalo en el portal de facturación.",
+			"portal": "Portal de facturación",
+			"stopCampaigns": "Detén antes tus campañas",
+			"stopCampaignsText": "Pausa las que se están enviando y cancela las programadas."
+		},
+		"errors": {
+			"blocked": "Tu cuenta aún no se puede eliminar. Esta página te dice qué hacer antes.",
+			"tooManyCodes": "Demasiados códigos. Vuelve a intentarlo dentro de 15 minutos.",
+			"sendFailed": "No se pudo enviar el código. Vuelve a intentarlo en un minuto.",
+			"typeEmail": "Escribe tu dirección de email para confirmar",
+			"enterCode": "Escribe el código de 6 cifras",
+			"tooManyTries": "Demasiados intentos. Vuelve a intentarlo dentro de 15 minutos.",
+			"wrongCode": "Este código es incorrecto o ha caducado",
+			"deleteFailed": "No se pudo eliminar tu cuenta. Vuelve a intentarlo en un minuto."
+		}
+	},
+	"deletionEmail": {
+		"subject": "{code} es tu código para eliminar tu cuenta de {appName}",
+		"purpose": "Tu código para eliminar tu cuenta de {appName}",
+		"sentence": "Tu código para eliminar tu cuenta de {appName} es {code}.",
+		"expires": "Caduca en 5 minutos.",
+		"ifNotAsked": "Si no lo has pedido, no lo compartas: tu cuenta sigue como está."
+	},
+	"formProfile": {
+		"title": "Perfil",
+		"photo": "Foto",
+		"photoHint": "Cuadrada, de 128×128 o más",
+		"photoLabel": "foto",
+		"name": "Nombre",
+		"namePlaceholder": "Lucía García"
+	},
+	"dialogDeleteAccount": {
+		"delete": "Eliminar cuenta",
+		"codeSent": "Nuevo código enviado a {email}",
+		"title": "¿Eliminar tu cuenta?",
+		"description": "Se detiene al momento: se cierra tu sesión en todas partes, las claves de API y las apps conectadas dejan de funcionar y no se envía nada más.",
+		"grace": "Dentro de {days} días, sus newsletters, contactos, campañas e imágenes se eliminan para siempre. Inicia sesión antes para recuperarla.",
+		"emailCode": "Enviarme un código",
+		"confirmTitle": "Confirma que eres tú",
+		"confirmDescription": "Escribe el código enviado a <strong>{email}</strong> y después tu dirección de email.",
+		"code": "Código",
+		"email": "Dirección de email",
+		"sending": "Enviando…",
+		"newCode": "Enviar un código nuevo"
+	},
+	"cardSubscription": {
+		"noPlan": "Sin plan",
+		"pastDue": "Falló tu último pago. Actualiza tu tarjeta en facturación para seguir enviando.",
+		"free": "Plan {plan} gratis de Mailfast",
+		"ends": "Termina el {date}",
+		"price": "{price} al {interval, select, year {año} other {mes}}",
+		"notBilled": "Sin cobros mientras esté bloqueada",
+		"endsUnlessUnblocked": "Termina el {date} salvo que se desbloquee",
+		"renews": "Se renueva el {date}",
+		"blocked": "Esta cuenta está bloqueada{hasReason, select, yes {: {reason}} other {}}. {isCloud, select, yes {Escríbenos por el chat para desbloquearla.} other {Un admin puede desbloquearla en la página de admin.}}"
+	},
+	"billing": {
+		"title": "Facturación",
+		"pickPlan": "Elige un plan",
+		"everyFeature": "Todos los planes tienen todas las funciones. Cambian en los emails que envías cada mes y en los suscriptores.",
+		"thisMonth": "Este mes",
+		"changePlan": "Cambiar de plan",
+		"paidTakesOver": "Un plan de pago sustituye a tu plan gratis.",
+		"blockedTitle": "Elige un plan cuando se desbloquee tu cuenta",
+		"manageBilling": "Gestionar facturación",
+		"off": {
+			"title": "La facturación está desactivada en este servidor",
+			"text": "Todas las cuentas tienen todas las funciones, sin límites de plan en emails ni suscriptores."
+		},
+		"notices": {
+			"blocked": "Tu cuenta está bloqueada, así que no puedes cambiar de plan hasta que se desbloquee.",
+			"stripe": "Ahora mismo no se puede conectar con Stripe. Vuelve a intentarlo en un minuto.",
+			"rate_limited": "Has abierto Stripe demasiadas veces en la última hora. Vuelve a intentarlo más tarde.",
+			"pending": "Pago recibido. Tu plan se activa en unos segundos.",
+			"inactive": "Tu plan no está activo. Tu newsletter, tus contactos y tus campañas se conservan: elige un plan para volver a enviar."
+		}
+	},
+	"bannerPlan": {
+		"pick": "Elige un plan para empezar a enviar",
+		"fits": "{plan} encaja con tu lista, por {price} al mes",
+		"from": "Desde {price} al mes",
+		"seePlans": "Ver planes"
+	},
+	"sliderPricing": {
+		"emailsMonth": "Emails al mes",
+		"billing": "Facturación",
+		"periods": {
+			"month": "Mensual",
+			"year": "Anual"
+		},
+		"monthsFree": "{count, plural, one {# mes gratis} other {# meses gratis}}",
+		"subscribers": "Para hasta <strong>{count}</strong> suscriptores",
+		"current": "Actual",
+		"valueText": "{emails} emails al mes, el plan {plan}{isCurrent, select, yes {, tu plan actual} other {}}",
+		"stopLabel": "{emails} emails al mes",
+		"currentPlan": "Plan actual",
+		"perThousand": "{price} por cada {thousand} emails",
+		"per": "/{period, select, year {año} other {mes}}",
+		"billedYearly": "{monthly} al mes, con pago anual",
+		"billedMonthly": "Pago mensual",
+		"includes": "Todos los planes incluyen",
+		"included": {
+			"campaigns": "Campañas",
+			"scheduling": "Programación",
+			"website": "Web",
+			"domain": "Tu propio dominio",
+			"forms": "Formularios de suscripción",
+			"welcome": "Emails de bienvenida",
+			"imports": "Importaciones",
+			"stats": "Estadísticas",
+			"agents": "Agentes de IA y API",
+			"support": "Soporte por chat"
+		},
+		"subscribe": "Suscribirse",
+		"switch": "Cambiar"
+	},
+	"textContactUs": {
+		"text": "¿Más de {emails} emails? <link>Escríbenos por el chat</link>"
+	},
+	"warmup": {
+		"stepsWhy": "Para que tus emails no acaben en spam, una pequeña parte de tus contactos nuevos lo recibe primero, para comprobar que las direcciones funcionan y que los lectores lo quieren. Solo pasa la primera vez: tus próximos números les llegan al momento.",
+		"gmailWhy": "Gmail va con cuidado con los primeros emails de un dominio nuevo, así que enviar poco a poco los mantiene fuera de spam.",
+		"backoffWhy": "Esperar protege tu reputación con Gmail. Si lo reanudas antes, igualmente espera esas {hours} horas.",
+		"time": "{unit, select, minute {{count, plural, one {# minuto} other {# minutos}}} hour {{count, plural, one {# hora} other {# horas}}} day {{count, plural, one {# día} other {# días}}} other {{count, plural, one {un día} other {unos # días}}}}",
+		"under": "menos del {share}",
+		"inAbout": "dentro de aproximadamente {time}",
+		"in": "dentro de {time}",
+		"later": "{wait} después",
+		"afterThat": "{wait} más tarde",
+		"stepFirst": "{count} primero ({share})",
+		"stepMore": "{count} más ({share}), {when}",
+		"stepLast": "Los otros {count}, {when}",
+		"thisDomain": "El dominio de esta newsletter",
+		"laterNow": "Los otros {count} lectores de Gmail lo reciben {when}.",
+		"overNext": "en los próximos {time}",
+		"tomorrow": "mañana",
+		"next": "los otros {count} {then}.",
+		"waiting": "Gmail vuelve a recibirlo dentro de {hours}: {count} de tus lectores de Gmail ese día.",
+		"allLater": "Tus {count} lectores de Gmail lo reciben {then}.",
+		"today": "{count} de tus {total} lectores de Gmail hoy."
+	},
+	"noticeWarmup": {
+		"progress": "Progreso",
+		"day": "Día {day} de {days}",
+		"days": "{days, plural, one {# día} other {# días}}",
+		"gmailDays": "{label}: días de Gmail",
+		"next": "Después: {next}"
+	}
+}

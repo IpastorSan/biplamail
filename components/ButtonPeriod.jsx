@@ -7,7 +7,10 @@ import InputDate from "@/components/InputDate";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { INTL_LOCALES } from "@/lib/i18n/config";
 import { MAX_RANGE_DAYS, PERIODS, PERIOD_DAYS, getPeriodDays, getRangePeriod } from "@/lib/overview-series";
+import { describePeriod } from "@/lib/period-text";
 import { shiftDateKey } from "@/lib/time-zone";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +21,9 @@ const PERIOD_PARAMS = ["days", "from", "to"];
 // The period picked names the button at once, with a spinner, and data-pending fades the numbers it changes until
 // they come.
 export default function ButtonPeriod({ period, todayKey }) {
+	const t = useT("settings.buttonPeriod");
+	const tPeriod = useT("settings.period");
+	const intlLocale = INTL_LOCALES[useLocale()];
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -43,12 +49,12 @@ export default function ButtonPeriod({ period, todayKey }) {
 			<PopoverTrigger asChild>
 				<Button variant="outline" data-pending={isPending ? "" : undefined} className="tabular-nums">
 					<Icon data-icon="inline-start" aria-hidden="true" className={cn(isPending && "animate-spin")} />
-					{shown.label}
+					{describePeriod(shown, tPeriod, intlLocale).label}
 					<ChevronDown data-icon="inline-end" aria-hidden="true" className="text-muted-foreground" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent align="end" aria-label="Period" className="w-80 max-w-[calc(100vw-1rem)] p-1.5">
-				<div role="radiogroup" aria-label="Last days" className="flex flex-col">
+			<PopoverContent align="end" aria-label={t("period")} className="w-80 max-w-[calc(100vw-1rem)] p-1.5">
+				<div role="radiogroup" aria-label={t("lastDays")} className="flex flex-col">
 					{PERIODS.map((preset) => {
 						const isPicked = !shown.from && shown.days === preset.days;
 						return (
@@ -60,7 +66,7 @@ export default function ButtonPeriod({ period, todayKey }) {
 								onClick={() => show(preset, preset.days === PERIOD_DAYS ? {} : { days: preset.days })}
 								className="flex h-8 items-center justify-between gap-2 rounded-md px-2 text-sm outline-none transition-colors duration-150 hover:bg-muted focus-visible:bg-muted aria-checked:font-medium"
 							>
-								{preset.label}
+								{describePeriod(preset, tPeriod, intlLocale).label}
 								{isPicked && <Check aria-hidden="true" className="size-4" />}
 							</button>
 						);
@@ -76,6 +82,7 @@ export default function ButtonPeriod({ period, todayKey }) {
 // Two days, both included, starting on the period shown: each calendar keeps them in order, up to today and
 // MAX_RANGE_DAYS apart at most.
 function FormRange({ period, todayKey, onApply }) {
+	const t = useT("settings.buttonPeriod");
 	const fromId = useId();
 	const toId = useId();
 	const shownDays = getPeriodDays(period, todayKey);
@@ -90,11 +97,11 @@ function FormRange({ period, todayKey, onApply }) {
 
 	return (
 		<form onSubmit={apply} className="flex flex-col gap-3 p-1.5">
-			<span className="text-sm font-medium">Custom range</span>
+			<span className="text-sm font-medium">{t("customRange")}</span>
 			<div className="grid grid-cols-2 gap-2">
 				<div className="flex min-w-0 flex-col gap-1.5">
 					<Label htmlFor={fromId} className="text-xs font-normal text-muted-foreground">
-						From
+						{t("from")}
 					</Label>
 					<InputDate
 						id={fromId}
@@ -107,13 +114,13 @@ function FormRange({ period, todayKey, onApply }) {
 				</div>
 				<div className="flex min-w-0 flex-col gap-1.5">
 					<Label htmlFor={toId} className="text-xs font-normal text-muted-foreground">
-						To
+						{t("to")}
 					</Label>
 					<InputDate id={toId} value={to} onChange={setTo} min={from || undefined} max={lastTo} isClearable={false} />
 				</div>
 			</div>
 			<Button type="submit" size="sm" disabled={!from || !to}>
-				Apply
+				{t("apply")}
 			</Button>
 		</form>
 	);

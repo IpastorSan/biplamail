@@ -6,6 +6,7 @@ import { Globe } from "lucide-react";
 import { dismissOwnDomainNudge } from "@/app/welcome/actions";
 import ButtonClose from "@/components/ButtonClose";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { ADD_DOMAIN_PATH, DOMAINS_PATH, getSenderPath } from "@/lib/newsletters";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -14,9 +15,10 @@ import { cn } from "@/lib/utils";
 // a note under the send step's From row, or a card on the overview. Closing it is remembered for the newsletter until
 // the step changes. It never blocks sending.
 export default function NoticeOwnDomain({ nudge, newsletter, variant = "inline", stagger, className }) {
+	const t = useT("settings.noticeOwnDomain");
 	const [isClosed, setIsClosed] = useState(false);
 	if (isClosed) return null;
-	const copy = getCopy(nudge, newsletter);
+	const copy = getCopy(nudge, newsletter, t);
 	const newsletterId = String(newsletter._id);
 
 	async function close() {
@@ -29,7 +31,7 @@ export default function NoticeOwnDomain({ nudge, newsletter, variant = "inline",
 		return (
 			<section
 				style={{ "--stagger": stagger }}
-				aria-label="Your own domain"
+				aria-label={t("label")}
 				className="relative flex flex-col gap-3 rounded-xl bg-card p-4 pr-12 shadow-border animate-enter sm:flex-row sm:items-center sm:gap-4"
 			>
 				<span className="flex min-w-0 flex-1 items-start gap-3">
@@ -71,30 +73,9 @@ function getHref(nudge, newsletterId) {
 	return nudge.step === "verify" ? DOMAINS_PATH : ADD_DOMAIN_PATH;
 }
 
-function getCopy(nudge, newsletter) {
-	if (nudge.step === "switch") {
-		return {
-			title: `${nudge.domain} is verified`,
-			text: `${newsletter.name} still sends from the shared address.`,
-			action: `Send from ${nudge.domain}`,
-			line: `${nudge.domain} is verified.`,
-			link: "Send from it",
-		};
-	}
-	if (nudge.step === "verify") {
-		return {
-			title: `Finish setting up ${nudge.domain}`,
-			text: "Add its DNS records, then send from your own address.",
-			action: "Open Domains",
-			line: `${nudge.domain} isn't verified yet.`,
-			link: "Finish on Domains",
-		};
-	}
-	return {
-		title: "Send from your own domain",
-		text: "It helps your emails reach inboxes and puts your name in the from line.",
-		action: "Add a domain",
-		line: "Shared address. Your own domain helps delivery and your brand.",
-		link: "Add a domain",
-	};
+// The step's title, text and action for the card, and line and link for the note.
+function getCopy(nudge, newsletter, t) {
+	const step = ["switch", "verify"].includes(nudge.step) ? nudge.step : "add";
+	const values = { domain: nudge.domain, newsletter: newsletter.name };
+	return Object.fromEntries(["title", "text", "action", "line", "link"].map((key) => [key, t(`${step}.${key}`, values)]));
 }

@@ -15,58 +15,63 @@ import { getAccountStatus, hasActiveSubscription } from "@/lib/account-state";
 import { hasGoogleSignIn } from "@/lib/accounts";
 import { requireAccount } from "@/lib/auth";
 import { isCloud } from "@/lib/config";
-import { formatDate } from "@/lib/format";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { gravatarHash } from "@/lib/gravatar";
 import { getAccountPlan } from "@/lib/plans";
 import { MAX_NAME_LENGTH } from "@/lib/profile";
 
-export const metadata = { title: "Account" };
+export async function generateMetadata() {
+	const t = await getT("settings.account");
+	return { title: t("title") };
+}
 
 // The whole account, apart from any newsletter: who signs in, billing, and deleting it.
 export default async function AccountPage() {
 	const { user, account } = await requireAccount();
-	const [blockers, hasGoogle] = await Promise.all([getDeletionBlockers(account), hasGoogleSignIn(user.id)]);
+	const [blockers, hasGoogle, locale] = await Promise.all([getDeletionBlockers(account), hasGoogleSignIn(user.id), getLocale()]);
+	const t = createT(locale, "settings.account");
 
 	return (
 		<LayoutNarrow>
 			<HeaderPage
-				title="Account"
+				title={t("title")}
 				icon={<AvatarUser name={user.name} email={user.email} image={user.image} gravatarHash={gravatarHash(user.email)} size={32} />}
 			/>
 			<div className="flex flex-col gap-4">
 				<FormProfile name={user.name ?? ""} image={user.image ?? ""} maxNameLength={MAX_NAME_LENGTH} />
-				<CardSettings title="Email" stagger={1}>
-					<RowSettings label="Address" hint={hasGoogle ? "You sign in with Google or with a code sent here." : "You sign in with a code sent here."}>
+				<CardSettings title={t("email")} stagger={1}>
+					<RowSettings label={t("address")} hint={hasGoogle ? t("signInGoogle") : t("signInCode")}>
 						<span className="flex h-9 items-center justify-between gap-3 rounded-lg bg-muted/60 px-2.5 text-sm">
 							<span className="truncate">{user.email}</span>
-							<Lock aria-label="Can't be changed" className="size-3.5 shrink-0 text-muted-foreground" />
+							<Lock aria-label={t("locked")} className="size-3.5 shrink-0 text-muted-foreground" />
 						</span>
 					</RowSettings>
 				</CardSettings>
-				{isCloud() && <CardBilling account={account} />}
-				<CardDelete email={user.email} blockers={blockers} cancelAt={account.cancelAt} />
+				{isCloud() && <CardBilling account={account} t={t} locale={locale} />}
+				<CardDelete email={user.email} blockers={blockers} cancelAt={account.cancelAt} t={t} locale={locale} />
 			</div>
 		</LayoutNarrow>
 	);
 }
 
-function CardBilling({ account }) {
+function CardBilling({ account, t, locale }) {
 	const isActive = hasActiveSubscription(account);
-	const details = isActive ? getPlanDetails(account) : [];
+	const details = isActive ? getPlanDetails(account, locale) : [];
 
 	return (
 		<CardSettings
-			title="Billing"
+			title={t("billing")}
 			stagger={2}
 			action={
 				<Button asChild variant="outline" size="sm">
-					<Link href="/billing">{isActive ? "Manage billing" : "Pick a plan"}</Link>
+					<Link href="/billing">{isActive ? t("manageBilling") : t("pickPlan")}</Link>
 				</Button>
 			}
 		>
-			<RowSettings label="Plan">
+			<RowSettings label={t("plan")}>
 				<span className="flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-1">
-					<span className="text-sm font-medium">{isActive ? (getAccountPlan(account)?.name ?? "Your plan") : "No plan"}</span>
+					<span className="text-sm font-medium">{isActive ? (getAccountPlan(account)?.name ?? t("yourPlan")) : t("noPlan")}</span>
 					{(isActive || account.subscriptionStatus) && <BadgeStatus status={getAccountStatus(account)} />}
 					{details.length > 0 && <span className="text-sm text-muted-foreground tabular-nums">{details.join(" · ")}</span>}
 				</span>
@@ -75,33 +80,27 @@ function CardBilling({ account }) {
 	);
 }
 
-function CardDelete({ email, blockers, cancelAt }) {
+function CardDelete({ email, blockers, cancelAt, t, locale }) {
+	const { formatDate } = createLocaleFormat(locale);
 	return (
-		<CardSettings title="Delete account" stagger={3} className="mt-6">
-			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-				Your account stops at once. {DELETION_GRACE_DAYS} days later, its newsletters, contacts, campaigns and images are deleted
-				for good. Signing in before then restores it.
-			</p>
+		<CardSettings title={t("delete.title")} stagger={3} className="mt-6">
+			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">{t("delete.text", { days: DELETION_GRACE_DAYS })}</p>
 			{blockers?.hasPlan && (
 				<RowBlocker
 					icon={CreditCard}
-					title={cancelAt ? `Your plan ends on ${formatDate(cancelAt)}` : "Cancel your plan first"}
-					text={
-						cancelAt
-							? "You can delete your account once it has ended."
-							: "Deleting your account doesn't stop Stripe from billing it. Cancel it in the billing portal."
-					}
+					title={cancelAt ? t("delete.planEnds", { date: formatDate(cancelAt) }) : t("delete.cancelPlan")}
+					text={cancelAt ? t("delete.onceEnded") : t("delete.stripeBills")}
 				>
 					<form action={openBillingPortal}>
 						<Button type="submit" variant="outline" size="sm">
-							Billing portal
+							{t("delete.portal")}
 							<ArrowUpRight data-icon="inline-end" className="opacity-60" />
 						</Button>
 					</form>
 				</RowBlocker>
 			)}
 			{blockers?.campaigns.length > 0 && (
-				<RowBlocker icon={Send} title="Stop your campaigns first" text="Pause the ones sending, and cancel the scheduled ones.">
+				<RowBlocker icon={Send} title={t("delete.stopCampaigns")} text={t("delete.stopCampaignsText")}>
 					<ul className="flex flex-col gap-1">
 						{blockers.campaigns.map((campaign) => (
 							<li key={String(campaign._id)}>
@@ -109,7 +108,7 @@ function CardDelete({ email, blockers, cancelAt }) {
 									href={`/campaigns/${campaign._id}`}
 									className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm transition-colors duration-150 hover:bg-muted"
 								>
-									<span className="truncate">{campaign.subject || "Untitled"}</span>
+									<span className="truncate">{campaign.subject || t("untitled")}</span>
 									<BadgeStatus status={campaign.status} />
 								</Link>
 							</li>
