@@ -1,9 +1,12 @@
 import TableDnsRecords from "@/components/TableDnsRecords";
 import TextStatus from "@/components/TextStatus";
+import { createT } from "@/lib/i18n/locale";
 
 // DNS setup steps (lib/domain-records.js, lib/website-domain-rules.js), each with its status and records, then the full
-// name of one for DNS providers that ask for it, and Cloudflare's proxy, which hides where a CNAME points.
-export default function ListDnsSteps({ steps }) {
+// name of one for DNS providers that ask for it, and Cloudflare's proxy, which hides where a CNAME points. Steps come
+// in words already; locale: the page's, for the notes under them (pages call this as a function, so it reads no context).
+export default function ListDnsSteps({ steps, locale }) {
+	const t = createT(locale, "settings.listDnsSteps");
 	const records = steps.flatMap((step) => step.records);
 	const fullNameExample = records.find(({ host, name }) => host !== name)?.name;
 	const hasCname = records.some(({ type }) => type === "CNAME");
@@ -27,10 +30,10 @@ export default function ListDnsSteps({ steps }) {
 				<div className="flex flex-col gap-1 border-t border-border/60 px-4 py-3 text-xs text-pretty text-muted-foreground">
 					{fullNameExample && (
 						<p>
-							If your DNS provider asks for the full name, use <span className="font-mono wrap-anywhere">{fullNameExample}</span>
+							{t.rich("fullName", { name: () => <span className="font-mono wrap-anywhere">{fullNameExample}</span> })}
 						</p>
 					)}
-					{hasCname && <p>On Cloudflare, set each CNAME to DNS only (grey cloud). Proxied (orange cloud), it hides where it points.</p>}
+					{hasCname && <p>{t("cloudflare")}</p>}
 				</div>
 			)}
 		</>

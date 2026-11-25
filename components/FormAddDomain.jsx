@@ -5,6 +5,7 @@ import { Loader2, Plus } from "lucide-react";
 import { addDomainAction } from "@/app/(app)/domains/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
 import { ADD_DOMAIN_ID } from "@/lib/newsletters";
 import { normalizeDomainInput } from "@/lib/sender-rules";
 import { toast } from "@/lib/toast";
@@ -13,6 +14,7 @@ const PLACEHOLDER_DOMAIN = "yourdomain.com";
 
 // Links to ADD_DOMAIN_PATH open with the domain field focused.
 export default function FormAddDomain({ fromLocalPart }) {
+	const t = useT("settings.formAddDomain");
 	const id = useId();
 	const domainRef = useRef(null);
 	const [domainInput, setDomainInput] = useState("");
@@ -20,7 +22,7 @@ export default function FormAddDomain({ fromLocalPart }) {
 		const result = await addDomainAction(previous, formData);
 		if (result?.error) toast.error(result.error);
 		else {
-			toast.success(`${result.domain} added. Add its DNS records next.`);
+			toast.success(t("added", { domain: result.domain }));
 			setDomainInput("");
 		}
 		return result;
@@ -44,12 +46,12 @@ export default function FormAddDomain({ fromLocalPart }) {
 		<form id={ADD_DOMAIN_ID} action={action} className="scroll-mt-24 overflow-hidden rounded-xl bg-card shadow-border animate-enter">
 			<div className="flex flex-col gap-4 p-4 sm:p-5">
 				<div>
-					<h2 className="font-semibold tracking-tight">Add your domain</h2>
-					<p className="mt-1 text-sm text-muted-foreground">Send from an address at your domain.</p>
+					<h2 className="font-semibold tracking-tight">{t("title")}</h2>
+					<p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
 				</div>
 				<div className="flex flex-col gap-2">
 					<label htmlFor={`${id}-domain`} className="text-sm font-medium">
-						Domain
+						{t("domain")}
 					</label>
 					<div className="flex flex-col gap-2 sm:flex-row">
 						<Input
@@ -70,13 +72,13 @@ export default function FormAddDomain({ fromLocalPart }) {
 						/>
 						<Button type="submit" disabled={isPending} className="h-10 sm:min-w-32">
 							{isPending ? <Loader2 className="animate-spin" /> : <Plus data-icon="inline-start" />}
-							Add domain
+							{t("add")}
 						</Button>
 					</div>
 				</div>
 			</div>
 			<div className="flex flex-col gap-3 border-t border-border/60 bg-muted/40 px-4 py-3.5 text-sm sm:px-5">
-				<RowPreview label="Sends from">
+				<RowPreview label={t("sendsFrom")}>
 					<span className="min-w-0 truncate font-mono text-base sm:text-[13px]">
 						{fromLocalPart}@<TextDomain domain={domain} />
 					</span>

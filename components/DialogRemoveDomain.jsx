@@ -14,9 +14,12 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 
 export default function DialogRemoveDomain({ id, domain }) {
+	const t = useT("settings.dialogRemoveDomain");
+	const tCommon = useT("common");
 	const [isOpen, setIsOpen] = useState(false);
 	const [isRemoving, startRemoving] = useTransition();
 
@@ -25,30 +28,30 @@ export default function DialogRemoveDomain({ id, domain }) {
 			const result = await removeDomainAction(id);
 			if (result?.error) return void toast.error(result.error);
 			setIsOpen(false);
-			toast.success(`${domain} removed`);
+			toast.success(t("removed", { domain }));
 		});
 	}
 
 	return (
 		<Dialog open={isOpen} onOpenChange={setIsOpen}>
 			<DialogTrigger asChild>
-				<Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${domain}`} className="text-muted-foreground hover:text-foreground">
+				<Button type="button" variant="ghost" size="icon-sm" aria-label={t("label", { domain })} className="text-muted-foreground hover:text-foreground">
 					<Trash2 />
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle>Remove {domain}?</DialogTitle>
+					<DialogTitle>{t("title", { domain })}</DialogTitle>
 					<DialogDescription>
-						Newsletters can&apos;t send from it anymore. You can add it again later.
+						{t("description")}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">{tCommon("cancel")}</Button>
 					</DialogClose>
 					<Button variant="destructive" onClick={remove} disabled={isRemoving} className="min-w-20">
-						{isRemoving ? <Loader2 className="animate-spin" /> : "Remove"}
+						{isRemoving ? <Loader2 className="animate-spin" /> : tCommon("remove")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

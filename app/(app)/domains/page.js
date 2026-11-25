@@ -17,6 +17,8 @@ import { getSharedDomain } from "@/lib/config";
 import { getDomainSetup, getDomainSummary } from "@/lib/domain-records";
 import { refreshDomains } from "@/lib/domains";
 import { getEmailProvider } from "@/lib/email-provider";
+import { createT } from "@/lib/i18n/locale";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { getSenderPath } from "@/lib/newsletters";
 import { rootDomain } from "@/lib/root-domain";
 import {
@@ -34,11 +36,16 @@ import { cn } from "@/lib/utils";
 import Domain from "@/models/Domain";
 import Newsletter from "@/models/Newsletter";
 
-export const metadata = { title: "Domains" };
+export async function generateMetadata() {
+	const t = await getT("settings.domains");
+	return { title: t("title") };
+}
 
 // The account's domains, which any of its newsletters can send from. "Check now" asks the email provider and DNS again.
 export default async function DomainsPage() {
 	const { account, selected } = await requireRole(OWNER_ROLE);
+	const locale = await getLocale();
+	const t = createT(locale, "settings.domains");
 	const [stored, saved] = await Promise.all([
 		Domain.find(scoped(account)).sort({ createdAt: 1 }).lean(),
 		Newsletter.find(scoped(account)).sort({ createdAt: 1, _id: 1 }).select({ name: 1, slug: 1, fromEmail: 1, sharedSender: 1 }).lean(),
@@ -69,7 +76,7 @@ export default async function DomainsPage() {
 
 	return (
 		<>
-			<HeaderPage title="Domains" />
+			<HeaderPage title={t("title")} />
 			<div className="flex flex-col gap-6">
 				<GatePlan reason="domain">
 					<FormAddDomain fromLocalPart={getOwnDomainLocalPart(current?.fromEmail, sharedDomain)} />
@@ -82,6 +89,8 @@ export default async function DomainsPage() {
 						current={hasPlan ? current : null}
 						sharedDomain={sharedDomain}
 						stagger={index + 1}
+						t={t}
+						locale={locale}
 					/>
 				))}
 				{stillShared.map((newsletter, index) => (
@@ -90,6 +99,7 @@ export default async function DomainsPage() {
 						newsletter={newsletter}
 						domain={verifiedDomain}
 						stagger={domains.length + 1 + index}
+						t={t}
 					/>
 				))}
 				{(hasVerifiedDomain || sharedRows.length > 0) && (
@@ -99,7 +109,7 @@ export default async function DomainsPage() {
 								href="https://postmaster.google.com/v2/"
 								icon={<Image src="/logos/postmaster-tools.webp" alt="" width={20} height={20} loading="lazy" unoptimized />}
 								label="Postmaster Tools"
-								detail="See how Gmail rates your domain"
+								detail={t("postmaster")}
 								end={<ArrowUpRight className="size-4 shrink-0 text-muted-foreground" />}
 								stagger={domains.length + stillShared.length + 1}
 							/>
@@ -108,9 +118,9 @@ export default async function DomainsPage() {
 							<RowNote
 								key={String(newsletter._id)}
 								icon={<Mail className="size-4 text-muted-foreground" />}
-								label="Shared address"
+								label={t("sharedAddress")}
 								detail={<span className="font-mono text-xs">{getSharedAddress(newsletter.slug, sharedDomain)}</span>}
-								end={<TextStatus {...getSharedStatus(newsletter, { sharedDomain, isProviderSetUp, hasPlan })} className="shrink-0 text-xs" />}
+								end={<TextStatus {...getSharedStatus(newsletter, { sharedDomain, isProviderSetUp, hasPlan, t })} className="shrink-0 text-xs" />}
 								stagger={domains.length + stillShared.length + 2 + index}
 							/>
 						))}
@@ -121,14 +131,14 @@ export default async function DomainsPage() {
 	);
 }
 
-function getSharedStatus(newsletter, { sharedDomain, isProviderSetUp, hasPlan }) {
-	if (!isOnSharedDomain(newsletter.fromEmail, sharedDomain)) return { label: "Not in use", tone: "none" };
-	if (!isProviderSetUp) return { label: "Email provider not set up", tone: "none" };
-	if (!hasPlan) return { label: "Starts with a plan", tone: "none" };
-	return isSharedSenderReady(newsletter, { sharedDomain }) ? { label: "Used until you switch", tone: "good" } : { label: "Setting up", tone: "wait" };
+function getSharedStatus(newsletter, { sharedDomain, isProviderSetUp, hasPlan, t }) {
+	if (!isOnSharedDomain(newsletter.fromEmail, sharedDomain)) return { label: t("shared.notInUse"), tone: "none" };
+	if (!isProviderSetUp) return { label: t("shared.noProvider"), tone: "none" };
+	if (!hasPlan) return { label: t("shared.withPlan"), tone: "none" };
+	return isSharedSenderReady(newsletter, { sharedDomain }) ? { label: t("shared.ready"), tone: "good" } : { label: t("shared.settingUp"), tone: "wait" };
 }
 
-function CardSharedAddress({ newsletter, domain, stagger }) {
+function CardSharedAddress({ newsletter, domain, stagger, t }) {
 	return (
 		<div
 			style={{ "--stagger": stagger }}
@@ -139,18 +149,21 @@ function CardSharedAddress({ newsletter, domain, stagger }) {
 					<Mail className="size-[18px]" aria-hidden="true" />
 				</span>
 				<div className="min-w-0">
-					<p className="text-sm font-medium text-balance">{newsletter.name} still sends from the shared address</p>
+					<p className="text-sm font-medium text-balance">{t("stillShared", { newsletter: newsletter.name })}</p>
 					<p className="text-sm text-pretty text-muted-foreground">
-						<span className="whitespace-nowrap">
-							<ImageFavicon domain={rootDomain(domain.domain)} size={16} className="mr-1 inline-block size-[1em] align-[-0.12em]" />
-							{domain.domain}
-						</span>{" "}
-						is verified. Send from it instead.
+						{t.rich("verifiedInstead", {
+							domain: () => (
+								<span key="domain" className="whitespace-nowrap">
+									<ImageFavicon domain={rootDomain(domain.domain)} size={16} className="mr-1 inline-block size-[1em] align-[-0.12em]" />
+									{domain.domain}
+								</span>
+							),
+						})}
 					</p>
 				</div>
 			</div>
 			<Button asChild variant="outline" size="sm" className="ml-12 self-start sm:ml-0 sm:self-center">
-				<Link href={getSenderPath({ newsletterId: String(newsletter._id), domainId: String(domain._id) })}>Edit sender</Link>
+				<Link href={getSenderPath({ newsletterId: String(newsletter._id), domainId: String(domain._id) })}>{t("editSender")}</Link>
 			</Button>
 		</div>
 	);
@@ -177,13 +190,13 @@ function RowNote({ href, icon, label, detail, end, stagger }) {
 	);
 }
 
-function CardDomain({ domain, newsletters, current, sharedDomain, stagger }) {
-	const summary = getDomainSummary(domain);
-	const setup = getDomainSetup(domain);
+function CardDomain({ domain, newsletters, current, sharedDomain, stagger, t, locale }) {
+	const summary = translateStatus(getDomainSummary(domain), t);
+	const setup = translateSetup(getDomainSetup(domain), domain, t);
 	const id = String(domain._id);
 	// Once every record is found, they fold under one line, so sending from the domain is what the card is about.
 	const isSetUp = domain.verified && setup.every(({ status }) => status.tone === "good");
-	const records = <ListDnsSteps steps={setup} />;
+	const records = <ListDnsSteps steps={setup} locale={locale} />;
 	return (
 		<section style={{ "--stagger": stagger }} className="overflow-hidden rounded-xl bg-card shadow-border animate-enter">
 			<div className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -201,13 +214,13 @@ function CardDomain({ domain, newsletters, current, sharedDomain, stagger }) {
 					<DialogRemoveDomain id={id} domain={domain.domain} />
 				</div>
 			</div>
-			{current && <RowsSender domain={domain} newsletters={newsletters} current={current} sharedDomain={sharedDomain} />}
+			{current && <RowsSender domain={domain} newsletters={newsletters} current={current} sharedDomain={sharedDomain} t={t} />}
 			{isSetUp ? (
 				<details className="group/records disclosure">
 					<summary className="flex cursor-pointer list-none items-center justify-between gap-3 border-t border-border/60 px-4 py-3 text-sm text-muted-foreground outline-none transition-colors duration-150 select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
-						DNS records
+						{t("dnsRecords")}
 						<span className="flex items-center gap-3">
-							<TextStatus label="All found" tone="good" className="text-xs" />
+							<TextStatus label={t("allFound")} tone="good" className="text-xs" />
 							<ChevronDown
 								aria-hidden="true"
 								className="size-4 transition-[rotate] duration-250 ease-drawer group-open/records:rotate-180 motion-reduce:transition-none"
@@ -224,10 +237,11 @@ function CardDomain({ domain, newsletters, current, sharedDomain, stagger }) {
 }
 
 // The newsletters that send from the domain, then the open newsletter's switch to it.
-function RowsSender({ domain, newsletters, current, sharedDomain }) {
+function RowsSender({ domain, newsletters, current, sharedDomain, t }) {
 	const senders = newsletters.filter(({ fromEmail }) => getEmailDomain(fromEmail) === domain.domain);
 	const isCurrentSending = senders.some(({ _id }) => String(_id) === String(current._id));
-	const until = domain.dnsProblems.length > 0 ? "its records are fixed" : "it's verified";
+	const until = domain.dnsProblems.length > 0 ? "fixed" : "verified";
+	const strong = (chunks) => <span className="font-medium text-foreground">{chunks}</span>;
 
 	return (
 		<>
@@ -238,12 +252,15 @@ function RowsSender({ domain, newsletters, current, sharedDomain }) {
 				>
 					{domain.verified && <Check className="size-4 shrink-0 text-foreground" />}
 					<span className="min-w-0">
-						<span className="font-medium text-foreground">{newsletter.name}</span> sends from{" "}
-						<span className="font-mono text-[13px] wrap-anywhere text-foreground">{newsletter.fromEmail}</span>
-						{!domain.verified && ` once ${until}`}
+						{t.rich(domain.verified ? "sendsFrom" : "sendsFromOnce", {
+							until,
+							newsletter: newsletter.name,
+							strong,
+							email: () => <span className="font-mono text-[13px] wrap-anywhere text-foreground">{newsletter.fromEmail}</span>,
+						})}
 					</span>
 					<LinkSender href={getSenderPath({ newsletterId: String(newsletter._id) })} className="ml-auto">
-						Sender
+						{t("sender")}
 					</LinkSender>
 				</p>
 			))}
@@ -258,7 +275,7 @@ function RowsSender({ domain, newsletters, current, sharedDomain }) {
 					/>
 				) : (
 					<p className="border-t border-border/60 bg-muted/40 px-4 py-3 text-sm text-pretty text-muted-foreground">
-						Once {until}, you can send <span className="font-medium text-foreground">{current.name}</span> from it here.
+						{t.rich("onceSwitch", { until, newsletter: current.name, strong })}
 					</p>
 				))}
 		</>
@@ -282,4 +299,43 @@ function LinkSender({ href, className, children }) {
 			/>
 		</Link>
 	);
+}
+
+// lib/domain-records.js speaks English, which the API keeps: its statuses are matched by their words here.
+const STATUS_KEYS = {
+	Found: "found",
+	"Waiting for DNS": "waiting",
+	Retrying: "retrying",
+	"Not found, check the records": "notFound",
+	"Not set up": "notSetUp",
+	"More than one record, keep one": "multiple",
+	"Not valid, check the record": "invalid",
+	Recommended: "recommended",
+	"Behind a proxy, set it to DNS only": "proxied",
+	"Doesn't match, copy it again": "different",
+	"Not found anymore, add it back": "missing",
+	"Records need a fix": "needsFix",
+	Ready: "ready",
+	"Records not found": "recordsNotFound",
+};
+
+function translateStatus(status, t) {
+	const foundOn = status.label.match(/^Found on (.+)$/);
+	if (foundOn) return { ...status, label: t("status.foundOn", { host: foundOn[1] }) };
+	return STATUS_KEYS[status.label] ? { ...status, label: t(`status.${STATUS_KEYS[status.label]}`) } : status;
+}
+
+// Each step's title and description by its key, with the records as they are.
+function translateSetup(setup, domain, t) {
+	return setup.map((step) => {
+		const types = [...new Set(step.records.map(({ type }) => type))];
+		const values = { mailFrom: domain.mailFromDomain, count: step.records.length, type: types[0] };
+		const hasCount = step.key === "dkim" && step.records.length >= 1 && step.records.length <= 3 && types.length === 1;
+		return {
+			...step,
+			title: t(`steps.${step.key}.title`),
+			description: t(`steps.${step.key}.${hasCount ? "descriptionCount" : "description"}`, values),
+			status: translateStatus(step.status, t),
+		};
+	});
 }
