@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, ChevronDown, Loader2, X } from "lucide-react";
 import { getImports } from "@/app/(app)/contacts/actions";
 import ListLeftOut from "@/components/ListLeftOut";
+import { translateMessage } from "@/lib/error-words";
 import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,7 @@ export default function CardImports({ newsletterId, imports: initialImports }) {
 function RowImport({ item, onDismiss }) {
 	const t = useT("contacts.cardImports");
 	const tReasons = useT("contacts.dropReasons");
+	const tErrors = useT("errors");
 	const { formatNumber } = useFormat();
 	const [isOpen, setIsOpen] = useState(false);
 	const dropped = Object.entries(item.dropped).filter(([, count]) => count > 0);
@@ -89,7 +91,7 @@ function RowImport({ item, onDismiss }) {
 					<p className="truncate text-sm font-medium">
 						{t(isRunning ? "importing" : item.status === "failed" ? "stopped" : "imported", { name })}
 					</p>
-					<p className="truncate text-xs text-muted-foreground tabular-nums">{describeProgress(item, droppedTotal, t, formatNumber)}</p>
+					<p className="truncate text-xs text-muted-foreground tabular-nums">{describeProgress(item, droppedTotal, { t, tErrors, formatNumber })}</p>
 				</div>
 				{!isRunning && (droppedTotal > 0 || isOpen) && (
 					<button
@@ -152,13 +154,13 @@ function IconStatus({ status }) {
 
 // "Receiving the file: 8,000 of 20,000 rows", "12,000 of 20,000 rows · 11,800 added", "18,000 added · 300 already
 // there · 200 left out".
-function describeProgress(item, droppedTotal, t, formatNumber) {
+function describeProgress(item, droppedTotal, { t, tErrors, formatNumber }) {
 	const counts = [
 		t("added", { count: formatNumber(item.created) }),
 		item.existing > 0 && t("existing", { count: formatNumber(item.existing) }),
 		droppedTotal > 0 && t("dropped", { count: formatNumber(droppedTotal) }),
 	].filter(Boolean);
-	if (item.status === "failed") return [item.error, ...(item.processed > 0 ? counts : [])].filter(Boolean).join(" · ");
+	if (item.status === "failed") return [item.error && translateMessage(tErrors, item.error), ...(item.processed > 0 ? counts : [])].filter(Boolean).join(" · ");
 	if (item.status !== "processing") return counts.join(" · ");
 	const total = item.total ?? item.received;
 	const progress =
@@ -176,11 +178,12 @@ function getShare(item) {
 // The toast of an import that finished: notifyFinished(item).
 export function useNotifyFinished() {
 	const t = useT("contacts.cardImports");
+	const tErrors = useT("errors");
 	const { formatNumber } = useFormat();
 	return useCallback(
 		(item) => {
 			const name = item.fileName || t("defaultName");
-			if (item.status === "failed") return void toast.error(t("stopped", { name }), { description: item.error });
+			if (item.status === "failed") return void toast.error(t("stopped", { name }), { description: item.error && translateMessage(tErrors, item.error) });
 			const droppedTotal = Object.values(item.dropped).reduce((sum, count) => sum + count, 0);
 			toast.success(t("importedCount", { count: item.created }), {
 				description: [
@@ -191,7 +194,7 @@ export function useNotifyFinished() {
 					.join(" · ") || undefined,
 			});
 		},
-		[t, formatNumber]
+		[t, tErrors, formatNumber]
 	);
 }
 

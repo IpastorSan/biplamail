@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { runDashboardAction, toActionMessage, toFormError } from "@/lib/actions/dashboard";
+import { runDashboardAction, toActionMessage, toDashboardWords, toFormError } from "@/lib/actions/dashboard";
 import { gravatarHash } from "@/lib/gravatar";
 
 // One chunk of a file: the first starts the import (with the file's name and its row count), the next ones pass its
@@ -45,7 +45,7 @@ export async function bringBackContact(importId, email) {
 	if (failure) return toFormError(failure);
 	const [result] = output.contacts;
 	if (result.broughtBack) revalidateContacts();
-	return { ...(result.error && { error: result.error }), broughtBack: result.broughtBack, import: output.import };
+	return { ...(result.error && { error: await toDashboardWords(result.error) }), broughtBack: result.broughtBack, import: output.import };
 }
 
 // With the box ticked, the contact is active at once: no confirmation email, the welcome email if it's on. A first name

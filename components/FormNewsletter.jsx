@@ -24,6 +24,7 @@ import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-link
 import { getNewsletterHost } from "@/lib/archive-hosts";
 import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupSettings } from "@/lib/cleanup";
 import { getConfirmButtonText } from "@/lib/confirmation-content";
+import { translateMessage } from "@/lib/error-words";
 import { useFormat, useT } from "@/lib/i18n/client";
 import { getKeepButtonText } from "@/lib/last-chance-content";
 import { isSameEmail } from "@/lib/newsletter-emails";
@@ -809,6 +810,7 @@ function SectionWebsite({
 // Where each tool's ID is (analytics.hints) is said in the tool's own words.
 function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiveHost, websiteDomain, stagger }) {
 	const t = useT("newsletters.formNewsletter.analytics");
+	const tErrors = useT("errors");
 	const codeId = useId();
 	const host = getNewsletterHost(newsletter, sharedDomain);
 	const isOwnDomain = Boolean(newsletter.archiveHost);
@@ -892,7 +894,7 @@ function SectionAnalytics({ draft, setDraft, newsletter, sharedDomain, hasArchiv
 						aria-live="polite"
 						className={cn("text-xs text-pretty", codeProblem ? "text-red-600 dark:text-red-400" : "sr-only")}
 					>
-						{codeProblem && t("codeProblem", { line: codeProblem.line, message: codeProblem.message })}
+						{codeProblem && t("codeProblem", { line: codeProblem.line, message: translateMessage(tErrors, codeProblem.message) })}
 					</span>
 				</Field>
 			)}

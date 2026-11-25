@@ -59,7 +59,24 @@
 		"url": "No es una URL válida",
 		"format": "No tiene el formato correcto",
 		"oneOf": "Usa uno de estos: {values}",
-		"invalid": "No es válido"
+		"invalid": "No es válido",
+		"types": {
+			"string": "texto",
+			"number": "un número",
+			"int": "un número entero",
+			"boolean": "verdadero o falso",
+			"array": "una lista",
+			"object": "un objeto",
+			"date": "una fecha",
+			"bigint": "un número entero",
+			"null": "nulo",
+			"record": "un objeto",
+			"tuple": "una lista",
+			"map": "un objeto",
+			"set": "una lista",
+			"file": "un archivo",
+			"nan": "un número"
+		}
 	},
 	"send": {
 		"authorNeeded": "Elige un autor para este número",
@@ -174,7 +191,13 @@
 		"welcome": "El email de bienvenida necesita asunto y contenido",
 		"tooMany": "Una cuenta tiene como mucho {max} newsletters",
 		"createFirst": "Crea una newsletter primero",
-		"ownerNotifications": "Solo el propietario de la cuenta puede cambiar las notificaciones de la newsletter"
+		"ownerNotifications": "Solo el propietario de la cuenta puede cambiar las notificaciones de la newsletter",
+		"welcomeWithDoubleOptIn": "El doble opt-in está activado, y los nuevos suscriptores reciben el email de confirmación en vez del de bienvenida. Desactiva el doble opt-in para usar el email de bienvenida.",
+		"doubleOptInWithWelcome": "El email de bienvenida está activado. Con doble opt-in, los nuevos suscriptores reciben el email de confirmación en su lugar: desactiva el email de bienvenida para cambiar.",
+		"confirmationSubject": "El email de confirmación necesita asunto",
+		"confirmationButton": "El email de confirmación necesita su botón: un enlace a {placeholder}, que se convierte en el enlace de cada suscriptor",
+		"lastChanceSubject": "El email de última oportunidad necesita asunto",
+		"lastChanceButton": "El email de última oportunidad necesita su botón: un enlace a {placeholder}, que mantiene a cada contacto que hace clic"
 	},
 	"contacts": {
 		"alreadyContact": "{email} ya es un contacto",
@@ -199,7 +222,8 @@
 	},
 	"billing": {
 		"stripeDown": "Ahora mismo no se puede contactar con Stripe. Inténtalo de nuevo en un minuto.",
-		"noCustomer": "Elige un plan primero: la cuenta aún no tiene datos de facturación"
+		"noCustomer": "Elige un plan primero: la cuenta aún no tiene datos de facturación",
+		"notOnSale": "{plan} aún no está a la venta"
 	},
 	"apiKeys": {
 		"tooMany": "Una cuenta tiene como mucho {max} claves de API activas. Revoca una para crear otra."
@@ -229,11 +253,13 @@
 		"invitesLimit": "Puedes enviar {limit} invitaciones {window}. Inténtalo de nuevo mañana.",
 		"addressInvites": "Esta dirección ya ha recibido suficientes invitaciones hoy. Inténtalo de nuevo mañana.",
 		"alreadyInvited": "{email} ya tiene una invitación",
-		"sendFailed": "No se ha podido enviar la invitación. Inténtalo de nuevo en un minuto."
+		"sendFailed": "No se ha podido enviar la invitación. Inténtalo de nuevo en un minuto.",
+		"notAllowed": "Solo pueden iniciar sesión los emails que permite este servidor: añade antes {email} a ALLOWED_EMAILS",
+		"throwaway": "Los buzones desechables no pueden unirse a un equipo"
 	},
 	"warnings": {
 		"mergeTagAsWritten": "{tag} sale tal cual: solo se rellenan {firstName} y tus campos de contacto",
-		"mergeTagGap": "{tag} deja un hueco a los lectores sin {name}: añade | y una palabra dentro de las llaves",
+		"mergeTagGap": "{tag} deja un hueco a los lectores sin {isFirstName, select, yes {nombre} other {{name}}}: añade | y una palabra dentro de las llaves",
 		"linkMissing": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} no tiene dirección",
 		"linkInvalid": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} va a «{href}», que no es una dirección válida",
 		"linkPartial": "{hasText, select, yes {El enlace de «{text}»} other {Un enlace}}{inBlock, select, yes { de un bloque HTML} other {}} va a «{href}», que necesita la dirección completa, empezando por https://",
@@ -253,5 +279,113 @@
 		"blockEmpty": "Un bloque HTML no muestra nada una vez limpio",
 		"placeholder": "Tu número aún dice «{text}»",
 		"formatting": "«{text}» {kind, select, html {se ve como texto: el HTML va en un bloque HTML} link {se ve como texto: añade el enlace a las palabras} bold {se ven sus asteriscos: pon las palabras en negrita} other {se ve su #: convierte la línea en un título}}"
+	},
+	"dns": {
+		"purposes": {
+			"dkim": "de firma (DKIM)",
+			"mailFrom": "de ruta de retorno",
+			"other": "DNS"
+		},
+		"and": "{first} y {second}",
+		"proxied": "{count, plural, one {El registro {names} de {domain} está detrás de un proxy, que lo oculta a los buzones. En Cloudflare, ponlo en DNS only.} other {Los registros {names} de {domain} están detrás de un proxy, que los oculta a los buzones. En Cloudflare, ponlos en DNS only.}}{checkNow, select, yes { Luego pulsa Comprobar ahora en Dominios.} other {}}",
+		"different": "{count, plural, one {El registro {names} de {domain} no coincide con el de Dominios. Vuelve a copiarlo desde allí.} other {Los registros {names} de {domain} no coinciden con los de Dominios. Vuelve a copiarlos desde allí.}}{checkNow, select, yes { Luego pulsa Comprobar ahora en Dominios.} other {}}",
+		"missing": "{count, plural, one {El registro {names} de {domain} ya no está en su DNS. Vuelve a añadirlo.} other {Los registros {names} de {domain} ya no están en su DNS. Vuelve a añadirlos.}}{checkNow, select, yes { Luego pulsa Comprobar ahora en Dominios.} other {}}"
+	},
+	"contactStatuses": {
+		"active": "activo",
+		"dormant": "inactivo",
+		"pending": "pendiente",
+		"unsubscribed": "dado de baja",
+		"bounced": "rebotado",
+		"complained": "con queja de spam"
+	},
+	"statusChange": {
+		"bounced": "Su dirección rebotó, así que su estado no puede cambiar",
+		"complained": "Marcó un email como spam, así que su estado no puede cambiar",
+		"noMailServer": "Su dominio no puede recibir email, así que sigue detenido hasta que pueda",
+		"spamDomain": "Su dominio es un dominio de spam conocido, así que su estado no puede cambiar",
+		"resubscribeOnly": "A quien se dio de baja solo se le puede volver a suscribir",
+		"notAllowed": "Un contacto {from} no puede pasar a {to}",
+		"consentResubscribe": "Confirma que esta persona pidió volver a recibir tus emails",
+		"consentPending": "Confirma que esta persona pidió recibir tus emails",
+		"suppressedBounce": "Su dirección rebotó, así que no se le pueden volver a enviar emails",
+		"suppressedComplaint": "Marcó un email como spam, así que no se le pueden volver a enviar emails",
+		"suppressedProvider": "El proveedor de email rechazó esta dirección, así que no se le pueden volver a enviar emails",
+		"suppressedManual": "Esta dirección está en la lista de no enviar de tu cuenta"
+	},
+	"imports": {
+		"tooManyRows": "Una importación admite como mucho {max, number, grouped} filas",
+		"noRows": "No hay filas",
+		"tooManyPerRequest": "Como mucho {max} filas por petición",
+		"stopped": "Esta importación se detuvo: empieza otra",
+		"accountGone": "La cuenta ya no existe",
+		"partFailed": "Parte del archivo no se ha podido importar",
+		"uploadStopped": "La subida se detuvo antes del final del archivo",
+		"notLeftOut": "Esta importación no dejó fuera esta dirección",
+		"cantBringBack": "Solo se pueden recuperar las direcciones genéricas y los buzones desechables",
+		"suppressed": "Esta dirección se dio de baja, rebotó o se quejó de spam antes"
+	},
+	"signupForm": {
+		"layout": "El formulario admite el diseño {layouts}",
+		"headline": "El titular debe tener menos de {max} caracteres",
+		"subheadline": "El texto bajo el titular debe tener menos de {max} caracteres",
+		"button": "El botón debe tener menos de {max} caracteres",
+		"placeholder": "El texto de ejemplo debe tener menos de {max} caracteres",
+		"sites": "Indica como mucho {max} sitios",
+		"site": "{site} no es la dirección de un sitio. Usa una como example.com",
+		"or": "{first} o {second}"
+	},
+	"social": {
+		"link": "{link} no es un enlace https://",
+		"tooMany": "Añade como mucho {max} enlaces a redes sociales"
+	},
+	"analytics": {
+		"universal": "Google Analytics usa un ID de medición de GA4, que empieza por G-. Los ID UA- son de Universal Analytics, que ya no recoge datos",
+		"tagManagerId": "Ese es un ID de contenedor de Tag Manager: pégalo en Tag Manager",
+		"googleAnalytics": "Google Analytics usa un ID de medición, que empieza por G-",
+		"googleAnalyticsId": "Ese es un ID de medición de Google Analytics: pégalo en Google Analytics",
+		"tagManager": "Tag Manager usa un ID de contenedor, que empieza por GTM-",
+		"metaPixel": "El píxel de Meta usa su ID de píxel, los 15 o 16 dígitos bajo su nombre en el Administrador de eventos"
+	},
+	"customCode": {
+		"line": "Código personalizado, línea {line}: {message}",
+		"textOutside": "hay texto fuera de una etiqueta. Pon el JavaScript entre {open} y {close}.",
+		"wholePage": "pega solo el código que te da la herramienta, no una página entera.",
+		"head": "quita {tag}: el código personalizado ya va en el head de tus páginas.",
+		"body": "quita {tag}: el código que una herramienta pide poner en el body también funciona aquí.",
+		"base": "quita {tag}: cambiaría adónde va cada enlace de tu web.",
+		"meta": "las etiquetas meta se leen antes de que se ejecute el código personalizado, así que esta no haría nada. Para verificar tu dominio en una herramienta, usa el registro DNS que ofrece.",
+		"comment": "este comentario no está cerrado. Termínalo con -->.",
+		"unfinished": "la etiqueta {tag} no está terminada. Termínala con >.",
+		"quote": "unas comillas de la etiqueta {tag} no están cerradas.",
+		"stray": "{tag} cierra una etiqueta que no está abierta.",
+		"tooManyTags": "el código personalizado admite como mucho {max} etiquetas.",
+		"selfClosing": "termina la etiqueta {tag} con {close}, no con />.",
+		"unclosed": "la etiqueta {tag} no está cerrada. Añade {close} al final.",
+		"otherTag": "el código personalizado admite etiquetas {script}, {style}, {link} y {noscript}, no {tag}.",
+		"handler": "{handler} no se ejecuta en tu web. Pon su código en una etiqueta {script}.",
+		"linkHref": "este {tag} necesita un href que empiece por https://.",
+		"http": "usa https:// para esta dirección: los navegadores bloquean scripts y estilos http:// en tu web.",
+		"url": "el {attribute} debería ser una dirección web que empiece por https://.",
+		"srcAndCode": "los navegadores ignoran el código dentro de un {script} que tiene src. Ponlo en un {script} aparte.",
+		"toolCode": "ese es código de {tool}. Pégalo en {tool}, donde además recibe un evento por cada alta.",
+		"jsonLd": "este JSON-LD no es JSON válido. Revisa sus comas, comillas y corchetes.",
+		"documentWrite": "este script usa document.write, que borraría la página de tu web. Usa el código asíncrono de la herramienta.",
+		"tooDeep": "este script anida demasiado para que los navegadores lo lean.",
+		"curlyQuotes": "este script tiene comillas tipográficas (“ ”), que JavaScript no lee. Escribe comillas rectas (\").",
+		"endsEarly": "este script termina antes de tiempo: falta una '}' o un ).",
+		"syntax": "este script tiene un error de JavaScript: {error}."
+	},
+	"websiteDomain": {
+		"format": "Escribe un subdominio como news.example.com",
+		"reserved": "Este dominio no se puede usar",
+		"subdomain": "Usa un subdominio, como {host}",
+		"off": "Este servidor no pone webs en tu propio dominio",
+		"taken": "{host} ya lo usa otra newsletter de Mailfast",
+		"onVercel": "{host} lo usa otro sitio en Vercel, donde funciona Mailfast. Quítalo de allí y vuelve a comprobarlo.",
+		"connectFailed": "Aún no se ha podido conectar {host}. Inténtalo más tarde.",
+		"addFirst": "Añade antes un dominio para la web",
+		"oneAtATime": "Quita antes {host}: una newsletter tiene un dominio a la vez",
+		"none": "La newsletter no tiene dominio para la web"
 	}
 }

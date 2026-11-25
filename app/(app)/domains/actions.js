@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { runDashboardAction, toActionMessage, toFormError } from "@/lib/actions/dashboard";
+import { runDashboardAction, toActionMessage, toDashboardWords, toFormError } from "@/lib/actions/dashboard";
 
 // SES or Vercel not answering gets a retry hint instead of their error.
 async function toDomainError(failure, step) {
@@ -19,7 +19,7 @@ export async function checkDomainAction(domainId) {
 	const { output, failure } = await runDashboardAction("check_domain", { id: String(domainId) });
 	revalidatePath("/domains");
 	if (failure) return toDomainError(failure, "check");
-	return { ok: true, verified: output.verified, ...(output.dnsProblem && { problem: output.dnsProblem }) };
+	return { ok: true, verified: output.verified, ...(output.dnsProblem && { problem: await toDashboardWords(output.dnsProblem) }) };
 }
 
 export async function removeDomainAction(domainId) {
