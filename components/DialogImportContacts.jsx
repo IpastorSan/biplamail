@@ -7,7 +7,7 @@ import { ChevronDown, FileUp, Loader2, Upload } from "lucide-react";
 import Papa from "papaparse";
 import { createContactField, importContacts } from "@/app/(app)/contacts/actions";
 import BadgeStatus from "@/components/BadgeStatus";
-import { notifyFinished } from "@/components/CardImports";
+import { useNotifyFinished } from "@/components/CardImports";
 import InputTags from "@/components/InputTags";
 import ListImportGuides from "@/components/ListImportGuides";
 import { useContactOptions } from "@/components/ProviderContactOptions";
@@ -38,7 +38,6 @@ import {
 	MAX_IMPORT_ROWS,
 	assignColumnTarget,
 	canBeNewField,
-	describeColumnTarget,
 	getColumnTargetOptions,
 	labelFromColumn,
 	normalizeImportRow,
@@ -46,8 +45,7 @@ import {
 	readColumnPlan,
 	splitImportChunks,
 } from "@/lib/csv-import";
-import { formatNumber } from "@/lib/format";
-import { CONSENT_TEXT } from "@/lib/import-checks";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { acceptsFile, useFileDrop, usePageFileDrop } from "@/lib/use-file-drop";
 import { usePaywall } from "@/lib/use-paywall";
@@ -67,7 +65,7 @@ const PREVIEW_ROWS = 6;
 export default function DialogImportContacts({
 	newsletter,
 	guides = [],
-	label = "Import",
+	label,
 	variant = "outline",
 	isOpen: isOpenProp,
 	onOpenChange,
@@ -75,6 +73,9 @@ export default function DialogImportContacts({
 }) {
 	const router = useRouter();
 	const paywall = usePaywall();
+	const t = useT("contacts.dialogImportContacts");
+	const { formatNumber } = useFormat();
+	const notifyFinished = useNotifyFinished();
 	const { fields, tags: tagOptions } = useContactOptions();
 	const [isOpenState, setIsOpenState] = useState(false);
 	const isOpen = isOpenProp ?? isOpenState;
@@ -132,7 +133,7 @@ export default function DialogImportContacts({
 	});
 
 	function rejectFile() {
-		toast.error("Drop a CSV file");
+		toast.error(t("dropCsv"));
 	}
 
 	// A new file replaces the last one; the options, tags and consent already set stay.
@@ -144,14 +145,14 @@ export default function DialogImportContacts({
 
 	function readFile(selected) {
 		if (!selected) return;
-		if (selected.size > MAX_FILE_MB * 1024 * 1024) return void toast.error(`This file is over ${MAX_FILE_MB} MB: split it in parts`);
+		if (selected.size > MAX_FILE_MB * 1024 * 1024) return void toast.error(t("tooBig", { size: MAX_FILE_MB }));
 		Papa.parse(selected, {
 			header: true,
 			skipEmptyLines: true,
 			complete: ({ data, meta }) => {
-				if (data.length === 0) return void toast.error("This file has no rows");
+				if (data.length === 0) return void toast.error(t("noRows"));
 				if (data.length > MAX_IMPORT_ROWS) {
-					return void toast.error(`An import takes ${formatNumber(MAX_IMPORT_ROWS)} rows at most: split the file in parts`);
+					return void toast.error(t("tooManyRows", { max: formatNumber(MAX_IMPORT_ROWS) }));
 				}
 				setFile(selected);
 				setParsed({ rows: data });
@@ -159,7 +160,7 @@ export default function DialogImportContacts({
 				const planned = planColumns(meta.fields ?? [], fields, data);
 				setPlan(canCreateFields ? planned : planned.map((item) => (item.target.startsWith("new:") ? { ...item, target: "skip" } : item)));
 			},
-			error: () => toast.error("Could not read this file"),
+			error: () => toast.error(t("unreadable")),
 		});
 	}
 
@@ -219,9 +220,9 @@ export default function DialogImportContacts({
 				<div className="flex flex-col gap-4">
 					<ZoneUpload
 						icon={FileUp}
-						title="Drop a CSV file or choose one"
-						hint={`Up to ${formatNumber(MAX_IMPORT_ROWS)} rows`}
-						dropTitle="Drop to read it"
+						title={t("zone.title")}
+						hint={t("zone.hint", { max: formatNumber(MAX_IMPORT_ROWS) })}
+						dropTitle={t("zone.drop")}
 						accept={CSV_ACCEPT}
 						isDragging={isDragging}
 						onFile={takeFile}
@@ -244,7 +245,7 @@ export default function DialogImportContacts({
 						onChange={(event) => setHasConsent(event.target.checked)}
 						className="mt-0.5 size-4 shrink-0 accent-foreground"
 					/>
-					{CONSENT_TEXT}
+					{t("consent")}
 				</label>
 			</div>
 		);
@@ -264,7 +265,7 @@ export default function DialogImportContacts({
 					<DialogTrigger asChild>
 						<Button variant={variant} disabled={!newsletter}>
 							<Upload data-icon="inline-start" />
-							{label}
+							{label ?? t("trigger")}
 						</Button>
 					</DialogTrigger>
 				)}
@@ -280,17 +281,17 @@ export default function DialogImportContacts({
 						<div className="pointer-events-none absolute inset-0 z-30 grid place-items-center rounded-xl bg-popover/85 p-6 text-center backdrop-blur-[2px] animate-fade-in">
 							<span className="flex flex-col items-center gap-2">
 								<FileUp className="size-5 text-muted-foreground" aria-hidden="true" />
-								<span className="text-sm font-medium">Drop to use this file instead</span>
+								<span className="text-sm font-medium">{t("dropReplace")}</span>
 							</span>
 						</div>
 					)}
 					<DialogHeader>
-						<DialogTitle>Import contacts</DialogTitle>
+						<DialogTitle>{t("title")}</DialogTitle>
 						<DialogDescription>
-							Into <span className="font-medium text-foreground">{newsletter?.name}</span>.{" "}
-							{parsed
-								? "Check the first contacts and where each column goes."
-								: "A CSV with an email column: exports from beehiiv, Substack, Mailchimp, Kit and others work as they are."}
+							{t.rich(parsed ? "descriptionParsed" : "description", {
+								name: newsletter?.name,
+								strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+							})}
 						</DialogDescription>
 					</DialogHeader>
 
@@ -300,11 +301,11 @@ export default function DialogImportContacts({
 						<DialogFooter>
 							{isSending ? (
 								<Button variant="outline" onClick={() => setIsOpen(false)} className="min-w-24">
-									Close
+									{t("close")}
 								</Button>
 							) : (
 								<Button onClick={runImport} disabled={!newsletter || rows.length === 0 || !hasConsent || isImporting} className="min-w-24">
-									{isImporting ? <Loader2 className="animate-spin" /> : `Import ${formatNumber(rows.length)} ${rows.length === 1 ? "contact" : "contacts"}`}
+									{isImporting ? <Loader2 className="animate-spin" /> : t("submit", { count: rows.length })}
 								</Button>
 							)}
 						</DialogFooter>
@@ -317,6 +318,7 @@ export default function DialogImportContacts({
 
 // While a file is dragged over the page. It lets the drag through to the page underneath, where the drop is caught.
 function OverlayDrop() {
+	const t = useT("contacts.dialogImportContacts");
 	return createPortal(
 		<div
 			aria-hidden="true"
@@ -326,8 +328,8 @@ function OverlayDrop() {
 				<span className="mb-1 grid size-11 place-items-center rounded-full bg-muted shadow-border">
 					<FileUp className="size-5" />
 				</span>
-				<span className="text-sm font-medium">Drop to import contacts</span>
-				<span className="text-xs text-muted-foreground">A CSV with an email column</span>
+				<span className="text-sm font-medium">{t("overlay.title")}</span>
+				<span className="text-xs text-muted-foreground">{t("overlay.hint")}</span>
 			</div>
 		</div>,
 		document.body
@@ -335,6 +337,9 @@ function OverlayDrop() {
 }
 
 function SummaryFile({ file, rowCount, contacts, hasEmail, onReplace }) {
+	const t = useT("contacts.dialogImportContacts");
+	const { formatNumber } = useFormat();
+	const tStatus = useT("contacts.statuses");
 	const statusCounts = Object.entries(Object.groupBy(contacts, ({ status }) => status)).map(([status, group]) => [status, group.length]);
 	return (
 		<div className="flex flex-col gap-2.5">
@@ -343,23 +348,23 @@ function SummaryFile({ file, rowCount, contacts, hasEmail, onReplace }) {
 				<p className="min-w-0 flex-1 truncate text-sm">
 					<span className="font-medium">{file?.name}</span>{" "}
 					<span className="text-muted-foreground tabular-nums">
-						{formatNumber(rowCount)} {rowCount === 1 ? "row" : "rows"}
-						{hasEmail && `, ${formatNumber(contacts.length)} unique valid ${contacts.length === 1 ? "address" : "addresses"}`}
+						{t("rowCount", { count: rowCount })}
+						{hasEmail && t("uniqueCount", { count: contacts.length })}
 					</span>
 				</p>
 				<Button variant="ghost" size="sm" onClick={onReplace} className="shrink-0 text-muted-foreground">
-					Another file
+					{t("anotherFile")}
 				</Button>
 			</div>
 			{hasEmail ? (
 				<div className="flex flex-wrap gap-1.5">
 					{statusCounts.map(([status, count]) => (
-						<BadgeStatus key={status} status={status} label={`${statusLabel(status)} ${formatNumber(count)}`} className="tabular-nums" />
+						<BadgeStatus key={status} status={status} label={`${tStatus(status)} ${formatNumber(count)}`} className="tabular-nums" />
 					))}
 				</div>
 			) : (
 				<p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
-					No column was recognized as the email address: pick it below.
+					{t("noEmailColumn")}
 				</p>
 			)}
 		</div>
@@ -368,6 +373,9 @@ function SummaryFile({ file, rowCount, contacts, hasEmail, onReplace }) {
 
 // The first contacts as Mailfast will hold them: tags, and the first two fields the import fills.
 function TablePreview({ contacts, total, profile, fields }) {
+	const t = useT("contacts.dialogImportContacts");
+	const { formatNumber } = useFormat();
+	const tStatus = useT("contacts.statuses");
 	const shownFields = profile.fields.slice(0, 2).map(({ column, key }) => ({
 		key,
 		label: fields.find((field) => field.key === key)?.label ?? labelFromColumn(column),
@@ -377,19 +385,19 @@ function TablePreview({ contacts, total, profile, fields }) {
 	return (
 		<section className="flex min-w-0 flex-col gap-2">
 			<h3 className="flex items-baseline justify-between gap-3 text-sm font-medium">
-				Preview
+				{t("preview.title")}
 				<span className="text-xs font-normal text-muted-foreground tabular-nums">
-					First {formatNumber(contacts.length)} of {formatNumber(total)}
+					{t("preview.count", { shown: formatNumber(contacts.length), total: formatNumber(total) })}
 				</span>
 			</h3>
 			<div className="overflow-x-auto rounded-xl shadow-border">
 				<table className="w-full text-left text-[13px]">
 					<thead className="text-xs text-muted-foreground">
 						<tr className="border-b border-border/60">
-							<th className="px-3 py-2 font-normal">Email</th>
-							{hasName && <th className="px-3 py-2 font-normal whitespace-nowrap">First name</th>}
-							<th className="px-3 py-2 font-normal">Status</th>
-							{hasTags && <th className="px-3 py-2 font-normal">Tags</th>}
+							<th className="px-3 py-2 font-normal">{t("preview.email")}</th>
+							{hasName && <th className="px-3 py-2 font-normal whitespace-nowrap">{t("preview.firstName")}</th>}
+							<th className="px-3 py-2 font-normal">{t("preview.status")}</th>
+							{hasTags && <th className="px-3 py-2 font-normal">{t("preview.tags")}</th>}
 							{shownFields.map((field) => (
 								<th key={field.key} className="px-3 py-2 font-normal whitespace-nowrap">
 									{field.label}
@@ -402,7 +410,7 @@ function TablePreview({ contacts, total, profile, fields }) {
 							<tr key={contact.email}>
 								<td className="max-w-56 truncate px-3 py-2 font-medium">{contact.email}</td>
 								{hasName && <td className="max-w-32 truncate px-3 py-2">{contact.firstName ?? <Empty />}</td>}
-								<td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{statusLabel(contact.status)}</td>
+								<td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{tStatus(contact.status)}</td>
 								{hasTags && (
 									<td className="max-w-44 truncate px-3 py-2 text-muted-foreground">
 										{contact.tags?.length ? contact.tags.join(", ") : <Empty />}
@@ -428,6 +436,7 @@ function Empty() {
 
 // Columns going into a new field or left out need a look; recognized ones fold away, still editable.
 function SectionColumns({ plan, fields, onChange }) {
+	const t = useT("contacts.dialogImportContacts.columns");
 	const toCheck = plan.filter((item) => !item.auto && item.target !== "skip");
 	const skipped = plan.filter((item) => !item.auto && item.target === "skip");
 	const recognized = plan.filter((item) => item.auto);
@@ -435,20 +444,22 @@ function SectionColumns({ plan, fields, onChange }) {
 	return (
 		<section className="flex min-w-0 flex-col gap-2">
 			<div className="flex flex-col gap-0.5">
-				<h3 className="text-sm font-medium">Columns</h3>
+				<h3 className="text-sm font-medium">{t("title")}</h3>
 				<p className="text-xs text-pretty text-muted-foreground">
-					Tags label people, many each. A field keeps one value per person, like a company.
+					{t("description")}
 				</p>
 			</div>
 			{(toCheck.length > 0 || skipped.length > 0) && (
-				<GroupColumns title="Needs a look" items={toCheck} hidden={skipped} hiddenLabel="not imported" {...rowProps} />
+				<GroupColumns title={t("needsLook")} items={toCheck} hidden={skipped} {...rowProps} />
 			)}
-			{recognized.length > 0 && <GroupColumns title="Recognized" items={recognized} isFolded {...rowProps} />}
+			{recognized.length > 0 && <GroupColumns title={t("recognized")} items={recognized} isFolded {...rowProps} />}
 		</section>
 	);
 }
 
-function GroupColumns({ title, items, hidden = [], hiddenLabel, isFolded = false, ...rowProps }) {
+function GroupColumns({ title, items, hidden = [], isFolded = false, ...rowProps }) {
+	const t = useT("contacts.dialogImportContacts.columns");
+	const { formatNumber } = useFormat();
 	const [isOpen, setIsOpen] = useState(!isFolded);
 	const [isHiddenOpen, setIsHiddenOpen] = useState(false);
 	const count = items.length + hidden.length;
@@ -477,7 +488,7 @@ function GroupColumns({ title, items, hidden = [], hiddenLabel, isFolded = false
 								aria-expanded={isHiddenOpen}
 								className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground"
 							>
-								{formatNumber(hidden.length)} {hidden.length === 1 ? "column" : "columns"} {hiddenLabel}, like {hidden[0].column}
+								{t("skipped", { count: hidden.length, column: hidden[0].column })}
 								<ChevronDown className={cn("size-3.5 transition-transform duration-200", isHiddenOpen && "rotate-180")} aria-hidden="true" />
 							</button>
 							{isHiddenOpen && (
@@ -497,24 +508,35 @@ function GroupColumns({ title, items, hidden = [], hiddenLabel, isFolded = false
 
 // A column, a few of its values, and where they go, in plain words.
 function RowColumn({ item, plan, fields, onChange }) {
+	const t = useT("contacts.dialogImportContacts.columns");
+	const tTarget = useT("contacts.dialogImportContacts.targets");
 	const options = getColumnTargetOptions(item);
 	const newTarget = `new:${item.newType}`;
 	const canCreateFields = useHasRole("admin");
 	const isNewFieldAllowed = canCreateFields && canBeNewField(item, plan, fields);
-	const describe = (target) => describeColumnTarget(target, { column: item.column, fields, newType: item.newType });
+	// lib/csv-import.js's describeColumnTarget, in the page's language.
+	function describe(target) {
+		if (tTarget.has(target)) return tTarget(target);
+		if (target.startsWith("field:")) {
+			const key = target.slice("field:".length);
+			return tTarget("field", { label: fields.find((field) => field.key === key)?.label ?? key });
+		}
+		if (target.startsWith("new:")) return tTarget("newField", { label: labelFromColumn(item.column), type: target.slice("new:".length) || item.newType });
+		return target;
+	}
 	return (
 		<li className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4">
 			<div className="min-w-0 flex-1">
 				<p className="truncate text-sm">{item.column}</p>
-				<p className="truncate text-xs text-muted-foreground">{item.samples.length ? item.samples.join(" · ") : "Empty"}</p>
+				<p className="truncate text-xs text-muted-foreground">{item.samples.length ? item.samples.join(" · ") : t("empty")}</p>
 			</div>
 			<Select value={item.target} onValueChange={(target) => onChange(item.column, target)}>
-				<SelectTrigger size="sm" className="w-full shrink-0 sm:w-60" aria-label={`Where ${item.column} goes`}>
+				<SelectTrigger size="sm" className="w-full shrink-0 sm:w-60" aria-label={t("where", { column: item.column })}>
 					<SelectValue>{describe(item.target)}</SelectValue>
 				</SelectTrigger>
 				<SelectContent align="end">
 					<SelectGroup>
-						<SelectLabel>Contact</SelectLabel>
+						<SelectLabel>{t("groupContact")}</SelectLabel>
 						{options.contact.map((target) => (
 							<SelectItem key={target} value={target}>
 								{describe(target)}
@@ -523,7 +545,7 @@ function RowColumn({ item, plan, fields, onChange }) {
 					</SelectGroup>
 					{options.recognized.length > 0 && (
 						<SelectGroup>
-							<SelectLabel>{"From the platform you're leaving"}</SelectLabel>
+							<SelectLabel>{t("groupPlatform")}</SelectLabel>
 							{options.recognized.map((target) => (
 								<SelectItem key={target} value={target}>
 									{describe(target)}
@@ -533,7 +555,7 @@ function RowColumn({ item, plan, fields, onChange }) {
 					)}
 					{(fields.length > 0 || isNewFieldAllowed) && (
 						<SelectGroup>
-							<SelectLabel>Fields</SelectLabel>
+							<SelectLabel>{t("groupFields")}</SelectLabel>
 							{fields.map(({ key }) => (
 								<SelectItem key={key} value={`field:${key}`}>
 									{describe(`field:${key}`)}
@@ -551,43 +573,46 @@ function RowColumn({ item, plan, fields, onChange }) {
 }
 
 function SectionOptions({ mode, onMode, tags, onTags, tagOptions }) {
+	const t = useT("contacts.dialogImportContacts.options");
 	return (
 		<section className="grid gap-4 sm:grid-cols-2">
 			<div className="flex flex-col gap-1.5">
-				<span className="text-sm font-medium">Status</span>
+				<span className="text-sm font-medium">{t("status")}</span>
 				<Select value={mode} onValueChange={onMode}>
-					<SelectTrigger className="h-9 w-full" aria-label="Status">
+					<SelectTrigger className="h-9 w-full" aria-label={t("status")}>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value="file">From the file</SelectItem>
-						<SelectItem value="dormant">Everyone dormant</SelectItem>
+						<SelectItem value="file">{t("fromFile")}</SelectItem>
+						<SelectItem value="dormant">{t("allDormant")}</SelectItem>
 					</SelectContent>
 				</Select>
 			</div>
 			<div className="flex flex-col gap-1.5">
-				<span className="text-sm font-medium">Tag everyone</span>
-				<InputTags value={tags} onChange={onTags} suggestions={tagOptions} maxSuggestions={6} max={10} placeholder="Optional, e.g. from-beehiiv" />
+				<span className="text-sm font-medium">{t("tagEveryone")}</span>
+				<InputTags value={tags} onChange={onTags} suggestions={tagOptions} maxSuggestions={6} max={10} placeholder={t("tagsPlaceholder")} />
 			</div>
 		</section>
 	);
 }
 
 function StatusSending({ sending }) {
+	const t = useT("contacts.dialogImportContacts");
+	const { formatNumber } = useFormat();
 	const share = sending.total ? sending.sent / sending.total : 0;
 	return (
 		<div className="flex flex-col gap-3 py-1">
 			<div className="flex items-baseline justify-between gap-3 text-sm">
-				<span className="font-medium">Sending the file</span>
+				<span className="font-medium">{t("sending.title")}</span>
 				<span className="text-xs text-muted-foreground tabular-nums">
-					{formatNumber(sending.sent)} of {formatNumber(sending.total)}
+					{t("sending.count", { sent: formatNumber(sending.sent), total: formatNumber(sending.total) })}
 				</span>
 			</div>
 			<div className="h-1.5 overflow-hidden rounded-full bg-muted">
 				<div className="h-full rounded-full bg-foreground transition-[width] duration-300" style={{ width: `${Math.max(share, 0.02) * 100}%` }} />
 			</div>
 			<p className="text-xs text-pretty text-muted-foreground">
-				{"You can close this: the import goes on in the background, and the contacts page shows how it's doing."}
+				{t("sending.hint")}
 			</p>
 		</div>
 	);
@@ -596,8 +621,4 @@ function StatusSending({ sending }) {
 function withTags(row, tags) {
 	if (tags.length === 0) return row;
 	return { ...row, tags: cleanTags([...(row.tags ?? []), ...tags]) };
-}
-
-function statusLabel(status) {
-	return status.charAt(0).toUpperCase() + status.slice(1);
 }

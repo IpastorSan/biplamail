@@ -16,15 +16,15 @@ import {
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { useContactSelection } from "@/lib/use-contact-selection";
 import { useHasRole } from "@/lib/use-team-role";
 import { cn } from "@/lib/utils";
 
 const STATUS_ITEMS = [
-	{ status: "active", label: "Mark as active", icon: UserCheck },
-	{ status: "dormant", label: "Mark as dormant", icon: Moon },
-	{ status: "unsubscribed", label: "Unsubscribe", icon: UserX },
+	{ status: "active", icon: UserCheck },
+	{ status: "dormant", icon: Moon },
+	{ status: "unsubscribed", icon: UserX },
 ];
 
 // What the contacts list's selection can do, at the bottom of the screen while it has anyone, placed like a form's save
@@ -33,6 +33,8 @@ const STATUS_ITEMS = [
 export default function BarContactSelection() {
 	const selection = useContactSelection();
 	const { tags } = useContactOptions();
+	const t = useT("contacts.barContactSelection");
+	const { formatNumber } = useFormat();
 	const isAdmin = useHasRole("admin");
 	const slotRef = useRef(null);
 	const barRef = useRef(null);
@@ -94,7 +96,7 @@ export default function BarContactSelection() {
 					<div
 						ref={barRef}
 						role="toolbar"
-						aria-label="Selected contacts"
+						aria-label={t("label")}
 						inert={!isShown}
 						className={cn(
 							"pointer-events-auto mx-auto flex h-14 max-w-140 origin-bottom items-center gap-1 rounded-2xl bg-foreground p-2 text-background shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),0_12px_32px_-8px_rgb(0_0_0/0.35),0_4px_8px_-4px_rgb(0_0_0/0.2)] transition-[translate,scale,opacity] @container motion-reduce:transition-opacity",
@@ -103,30 +105,30 @@ export default function BarContactSelection() {
 								: "translate-y-(--save-bar-bottom) scale-96 opacity-0 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:translate-y-0 motion-reduce:scale-100"
 						)}
 					>
-						<Button variant="ghost" size="icon" onClick={selection.clear} aria-label="Clear selection" className={ON_BAR}>
+						<Button variant="ghost" size="icon" onClick={selection.clear} aria-label={t("clear")} className={ON_BAR}>
 							<X />
 						</Button>
 						<p aria-live="polite" className="min-w-0 flex-1 truncate text-sm font-medium tabular-nums">
-							{formatNumber(selection.count)} selected
+							{t("selected", { count: formatNumber(selection.count) })}
 						</p>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
 								<Button ref={tagsRef} variant="ghost" className={ON_BAR}>
 									<Tag data-icon="inline-start" />
-									<span className={LABEL}>Tags</span>
+									<span className={LABEL}>{t("tags")}</span>
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent side="top" align="end" sideOffset={10} onCloseAutoFocus={keepDialogFocus} className="min-w-44">
 								<DropdownMenuItem onSelect={() => openFromMenu("tags", tagsRef.current, { mode: "add", suggestions: tags })}>
 									<Plus />
-									Add tags
+									{t("addTags")}
 								</DropdownMenuItem>
 								<DropdownMenuItem
 									onSelect={() => openFromMenu("tags", tagsRef.current, { mode: "remove", suggestions: selectedTags })}
 									disabled={selectedTags.length === 0}
 								>
 									<Minus />
-									Remove tags
+									{t("removeTags")}
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
@@ -136,11 +138,11 @@ export default function BarContactSelection() {
 									<DropdownMenuTrigger asChild>
 										<Button ref={statusRef} variant="ghost" className={ON_BAR}>
 											<UserCheck data-icon="inline-start" />
-											<span className={LABEL}>Status</span>
+											<span className={LABEL}>{t("status")}</span>
 										</Button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent side="top" align="end" sideOffset={10} onCloseAutoFocus={keepDialogFocus} className="min-w-52">
-										{STATUS_ITEMS.map(({ status, label, icon: Icon }) => {
+										{STATUS_ITEMS.map(({ status, icon: Icon }) => {
 											const changing = countChanging(statusCounts, status);
 											return (
 												<DropdownMenuItem
@@ -150,7 +152,7 @@ export default function BarContactSelection() {
 													onSelect={() => openFromMenu("status", statusRef.current, { status })}
 												>
 													<Icon />
-													{label}
+													{t(`statusItems.${status}`)}
 													<DropdownMenuShortcut className="tracking-normal tabular-nums">{formatNumber(changing)}</DropdownMenuShortcut>
 												</DropdownMenuItem>
 											);
@@ -159,11 +161,11 @@ export default function BarContactSelection() {
 								</DropdownMenu>
 								<Button variant="ghost" onClick={(event) => open("segment", event.currentTarget)} className={ON_BAR}>
 									<ChartPie data-icon="inline-start" />
-									<span className={LABEL}>New segment</span>
+									<span className={LABEL}>{t("newSegment")}</span>
 								</Button>
 								<Button variant="ghost" onClick={(event) => open("delete", event.currentTarget)} className={ON_BAR}>
 									<Trash2 data-icon="inline-start" />
-									<span className={LABEL}>Delete</span>
+									<span className={LABEL}>{t("delete")}</span>
 								</Button>
 							</>
 						)}

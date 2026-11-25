@@ -17,12 +17,14 @@ import {
 import { contactFieldValues } from "@/lib/contact-fields";
 import { UNDELIVERABLE_LABELS } from "@/lib/contact-status";
 import { CONTACTS_PAGE_SIZE } from "@/lib/contacts";
-import { formatDate, formatNumber } from "@/lib/format";
 import { gravatarHash } from "@/lib/gravatar";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
 
 // A page of contacts, each opening its own page, with its menu, and a box to select it (ProviderContactSelection).
-// fields: the account's own, which the menu edits.
-export default function TableContacts({ contacts, fields }) {
+// fields: the account's own, which the menu edits. locale: the page's (getLocale()).
+export default function TableContacts({ contacts, fields, locale }) {
+	const t = createT(locale, "contacts.tableContacts");
+	const format = createLocaleFormat(locale);
 	return (
 		<div style={{ "--stagger": 1 }} className="overflow-hidden rounded-xl shadow-border animate-enter">
 			<Table>
@@ -31,12 +33,12 @@ export default function TableContacts({ contacts, fields }) {
 						<TableHead className="w-10 pl-4">
 							<CheckboxAllContacts />
 						</TableHead>
-						<TableHead className="pl-3">Email</TableHead>
-						<TableHead className="hidden md:table-cell">Tags</TableHead>
-						<TableHead>Status</TableHead>
-						<TableHead className="hidden text-right lg:table-cell">Opens</TableHead>
-						<TableHead className="hidden text-right lg:table-cell">Clicks</TableHead>
-						<TableHead className="hidden text-right sm:table-cell">Added</TableHead>
+						<TableHead className="pl-3">{t("email")}</TableHead>
+						<TableHead className="hidden md:table-cell">{t("tags")}</TableHead>
+						<TableHead>{t("status")}</TableHead>
+						<TableHead className="hidden text-right lg:table-cell">{t("opens")}</TableHead>
+						<TableHead className="hidden text-right lg:table-cell">{t("clicks")}</TableHead>
+						<TableHead className="hidden text-right sm:table-cell">{t("added")}</TableHead>
 						<TableHead className="w-12 pr-2" />
 					</TableRow>
 				</TableHeader>
@@ -63,13 +65,13 @@ export default function TableContacts({ contacts, fields }) {
 							<TableCell>
 								<BadgeStatus
 									status={contact.status}
-									label={contact.undeliverableAt && (UNDELIVERABLE_LABELS[contact.undeliverableReason] ?? "Undeliverable")}
+									label={contact.undeliverableAt && t(`undeliverable.${contact.undeliverableReason in UNDELIVERABLE_LABELS ? contact.undeliverableReason : "other"}`)}
 								/>
 							</TableCell>
-							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "opens", "openRate")}</TableCell>
-							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "clicks", "clickRate")}</TableCell>
+							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "opens", "openRate", format)}</TableCell>
+							<TableCell className="hidden text-right lg:table-cell">{engagement(contact, "clicks", "clickRate", format)}</TableCell>
 							<TableCell className="hidden text-right text-muted-foreground sm:table-cell">
-								{formatDate(contact.subscribedAt) ?? <TextEmpty />}
+								{format.formatDate(contact.subscribedAt) ?? <TextEmpty />}
 							</TableCell>
 							<TableCell className="pr-2 text-right">
 								<MenuContact
@@ -91,19 +93,24 @@ export default function TableContacts({ contacts, fields }) {
 }
 
 // Where this page starts and ends among total, and the pages around it. hrefFor(page): its address.
-export function NavPages({ page, pageCount, total, hrefFor }) {
+export function NavPages({ page, pageCount, total, hrefFor, locale }) {
 	if (pageCount <= 1) return null;
+	const t = createT(locale, "contacts.tableContacts");
+	const { formatNumber } = createLocaleFormat(locale);
 	return (
 		<div className="flex items-center justify-between gap-3 text-sm text-muted-foreground tabular-nums">
 			<span>
-				{formatNumber((page - 1) * CONTACTS_PAGE_SIZE + 1)}–{formatNumber(Math.min(page * CONTACTS_PAGE_SIZE, total))} of{" "}
-				{formatNumber(total)}
+				{t("range", {
+					from: formatNumber((page - 1) * CONTACTS_PAGE_SIZE + 1),
+					to: formatNumber(Math.min(page * CONTACTS_PAGE_SIZE, total)),
+					total: formatNumber(total),
+				})}
 			</span>
 			<div className="flex gap-1">
-				<PageLink href={hrefFor(page - 1)} isDisabled={page <= 1} label="Previous">
+				<PageLink href={hrefFor(page - 1)} isDisabled={page <= 1} label={t("previous")}>
 					<ChevronLeft />
 				</PageLink>
-				<PageLink href={hrefFor(page + 1)} isDisabled={page >= pageCount} label="Next">
+				<PageLink href={hrefFor(page + 1)} isDisabled={page >= pageCount} label={t("next")}>
 					<ChevronRight />
 				</PageLink>
 			</div>
@@ -143,8 +150,9 @@ function PageLink({ href, isDisabled, label, children }) {
 	);
 }
 
-function engagement(contact, statKey, importedKey) {
+// The percent as the import gave it, rounded.
+function engagement(contact, statKey, importedKey, { formatNumber, formatRate }) {
 	if (contact.stats?.[statKey]) return formatNumber(contact.stats[statKey]);
 	const rate = contact.imported?.[importedKey];
-	return rate === undefined || rate === null ? <TextEmpty /> : `${Math.round(rate * 100)}%`;
+	return rate === undefined || rate === null ? <TextEmpty /> : formatRate(Math.round(rate * 100), 100, 0);
 }

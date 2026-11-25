@@ -7,6 +7,7 @@ import DialogAddContact from "@/components/DialogAddContact";
 import DialogContactsApi from "@/components/DialogContactsApi";
 import DialogImportContacts from "@/components/DialogImportContacts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { FORM_SECTION, getSectionPath } from "@/lib/newsletter-sections";
 import { usePaywall } from "@/lib/use-paywall";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ const CELLS = Array.from({ length: 18 }, (_, index) => index);
 // export a file from other platforms, for the import. curl: the newsletter's add_contact request, for the API's.
 export default function DialogAddContacts({ newsletter, curl, importGuides, children }) {
 	const paywall = usePaywall();
+	const t = useT("contacts.dialogAddContacts");
 	const [isOpen, setIsOpen] = useState(false);
 	const [way, setWay] = useState(null);
 	const triggerRef = useRef(null);
@@ -61,10 +63,10 @@ export default function DialogAddContacts({ newsletter, curl, importGuides, chil
 				</DialogTrigger>
 				<DialogContent aria-describedby={undefined} onCloseAutoFocus={keepFocus} className="sm:max-w-md">
 					<DialogHeader>
-						<DialogTitle>Add contacts</DialogTitle>
+						<DialogTitle>{t("title")}</DialogTitle>
 					</DialogHeader>
 					<div className="grid grid-cols-2 gap-2">
-						<TileWay title="Import a CSV" description="Your list from another app" onPick={() => pick("import")}>
+						<TileWay title={t("import.title")} description={t("import.description")} onPick={() => pick("import")}>
 							<span className={cn("relative", LIFT)}>
 								<span className={cn(PAGE, "grid grid-cols-3 content-start gap-x-1 gap-y-1.5 p-1.5")}>
 									{CELLS.map((cell) => (
@@ -76,7 +78,7 @@ export default function DialogAddContacts({ newsletter, curl, importGuides, chil
 								</span>
 							</span>
 						</TileWay>
-						<TileWay title="With the API" description="Sign people up from your code" onPick={() => pick("api")}>
+						<TileWay title={t("api.title")} description={t("api.description")} onPick={() => pick("api")}>
 							<span className={cn(WINDOW, "flex flex-col justify-center gap-1.5 px-2", LIFT)}>
 								<span className="flex items-center gap-1">
 									<ChevronRight className="-ml-0.5 size-2.5 text-muted-foreground" strokeWidth={3} />
@@ -86,7 +88,7 @@ export default function DialogAddContacts({ newsletter, curl, importGuides, chil
 								<span className="ml-3 h-1 w-6 rounded-full bg-foreground/10" />
 							</span>
 						</TileWay>
-						<TileWay title={FORM_SECTION.label} description="Readers sign up on their own" href={getSectionPath(FORM_SECTION.id)}>
+						<TileWay title={t("form.title")} description={t("form.description")} href={getSectionPath(FORM_SECTION.id)}>
 							<span className={cn(WINDOW, "flex flex-col overflow-hidden", LIFT)}>
 								<span className="flex gap-0.5 border-b border-border/60 px-1.5 py-1">
 									<span className="size-1 rounded-full bg-foreground/15" />
@@ -102,7 +104,7 @@ export default function DialogAddContacts({ newsletter, curl, importGuides, chil
 								</span>
 							</span>
 						</TileWay>
-						<TileWay title="By hand" description="One person at a time" onPick={() => pick("add")}>
+						<TileWay title={t("add.title")} description={t("add.description")} onPick={() => pick("add")}>
 							<span className={cn("relative", LIFT)}>
 								<span className={cn(PAGE, "flex flex-col items-center justify-center gap-1.5")}>
 									<span className="mb-0.5 grid size-5 place-items-center rounded-full bg-foreground/10">

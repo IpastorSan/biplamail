@@ -17,6 +17,7 @@ import { getFieldOptions } from "@/lib/contact-fields";
 import { LIST_STATUSES, readContactFilters, toFilterQuery, toListQuery } from "@/lib/contact-filters";
 import { CONTACTS_PAGE_SIZE, findContactsPage, listContactSources, listContactTags } from "@/lib/contacts";
 import { getAddContactCurl } from "@/lib/docs/reference";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { listImports } from "@/lib/import-jobs";
 import { toNewsletterOption } from "@/lib/newsletters";
 import { getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
@@ -24,7 +25,10 @@ import { siteExtensions } from "@/lib/site-extensions";
 import { isObjectIdString } from "@/lib/validation";
 import Contact from "@/models/Contact";
 
-export const metadata = { title: "Contacts" };
+export async function generateMetadata() {
+	const t = await getT("contacts.page");
+	return { title: t("title") };
+}
 
 const NO_PAGE = { contacts: [], counts: {}, totalAll: 0, total: 0 };
 
@@ -32,7 +36,7 @@ const NO_PAGE = { contacts: [], counts: {}, totalAll: 0, total: 0 };
 // in ?newsletter=, from the filter this page had, opens first. ?segment=, the list's segment filter before segments had
 // their pages, goes to the segment's page.
 export default async function ContactsPage({ searchParams }) {
-	const [view, params] = await Promise.all([getSelectedNewsletter(), searchParams]);
+	const [view, params, t, locale] = await Promise.all([getSelectedNewsletter(), searchParams, getT("contacts.page"), getLocale()]);
 	openNewsletter(view, params.newsletter, "/contacts");
 	const filters = readContactFilters(params, LIST_STATUSES);
 	if (isObjectIdString(params.segment)) redirect(`/contacts/segments/${params.segment}${toFilterQuery(filters)}`);
@@ -71,7 +75,7 @@ export default async function ContactsPage({ searchParams }) {
 
 	return (
 		<ProviderContactOptions fields={fields} tags={tags}>
-			<HeaderPage title="Contacts">
+			<HeaderPage title={t("title")}>
 				<ButtonsContacts
 					hasContacts={hasContacts}
 					newsletter={newsletter}
@@ -100,7 +104,7 @@ export default async function ContactsPage({ searchParams }) {
 				{!hasContacts ? (
 					<CardAddContacts newsletter={newsletter} curl={curl} importGuides={importGuides} />
 				) : contacts.length === 0 ? (
-					<StateEmpty icon={Users} title="No contacts match" />
+					<StateEmpty icon={Users} title={t("noMatch")} />
 				) : (
 					<ProviderContactSelection
 						key={`${newsletterId}${toFilterQuery(filters, { page })}`}
@@ -110,8 +114,8 @@ export default async function ContactsPage({ searchParams }) {
 						counts={counts}
 						contacts={contacts.map(({ _id, status, tags: contactTags }) => ({ id: String(_id), status, tags: contactTags ?? [] }))}
 					>
-						<TableContacts contacts={contacts} fields={fields} />
-						<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} />
+						<TableContacts contacts={contacts} fields={fields} locale={locale} />
+						<NavPages page={page} pageCount={pageCount} total={total} hrefFor={hrefFor} locale={locale} />
 					</ProviderContactSelection>
 				)}
 			</div>

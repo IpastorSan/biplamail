@@ -7,7 +7,7 @@ import AvatarContact from "@/components/AvatarContact";
 import LinkHelp from "@/components/LinkHelp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DROP_REASONS } from "@/lib/import-checks";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 
 const SEARCH_DELAY_MS = 250;
@@ -22,13 +22,14 @@ export default function ListLeftOut({ importId }) {
 	const [query, setQuery] = useState("");
 	const [list, setList] = useState(null);
 	const [isLoading, startLoading] = useTransition();
+	const t = useT("contacts.listLeftOut");
 
 	useEffect(() => {
 		const request = ++requestRef.current;
-		fetchPage(importId).then((result) => {
+		fetchPage(t, importId).then((result) => {
 			if (request === requestRef.current) setList(toList("", result));
 		});
-	}, [importId]);
+	}, [importId, t]);
 
 	useEffect(() => () => clearTimeout(timerRef.current), []);
 
@@ -36,7 +37,7 @@ export default function ListLeftOut({ importId }) {
 	function load(text, cursor = null) {
 		const request = ++requestRef.current;
 		startLoading(async () => {
-			const result = await fetchPage(importId, { search: text, cursor });
+			const result = await fetchPage(t, importId, { search: text, cursor });
 			if (request !== requestRef.current) return;
 			if (cursor && result.error) return void toast.error(result.error);
 			setList((current) => (cursor ? { ...toList(text, result), contacts: [...current.contacts, ...result.contacts] } : toList(text, result)));
@@ -58,10 +59,13 @@ export default function ListLeftOut({ importId }) {
 	return (
 		<div className="flex flex-col gap-2.5 border-t border-border/60 pt-3 animate-fade-in first:border-t-0 first:pt-0">
 			<p className="text-xs text-pretty text-muted-foreground">
-				Left out to protect your deliverability. Bring back the ones you know signed up.{" "}
-				<LinkHelp article="importing-contacts" section="bring-back" className="font-normal text-muted-foreground hover:text-foreground">
-					Learn more
-				</LinkHelp>
+				{t.rich("intro", {
+					link: (chunks) => (
+						<LinkHelp article="importing-contacts" section="bring-back" className="font-normal text-muted-foreground hover:text-foreground">
+							{chunks}
+						</LinkHelp>
+					),
+				})}
 			</p>
 			<div className="relative">
 				<Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -70,8 +74,8 @@ export default function ListLeftOut({ importId }) {
 					enterKeyHint="search"
 					value={query}
 					onChange={changeQuery}
-					placeholder="Search left-out addresses"
-					aria-label="Search left-out addresses"
+					placeholder={t("search")}
+					aria-label={t("search")}
 					autoComplete="off"
 					autoCorrect="off"
 					autoCapitalize="off"
@@ -87,7 +91,7 @@ export default function ListLeftOut({ importId }) {
 						<RowLeftOut
 							key={contact.email}
 							contact={contact}
-							label={index === 0 || list.contacts[index - 1].canBringBack !== contact.canBringBack ? groupLabel(contact) : null}
+							label={index === 0 || list.contacts[index - 1].canBringBack !== contact.canBringBack ? t(contact.canBringBack ? "canComeBack" : "stayOut") : null}
 							importId={importId}
 							onUpdate={(change) => update(contact.email, change)}
 						/>
@@ -95,14 +99,14 @@ export default function ListLeftOut({ importId }) {
 					{list.nextCursor && (
 						<li className="px-1.5 pt-1">
 							<Button variant="ghost" size="sm" onClick={() => load(list.query, list.nextCursor)} disabled={isLoading} className="w-full text-muted-foreground">
-								Show more
+								{t("showMore")}
 							</Button>
 						</li>
 					)}
 				</ul>
 			) : (
 				<p role="status" className="py-1 text-xs text-muted-foreground">
-					{list.error ?? `No left-out address matches “${list.query}”.`}
+					{list.error ?? t("noMatch", { query: list.query })}
 				</p>
 			)}
 		</div>
@@ -112,10 +116,12 @@ export default function ListLeftOut({ importId }) {
 // A refusal stays on its row instead of the button: the same click would only get it again.
 function RowLeftOut({ contact, label, importId, onUpdate }) {
 	const [isPending, startPending] = useTransition();
+	const t = useT("contacts.listLeftOut");
+	const tReasons = useT("contacts.dropReasons");
 
 	function bringBack() {
 		startPending(async () => {
-			const result = await bringBackContact(importId, contact.email).catch(() => ({ error: "Couldn't bring it back, try again." }));
+			const result = await bringBackContact(importId, contact.email).catch(() => ({ error: t("bringBackFailed") }));
 			if (!("broughtBack" in result)) return void toast.error(result.error);
 			onUpdate(result.broughtBack ? { broughtBackAt: new Date().toISOString() } : { refusal: result.error });
 		});
@@ -129,19 +135,19 @@ function RowLeftOut({ contact, label, importId, onUpdate }) {
 				<div className="min-w-0 flex-1">
 					<p className="truncate text-[13px] font-medium">{contact.email}</p>
 					<p className={contact.refusal ? "text-xs text-pretty text-amber-700 dark:text-amber-400" : "truncate text-xs text-muted-foreground"}>
-						{contact.refusal ?? DROP_REASONS[contact.reason] ?? contact.reason}
+						{contact.refusal ?? (tReasons.has(contact.reason) ? tReasons(contact.reason) : contact.reason)}
 					</p>
 				</div>
 				{contact.broughtBackAt ? (
 					<span className="flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-700 animate-fade-in dark:text-emerald-400">
 						<Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
-						Brought back
+						{t("broughtBack")}
 					</span>
 				) : (
 					contact.canBringBack &&
 					!contact.refusal && (
-						<Button variant="outline" size="xs" onClick={bringBack} disabled={isPending} aria-label={`Bring back ${contact.email}`} className="min-w-20">
-							{isPending ? <Loader2 className="animate-spin" /> : "Bring back"}
+						<Button variant="outline" size="xs" onClick={bringBack} disabled={isPending} aria-label={t("bringBackLabel", { email: contact.email })} className="min-w-20">
+							{isPending ? <Loader2 className="animate-spin" /> : t("bringBack")}
 						</Button>
 					)
 				)}
@@ -150,12 +156,8 @@ function RowLeftOut({ contact, label, importId, onUpdate }) {
 	);
 }
 
-function groupLabel({ canBringBack }) {
-	return canBringBack ? "Can come back" : "Stay out";
-}
-
-function fetchPage(importId, options) {
-	return getLeftOut(importId, options).catch(() => ({ error: "Couldn't load them, try again." }));
+function fetchPage(t, importId, options) {
+	return getLeftOut(importId, options).catch(() => ({ error: t("loadFailed") }));
 }
 
 function toList(query, result) {

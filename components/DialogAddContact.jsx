@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ERROR_CODES } from "@/lib/account-state";
 import { MAX_FIRST_NAME } from "@/lib/contact-fields";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { usePaywall } from "@/lib/use-paywall";
 
@@ -40,6 +41,7 @@ export default function DialogAddContact({ newsletter, isOpen, onOpenChange, onC
 
 function FormContact({ newsletter, onClose }) {
 	const paywall = usePaywall();
+	const t = useT("contacts.dialogAddContact");
 	const { tags: tagOptions } = useContactOptions();
 	const nameId = useId();
 	const emailId = useId();
@@ -55,7 +57,7 @@ function FormContact({ newsletter, onClose }) {
 			paywall.open("contact");
 		} else if (!result?.error) {
 			onClose();
-			toast.success(getAddedMessage(result));
+			toast.success(t(result.status === "active" ? "added" : "addedAs", { email: result.email, status: result.status }));
 		} else {
 			// React resets the form after its action, which unticks the box but leaves its state.
 			setHasConsent(false);
@@ -66,24 +68,26 @@ function FormContact({ newsletter, onClose }) {
 	return (
 		<form action={action} className="flex flex-col gap-4">
 			<DialogHeader>
-				<DialogTitle>Add a contact</DialogTitle>
+				<DialogTitle>{t("title")}</DialogTitle>
 				<DialogDescription>
-					They join <span className="font-medium text-foreground">{newsletter?.name}</span> right away, with no confirmation
-					email.
+					{t.rich("description", {
+						name: newsletter?.name,
+						strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+					})}
 				</DialogDescription>
 			</DialogHeader>
 			<input type="hidden" name="newsletterId" value={newsletter?.id ?? ""} />
 			<div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
 				<div className="flex flex-col gap-1.5">
 					<label htmlFor={nameId} className="text-sm font-medium">
-						First name
+						{t("firstName")}
 					</label>
 					<Input
 						id={nameId}
 						name="firstName"
 						value={firstName}
 						onChange={(event) => setFirstName(event.target.value)}
-						placeholder="Optional"
+						placeholder={t("optional")}
 						maxLength={MAX_FIRST_NAME}
 						autoComplete="off"
 						autoFocus
@@ -91,7 +95,7 @@ function FormContact({ newsletter, onClose }) {
 				</div>
 				<div className="flex flex-col gap-1.5">
 					<label htmlFor={emailId} className="text-sm font-medium">
-						Email
+						{t("email")}
 					</label>
 					<Input
 						id={emailId}
@@ -109,13 +113,13 @@ function FormContact({ newsletter, onClose }) {
 			</div>
 			{isTagging ? (
 				<div className="flex flex-col gap-1.5 animate-enter">
-					<span className="text-sm font-medium">Tags</span>
+					<span className="text-sm font-medium">{t("tags")}</span>
 					<InputTags value={tags} onChange={setTags} suggestions={tagOptions} maxSuggestions={6} autoFocus />
 				</div>
 			) : (
 				<Button type="button" variant="ghost" size="sm" onClick={() => setIsTagging(true)} className="-ml-1.5 self-start text-muted-foreground">
 					<Plus data-icon="inline-start" />
-					Add tags
+					{t("addTags")}
 				</Button>
 			)}
 			{tags.map((tag) => (
@@ -130,19 +134,14 @@ function FormContact({ newsletter, onClose }) {
 					required
 					className="mt-0.5 size-4 shrink-0 accent-foreground"
 				/>
-				This person agreed to get my emails
+				{t("consent")}
 			</label>
 			{state?.error && <p className="text-sm text-destructive">{state.error}</p>}
 			<DialogFooter>
 				<Button type="submit" disabled={!hasConsent || isPending} className="min-w-20">
-					{isPending ? <Loader2 className="animate-spin" /> : "Add"}
+					{isPending ? <Loader2 className="animate-spin" /> : t("submit")}
 				</Button>
 			</DialogFooter>
 		</form>
 	);
-}
-
-// A suppressed address joins as bounced, complained or unsubscribed.
-function getAddedMessage({ email, status }) {
-	return status === "active" ? `${email} added` : `${email} added as ${status}`;
 }

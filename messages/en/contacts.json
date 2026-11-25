@@ -1,1 +1,373 @@
-{}
+{
+	"buttonAddContact": {
+		"label": "Add contact"
+	},
+	"buttonAddField": {
+		"label": "Add a field"
+	},
+	"buttonEditContact": {
+		"label": "Edit fields"
+	},
+	"buttonEditTags": {
+		"label": "Edit tags"
+	},
+	"checkboxContact": {
+		"select": "Select {email}",
+		"selectAll": "Select all contacts"
+	},
+	"inputConfirmCount": {
+		"label": "To confirm, type <strong>{count}</strong>"
+	},
+	"linkHelpTags": {
+		"label": "How tags work"
+	},
+	"listImportGuides": {
+		"title": "How to export your list"
+	},
+	"dialogContactsApi": {
+		"title": "Add contacts with the API",
+		"description": "Sign people up to <strong>{name}</strong> from your site or app, one request each. A key with the Signups only level can add contacts and nothing else, so it's safe in your site's code.",
+		"request": "Request",
+		"apiDocs": "API docs",
+		"createKey": "Create an API key"
+	},
+	"buttonsContacts": {
+		"segments": "Segments",
+		"fields": "Fields",
+		"addContacts": "Add contacts",
+		"more": "More",
+		"contactFields": "Contact fields",
+		"export": "Export {count, plural, one {# contact} other {# contacts}}",
+		"help": "How contacts work"
+	},
+	"dialogAddContacts": {
+		"title": "Add contacts",
+		"import": {
+			"title": "Import a CSV",
+			"description": "Your list from another app"
+		},
+		"api": {
+			"title": "With the API",
+			"description": "Sign people up from your code"
+		},
+		"form": {
+			"title": "Form for your site",
+			"description": "Readers sign up on their own"
+		},
+		"add": {
+			"title": "By hand",
+			"description": "One person at a time"
+		}
+	},
+	"dialogAddContact": {
+		"title": "Add a contact",
+		"description": "They join <strong>{name}</strong> right away, with no confirmation email.",
+		"firstName": "First name",
+		"optional": "Optional",
+		"email": "Email",
+		"tags": "Tags",
+		"addTags": "Add tags",
+		"consent": "This person agreed to get my emails",
+		"submit": "Add",
+		"added": "{email} added",
+		"addedAs": "{email} added as {status}"
+	},
+	"page": {
+		"title": "Contacts",
+		"noMatch": "No contacts match"
+	},
+	"cardLocation": {
+		"title": "Location",
+		"signedUpFrom": "Where they signed up from",
+		"clickedFrom": "Where they first clicked from",
+		"empty": "No location yet",
+		"emptyHint": "It shows once they sign up, confirm or click a link in your emails."
+	},
+	"tableContacts": {
+		"email": "Email",
+		"tags": "Tags",
+		"status": "Status",
+		"opens": "Opens",
+		"clicks": "Clicks",
+		"added": "Added",
+		"undeliverable": {
+			"no-mail-server": "No mail server",
+			"spam-domain": "Spam domain",
+			"other": "Undeliverable"
+		},
+		"range": "{from}–{to} of {total}",
+		"previous": "Previous",
+		"next": "Next"
+	},
+	"cardAddContacts": {
+		"title": "No contacts yet",
+		"description": "Add them in one of three ways.",
+		"import": {
+			"title": "Import your list",
+			"description": "Import a CSV from beehiiv, Substack or Mailchimp.",
+			"button": "Import contacts"
+		},
+		"api": {
+			"title": "Add them with the API",
+			"description": "Sign people up from your site or app, one request each.",
+			"request": "Request",
+			"createKey": "Create an API key",
+			"docs": "API docs"
+		},
+		"form": {
+			"title": "Take signups on your site",
+			"description": "Paste a signup form on your site, blog or link page.",
+			"button": "Set up the form"
+		},
+		"tryIt": "Trying it out? Add yourself as a contact."
+	},
+	"dropReasons": {
+		"invalid": "invalid address",
+		"typo": "misspelled domain (gmial.com…)",
+		"trap": "spam trap address",
+		"role": "role address (info@, support@…)",
+		"disposable": "throwaway inbox",
+		"spamDomain": "spam domain",
+		"duplicate": "duplicate in the file",
+		"suppressed": "unsubscribed, bounced or complained before",
+		"undeliverable": "undeliverable",
+		"noMail": "domain can't receive email"
+	},
+	"cardImports": {
+		"defaultName": "contacts",
+		"importing": "Importing {name}",
+		"stopped": "Import of {name} stopped",
+		"imported": "Imported {name}",
+		"leftOut": "Left out",
+		"dismiss": "Dismiss",
+		"added": "{count} added",
+		"existing": "{count} already there",
+		"dropped": "{count} left out",
+		"receiving": "Receiving the file: {received} of {total} rows",
+		"rows": "{processed} of {total} rows",
+		"importedCount": "Imported {count, plural, one {# new contact} other {# new contacts}}"
+	},
+	"listLeftOut": {
+		"intro": "Left out to protect your deliverability. Bring back the ones you know signed up. <link>Learn more</link>",
+		"search": "Search left-out addresses",
+		"showMore": "Show more",
+		"noMatch": "No left-out address matches “{query}”.",
+		"bringBackFailed": "Couldn't bring it back, try again.",
+		"loadFailed": "Couldn't load them, try again.",
+		"broughtBack": "Brought back",
+		"bringBack": "Bring back",
+		"bringBackLabel": "Bring back {email}",
+		"canComeBack": "Can come back",
+		"stayOut": "Stay out"
+	},
+	"statuses": {
+		"active": "Active",
+		"dormant": "Dormant",
+		"pending": "Pending",
+		"unsubscribed": "Unsubscribed",
+		"bounced": "Bounced",
+		"complained": "Complained"
+	},
+	"dialogImportContacts": {
+		"trigger": "Import",
+		"title": "Import contacts",
+		"description": "Into <strong>{name}</strong>. A CSV with an email column: exports from beehiiv, Substack, Mailchimp, Kit and others work as they are.",
+		"descriptionParsed": "Into <strong>{name}</strong>. Check the first contacts and where each column goes.",
+		"dropCsv": "Drop a CSV file",
+		"tooBig": "This file is over {size} MB: split it in parts",
+		"noRows": "This file has no rows",
+		"tooManyRows": "An import takes {max} rows at most: split the file in parts",
+		"unreadable": "Could not read this file",
+		"zone": {
+			"title": "Drop a CSV file or choose one",
+			"hint": "Up to {max} rows",
+			"drop": "Drop to read it"
+		},
+		"consent": "These people agreed to receive my emails",
+		"dropReplace": "Drop to use this file instead",
+		"close": "Close",
+		"submit": "Import {count, plural, one {# contact} other {# contacts}}",
+		"overlay": {
+			"title": "Drop to import contacts",
+			"hint": "A CSV with an email column"
+		},
+		"rowCount": "{count, plural, one {# row} other {# rows}}",
+		"uniqueCount": ", {count, plural, one {# unique valid address} other {# unique valid addresses}}",
+		"anotherFile": "Another file",
+		"noEmailColumn": "No column was recognized as the email address: pick it below.",
+		"preview": {
+			"title": "Preview",
+			"count": "First {shown} of {total}",
+			"email": "Email",
+			"firstName": "First name",
+			"status": "Status",
+			"tags": "Tags"
+		},
+		"columns": {
+			"title": "Columns",
+			"description": "Tags label people, many each. A field keeps one value per person, like a company.",
+			"needsLook": "Needs a look",
+			"recognized": "Recognized",
+			"skipped": "{count, plural, one {# column} other {# columns}} not imported, like {column}",
+			"empty": "Empty",
+			"where": "Where {column} goes",
+			"groupContact": "Contact",
+			"groupPlatform": "From the platform you're leaving",
+			"groupFields": "Fields"
+		},
+		"targets": {
+			"email": "Email",
+			"status": "Status",
+			"subscribedAt": "Signup date",
+			"unsubscribedAt": "Status, from the date they left",
+			"cleanedAt": "Status, from the date it bounced",
+			"subscribedToEmails": "Status, from whether they get emails",
+			"emailDisabled": "Status, from whether emails are off",
+			"emailsReceived": "Emails received",
+			"openRate": "Open rate",
+			"clickRate": "Click rate",
+			"lastOpenAt": "Last opened",
+			"lastClickAt": "Last clicked",
+			"opens": "Emails opened",
+			"clicks": "Emails clicked",
+			"first_name": "First name",
+			"tags": "Tags, split by comma",
+			"skip": "Don't import",
+			"field": "Field: {label}",
+			"newField": "New field: {label} ({type})"
+		},
+		"options": {
+			"status": "Status",
+			"fromFile": "From the file",
+			"allDormant": "Everyone dormant",
+			"tagEveryone": "Tag everyone",
+			"tagsPlaceholder": "Optional, e.g. from-beehiiv"
+		},
+		"sending": {
+			"title": "Sending the file",
+			"count": "{sent} of {total}",
+			"hint": "You can close this: the import goes on in the background, and the contacts page shows how it's doing."
+		}
+	},
+	"sources": {
+		"website": "Signup form",
+		"embed": "Form on your site",
+		"import": "Import",
+		"dashboard": "Added by hand",
+		"api": "API"
+	},
+	"filterContacts": {
+		"search": "Search by email or domain",
+		"status": "Status",
+		"clearStatus": "Clear status",
+		"allStatuses": "All statuses",
+		"signedUp": "Signed up",
+		"clearSignedUp": "Clear signed up",
+		"source": "Source",
+		"clearSource": "Clear source",
+		"allSources": "All sources",
+		"sourcesHelp": "How sources work",
+		"tag": "Tag",
+		"clearTag": "Clear tag",
+		"allTags": "All tags",
+		"tagsHelp": "How tags work",
+		"clear": "Clear",
+		"count": "{count, plural, one {# contact} other {# contacts}}",
+		"signupDate": "Signup date",
+		"when": "When",
+		"modes": {
+			"before": "Before",
+			"after": "After",
+			"between": "Between"
+		},
+		"from": "From",
+		"day": "Day",
+		"and": "And",
+		"to": "To",
+		"apply": "Apply",
+		"beforeDay": "Before {day}",
+		"afterDay": "After {day}",
+		"range": "{from} – {to}"
+	},
+	"barContactSelection": {
+		"label": "Selected contacts",
+		"clear": "Clear selection",
+		"selected": "{count} selected",
+		"tags": "Tags",
+		"addTags": "Add tags",
+		"removeTags": "Remove tags",
+		"status": "Status",
+		"statusItems": {
+			"active": "Mark as active",
+			"dormant": "Mark as dormant",
+			"unsubscribed": "Unsubscribe"
+		},
+		"newSegment": "New segment",
+		"delete": "Delete"
+	},
+	"dialogDeleteContacts": {
+		"done": "{count, plural, one {# contact} other {# contacts}} deleted",
+		"title": "Delete {count, plural, one {# contact} other {# contacts}}?",
+		"description": "They leave your contacts with their history, and it can't be undone. Those who unsubscribed, bounced or complained stay blocked, so adding them again won't email them.",
+		"cancel": "Cancel",
+		"submit": "Delete {count, plural, one {# contact} other {# contacts}}"
+	},
+	"dialogStatusContacts": {
+		"noChange": "No one's status changed",
+		"waiting": "To bring back someone who unsubscribed or hasn't confirmed, open their menu and confirm they asked to get your emails.",
+		"cancel": "Cancel",
+		"active": {
+			"title": "Mark {count, plural, one {# contact} other {# contacts}} as active?",
+			"description": "Dormant contacts get your next issues again. No email goes out now.",
+			"others": "The other {count} stay as they are: only dormant contacts change here.",
+			"button": "Mark as active",
+			"done": "{count, plural, one {# contact} other {# contacts}} marked as active"
+		},
+		"dormant": {
+			"title": "Mark {count, plural, one {# contact} other {# contacts}} as dormant?",
+			"description": "They stop getting your issues but stay on your list, and you can mark them as active again.",
+			"others": "The other {count} stay as they are: only active contacts go dormant.",
+			"button": "Mark as dormant",
+			"done": "{count, plural, one {# contact} other {# contacts}} marked as dormant"
+		},
+		"unsubscribed": {
+			"title": "Unsubscribe {count, plural, one {# contact} other {# contacts}}?",
+			"description": "They stop getting every email from this newsletter. To resubscribe one later, open their menu and confirm they asked to get your emails again.",
+			"others": "The other {count} stay as they are: they already left or can't be emailed.",
+			"button": "Unsubscribe {count, plural, one {# contact} other {# contacts}}",
+			"done": "{count, plural, one {# contact} other {# contacts}} unsubscribed"
+		}
+	},
+	"dialogTagContacts": {
+		"tagged": "{count, plural, one {# contact} other {# contacts}} tagged",
+		"untagged": "Tags taken off {count, plural, one {# contact} other {# contacts}}",
+		"alreadyTagged": "They already had these tags",
+		"noneTagged": "None of them had these tags",
+		"addTitle": "Add tags to {count, plural, one {# contact} other {# contacts}}",
+		"removeTitle": "Remove tags from {count, plural, one {# contact} other {# contacts}}",
+		"addDescription": "They keep the tags they have. Tags are labels like vip or customer, to filter your list and build segments.",
+		"removeDescription": "Their other tags stay.",
+		"theirTags": "Their tags",
+		"cancel": "Cancel",
+		"add": "Add tags",
+		"remove": "Remove tags"
+	},
+	"dialogSegmentContacts": {
+		"created": "Segment created",
+		"title": "New segment of {count, plural, one {# contact} other {# contacts}}",
+		"description": "Send campaigns to them only, and see how they read.",
+		"name": "Name",
+		"hintTag": "They get the tag <strong>{tag}</strong>, which the segment picks: tag anyone else later to add them.",
+		"hintTagUsed": "Everyone who already has it is in the segment too.",
+		"hint": "They get its name as a tag, which the segment picks: tag anyone else later to add them.",
+		"cancel": "Cancel",
+		"submit": "Create segment"
+	},
+	"dialogContactTags": {
+		"saved": "Tags saved",
+		"title": "Edit tags",
+		"description": "<strong>{email}</strong>. Tags are labels like vip or customer, to filter your list and build segments. Unlike fields, they never show in emails.",
+		"cancel": "Cancel",
+		"save": "Save"
+	}
+}
