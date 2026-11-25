@@ -5,10 +5,14 @@ import LinkApp from "@/components/LinkApp";
 import { isCloud } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import NotificationsEs from "./es.jsx";
 
 export const generateMetadata = () => getHelpPageMetadata("notifications");
 
-export default function NotificationsPage() {
+export default async function NotificationsPage() {
+	if ((await getLocale()) === "es") return <NotificationsEs />;
+
 	return (
 		<ArticleHelp slug="notifications">
 			<h2 id="bell">The bell</h2>

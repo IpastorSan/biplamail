@@ -9,12 +9,16 @@ import { MAX_IMPORT_ROWS } from "@/lib/csv-import";
 import { isSpamListEnabled } from "@/lib/domain-reputation";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import ImportingContactsEs from "./es.jsx";
 import { CONSENT_TEXT } from "@/lib/import-checks";
 import { siteExtensions } from "@/lib/site-extensions";
 
 export const generateMetadata = () => getHelpPageMetadata("importing-contacts");
 
-export default function ImportingContactsPage() {
+export default async function ImportingContactsPage() {
+	if ((await getLocale()) === "es") return <ImportingContactsEs />;
+
 	const guides = isCloud() ? siteExtensions.importGuides : [];
 	return (
 		<ArticleHelp slug="importing-contacts">
