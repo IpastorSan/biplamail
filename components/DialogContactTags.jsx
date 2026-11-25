@@ -16,6 +16,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 
 // A contact's tags, typed or picked from the ones the newsletter's other contacts have. contact: { id, email, tags }.
@@ -37,6 +38,7 @@ export default function DialogContactTags({ contact, isOpen, onOpenChange, onClo
 }
 
 function FormContactTags({ contact, onDone }) {
+	const t = useT("contacts.dialogContactTags");
 	const { tags: tagOptions } = useContactOptions();
 	const [tags, setTags] = useState(contact.tags ?? []);
 	const [isSaving, startSaving] = useTransition();
@@ -47,17 +49,19 @@ function FormContactTags({ contact, onDone }) {
 			const result = await updateContactDetails(contact.id, { tags });
 			if (result?.error) return void toast.error(result.error);
 			onDone();
-			toast.success("Tags saved");
+			toast.success(t("saved"));
 		});
 	}
 
 	return (
 		<form onSubmit={save} className="flex flex-col gap-5">
 			<DialogHeader>
-				<DialogTitle>Edit tags</DialogTitle>
+				<DialogTitle>{t("title")}</DialogTitle>
 				<DialogDescription className="text-pretty">
-					<span className="font-medium wrap-anywhere text-foreground">{contact.email}</span>. Tags are labels like vip or customer, to
-					filter your list and build segments. Unlike fields, they never show in emails.
+					{t.rich("description", {
+						email: contact.email,
+						strong: (chunks) => <span className="font-medium wrap-anywhere text-foreground">{chunks}</span>,
+					})}
 				</DialogDescription>
 				<LinkHelpTags className="self-start text-sm" />
 			</DialogHeader>
@@ -67,11 +71,11 @@ function FormContactTags({ contact, onDone }) {
 			<DialogFooter>
 				<DialogClose asChild>
 					<Button type="button" variant="outline">
-						Cancel
+						{t("cancel")}
 					</Button>
 				</DialogClose>
 				<Button type="submit" disabled={isSaving} className="min-w-20">
-					{isSaving ? <Loader2 className="animate-spin" /> : "Save"}
+					{isSaving ? <Loader2 className="animate-spin" /> : t("save")}
 				</Button>
 			</DialogFooter>
 		</form>

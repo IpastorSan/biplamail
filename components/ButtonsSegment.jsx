@@ -22,8 +22,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatCount } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 
@@ -37,6 +37,7 @@ export default function ButtonsSegment({ newsletterId, segment, filters, count }
 	const listFilters = { ...filters, segmentId: segment.id };
 	// Changing segments, exporting and deleting them are for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
+	const t = useT("contacts.buttonsSegment");
 	if (!isAdmin) return null;
 
 	function changeDialog(name) {
@@ -76,31 +77,31 @@ export default function ButtonsSegment({ newsletterId, segment, filters, count }
 				trigger={
 					<Button variant="outline">
 						<Pencil data-icon="inline-start" />
-						Edit
+						{t("edit")}
 					</Button>
 				}
 			/>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button ref={moreRef} variant="ghost" size="icon" aria-label="More">
+					<Button ref={moreRef} variant="ghost" size="icon" aria-label={t("more")}>
 						{isExporting ? <Loader2 className="animate-spin" /> : <MoreHorizontal />}
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" onCloseAutoFocus={keepDialogFocus} className="min-w-56">
 					<DropdownMenuItem onSelect={download} disabled={count === 0 || isExporting}>
 						<Download />
-						Export {formatCount(count, "contact")}
+						{t("export", { count })}
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem variant="destructive" onSelect={() => openFromMenu("segment")}>
 						<Trash2 />
-						Delete segment
+						{t("delete")}
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem asChild>
 						<a href={getHelpHref("contacts", "segments")} target="_blank" rel="noopener">
 							<BookOpen />
-							How segments work
+							{t("help")}
 							<ArrowUpRight className="ml-auto text-muted-foreground" />
 						</a>
 					</DropdownMenuItem>
@@ -120,12 +121,13 @@ export default function ButtonsSegment({ newsletterId, segment, filters, count }
 function DialogDeleteSegment({ id, name, isOpen, onOpenChange, onCloseAutoFocus }) {
 	const router = useRouter();
 	const [isDeleting, startDeleting] = useTransition();
+	const t = useT("contacts.buttonsSegment.deleteSegment");
 
 	function remove() {
 		startDeleting(async () => {
 			const result = await deleteSegment(id);
 			if (result?.error) return void toast.error(result.error);
-			toast.success("Segment deleted");
+			toast.success(t("done"));
 			router.replace("/contacts/segments");
 		});
 	}
@@ -134,18 +136,17 @@ function DialogDeleteSegment({ id, name, isOpen, onOpenChange, onCloseAutoFocus 
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-sm" onCloseAutoFocus={onCloseAutoFocus}>
 				<DialogHeader>
-					<DialogTitle>Delete this segment?</DialogTitle>
+					<DialogTitle>{t("title")}</DialogTitle>
 					<DialogDescription>
-						<span className="font-medium wrap-anywhere text-foreground">{name}</span> goes, but its contacts stay. Campaigns
-						sent to it keep their reports.
+						{t.rich("description", { name, strong: (chunks) => <span className="font-medium wrap-anywhere text-foreground">{chunks}</span> })}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">{t("cancel")}</Button>
 					</DialogClose>
 					<Button variant="destructive" onClick={remove} disabled={isDeleting} className="min-w-20">
-						{isDeleting ? <Loader2 className="animate-spin" /> : "Delete"}
+						{isDeleting ? <Loader2 className="animate-spin" /> : t("submit")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { setContactStatus } from "@/app/(app)/contacts/actions";
 import { DotStatus, statusLabel } from "@/components/BadgeStatus";
-import { DialogConsentContact, getChangeItem } from "@/components/MenuContact";
+import { DialogConsentContact, getChangeItem, useStatusLock } from "@/components/MenuContact";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -14,7 +14,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getStatusChanges, getStatusLock, needsConsent } from "@/lib/contact-status";
+import { getStatusChanges, needsConsent } from "@/lib/contact-status";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 
@@ -23,15 +24,18 @@ import { useHasRole } from "@/lib/use-team-role";
 export default function MenuContactStatus({ id, email, status, label, undeliverableReason }) {
 	const [isConsentOpen, setIsConsentOpen] = useState(false);
 	const [isPending, startTransition] = useTransition();
-	const lock = getStatusLock(status, undeliverableReason);
+	const t = useT("contacts.menuContact");
+	const tStatus = useT("contacts.statuses");
+	const lock = useStatusLock(status, undeliverableReason);
 	const changes = getStatusChanges(status);
+	const statusText = label || (tStatus.has(status) ? tStatus(status) : statusLabel(status));
 	// Status changes are for the newsletter's admins: a member sees the status alone.
 	const isAdmin = useHasRole("admin");
 	if (!isAdmin) {
 		return (
 			<span className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm shadow-border">
 				<DotStatus status={status} className="size-2" />
-				{label || statusLabel(status)}
+				{statusText}
 			</span>
 		);
 	}
@@ -49,9 +53,9 @@ export default function MenuContactStatus({ id, email, status, label, undelivera
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button variant="outline" disabled={isPending} className="aria-expanded:bg-muted">
-						<span className="sr-only">Status: </span>
+						<span className="sr-only">{t("statusPrefix")} </span>
 						<DotStatus status={status} className="size-2" />
-						{label || statusLabel(status)}
+						{statusText}
 						{isPending ? (
 							<Loader2 className="animate-spin text-muted-foreground" />
 						) : (
@@ -61,7 +65,7 @@ export default function MenuContactStatus({ id, email, status, label, undelivera
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="min-w-48">
 					<DropdownMenuLabel className="max-w-60 text-xs font-normal text-muted-foreground">
-						{lock ? `${lock}.` : "Change their status"}
+						{lock ? `${lock}.` : t("changeStatus")}
 					</DropdownMenuLabel>
 					{changes.length > 0 && <DropdownMenuSeparator />}
 					{changes.map((nextStatus) => {
@@ -73,7 +77,7 @@ export default function MenuContactStatus({ id, email, status, label, undelivera
 								onSelect={() => change(nextStatus)}
 							>
 								<Icon />
-								{itemLabel}
+								{t(`changes.${itemLabel}`)}
 							</DropdownMenuItem>
 						);
 					})}

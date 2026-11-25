@@ -17,7 +17,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { MAX_TAG_LENGTH, cleanTag } from "@/lib/contact-fields";
-import { formatCount } from "@/lib/format";
+import { useT } from "@/lib/i18n/client";
 import { MAX_SEGMENT_NAME } from "@/lib/segments";
 import { toast } from "@/lib/toast";
 
@@ -26,6 +26,7 @@ import { toast } from "@/lib/toast";
 export default function DialogSegmentContacts({ target, count, isOpen, onOpenChange, onDone, onCloseAutoFocus }) {
 	const router = useRouter();
 	const hintId = useId();
+	const t = useT("contacts.dialogSegmentContacts");
 	const { tags } = useContactOptions();
 	const [name, setName] = useState("");
 	const [isSaving, startSaving] = useTransition();
@@ -41,7 +42,7 @@ export default function DialogSegmentContacts({ target, count, isOpen, onOpenCha
 			do result = await segmentSelectedContacts(target, { name: name.trim(), tag });
 			while (result?.remaining > 0);
 			if (result?.error) return void toast.error(result.error);
-			toast.success("Segment created");
+			toast.success(t("created"));
 			onDone();
 			router.push(`/contacts/segments/${result.id}`);
 		});
@@ -52,9 +53,9 @@ export default function DialogSegmentContacts({ target, count, isOpen, onOpenCha
 			<DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
 				<form onSubmit={save} className="flex flex-col gap-5">
 					<DialogHeader>
-						<DialogTitle>New segment of {formatCount(count, "contact")}</DialogTitle>
+						<DialogTitle>{t("title", { count })}</DialogTitle>
 						<DialogDescription className="text-pretty">
-							Send campaigns to them only, and see how they read. <LinkHelp article="contacts" section="segments" />
+							{t("description")} <LinkHelp article="contacts" section="segments" />
 						</DialogDescription>
 					</DialogHeader>
 
@@ -63,8 +64,8 @@ export default function DialogSegmentContacts({ target, count, isOpen, onOpenCha
 							value={name}
 							onChange={(event) => setName(event.target.value)}
 							maxLength={MAX_SEGMENT_NAME}
-							placeholder="Name"
-							aria-label="Name"
+							placeholder={t("name")}
+							aria-label={t("name")}
 							aria-describedby={hintId}
 							autoFocus
 							className="h-10 rounded-lg bg-muted/60 px-3 text-base font-medium outline-none transition-shadow duration-150 placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -72,11 +73,11 @@ export default function DialogSegmentContacts({ target, count, isOpen, onOpenCha
 						<p id={hintId} className="text-sm text-pretty text-muted-foreground">
 							{tag ? (
 								<>
-									They get the tag <span className="font-medium wrap-anywhere text-foreground">{tag}</span>, which the segment picks: tag
-									anyone else later to add them.{isTagUsed && " Everyone who already has it is in the segment too."}
+									{t.rich("hintTag", { tag, strong: (chunks) => <span className="font-medium wrap-anywhere text-foreground">{chunks}</span> })}
+									{isTagUsed && ` ${t("hintTagUsed")}`}
 								</>
 							) : (
-								"They get its name as a tag, which the segment picks: tag anyone else later to add them."
+								t("hint")
 							)}
 						</p>
 					</div>
@@ -84,11 +85,11 @@ export default function DialogSegmentContacts({ target, count, isOpen, onOpenCha
 					<DialogFooter>
 						<DialogClose asChild>
 							<Button type="button" variant="outline" disabled={isSaving}>
-								Cancel
+								{t("cancel")}
 							</Button>
 						</DialogClose>
 						<Button type="submit" disabled={!tag || isSaving} className="min-w-32">
-							{isSaving ? <Loader2 className="animate-spin" /> : "Create segment"}
+							{isSaving ? <Loader2 className="animate-spin" /> : t("submit")}
 						</Button>
 					</DialogFooter>
 				</form>

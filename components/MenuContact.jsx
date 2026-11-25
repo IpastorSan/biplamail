@@ -25,15 +25,12 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getStatusChanges, getStatusLock, needsConsent } from "@/lib/contact-status";
+import { useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useHasRole } from "@/lib/use-team-role";
 
 // Deleted, they leave their status behind (lib/contacts.js).
-const AFTER_DELETE = {
-	unsubscribed: "They unsubscribed, so adding them again won't email them.",
-	bounced: "Their address bounced, so adding it again won't email it.",
-	complained: "They marked an email as spam, so adding them again won't email them.",
-};
+const AFTER_DELETE = new Set(["unsubscribed", "bounced", "complained"]);
 
 // Its fields and tags, the status changes lib/contact-status.js allows for this contact, then delete. firstName, fields,
 // tags: what their dialogs edit. undeliverableReason: why the list hygiene stopped it, if it did.
@@ -42,7 +39,8 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 	const [isPending, startTransition] = useTransition();
 	// Status changes and deleting are for the newsletter's admins.
 	const isAdmin = useHasRole("admin");
-	const lock = getStatusLock(status, undeliverableReason);
+	const t = useT("contacts.menuContact");
+	const lock = useStatusLock(status, undeliverableReason);
 
 	function change(nextStatus) {
 		if (needsConsent(status, nextStatus)) return void setDialog("consent");
@@ -63,7 +61,7 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						aria-label={`Actions for ${email}`}
+						aria-label={t("actions", { email })}
 						disabled={isPending}
 						className="relative z-10 text-muted-foreground hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground"
 					>
@@ -73,11 +71,11 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 				<DropdownMenuContent align="end" className="min-w-44">
 					<DropdownMenuItem onSelect={() => setDialog("details")}>
 						<Pencil />
-						Edit fields
+						{t("editFields")}
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={() => setDialog("tags")}>
 						<Tag />
-						Edit tags
+						{t("editTags")}
 					</DropdownMenuItem>
 					{isAdmin && (
 						<>
@@ -92,14 +90,14 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 										onSelect={() => change(nextStatus)}
 									>
 										<Icon />
-										{label}
+										{t(`changes.${label}`)}
 									</DropdownMenuItem>
 								);
 							})}
 							<DropdownMenuSeparator />
 							<DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}>
 								<Trash2 />
-								Delete contact
+								{t("delete")}
 							</DropdownMenuItem>
 						</>
 					)}
@@ -117,11 +115,19 @@ export default function MenuContact({ id, email, status, undeliverableReason, fi
 	);
 }
 
+// label: its key in contacts.menuContact.changes.
 export function getChangeItem(from, to) {
-	if (to === "unsubscribed") return { label: "Unsubscribe", icon: UserX };
-	if (to === "dormant") return { label: "Mark as dormant", icon: Moon };
-	if (from === "unsubscribed") return { label: "Resubscribe…", icon: UserPlus };
-	return { label: needsConsent(from, to) ? "Mark as active…" : "Mark as active", icon: UserCheck };
+	if (to === "unsubscribed") return { label: "unsubscribe", icon: UserX };
+	if (to === "dormant") return { label: "dormant", icon: Moon };
+	if (from === "unsubscribed") return { label: "resubscribe", icon: UserPlus };
+	return { label: needsConsent(from, to) ? "activeWithConsent" : "active", icon: UserCheck };
+}
+
+// Why a contact's status can't change (getStatusLock), in the page's language, or null.
+export function useStatusLock(status, undeliverableReason) {
+	const t = useT("contacts.statusLocks");
+	if (!getStatusLock(status, undeliverableReason)) return null;
+	return t(status === "bounced" && undeliverableReason && t.has(undeliverableReason) ? undeliverableReason : status);
 }
 
 // Before resubscribing someone, or making active someone who never clicked the confirmation email.
@@ -146,6 +152,8 @@ function FormConsent({ id, email, status, onDone }) {
 	const [hasConsent, setHasConsent] = useState(false);
 	const [isSaving, startSaving] = useTransition();
 	const isResubscribe = status === "unsubscribed";
+	const t = useT(isResubscribe ? "contacts.menuContact.resubscribe" : "contacts.menuContact.activate");
+	const tMenu = useT("contacts.menuContact");
 
 	function save(event) {
 		event.preventDefault();
@@ -153,20 +161,16 @@ function FormConsent({ id, email, status, onDone }) {
 			const result = await setContactStatus(id, "active", true);
 			if (result?.error) return void toast.error(result.error);
 			onDone();
-			toast.success(isResubscribe ? `${email} resubscribed` : `${email} is active`);
+			toast.success(t("done", { email }));
 		});
 	}
 
 	return (
 		<form onSubmit={save} className="flex flex-col gap-4">
 			<DialogHeader>
-				<DialogTitle>{isResubscribe ? "Resubscribe this contact?" : "Mark this contact as active?"}</DialogTitle>
+				<DialogTitle>{t("title")}</DialogTitle>
 				<DialogDescription>
-					<span className="font-medium wrap-anywhere text-foreground">{email}</span>{" "}
-					{isResubscribe
-						? "unsubscribed. Once resubscribed, they get your next issues."
-						: "hasn't clicked your confirmation email. Once active, they get your next issues."}{" "}
-					No email goes out now.
+					{t.rich("description", { email, strong: (chunks) => <span className="font-medium wrap-anywhere text-foreground">{chunks}</span> })}
 				</DialogDescription>
 			</DialogHeader>
 			<label className="flex items-start gap-2.5 text-sm">
@@ -177,16 +181,16 @@ function FormConsent({ id, email, status, onDone }) {
 					required
 					className="mt-0.5 size-4 shrink-0 accent-foreground"
 				/>
-				{isResubscribe ? "They asked to get my emails again" : "They asked to get my emails"}
+				{t("consent")}
 			</label>
 			<DialogFooter>
 				<DialogClose asChild>
 					<Button type="button" variant="outline">
-						Cancel
+						{tMenu("cancel")}
 					</Button>
 				</DialogClose>
 				<Button type="submit" disabled={!hasConsent || isSaving} className="min-w-28">
-					{isSaving ? <Loader2 className="animate-spin" /> : isResubscribe ? "Resubscribe" : "Mark as active"}
+					{isSaving ? <Loader2 className="animate-spin" /> : t("submit")}
 				</Button>
 			</DialogFooter>
 		</form>
@@ -197,13 +201,14 @@ function FormConsent({ id, email, status, onDone }) {
 export function DialogDeleteContact({ id, email, status, isOpen, onOpenChange, onCloseAutoFocus, redirectTo }) {
 	const router = useRouter();
 	const [isDeleting, startDeleting] = useTransition();
+	const t = useT("contacts.menuContact.deleteContact");
 
 	function remove() {
 		startDeleting(async () => {
 			const result = await deleteContact(id);
 			if (result?.error) return void toast.error(result.error);
 			onOpenChange(false);
-			toast.success("Contact deleted");
+			toast.success(t("done"));
 			if (redirectTo) router.replace(redirectTo);
 		});
 	}
@@ -212,18 +217,18 @@ export function DialogDeleteContact({ id, email, status, isOpen, onOpenChange, o
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-sm" onCloseAutoFocus={onCloseAutoFocus}>
 				<DialogHeader>
-					<DialogTitle>Delete this contact?</DialogTitle>
+					<DialogTitle>{t("title")}</DialogTitle>
 					<DialogDescription>
-						<span className="font-medium wrap-anywhere text-foreground">{email}</span> leaves your contacts.{" "}
-						{AFTER_DELETE[status] ?? "They can be added again later."}
+						{t.rich("description", { email, strong: (chunks) => <span className="font-medium wrap-anywhere text-foreground">{chunks}</span> })}{" "}
+						{t(`after.${AFTER_DELETE.has(status) ? status : "other"}`)}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">{t("cancel")}</Button>
 					</DialogClose>
 					<Button variant="destructive" onClick={remove} disabled={isDeleting} className="min-w-20">
-						{isDeleting ? <Loader2 className="animate-spin" /> : "Delete"}
+						{isDeleting ? <Loader2 className="animate-spin" /> : t("submit")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

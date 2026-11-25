@@ -13,11 +13,13 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useT } from "@/lib/i18n/client";
 
 // The ⋯ menu at the top of a contact's page, after their status: their fields, their tags, and delete them, then back
 // to the list. contact: { id, email, firstName, tags, fields }, what the dialogs edit.
 export default function MenuContactMore({ contact, status, className }) {
 	const [dialog, setDialog] = useState(null);
+	const t = useT("contacts.menuContact");
 	const moreRef = useRef(null);
 	const isOpeningDialogRef = useRef(false);
 
@@ -46,23 +48,23 @@ export default function MenuContactMore({ contact, status, className }) {
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button ref={moreRef} variant="ghost" size="icon" aria-label="More" className={className}>
+					<Button ref={moreRef} variant="ghost" size="icon" aria-label={t("more")} className={className}>
 						<MoreHorizontal />
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" onCloseAutoFocus={keepDialogFocus} className="min-w-44">
 					<DropdownMenuItem onSelect={() => open("details")}>
 						<Pencil />
-						Edit fields
+						{t("editFields")}
 					</DropdownMenuItem>
 					<DropdownMenuItem onSelect={() => open("tags")}>
 						<Tag />
-						Edit tags
+						{t("editTags")}
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem variant="destructive" onSelect={() => open("delete")}>
 						<Trash2 />
-						Delete contact
+						{t("delete")}
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>

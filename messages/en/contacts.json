@@ -1,1 +1,829 @@
-{}
+{
+	"buttonAddContact": {
+		"label": "Add contact"
+	},
+	"buttonAddField": {
+		"label": "Add a field"
+	},
+	"buttonEditContact": {
+		"label": "Edit fields"
+	},
+	"buttonEditTags": {
+		"label": "Edit tags"
+	},
+	"checkboxContact": {
+		"select": "Select {email}",
+		"selectAll": "Select all contacts"
+	},
+	"inputConfirmCount": {
+		"label": "To confirm, type <strong>{count}</strong>"
+	},
+	"linkHelpTags": {
+		"label": "How tags work"
+	},
+	"listImportGuides": {
+		"title": "How to export your list"
+	},
+	"dialogContactsApi": {
+		"title": "Add contacts with the API",
+		"description": "Sign people up to <strong>{name}</strong> from your site or app, one request each. A key with the Signups only level can add contacts and nothing else, so it's safe in your site's code.",
+		"request": "Request",
+		"apiDocs": "API docs",
+		"createKey": "Create an API key"
+	},
+	"buttonsContacts": {
+		"segments": "Segments",
+		"fields": "Fields",
+		"addContacts": "Add contacts",
+		"more": "More",
+		"contactFields": "Contact fields",
+		"export": "Export {count, plural, one {# contact} other {# contacts}}",
+		"help": "How contacts work"
+	},
+	"dialogAddContacts": {
+		"title": "Add contacts",
+		"import": {
+			"title": "Import a CSV",
+			"description": "Your list from another app"
+		},
+		"api": {
+			"title": "With the API",
+			"description": "Sign people up from your code"
+		},
+		"form": {
+			"title": "Form for your site",
+			"description": "Readers sign up on their own"
+		},
+		"add": {
+			"title": "By hand",
+			"description": "One person at a time"
+		}
+	},
+	"dialogAddContact": {
+		"title": "Add a contact",
+		"description": "They join <strong>{name}</strong> right away, with no confirmation email.",
+		"firstName": "First name",
+		"optional": "Optional",
+		"email": "Email",
+		"tags": "Tags",
+		"addTags": "Add tags",
+		"consent": "This person agreed to get my emails",
+		"submit": "Add",
+		"added": "{email} added",
+		"addedAs": "{email} added as {status}"
+	},
+	"page": {
+		"title": "Contacts",
+		"noMatch": "No contacts match"
+	},
+	"cardLocation": {
+		"title": "Location",
+		"signedUpFrom": "Where they signed up from",
+		"clickedFrom": "Where they first clicked from",
+		"empty": "No location yet",
+		"emptyHint": "It shows once they sign up, confirm or click a link in your emails."
+	},
+	"tableContacts": {
+		"email": "Email",
+		"tags": "Tags",
+		"status": "Status",
+		"opens": "Opens",
+		"clicks": "Clicks",
+		"added": "Added",
+		"undeliverable": {
+			"no-mail-server": "No mail server",
+			"spam-domain": "Spam domain",
+			"other": "Undeliverable"
+		},
+		"range": "{from}–{to} of {total}",
+		"previous": "Previous",
+		"next": "Next"
+	},
+	"cardAddContacts": {
+		"title": "No contacts yet",
+		"description": "Add them in one of three ways.",
+		"import": {
+			"title": "Import your list",
+			"description": "Import a CSV from beehiiv, Substack or Mailchimp.",
+			"button": "Import contacts"
+		},
+		"api": {
+			"title": "Add them with the API",
+			"description": "Sign people up from your site or app, one request each.",
+			"request": "Request",
+			"createKey": "Create an API key",
+			"docs": "API docs"
+		},
+		"form": {
+			"title": "Take signups on your site",
+			"description": "Paste a signup form on your site, blog or link page.",
+			"button": "Set up the form"
+		},
+		"tryIt": "Trying it out? Add yourself as a contact."
+	},
+	"dropReasons": {
+		"invalid": "invalid address",
+		"typo": "misspelled domain (gmial.com…)",
+		"trap": "spam trap address",
+		"role": "role address (info@, support@…)",
+		"disposable": "throwaway inbox",
+		"spamDomain": "spam domain",
+		"duplicate": "duplicate in the file",
+		"suppressed": "unsubscribed, bounced or complained before",
+		"undeliverable": "undeliverable",
+		"noMail": "domain can't receive email"
+	},
+	"cardImports": {
+		"defaultName": "contacts",
+		"importing": "Importing {name}",
+		"stopped": "Import of {name} stopped",
+		"imported": "Imported {name}",
+		"leftOut": "Left out",
+		"dismiss": "Dismiss",
+		"added": "{count} added",
+		"existing": "{count} already there",
+		"dropped": "{count} left out",
+		"receiving": "Receiving the file: {received} of {total} rows",
+		"rows": "{processed} of {total} rows",
+		"importedCount": "Imported {count, plural, one {# new contact} other {# new contacts}}"
+	},
+	"listLeftOut": {
+		"intro": "Left out to protect your deliverability. Bring back the ones you know signed up. <link>Learn more</link>",
+		"search": "Search left-out addresses",
+		"showMore": "Show more",
+		"noMatch": "No left-out address matches “{query}”.",
+		"bringBackFailed": "Couldn't bring it back, try again.",
+		"loadFailed": "Couldn't load them, try again.",
+		"broughtBack": "Brought back",
+		"bringBack": "Bring back",
+		"bringBackLabel": "Bring back {email}",
+		"canComeBack": "Can come back",
+		"stayOut": "Stay out"
+	},
+	"statuses": {
+		"active": "Active",
+		"dormant": "Dormant",
+		"pending": "Pending",
+		"unsubscribed": "Unsubscribed",
+		"bounced": "Bounced",
+		"complained": "Complained"
+	},
+	"dialogImportContacts": {
+		"trigger": "Import",
+		"title": "Import contacts",
+		"description": "Into <strong>{name}</strong>. A CSV with an email column: exports from beehiiv, Substack, Mailchimp, Kit and others work as they are.",
+		"descriptionParsed": "Into <strong>{name}</strong>. Check the first contacts and where each column goes.",
+		"dropCsv": "Drop a CSV file",
+		"tooBig": "This file is over {size} MB: split it in parts",
+		"noRows": "This file has no rows",
+		"tooManyRows": "An import takes {max} rows at most: split the file in parts",
+		"unreadable": "Could not read this file",
+		"zone": {
+			"title": "Drop a CSV file or choose one",
+			"hint": "Up to {max} rows",
+			"drop": "Drop to read it"
+		},
+		"consent": "These people agreed to receive my emails",
+		"dropReplace": "Drop to use this file instead",
+		"close": "Close",
+		"submit": "Import {count, plural, one {# contact} other {# contacts}}",
+		"overlay": {
+			"title": "Drop to import contacts",
+			"hint": "A CSV with an email column"
+		},
+		"rowCount": "{count, plural, one {# row} other {# rows}}",
+		"uniqueCount": ", {count, plural, one {# unique valid address} other {# unique valid addresses}}",
+		"anotherFile": "Another file",
+		"noEmailColumn": "No column was recognized as the email address: pick it below.",
+		"preview": {
+			"title": "Preview",
+			"count": "First {shown} of {total}",
+			"email": "Email",
+			"firstName": "First name",
+			"status": "Status",
+			"tags": "Tags"
+		},
+		"columns": {
+			"title": "Columns",
+			"description": "Tags label people, many each. A field keeps one value per person, like a company.",
+			"needsLook": "Needs a look",
+			"recognized": "Recognized",
+			"skipped": "{count, plural, one {# column} other {# columns}} not imported, like {column}",
+			"empty": "Empty",
+			"where": "Where {column} goes",
+			"groupContact": "Contact",
+			"groupPlatform": "From the platform you're leaving",
+			"groupFields": "Fields"
+		},
+		"targets": {
+			"email": "Email",
+			"status": "Status",
+			"subscribedAt": "Signup date",
+			"unsubscribedAt": "Status, from the date they left",
+			"cleanedAt": "Status, from the date it bounced",
+			"subscribedToEmails": "Status, from whether they get emails",
+			"emailDisabled": "Status, from whether emails are off",
+			"emailsReceived": "Emails received",
+			"openRate": "Open rate",
+			"clickRate": "Click rate",
+			"lastOpenAt": "Last opened",
+			"lastClickAt": "Last clicked",
+			"opens": "Emails opened",
+			"clicks": "Emails clicked",
+			"first_name": "First name",
+			"tags": "Tags, split by comma",
+			"skip": "Don't import",
+			"field": "Field: {label}",
+			"newField": "New field: {label} ({type})"
+		},
+		"options": {
+			"status": "Status",
+			"fromFile": "From the file",
+			"allDormant": "Everyone dormant",
+			"tagEveryone": "Tag everyone",
+			"tagsPlaceholder": "Optional, e.g. from-beehiiv"
+		},
+		"sending": {
+			"title": "Sending the file",
+			"count": "{sent} of {total}",
+			"hint": "You can close this: the import goes on in the background, and the contacts page shows how it's doing."
+		}
+	},
+	"sources": {
+		"website": "Signup form",
+		"embed": "Form on your site",
+		"import": "Import",
+		"dashboard": "Added by hand",
+		"api": "API"
+	},
+	"filterContacts": {
+		"search": "Search by email or domain",
+		"status": "Status",
+		"clearStatus": "Clear status",
+		"allStatuses": "All statuses",
+		"signedUp": "Signed up",
+		"clearSignedUp": "Clear signed up",
+		"source": "Source",
+		"clearSource": "Clear source",
+		"allSources": "All sources",
+		"sourcesHelp": "How sources work",
+		"tag": "Tag",
+		"clearTag": "Clear tag",
+		"allTags": "All tags",
+		"tagsHelp": "How tags work",
+		"clear": "Clear",
+		"count": "{count, plural, one {# contact} other {# contacts}}",
+		"signupDate": "Signup date",
+		"when": "When",
+		"modes": {
+			"before": "Before",
+			"after": "After",
+			"between": "Between"
+		},
+		"from": "From",
+		"day": "Day",
+		"and": "And",
+		"to": "To",
+		"apply": "Apply",
+		"beforeDay": "Before {day}",
+		"afterDay": "After {day}",
+		"range": "{from} – {to}"
+	},
+	"barContactSelection": {
+		"label": "Selected contacts",
+		"clear": "Clear selection",
+		"selected": "{count} selected",
+		"tags": "Tags",
+		"addTags": "Add tags",
+		"removeTags": "Remove tags",
+		"status": "Status",
+		"statusItems": {
+			"active": "Mark as active",
+			"dormant": "Mark as dormant",
+			"unsubscribed": "Unsubscribe"
+		},
+		"newSegment": "New segment",
+		"delete": "Delete"
+	},
+	"dialogDeleteContacts": {
+		"done": "{count, plural, one {# contact} other {# contacts}} deleted",
+		"title": "Delete {count, plural, one {# contact} other {# contacts}}?",
+		"description": "They leave your contacts with their history, and it can't be undone. Those who unsubscribed, bounced or complained stay blocked, so adding them again won't email them.",
+		"cancel": "Cancel",
+		"submit": "Delete {count, plural, one {# contact} other {# contacts}}"
+	},
+	"dialogStatusContacts": {
+		"noChange": "No one's status changed",
+		"waiting": "To bring back someone who unsubscribed or hasn't confirmed, open their menu and confirm they asked to get your emails.",
+		"cancel": "Cancel",
+		"active": {
+			"title": "Mark {count, plural, one {# contact} other {# contacts}} as active?",
+			"description": "Dormant contacts get your next issues again. No email goes out now.",
+			"others": "The other {count} stay as they are: only dormant contacts change here.",
+			"button": "Mark as active",
+			"done": "{count, plural, one {# contact} other {# contacts}} marked as active"
+		},
+		"dormant": {
+			"title": "Mark {count, plural, one {# contact} other {# contacts}} as dormant?",
+			"description": "They stop getting your issues but stay on your list, and you can mark them as active again.",
+			"others": "The other {count} stay as they are: only active contacts go dormant.",
+			"button": "Mark as dormant",
+			"done": "{count, plural, one {# contact} other {# contacts}} marked as dormant"
+		},
+		"unsubscribed": {
+			"title": "Unsubscribe {count, plural, one {# contact} other {# contacts}}?",
+			"description": "They stop getting every email from this newsletter. To resubscribe one later, open their menu and confirm they asked to get your emails again.",
+			"others": "The other {count} stay as they are: they already left or can't be emailed.",
+			"button": "Unsubscribe {count, plural, one {# contact} other {# contacts}}",
+			"done": "{count, plural, one {# contact} other {# contacts}} unsubscribed"
+		}
+	},
+	"dialogTagContacts": {
+		"tagged": "{count, plural, one {# contact} other {# contacts}} tagged",
+		"untagged": "Tags taken off {count, plural, one {# contact} other {# contacts}}",
+		"alreadyTagged": "They already had these tags",
+		"noneTagged": "None of them had these tags",
+		"addTitle": "Add tags to {count, plural, one {# contact} other {# contacts}}",
+		"removeTitle": "Remove tags from {count, plural, one {# contact} other {# contacts}}",
+		"addDescription": "They keep the tags they have. Tags are labels like vip or customer, to filter your list and build segments.",
+		"removeDescription": "Their other tags stay.",
+		"theirTags": "Their tags",
+		"cancel": "Cancel",
+		"add": "Add tags",
+		"remove": "Remove tags"
+	},
+	"dialogSegmentContacts": {
+		"created": "Segment created",
+		"title": "New segment of {count, plural, one {# contact} other {# contacts}}",
+		"description": "Send campaigns to them only, and see how they read.",
+		"name": "Name",
+		"hintTag": "They get the tag <strong>{tag}</strong>, which the segment picks: tag anyone else later to add them.",
+		"hintTagUsed": "Everyone who already has it is in the segment too.",
+		"hint": "They get its name as a tag, which the segment picks: tag anyone else later to add them.",
+		"cancel": "Cancel",
+		"submit": "Create segment"
+	},
+	"dialogContactTags": {
+		"saved": "Tags saved",
+		"title": "Edit tags",
+		"description": "<strong>{email}</strong>. Tags are labels like vip or customer, to filter your list and build segments. Unlike fields, they never show in emails.",
+		"cancel": "Cancel",
+		"save": "Save"
+	},
+	"dialogContactDetails": {
+		"saved": "Contact saved",
+		"title": "Edit fields",
+		"description": "<strong>{email}</strong>. In your emails, what's on the right of a field, like {tag}, prints their value.",
+		"firstName": "First name",
+		"addField": "Add a field",
+		"cancel": "Cancel",
+		"save": "Save"
+	},
+	"dialogContactFields": {
+		"title": "Contact fields",
+		"description": "Every contact has a first name and tags. Add your own, like a company or a birthday. In your emails, a field between double braces prints each reader's own value:",
+		"youWrite": "You write",
+		"greeting": "Hi {name},",
+		"theyGet": "{name} gets",
+		"types": {
+			"text": "Text",
+			"number": "Number",
+			"date": "Date"
+		},
+		"delete": "Delete {label}",
+		"confirmDelete": "Delete it?",
+		"newField": "New field, e.g. Company",
+		"fieldName": "Field name",
+		"type": "Type",
+		"add": "Add field"
+	},
+	"statusLocks": {
+		"bounced": "Their address bounced, so their status can't change",
+		"complained": "They marked an email as spam, so their status can't change",
+		"no-mail-server": "Their domain can't receive email, so they stay stopped until it can",
+		"spam-domain": "Their domain is a known spam domain, so their status can't change"
+	},
+	"menuContact": {
+		"actions": "Actions for {email}",
+		"more": "More",
+		"editFields": "Edit fields",
+		"editTags": "Edit tags",
+		"delete": "Delete contact",
+		"cancel": "Cancel",
+		"statusPrefix": "Status:",
+		"changeStatus": "Change their status",
+		"changes": {
+			"unsubscribe": "Unsubscribe",
+			"dormant": "Mark as dormant",
+			"resubscribe": "Resubscribe…",
+			"activeWithConsent": "Mark as active…",
+			"active": "Mark as active"
+		},
+		"resubscribe": {
+			"done": "{email} resubscribed",
+			"title": "Resubscribe this contact?",
+			"description": "<strong>{email}</strong> unsubscribed. Once resubscribed, they get your next issues. No email goes out now.",
+			"consent": "They asked to get my emails again",
+			"submit": "Resubscribe"
+		},
+		"activate": {
+			"done": "{email} is active",
+			"title": "Mark this contact as active?",
+			"description": "<strong>{email}</strong> hasn't clicked your confirmation email. Once active, they get your next issues. No email goes out now.",
+			"consent": "They asked to get my emails",
+			"submit": "Mark as active"
+		},
+		"deleteContact": {
+			"done": "Contact deleted",
+			"title": "Delete this contact?",
+			"description": "<strong>{email}</strong> leaves your contacts.",
+			"after": {
+				"unsubscribed": "They unsubscribed, so adding them again won't email them.",
+				"bounced": "Their address bounced, so adding it again won't email it.",
+				"complained": "They marked an email as spam, so adding them again won't email them.",
+				"other": "They can be added again later."
+			},
+			"cancel": "Cancel",
+			"submit": "Delete"
+		}
+	},
+	"inputContact": {
+		"placeholder": "Search your contacts",
+		"loadFailed": "Couldn't load your contacts, try again.",
+		"contacts": "Contacts",
+		"newest": "Newest contacts",
+		"noFirstName": "No first name",
+		"noMatch": "No active contact matches “{query}”.",
+		"empty": "No active contacts yet.",
+		"remove": "Remove {name}"
+	},
+	"inputTags": {
+		"placeholder": "Type a tag, then press Enter",
+		"label": "Tags",
+		"suggestions": "Tags you've used",
+		"remove": "Remove {tag}",
+		"addAnother": "Add another",
+		"enter": "Enter ↵",
+		"count": "{count, plural, one {# contact} other {# contacts}}"
+	},
+	"dialogSegment": {
+		"saved": "Segment saved",
+		"created": "Segment created",
+		"deleted": "Segment deleted",
+		"editTitle": "Edit segment",
+		"newTitle": "New segment",
+		"description": "A segment groups the contacts who meet these conditions, like those who opened lately, and keeps up to date as they change. Send a campaign to it, or see how its people read.",
+		"name": "Name",
+		"addCondition": "Add condition",
+		"confirmDelete": "Delete it?",
+		"delete": "Delete",
+		"cancel": "Cancel",
+		"save": "Save",
+		"counting": "<hidden>Counting</hidden> contacts match",
+		"noMatch": "No contacts match",
+		"match": "Match",
+		"removeCondition": "Remove the condition",
+		"condition": "Condition",
+		"yourFields": "Your fields",
+		"comparison": "Comparison",
+		"tag": "Tag",
+		"source": "Source",
+		"otherSource": "Other",
+		"sourceName": "Source name",
+		"date": "Date",
+		"textPlaceholder": "text",
+		"value": "Value",
+		"matchCount": "{count, plural, one {<strong>{formatted}</strong> contact matches} other {<strong>{formatted}</strong> contacts match}}",
+		"matches": {
+			"all": "Meets all",
+			"any": "Meets any"
+		}
+	},
+	"segmentRules": {
+		"fields": {
+			"opened": "Opened",
+			"clicked": "Clicked",
+			"missed_issues": "Missed",
+			"emails_opened": "Emails opened",
+			"signed_up": "Signed up",
+			"source": "Source",
+			"email": "Email",
+			"tag": "Tag",
+			"first_name": "First name"
+		},
+		"ops": {
+			"opened": {
+				"within": "in the last",
+				"not_within": "not in the last",
+				"never": "never"
+			},
+			"clicked": {
+				"within": "in the last",
+				"not_within": "not in the last",
+				"never": "never"
+			},
+			"missed_issues": {
+				"at_least": "at least",
+				"less_than": "fewer than"
+			},
+			"emails_opened": {
+				"at_least": "at least",
+				"less_than": "fewer than"
+			},
+			"signed_up": {
+				"within": "in the last",
+				"not_within": "more than",
+				"before": "before",
+				"since": "since"
+			},
+			"source": {
+				"is": "is",
+				"is_not": "isn't"
+			},
+			"email": {
+				"contains": "contains",
+				"ends_with": "ends with"
+			},
+			"tag": {
+				"has": "is",
+				"has_not": "isn't"
+			},
+			"first_name": {
+				"is_set": "is known",
+				"not_set": "is unknown"
+			}
+		},
+		"customOps": {
+			"text": {
+				"is": "is",
+				"contains": "contains",
+				"is_set": "is set",
+				"not_set": "isn't set"
+			},
+			"number": {
+				"at_least": "at least",
+				"less_than": "less than",
+				"is_set": "is set",
+				"not_set": "isn't set"
+			},
+			"date": {
+				"before": "before",
+				"since": "since",
+				"is_set": "is set",
+				"not_set": "isn't set"
+			}
+		},
+		"units": {
+			"days": "days",
+			"issuesInRow": "issues in a row",
+			"daysAgo": "days ago"
+		},
+		"presets": {
+			"engaged": "Engaged",
+			"new": "New",
+			"inactive": "Inactive",
+			"neverOpened": "Never opened"
+		},
+		"sourcePhrases": {
+			"website": "the signup form",
+			"embed": "the form on your site",
+			"import": "an import",
+			"dashboard": "the dashboard",
+			"api": "the API"
+		},
+		"joinAll": "{rest} and {last}",
+		"joinAny": "{rest} or {last}",
+		"descriptions": {
+			"opened": {
+				"within": "Opened in the last {value, plural, one {# day} other {# days}}",
+				"not_within": "Not opened in the last {value, plural, one {# day} other {# days}}",
+				"never": "Never opened"
+			},
+			"clicked": {
+				"within": "Clicked in the last {value, plural, one {# day} other {# days}}",
+				"not_within": "Not clicked in the last {value, plural, one {# day} other {# days}}",
+				"never": "Never clicked"
+			},
+			"missed_issues": {
+				"at_least": "Missed at least {value, plural, one {# issue} other {# issues}} in a row",
+				"less_than": "Missed fewer than {value, plural, one {# issue} other {# issues}} in a row"
+			},
+			"emails_opened": {
+				"at_least": "Opened at least {value, plural, one {# email} other {# emails}}",
+				"less_than": "Opened fewer than {value, plural, one {# email} other {# emails}}"
+			},
+			"signed_up": {
+				"within": "Signed up in the last {value, plural, one {# day} other {# days}}",
+				"not_within": "Signed up more than {value, plural, one {# day} other {# days}} ago",
+				"before": "Signed up before {value}",
+				"since": "Signed up since {value}"
+			},
+			"source": {
+				"is": "Came from {value}",
+				"is_not": "Didn't come from {value}"
+			},
+			"email": {
+				"contains": "Email contains \"{value}\"",
+				"ends_with": "Email ends with \"{value}\""
+			},
+			"tag": {
+				"has": "Tagged \"{value}\"",
+				"has_not": "Not tagged \"{value}\""
+			},
+			"first_name": {
+				"is_set": "First name known",
+				"not_set": "First name unknown"
+			}
+		},
+		"customDescriptions": {
+			"is": "{label} is \"{value}\"",
+			"contains": "{label} contains \"{value}\"",
+			"at_least": "{label} at least {value}",
+			"less_than": "{label} less than {value}",
+			"before": "{label} before {value}",
+			"since": "{label} since {value}",
+			"is_set": "{label} set",
+			"not_set": "{label} not set"
+		},
+		"sourceQuoted": "\"{value}\""
+	},
+	"buttonsSegment": {
+		"edit": "Edit",
+		"more": "More",
+		"export": "Export {count, plural, one {# contact} other {# contacts}}",
+		"delete": "Delete segment",
+		"help": "How segments work",
+		"deleteSegment": {
+			"done": "Segment deleted",
+			"title": "Delete this segment?",
+			"description": "<strong>{name}</strong> goes, but its contacts stay. Campaigns sent to it keep their reports.",
+			"cancel": "Cancel",
+			"submit": "Delete"
+		}
+	},
+	"segmentsPage": {
+		"title": "Segments",
+		"parent": "Contacts",
+		"new": "New segment",
+		"empty": "No segments yet",
+		"emptyHint": "A segment picks contacts by what they do or who they are, like those who opened lately, and stays up to date. Send a campaign to one, or see how its people read.",
+		"ofList": "{share} of your list",
+		"active": "Active contacts",
+		"openedIn": "opened in {days} days",
+		"share": "Share of your list"
+	},
+	"segmentPage": {
+		"title": "Segment",
+		"parent": "Segments",
+		"active": "Active contacts",
+		"ofList": "{share} of your list",
+		"emptyList": "No one on your list yet",
+		"opened": "Opened",
+		"clicked": "Clicked",
+		"campaigns": "Campaigns",
+		"lastSent": "Last sent {date}",
+		"noCampaigns": "None sent to it yet",
+		"noMatch": "No contacts match",
+		"empty": "No one is in this segment yet",
+		"lastDays": "In the last {days} days",
+		"vsList": "vs your list",
+		"yourList": "Your list: {rate}"
+	},
+	"contactPage": {
+		"title": "Contact",
+		"back": {
+			"no-mail-server": "Back: their domain can receive email again",
+			"spam-domain": "Back: their domain is off the spam list",
+			"admin": "Back: their address can receive email after all",
+			"default": "Back: their domain is fine again"
+		},
+		"copyEmail": "Copy email address",
+		"undeliverable": {
+			"no-mail-server": "No mail server",
+			"spam-domain": "Spam domain",
+			"other": "Undeliverable"
+		},
+		"emailsReceived": "Emails received",
+		"lastOn": "Last on {date}",
+		"noneYet": "None yet",
+		"opened": "Opened",
+		"clicked": "Clicked",
+		"lastOpened": "Last opened",
+		"never": "Never",
+		"tabs": {
+			"activity": "Activity",
+			"about": "About",
+			"fields": "Fields and tags"
+		},
+		"showOlder": "Show older emails",
+		"subscribed": "Subscribed",
+		"source": "Source",
+		"emailProvider": "Email provider",
+		"confirmed": "Confirmed",
+		"lastClick": "Last click",
+		"beforeMailfast": "Before Mailfast",
+		"segments": "Segments",
+		"noSegments": "In none of your segments",
+		"otherNewsletters": "Other newsletters",
+		"fields": "Fields",
+		"edit": "Edit",
+		"firstName": "First name",
+		"fieldsHint": "Type a field between double braces in an email, like {tag}, to print each reader's value. Fields you add, like a company, are on every contact.",
+		"tags": "Tags",
+		"noTags": "No tags yet",
+		"tagsHint": "Tags sort contacts for your list and segments. They never show in emails.",
+		"dateUnrecorded": "Its date wasn't recorded",
+		"before": "Before {date}",
+		"openedAt": "Opened {moment}",
+		"clickedAt": "Clicked {moment}",
+		"outcomes": {
+			"complained": "Marked as spam",
+			"bounced": "Bounced",
+			"clicked": "Clicked",
+			"opened": "Opened",
+			"delivered": "Received",
+			"undelivered": "Not delivered",
+			"sent": "Sent",
+			"waiting": "Sending",
+			"unsent": "Not sent"
+		},
+		"outcomeNotes": {
+			"waiting": "Waiting to go out",
+			"undelivered": "It never reached their inbox"
+		},
+		"unsentReasons": {
+			"failed": "It couldn't be sent",
+			"suppressed": "Their address is on your do-not-email list",
+			"skipped": "This month's emails were used up"
+		},
+		"untitled": "Untitled",
+		"kinds": {
+			"welcome": "Welcome email",
+			"confirmation": "Confirmation email",
+			"last-chance": "Last-chance email",
+			"other": "An email"
+		},
+		"sourceImport": "Import · {file}",
+		"sourceApi": "API · {source}",
+		"sourceLabels": {
+			"website": "Your website",
+			"embed": "Form on your site",
+			"import": "Import",
+			"dashboard": "Added by hand",
+			"api": "API"
+		},
+		"events": {
+			"signedUpAgain": "Signed up again",
+			"confirmed": "Confirmed their subscription",
+			"unsubscribed": "Unsubscribed"
+		},
+		"stopped": {
+			"no-mail-server": "Stopped: their domain can't receive email",
+			"spam-domain": "Stopped: their domain is a known spam domain",
+			"default": "Stopped: their address can't receive email"
+		},
+		"changedBy": "{change, select, active {Marked active} pending {Waiting to confirm} dormant {Marked dormant} unsubscribed {Unsubscribed} bounced {Bounced} complained {Marked an email as spam} resubscribed {Resubscribed} other {Marked active}}{via, select, dashboard { by you} api { through the API} mcp { by an AI assistant} other {}}",
+		"askedForIt": "They asked for it",
+		"unrecorded": {
+			"active": "Back to active",
+			"pending": "Signed up again",
+			"dormant": "Went dormant",
+			"unsubscribed": "Unsubscribed",
+			"bounced": "Bounced",
+			"complained": "Marked an email as spam"
+		},
+		"causes": {
+			"signup": "Signed up again{place, select, website { on your website} embed { with the form on your site} api { through the API} other {}}",
+			"waitingToConfirm": "Waiting for them to confirm",
+			"keep": "Asked to keep getting your emails",
+			"inLastChance": "In the last-chance email",
+			"cleanup": "Went dormant",
+			"noAnswer": "No answer to the last-chance email",
+			"link": "With the link in your email",
+			"mailApp": "With their mail app's unsubscribe button",
+			"provider": "Through their email provider",
+			"bounce": "Stopped: their address bounced",
+			"complaint": "Stopped: they marked an email as spam",
+			"import": "From an import"
+		},
+		"joined": {
+			"embedOn": "Signed up with the form on <site>{domain}</site>",
+			"embed": "Signed up with the form on your site",
+			"importFrom": "Imported from <strong>{file}</strong>",
+			"import": "Imported",
+			"website": "Signed up on your website",
+			"dashboard": "Added by hand",
+			"api": "Added through the API",
+			"apiSource": "Added through the API ({source})",
+			"added": "Added"
+		},
+		"ofSent": "{part} of {sent}",
+		"noEmails": "No emails yet",
+		"imported": {
+			"emails": "{count, plural, one {# email} other {# emails}}",
+			"opened": "{rate} opened",
+			"clicked": "{rate} clicked"
+		},
+		"backLink": "Back"
+	}
+}

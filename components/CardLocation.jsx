@@ -1,6 +1,8 @@
 import ImageFlag from "@/components/ImageFlag";
 import ImageGlobe from "@/components/ImageGlobe";
 import { getCountryName } from "@/lib/countries";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 // Signups set the country from the form; anyone else gets one from their first click in an email (lib/countries.js).
@@ -11,8 +13,10 @@ export const GLOBE_FRAME =
 	"absolute -inset-y-1/4 right-0 aspect-square translate-x-1/5 [mask-image:linear-gradient(to_right,transparent_4%,black_30%)]";
 
 // Where a contact is, as far as Mailfast knows: their country on a globe turned to face it. source: how they joined.
-export default function CardLocation({ country, source, stagger = 0, className }) {
-	const name = getCountryName(country);
+// locale: the page's (getLocale()).
+export default function CardLocation({ country, source, stagger = 0, className, locale }) {
+	const t = createT(locale, "contacts.cardLocation");
+	const name = getCountryName(country) && getRegionName(country, locale);
 
 	return (
 		<section
@@ -20,20 +24,20 @@ export default function CardLocation({ country, source, stagger = 0, className }
 			className={cn("relative isolate min-h-52 overflow-hidden rounded-xl bg-card shadow-border animate-enter", className)}
 		>
 			<div className="relative z-10 flex h-full max-w-[52%] flex-col justify-between gap-8 p-4 sm:max-w-[56%]">
-				<h2 className="text-[13px] text-muted-foreground">Location</h2>
+				<h2 className="text-[13px] text-muted-foreground">{t("title")}</h2>
 				{name ? (
 					<div className="flex flex-col items-start gap-2">
 						<ImageFlag country={country} width={22} />
 						<p className="text-2xl leading-tight font-semibold tracking-tight text-balance">{name}</p>
 						<p className="text-xs text-muted-foreground">
-							{SIGNUP_SOURCES.has(source) ? "Where they signed up from" : "Where they first clicked from"}
+							{SIGNUP_SOURCES.has(source) ? t("signedUpFrom") : t("clickedFrom")}
 						</p>
 					</div>
 				) : (
 					<div className="flex flex-col gap-1">
-						<p className="font-medium">No location yet</p>
+						<p className="font-medium">{t("empty")}</p>
 						<p className="text-xs text-pretty text-muted-foreground">
-							It shows once they sign up, confirm or click a link in your emails.
+							{t("emptyHint")}
 						</p>
 					</div>
 				)}
@@ -44,4 +48,10 @@ export default function CardLocation({ country, source, stagger = 0, className }
 			</div>
 		</section>
 	);
+}
+
+// The country's name in the page's language: getCountryName's is English.
+function getRegionName(country, locale) {
+	if (!locale) return getCountryName(country);
+	return new Intl.DisplayNames([INTL_LOCALES[locale]], { type: "region", fallback: "none" }).of(country) ?? getCountryName(country);
 }

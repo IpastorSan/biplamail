@@ -1,1 +1,829 @@
-{}
+{
+	"buttonAddContact": {
+		"label": "Añadir contacto"
+	},
+	"buttonAddField": {
+		"label": "Añadir un campo"
+	},
+	"buttonEditContact": {
+		"label": "Editar campos"
+	},
+	"buttonEditTags": {
+		"label": "Editar etiquetas"
+	},
+	"checkboxContact": {
+		"select": "Seleccionar {email}",
+		"selectAll": "Seleccionar todos los contactos"
+	},
+	"inputConfirmCount": {
+		"label": "Para confirmar, escribe <strong>{count}</strong>"
+	},
+	"linkHelpTags": {
+		"label": "Cómo funcionan las etiquetas"
+	},
+	"listImportGuides": {
+		"title": "Cómo exportar tu lista"
+	},
+	"dialogContactsApi": {
+		"title": "Añadir contactos con la API",
+		"description": "Suscribe a gente a <strong>{name}</strong> desde tu web o tu app, con una petición por persona. Una clave con el nivel Solo altas puede añadir contactos y nada más, así que es segura en el código de tu web.",
+		"request": "Petición",
+		"apiDocs": "Docs de la API",
+		"createKey": "Crear una clave de API"
+	},
+	"buttonsContacts": {
+		"segments": "Segmentos",
+		"fields": "Campos",
+		"addContacts": "Añadir contactos",
+		"more": "Más",
+		"contactFields": "Campos de contacto",
+		"export": "Exportar {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"help": "Cómo funcionan los contactos"
+	},
+	"dialogAddContacts": {
+		"title": "Añadir contactos",
+		"import": {
+			"title": "Importar un CSV",
+			"description": "Tu lista desde otra app"
+		},
+		"api": {
+			"title": "Con la API",
+			"description": "Suscribe a gente desde tu código"
+		},
+		"form": {
+			"title": "Formulario para tu web",
+			"description": "Los lectores se suscriben solos"
+		},
+		"add": {
+			"title": "A mano",
+			"description": "Una persona cada vez"
+		}
+	},
+	"dialogAddContact": {
+		"title": "Añadir un contacto",
+		"description": "Se une a <strong>{name}</strong> al momento, sin email de confirmación.",
+		"firstName": "Nombre",
+		"optional": "Opcional",
+		"email": "Email",
+		"tags": "Etiquetas",
+		"addTags": "Añadir etiquetas",
+		"consent": "Esta persona ha aceptado recibir mis emails",
+		"submit": "Añadir",
+		"added": "{email} añadido",
+		"addedAs": "{email} añadido como {status, select, bounced {rebotado} complained {queja de spam} unsubscribed {dado de baja} other {{status}}}"
+	},
+	"page": {
+		"title": "Contactos",
+		"noMatch": "Ningún contacto coincide"
+	},
+	"cardLocation": {
+		"title": "Ubicación",
+		"signedUpFrom": "Desde donde se suscribió",
+		"clickedFrom": "Desde donde hizo su primer clic",
+		"empty": "Sin ubicación todavía",
+		"emptyHint": "Aparece cuando se suscribe, confirma o hace clic en un enlace de tus emails."
+	},
+	"tableContacts": {
+		"email": "Email",
+		"tags": "Etiquetas",
+		"status": "Estado",
+		"opens": "Aperturas",
+		"clicks": "Clics",
+		"added": "Añadido",
+		"undeliverable": {
+			"no-mail-server": "Sin servidor de correo",
+			"spam-domain": "Dominio de spam",
+			"other": "No entregable"
+		},
+		"range": "{from}–{to} de {total}",
+		"previous": "Anterior",
+		"next": "Siguiente"
+	},
+	"cardAddContacts": {
+		"title": "Aún no hay contactos",
+		"description": "Añádelos de una de estas tres formas.",
+		"import": {
+			"title": "Importa tu lista",
+			"description": "Importa un CSV de beehiiv, Substack o Mailchimp.",
+			"button": "Importar contactos"
+		},
+		"api": {
+			"title": "Añádelos con la API",
+			"description": "Suscribe a gente desde tu web o tu app, con una petición por persona.",
+			"request": "Petición",
+			"createKey": "Crear una clave de API",
+			"docs": "Docs de la API"
+		},
+		"form": {
+			"title": "Recibe suscripciones en tu web",
+			"description": "Pega un formulario de suscripción en tu web, tu blog o tu página de enlaces.",
+			"button": "Configurar el formulario"
+		},
+		"tryIt": "¿Lo estás probando? Añádete como contacto."
+	},
+	"dropReasons": {
+		"invalid": "dirección no válida",
+		"typo": "dominio mal escrito (gmial.com…)",
+		"trap": "dirección trampa de spam",
+		"role": "dirección genérica (info@, soporte@…)",
+		"disposable": "buzón desechable",
+		"spamDomain": "dominio de spam",
+		"duplicate": "duplicado en el archivo",
+		"suppressed": "se dio de baja, rebotó o se quejó de spam antes",
+		"undeliverable": "no entregable",
+		"noMail": "el dominio no puede recibir email"
+	},
+	"cardImports": {
+		"defaultName": "contactos",
+		"importing": "Importando {name}",
+		"stopped": "La importación de {name} se ha detenido",
+		"imported": "{name} importado",
+		"leftOut": "Excluidos",
+		"dismiss": "Descartar",
+		"added": "{count} añadidos",
+		"existing": "{count} ya estaban",
+		"dropped": "{count} excluidos",
+		"receiving": "Recibiendo el archivo: {received} de {total} filas",
+		"rows": "{processed} de {total} filas",
+		"importedCount": "{count, plural, one {Importado # contacto nuevo} other {Importados {count, number, grouped} contactos nuevos}}"
+	},
+	"listLeftOut": {
+		"intro": "Excluidos para proteger tu entregabilidad. Recupera los que sabes que se suscribieron. <link>Más información</link>",
+		"search": "Buscar direcciones excluidas",
+		"showMore": "Mostrar más",
+		"noMatch": "Ninguna dirección excluida coincide con «{query}».",
+		"bringBackFailed": "No se ha podido recuperar, inténtalo de nuevo.",
+		"loadFailed": "No se han podido cargar, inténtalo de nuevo.",
+		"broughtBack": "Recuperado",
+		"bringBack": "Recuperar",
+		"bringBackLabel": "Recuperar {email}",
+		"canComeBack": "Pueden volver",
+		"stayOut": "Se quedan fuera"
+	},
+	"statuses": {
+		"active": "Activo",
+		"dormant": "Inactivo",
+		"pending": "Pendiente",
+		"unsubscribed": "Dado de baja",
+		"bounced": "Rebotado",
+		"complained": "Queja de spam"
+	},
+	"dialogImportContacts": {
+		"trigger": "Importar",
+		"title": "Importar contactos",
+		"description": "En <strong>{name}</strong>. Un CSV con una columna de email: las exportaciones de beehiiv, Substack, Mailchimp, Kit y otras funcionan tal cual.",
+		"descriptionParsed": "En <strong>{name}</strong>. Revisa los primeros contactos y adónde va cada columna.",
+		"dropCsv": "Suelta un archivo CSV",
+		"tooBig": "Este archivo pasa de {size} MB: divídelo en partes",
+		"noRows": "Este archivo no tiene filas",
+		"tooManyRows": "Una importación admite {max} filas como máximo: divide el archivo en partes",
+		"unreadable": "No se ha podido leer este archivo",
+		"zone": {
+			"title": "Suelta un archivo CSV o elige uno",
+			"hint": "Hasta {max} filas",
+			"drop": "Suéltalo para leerlo"
+		},
+		"consent": "Estas personas han aceptado recibir mis emails",
+		"dropReplace": "Suelta para usar este archivo en su lugar",
+		"close": "Cerrar",
+		"submit": "Importar {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"overlay": {
+			"title": "Suelta para importar contactos",
+			"hint": "Un CSV con una columna de email"
+		},
+		"rowCount": "{count, plural, one {# fila} other {{count, number, grouped} filas}}",
+		"uniqueCount": ", {count, plural, one {# dirección válida única} other {{count, number, grouped} direcciones válidas únicas}}",
+		"anotherFile": "Otro archivo",
+		"noEmailColumn": "Ninguna columna se ha reconocido como la dirección de email: elígela abajo.",
+		"preview": {
+			"title": "Vista previa",
+			"count": "Primeros {shown} de {total}",
+			"email": "Email",
+			"firstName": "Nombre",
+			"status": "Estado",
+			"tags": "Etiquetas"
+		},
+		"columns": {
+			"title": "Columnas",
+			"description": "Las etiquetas clasifican a las personas, varias por persona. Un campo guarda un valor por persona, como una empresa.",
+			"needsLook": "Para revisar",
+			"recognized": "Reconocidas",
+			"skipped": "{count, plural, one {# columna no importada} other {# columnas no importadas}}, como {column}",
+			"empty": "Vacía",
+			"where": "Adónde va {column}",
+			"groupContact": "Contacto",
+			"groupPlatform": "De la plataforma que dejas",
+			"groupFields": "Campos"
+		},
+		"targets": {
+			"email": "Email",
+			"status": "Estado",
+			"subscribedAt": "Fecha de suscripción",
+			"unsubscribedAt": "Estado, según la fecha en que se fue",
+			"cleanedAt": "Estado, según la fecha en que rebotó",
+			"subscribedToEmails": "Estado, según si recibe emails",
+			"emailDisabled": "Estado, según si los emails están desactivados",
+			"emailsReceived": "Emails recibidos",
+			"openRate": "Tasa de apertura",
+			"clickRate": "Tasa de clics",
+			"lastOpenAt": "Última apertura",
+			"lastClickAt": "Último clic",
+			"opens": "Emails abiertos",
+			"clicks": "Emails con clic",
+			"first_name": "Nombre",
+			"tags": "Etiquetas, separadas por comas",
+			"skip": "No importar",
+			"field": "Campo: {label}",
+			"newField": "Campo nuevo: {label} ({type, select, text {texto} number {número} date {fecha} other {{type}}})"
+		},
+		"options": {
+			"status": "Estado",
+			"fromFile": "Según el archivo",
+			"allDormant": "Todos inactivos",
+			"tagEveryone": "Etiquetar a todos",
+			"tagsPlaceholder": "Opcional, p. ej. desde-beehiiv"
+		},
+		"sending": {
+			"title": "Enviando el archivo",
+			"count": "{sent} de {total}",
+			"hint": "Puedes cerrar esto: la importación sigue en segundo plano y la página de contactos muestra cómo va."
+		}
+	},
+	"sources": {
+		"website": "Formulario de suscripción",
+		"embed": "Formulario en tu web",
+		"import": "Importación",
+		"dashboard": "Añadido a mano",
+		"api": "API"
+	},
+	"filterContacts": {
+		"search": "Buscar por email o dominio",
+		"status": "Estado",
+		"clearStatus": "Quitar estado",
+		"allStatuses": "Todos los estados",
+		"signedUp": "Suscrito",
+		"clearSignedUp": "Quitar fecha de suscripción",
+		"source": "Origen",
+		"clearSource": "Quitar origen",
+		"allSources": "Todos los orígenes",
+		"sourcesHelp": "Cómo funcionan los orígenes",
+		"tag": "Etiqueta",
+		"clearTag": "Quitar etiqueta",
+		"allTags": "Todas las etiquetas",
+		"tagsHelp": "Cómo funcionan las etiquetas",
+		"clear": "Borrar filtros",
+		"count": "{count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"signupDate": "Fecha de suscripción",
+		"when": "Cuándo",
+		"modes": {
+			"before": "Antes",
+			"after": "Después",
+			"between": "Entre"
+		},
+		"from": "Desde",
+		"day": "Día",
+		"and": "Y",
+		"to": "Hasta",
+		"apply": "Aplicar",
+		"beforeDay": "Antes del {day}",
+		"afterDay": "Después del {day}",
+		"range": "{from} – {to}"
+	},
+	"barContactSelection": {
+		"label": "Contactos seleccionados",
+		"clear": "Quitar la selección",
+		"selected": "{count} seleccionados",
+		"tags": "Etiquetas",
+		"addTags": "Añadir etiquetas",
+		"removeTags": "Quitar etiquetas",
+		"status": "Estado",
+		"statusItems": {
+			"active": "Marcar como activos",
+			"dormant": "Marcar como inactivos",
+			"unsubscribed": "Dar de baja"
+		},
+		"newSegment": "Nuevo segmento",
+		"delete": "Eliminar"
+	},
+	"dialogDeleteContacts": {
+		"done": "{count, plural, one {# contacto eliminado} other {{count, number, grouped} contactos eliminados}}",
+		"title": "¿Eliminar {count, plural, one {# contacto} other {{count, number, grouped} contactos}}?",
+		"description": "Salen de tus contactos con su historial, y no se puede deshacer. Quienes se dieron de baja, rebotaron o se quejaron de spam siguen bloqueados, así que añadirlos de nuevo no les enviará emails.",
+		"cancel": "Cancelar",
+		"submit": "Eliminar {count, plural, one {# contacto} other {{count, number, grouped} contactos}}"
+	},
+	"dialogStatusContacts": {
+		"noChange": "No ha cambiado el estado de nadie",
+		"waiting": "Para recuperar a alguien que se dio de baja o no ha confirmado, abre su menú y confirma que ha pedido recibir tus emails.",
+		"cancel": "Cancelar",
+		"active": {
+			"title": "¿Marcar {count, plural, one {# contacto como activo} other {{count, number, grouped} contactos como activos}}?",
+			"description": "Los contactos inactivos vuelven a recibir tus próximos números. Ahora no se envía ningún email.",
+			"others": "Los otros {count} se quedan como están: aquí solo cambian los contactos inactivos.",
+			"button": "Marcar como activos",
+			"done": "{count, plural, one {# contacto marcado como activo} other {{count, number, grouped} contactos marcados como activos}}"
+		},
+		"dormant": {
+			"title": "¿Marcar {count, plural, one {# contacto como inactivo} other {{count, number, grouped} contactos como inactivos}}?",
+			"description": "Dejan de recibir tus números pero siguen en tu lista, y puedes volver a marcarlos como activos.",
+			"others": "Los otros {count} se quedan como están: solo los contactos activos pasan a inactivos.",
+			"button": "Marcar como inactivos",
+			"done": "{count, plural, one {# contacto marcado como inactivo} other {{count, number, grouped} contactos marcados como inactivos}}"
+		},
+		"unsubscribed": {
+			"title": "¿Dar de baja {count, plural, one {a # contacto} other {a {count, number, grouped} contactos}}?",
+			"description": "Dejan de recibir todos los emails de esta newsletter. Para volver a suscribir a alguien más adelante, abre su menú y confirma que ha pedido volver a recibir tus emails.",
+			"others": "Los otros {count} se quedan como están: ya se fueron o no se les puede enviar emails.",
+			"button": "Dar de baja {count, plural, one {a # contacto} other {a {count, number, grouped} contactos}}",
+			"done": "{count, plural, one {# contacto dado de baja} other {{count, number, grouped} contactos dados de baja}}"
+		}
+	},
+	"dialogTagContacts": {
+		"tagged": "{count, plural, one {# contacto etiquetado} other {{count, number, grouped} contactos etiquetados}}",
+		"untagged": "Etiquetas quitadas a {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"alreadyTagged": "Ya tenían estas etiquetas",
+		"noneTagged": "Ninguno tenía estas etiquetas",
+		"addTitle": "Añadir etiquetas a {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"removeTitle": "Quitar etiquetas a {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"addDescription": "Conservan las etiquetas que ya tienen. Las etiquetas son marcas como vip o cliente, para filtrar tu lista y crear segmentos.",
+		"removeDescription": "Sus otras etiquetas se quedan.",
+		"theirTags": "Sus etiquetas",
+		"cancel": "Cancelar",
+		"add": "Añadir etiquetas",
+		"remove": "Quitar etiquetas"
+	},
+	"dialogSegmentContacts": {
+		"created": "Segmento creado",
+		"title": "Nuevo segmento de {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"description": "Envíales campañas solo a ellos y mira cómo leen.",
+		"name": "Nombre",
+		"hintTag": "Reciben la etiqueta <strong>{tag}</strong>, que el segmento selecciona: etiqueta a cualquier otra persona más adelante para añadirla.",
+		"hintTagUsed": "Todos los que ya la tienen también están en el segmento.",
+		"hint": "Reciben su nombre como etiqueta, que el segmento selecciona: etiqueta a cualquier otra persona más adelante para añadirla.",
+		"cancel": "Cancelar",
+		"submit": "Crear segmento"
+	},
+	"dialogContactTags": {
+		"saved": "Etiquetas guardadas",
+		"title": "Editar etiquetas",
+		"description": "<strong>{email}</strong>. Las etiquetas son marcas como vip o cliente, para filtrar tu lista y crear segmentos. A diferencia de los campos, nunca aparecen en los emails.",
+		"cancel": "Cancelar",
+		"save": "Guardar"
+	},
+	"dialogContactDetails": {
+		"saved": "Contacto guardado",
+		"title": "Editar campos",
+		"description": "<strong>{email}</strong>. En tus emails, lo que hay a la derecha de un campo, como {tag}, muestra su valor.",
+		"firstName": "Nombre",
+		"addField": "Añadir un campo",
+		"cancel": "Cancelar",
+		"save": "Guardar"
+	},
+	"dialogContactFields": {
+		"title": "Campos de contacto",
+		"description": "Cada contacto tiene un nombre y etiquetas. Añade los tuyos, como una empresa o un cumpleaños. En tus emails, un campo entre dobles llaves muestra el valor de cada lector:",
+		"youWrite": "Escribes",
+		"greeting": "Hola, {name}:",
+		"theyGet": "{name} recibe",
+		"types": {
+			"text": "Texto",
+			"number": "Número",
+			"date": "Fecha"
+		},
+		"delete": "Eliminar {label}",
+		"confirmDelete": "¿Eliminarlo?",
+		"newField": "Campo nuevo, p. ej. Empresa",
+		"fieldName": "Nombre del campo",
+		"type": "Tipo",
+		"add": "Añadir campo"
+	},
+	"statusLocks": {
+		"bounced": "Su dirección rebotó, así que su estado no puede cambiar",
+		"complained": "Marcó un email como spam, así que su estado no puede cambiar",
+		"no-mail-server": "Su dominio no puede recibir email, así que sigue detenido hasta que pueda",
+		"spam-domain": "Su dominio es un dominio de spam conocido, así que su estado no puede cambiar"
+	},
+	"menuContact": {
+		"actions": "Acciones para {email}",
+		"more": "Más",
+		"editFields": "Editar campos",
+		"editTags": "Editar etiquetas",
+		"delete": "Eliminar contacto",
+		"cancel": "Cancelar",
+		"statusPrefix": "Estado:",
+		"changeStatus": "Cambiar su estado",
+		"changes": {
+			"unsubscribe": "Dar de baja",
+			"dormant": "Marcar como inactivo",
+			"resubscribe": "Volver a suscribir…",
+			"activeWithConsent": "Marcar como activo…",
+			"active": "Marcar como activo"
+		},
+		"resubscribe": {
+			"done": "{email} vuelve a estar suscrito",
+			"title": "¿Volver a suscribir a este contacto?",
+			"description": "<strong>{email}</strong> se dio de baja. Cuando vuelva a estar suscrito, recibirá tus próximos números. Ahora no se envía ningún email.",
+			"consent": "Ha pedido volver a recibir mis emails",
+			"submit": "Volver a suscribir"
+		},
+		"activate": {
+			"done": "{email} está activo",
+			"title": "¿Marcar este contacto como activo?",
+			"description": "<strong>{email}</strong> no ha hecho clic en tu email de confirmación. Cuando esté activo, recibirá tus próximos números. Ahora no se envía ningún email.",
+			"consent": "Ha pedido recibir mis emails",
+			"submit": "Marcar como activo"
+		},
+		"deleteContact": {
+			"done": "Contacto eliminado",
+			"title": "¿Eliminar este contacto?",
+			"description": "<strong>{email}</strong> sale de tus contactos.",
+			"after": {
+				"unsubscribed": "Se dio de baja, así que añadirlo de nuevo no le enviará emails.",
+				"bounced": "Su dirección rebotó, así que añadirla de nuevo no le enviará emails.",
+				"complained": "Marcó un email como spam, así que añadirlo de nuevo no le enviará emails.",
+				"other": "Puedes volver a añadirlo más adelante."
+			},
+			"cancel": "Cancelar",
+			"submit": "Eliminar"
+		}
+	},
+	"inputContact": {
+		"placeholder": "Busca en tus contactos",
+		"loadFailed": "No se han podido cargar tus contactos, inténtalo de nuevo.",
+		"contacts": "Contactos",
+		"newest": "Contactos más recientes",
+		"noFirstName": "Sin nombre",
+		"noMatch": "Ningún contacto activo coincide con «{query}».",
+		"empty": "Aún no hay contactos activos.",
+		"remove": "Quitar a {name}"
+	},
+	"inputTags": {
+		"placeholder": "Escribe una etiqueta y pulsa Intro",
+		"label": "Etiquetas",
+		"suggestions": "Etiquetas que has usado",
+		"remove": "Quitar {tag}",
+		"addAnother": "Añade otra",
+		"enter": "Intro ↵",
+		"count": "{count, plural, one {# contacto} other {{count, number, grouped} contactos}}"
+	},
+	"dialogSegment": {
+		"saved": "Segmento guardado",
+		"created": "Segmento creado",
+		"deleted": "Segmento eliminado",
+		"editTitle": "Editar segmento",
+		"newTitle": "Nuevo segmento",
+		"description": "Un segmento agrupa a los contactos que cumplen estas condiciones, como los que han abierto hace poco, y se mantiene al día cuando cambian. Envíale una campaña o mira cómo lee su gente.",
+		"name": "Nombre",
+		"addCondition": "Añadir condición",
+		"confirmDelete": "¿Eliminarlo?",
+		"delete": "Eliminar",
+		"cancel": "Cancelar",
+		"save": "Guardar",
+		"counting": "<hidden>Contando</hidden> contactos coinciden",
+		"noMatch": "Ningún contacto coincide",
+		"match": "Coincidencia",
+		"removeCondition": "Quitar la condición",
+		"condition": "Condición",
+		"yourFields": "Tus campos",
+		"comparison": "Comparación",
+		"tag": "Etiqueta",
+		"source": "Origen",
+		"otherSource": "Otro",
+		"sourceName": "Nombre del origen",
+		"date": "Fecha",
+		"textPlaceholder": "texto",
+		"value": "Valor",
+		"matchCount": "{count, plural, one {<strong>{formatted}</strong> contacto coincide} other {<strong>{formatted}</strong> contactos coinciden}}",
+		"matches": {
+			"all": "Cumple todas",
+			"any": "Cumple alguna"
+		}
+	},
+	"segmentRules": {
+		"fields": {
+			"opened": "Abrió",
+			"clicked": "Hizo clic",
+			"missed_issues": "Se perdió",
+			"emails_opened": "Emails abiertos",
+			"signed_up": "Se suscribió",
+			"source": "Origen",
+			"email": "Email",
+			"tag": "Etiqueta",
+			"first_name": "Nombre"
+		},
+		"ops": {
+			"opened": {
+				"within": "en los últimos",
+				"not_within": "no en los últimos",
+				"never": "nunca"
+			},
+			"clicked": {
+				"within": "en los últimos",
+				"not_within": "no en los últimos",
+				"never": "nunca"
+			},
+			"missed_issues": {
+				"at_least": "al menos",
+				"less_than": "menos de"
+			},
+			"emails_opened": {
+				"at_least": "al menos",
+				"less_than": "menos de"
+			},
+			"signed_up": {
+				"within": "en los últimos",
+				"not_within": "hace más de",
+				"before": "antes del",
+				"since": "desde el"
+			},
+			"source": {
+				"is": "es",
+				"is_not": "no es"
+			},
+			"email": {
+				"contains": "contiene",
+				"ends_with": "termina en"
+			},
+			"tag": {
+				"has": "es",
+				"has_not": "no es"
+			},
+			"first_name": {
+				"is_set": "se conoce",
+				"not_set": "no se conoce"
+			}
+		},
+		"customOps": {
+			"text": {
+				"is": "es",
+				"contains": "contiene",
+				"is_set": "tiene valor",
+				"not_set": "no tiene valor"
+			},
+			"number": {
+				"at_least": "al menos",
+				"less_than": "menos de",
+				"is_set": "tiene valor",
+				"not_set": "no tiene valor"
+			},
+			"date": {
+				"before": "antes del",
+				"since": "desde el",
+				"is_set": "tiene valor",
+				"not_set": "no tiene valor"
+			}
+		},
+		"units": {
+			"days": "días",
+			"issuesInRow": "números seguidos",
+			"daysAgo": "días"
+		},
+		"presets": {
+			"engaged": "Comprometidos",
+			"new": "Nuevos",
+			"inactive": "Inactivos",
+			"neverOpened": "Nunca abrieron"
+		},
+		"sourcePhrases": {
+			"website": "del formulario de suscripción",
+			"embed": "del formulario de tu web",
+			"import": "de una importación",
+			"dashboard": "del dashboard",
+			"api": "de la API"
+		},
+		"joinAll": "{rest} y {last}",
+		"joinAny": "{rest} o {last}",
+		"descriptions": {
+			"opened": {
+				"within": "Abrió en {value, plural, one {el último día} other {los últimos {value, number, grouped} días}}",
+				"not_within": "No abrió en {value, plural, one {el último día} other {los últimos {value, number, grouped} días}}",
+				"never": "Nunca abrió"
+			},
+			"clicked": {
+				"within": "Hizo clic en {value, plural, one {el último día} other {los últimos {value, number, grouped} días}}",
+				"not_within": "No hizo clic en {value, plural, one {el último día} other {los últimos {value, number, grouped} días}}",
+				"never": "Nunca hizo clic"
+			},
+			"missed_issues": {
+				"at_least": "Se perdió al menos {value, plural, one {# número} other {{value, number, grouped} números}} seguidos",
+				"less_than": "Se perdió menos de {value, plural, one {# número} other {{value, number, grouped} números}} seguidos"
+			},
+			"emails_opened": {
+				"at_least": "Abrió al menos {value, plural, one {# email} other {{value, number, grouped} emails}}",
+				"less_than": "Abrió menos de {value, plural, one {# email} other {{value, number, grouped} emails}}"
+			},
+			"signed_up": {
+				"within": "Se suscribió en {value, plural, one {el último día} other {los últimos {value, number, grouped} días}}",
+				"not_within": "Se suscribió hace más de {value, plural, one {# día} other {{value, number, grouped} días}}",
+				"before": "Se suscribió antes del {value}",
+				"since": "Se suscribió desde el {value}"
+			},
+			"source": {
+				"is": "Vino {value}",
+				"is_not": "No vino {value}"
+			},
+			"email": {
+				"contains": "El email contiene «{value}»",
+				"ends_with": "El email termina en «{value}»"
+			},
+			"tag": {
+				"has": "Con la etiqueta «{value}»",
+				"has_not": "Sin la etiqueta «{value}»"
+			},
+			"first_name": {
+				"is_set": "Nombre conocido",
+				"not_set": "Nombre desconocido"
+			}
+		},
+		"customDescriptions": {
+			"is": "{label} es «{value}»",
+			"contains": "{label} contiene «{value}»",
+			"at_least": "{label} al menos {value}",
+			"less_than": "{label} menos de {value}",
+			"before": "{label} antes del {value}",
+			"since": "{label} desde el {value}",
+			"is_set": "{label} con valor",
+			"not_set": "{label} sin valor"
+		},
+		"sourceQuoted": "de «{value}»"
+	},
+	"buttonsSegment": {
+		"edit": "Editar",
+		"more": "Más",
+		"export": "Exportar {count, plural, one {# contacto} other {{count, number, grouped} contactos}}",
+		"delete": "Eliminar segmento",
+		"help": "Cómo funcionan los segmentos",
+		"deleteSegment": {
+			"done": "Segmento eliminado",
+			"title": "¿Eliminar este segmento?",
+			"description": "<strong>{name}</strong> desaparece, pero sus contactos se quedan. Las campañas que se le enviaron conservan sus informes.",
+			"cancel": "Cancelar",
+			"submit": "Eliminar"
+		}
+	},
+	"segmentsPage": {
+		"title": "Segmentos",
+		"parent": "Contactos",
+		"new": "Nuevo segmento",
+		"empty": "Aún no hay segmentos",
+		"emptyHint": "Un segmento selecciona contactos por lo que hacen o quiénes son, como los que han abierto hace poco, y se mantiene al día. Envíale una campaña o mira cómo lee su gente.",
+		"ofList": "{share} de tu lista",
+		"active": "Contactos activos",
+		"openedIn": "abrieron en {days} días",
+		"share": "Parte de tu lista"
+	},
+	"segmentPage": {
+		"title": "Segmento",
+		"parent": "Segmentos",
+		"active": "Contactos activos",
+		"ofList": "{share} de tu lista",
+		"emptyList": "Aún no hay nadie en tu lista",
+		"opened": "Abrieron",
+		"clicked": "Hicieron clic",
+		"campaigns": "Campañas",
+		"lastSent": "Último envío: {date}",
+		"noCampaigns": "Aún no se le ha enviado ninguna",
+		"noMatch": "Ningún contacto coincide",
+		"empty": "Aún no hay nadie en este segmento",
+		"lastDays": "En los últimos {days} días",
+		"vsList": "frente a tu lista",
+		"yourList": "Tu lista: {rate}"
+	},
+	"contactPage": {
+		"title": "Contacto",
+		"back": {
+			"no-mail-server": "De vuelta: su dominio vuelve a recibir email",
+			"spam-domain": "De vuelta: su dominio ya no está en la lista de spam",
+			"admin": "De vuelta: su dirección sí puede recibir email",
+			"default": "De vuelta: su dominio vuelve a estar bien"
+		},
+		"copyEmail": "Copiar la dirección de email",
+		"undeliverable": {
+			"no-mail-server": "Sin servidor de correo",
+			"spam-domain": "Dominio de spam",
+			"other": "No entregable"
+		},
+		"emailsReceived": "Emails recibidos",
+		"lastOn": "El último, el {date}",
+		"noneYet": "Ninguno todavía",
+		"opened": "Abiertos",
+		"clicked": "Con clic",
+		"lastOpened": "Última apertura",
+		"never": "Nunca",
+		"tabs": {
+			"activity": "Actividad",
+			"about": "Información",
+			"fields": "Campos y etiquetas"
+		},
+		"showOlder": "Mostrar emails anteriores",
+		"subscribed": "Suscrito",
+		"source": "Origen",
+		"emailProvider": "Proveedor de email",
+		"confirmed": "Confirmado",
+		"lastClick": "Último clic",
+		"beforeMailfast": "Antes de Mailfast",
+		"segments": "Segmentos",
+		"noSegments": "En ninguno de tus segmentos",
+		"otherNewsletters": "Otras newsletters",
+		"fields": "Campos",
+		"edit": "Editar",
+		"firstName": "Nombre",
+		"fieldsHint": "Escribe un campo entre dobles llaves en un email, como {tag}, para mostrar el valor de cada lector. Los campos que añades, como una empresa, están en todos los contactos.",
+		"tags": "Etiquetas",
+		"noTags": "Aún no hay etiquetas",
+		"tagsHint": "Las etiquetas clasifican los contactos para tu lista y tus segmentos. Nunca aparecen en los emails.",
+		"dateUnrecorded": "Su fecha no se registró",
+		"before": "Antes del {date}",
+		"openedAt": "Abierto el {moment}",
+		"clickedAt": "Clic el {moment}",
+		"outcomes": {
+			"complained": "Marcado como spam",
+			"bounced": "Rebotado",
+			"clicked": "Con clic",
+			"opened": "Abierto",
+			"delivered": "Recibido",
+			"undelivered": "No entregado",
+			"sent": "Enviado",
+			"waiting": "Enviando",
+			"unsent": "No enviado"
+		},
+		"outcomeNotes": {
+			"waiting": "Esperando para salir",
+			"undelivered": "Nunca llegó a su bandeja de entrada"
+		},
+		"unsentReasons": {
+			"failed": "No se pudo enviar",
+			"suppressed": "Su dirección está en tu lista de no enviar",
+			"skipped": "Se agotaron los emails de este mes"
+		},
+		"untitled": "Sin título",
+		"kinds": {
+			"welcome": "Email de bienvenida",
+			"confirmation": "Email de confirmación",
+			"last-chance": "Email de última oportunidad",
+			"other": "Un email"
+		},
+		"sourceImport": "Importación · {file}",
+		"sourceApi": "API · {source}",
+		"sourceLabels": {
+			"website": "Tu web",
+			"embed": "Formulario en tu web",
+			"import": "Importación",
+			"dashboard": "Añadido a mano",
+			"api": "API"
+		},
+		"events": {
+			"signedUpAgain": "Se volvió a suscribir",
+			"confirmed": "Confirmó su suscripción",
+			"unsubscribed": "Se dio de baja"
+		},
+		"stopped": {
+			"no-mail-server": "Detenido: su dominio no puede recibir email",
+			"spam-domain": "Detenido: su dominio es un dominio de spam conocido",
+			"default": "Detenido: su dirección no puede recibir email"
+		},
+		"changedBy": "{change, select, active {Marcado como activo} pending {Esperando confirmación} dormant {Marcado como inactivo} unsubscribed {Dado de baja} bounced {Rebotado} complained {Marcó un email como spam} resubscribed {Vuelve a estar suscrito} other {Marcado como activo}}{via, select, dashboard { por ti} api { a través de la API} mcp { por un asistente de IA} other {}}",
+		"askedForIt": "Lo pidió",
+		"unrecorded": {
+			"active": "De nuevo activo",
+			"pending": "Se volvió a suscribir",
+			"dormant": "Pasó a inactivo",
+			"unsubscribed": "Se dio de baja",
+			"bounced": "Rebotó",
+			"complained": "Marcó un email como spam"
+		},
+		"causes": {
+			"signup": "Se volvió a suscribir{place, select, website { en tu web} embed { con el formulario de tu web} api { a través de la API} other {}}",
+			"waitingToConfirm": "Esperando a que confirme",
+			"keep": "Pidió seguir recibiendo tus emails",
+			"inLastChance": "En el email de última oportunidad",
+			"cleanup": "Pasó a inactivo",
+			"noAnswer": "No respondió al email de última oportunidad",
+			"link": "Con el enlace de tu email",
+			"mailApp": "Con el botón de baja de su app de correo",
+			"provider": "A través de su proveedor de email",
+			"bounce": "Detenido: su dirección rebotó",
+			"complaint": "Detenido: marcó un email como spam",
+			"import": "Desde una importación"
+		},
+		"joined": {
+			"embedOn": "Se suscribió con el formulario de <site>{domain}</site>",
+			"embed": "Se suscribió con el formulario de tu web",
+			"importFrom": "Importado desde <strong>{file}</strong>",
+			"import": "Importado",
+			"website": "Se suscribió en tu web",
+			"dashboard": "Añadido a mano",
+			"api": "Añadido a través de la API",
+			"apiSource": "Añadido a través de la API ({source})",
+			"added": "Añadido"
+		},
+		"ofSent": "{part} de {sent}",
+		"noEmails": "Aún no hay emails",
+		"imported": {
+			"emails": "{count, plural, one {# email} other {{count, number, grouped} emails}}",
+			"opened": "{rate} abiertos",
+			"clicked": "{rate} con clic"
+		},
+		"backLink": "Volver"
+	}
+}

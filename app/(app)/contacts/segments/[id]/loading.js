@@ -1,7 +1,9 @@
 import SkeletonContacts from "@/components/SkeletonContacts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getT } from "@/lib/i18n/server";
 
-export default function Loading() {
+export default async function Loading() {
+	const t = await getT("contacts.segmentPage");
 	return (
 		<>
 			<header className="mb-8 flex flex-col gap-2">
@@ -9,7 +11,7 @@ export default function Loading() {
 					<div className="flex items-center gap-2">
 						<span className="-ml-2 size-9 shrink-0" />
 						<span className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-muted-foreground max-sm:hidden">
-							Segments
+							{t("parent")}
 							<span aria-hidden="true" className="font-normal text-muted-foreground/50">
 								/
 							</span>

@@ -14,12 +14,14 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { formatCount, formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 
 // The list's selection, deleted once their number is typed in, since it can't be undone. They go a batch at a time, and
 // the button counts them. target: who they are (ProviderContactSelection); count: how many.
 export default function DialogDeleteContacts({ target, count, isOpen, onOpenChange, onDone, onCloseAutoFocus }) {
+	const t = useT("contacts.dialogDeleteContacts");
+	const { formatNumber } = useFormat();
 	const [typed, setTyped] = useState("");
 	const [deleted, setDeleted] = useState(0);
 	const [isDeleting, startDeleting] = useTransition();
@@ -42,7 +44,7 @@ export default function DialogDeleteContacts({ target, count, isOpen, onOpenChan
 				setDeleted(done);
 				if (result.remaining === 0 || result.deleted === 0) break;
 			}
-			if (done > 0) toast.success(`${formatCount(done, "contact")} deleted`);
+			if (done > 0) toast.success(t("done", { count: done }));
 			if (done > 0 || !hasFailed) onDone();
 		});
 	}
@@ -52,17 +54,16 @@ export default function DialogDeleteContacts({ target, count, isOpen, onOpenChan
 			<DialogContent className="sm:max-w-md" showCloseButton={!isDeleting} onCloseAutoFocus={onCloseAutoFocus}>
 				<form onSubmit={remove} className="flex flex-col gap-4">
 					<DialogHeader>
-						<DialogTitle>Delete {formatCount(count, "contact")}?</DialogTitle>
+						<DialogTitle>{t("title", { count })}</DialogTitle>
 						<DialogDescription className="text-pretty">
-							They leave your contacts with their history, and it can&apos;t be undone. Those who unsubscribed, bounced or complained
-							stay blocked, so adding them again won&apos;t email them.
+							{t("description")}
 						</DialogDescription>
 					</DialogHeader>
 					<InputConfirmCount count={count} value={typed} onChange={setTyped} disabled={isDeleting} />
 					<DialogFooter>
 						<DialogClose asChild>
 							<Button type="button" variant="outline" disabled={isDeleting}>
-								Cancel
+								{t("cancel")}
 							</Button>
 						</DialogClose>
 						<Button type="submit" variant="destructive" disabled={!isConfirmed || isDeleting} className="min-w-20 tabular-nums">
@@ -72,7 +73,7 @@ export default function DialogDeleteContacts({ target, count, isOpen, onOpenChan
 									{deleted > 0 && formatNumber(deleted)}
 								</>
 							) : (
-								`Delete ${formatCount(count, "contact")}`
+								t("submit", { count })
 							)}
 						</Button>
 					</DialogFooter>

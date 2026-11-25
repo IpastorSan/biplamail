@@ -20,18 +20,19 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import {
 	FILTER_PARAMS,
 	SIGNUP_MODES,
-	describeSignupDays,
 	fromSignupDays,
-	getSourceLabel,
 	toSignupDays,
 } from "@/lib/contact-filters";
-import { formatCount, formatNumber } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
+import { useFormat, useLocale, useT } from "@/lib/i18n/client";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { CONTACT_SOURCES } from "@/lib/segments";
 import { readDateKey } from "@/lib/time-zone";
 import { cn } from "@/lib/utils";
 
 const ALL = "__all";
 const NO_FILTERS = Object.fromEntries(FILTER_PARAMS.map((key) => [key, null]));
+const LONG_DAY = { month: "short", day: "numeric", year: "numeric" };
 
 // The search by address and the filters, kept in the page's address: a status, the signup date, where contacts came
 // from and a tag. statuses: [{ value, count }] for the same search and filters, total: all of them. tags and sources:
@@ -42,6 +43,10 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 	const searchParams = useSearchParams();
 	const [query, setQuery] = useState(searchParams.get("q") ?? "");
 	const [isPending, startTransition] = useTransition();
+	const t = useT("contacts.filterContacts");
+	const tStatus = useT("contacts.statuses");
+	const tSource = useT("contacts.sources");
+	const intlLocale = INTL_LOCALES[useLocale()];
 	const timeout = useRef(null);
 	const status = searchParams.get("status") ?? "";
 	const tag = searchParams.get("tag") ?? "";
@@ -50,7 +55,16 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 		signedUpSince: readDateKey(searchParams.get("signedUpSince")),
 		signedUpBefore: readDateKey(searchParams.get("signedUpBefore")),
 	};
-	const signupLabel = describeSignupDays(signupDays);
+	const signupLabel = describeSignupDays(signupDays, t, intlLocale);
+
+	function getStatusLabel(value) {
+		return tStatus.has(value) ? tStatus(value) : statusLabel(value);
+	}
+
+	// "Signup form" for website; a source an API caller gave stays as it is.
+	function getSourceLabel(value) {
+		return Object.hasOwn(CONTACT_SOURCES, value) ? tSource(value) : value;
+	}
 	const hasFilters = Boolean(status || tag || source || signupLabel);
 
 	function navigate(changes) {
@@ -79,25 +93,25 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 				value={query}
 				onChange={onQueryChange}
 				isPending={isPending}
-				placeholder="Search by email or domain"
-				aria-label="Search by email or domain"
+				placeholder={t("search")}
+				aria-label={t("search")}
 				className="md:w-56 md:shrink-0"
 			/>
 			<div className="-m-1 flex min-w-0 flex-1 items-center gap-1.5 p-1 max-md:overflow-x-auto max-md:[scrollbar-width:none] md:flex-wrap">
-				<ChipFilter label="Status" value={status && statusLabel(status)} onClear={() => navigate({ status: null })}>
+				<ChipFilter label={t("status")} clearLabel={t("clearStatus")} value={status && getStatusLabel(status)} onClear={() => navigate({ status: null })}>
 					{(trigger) => (
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
 							<DropdownMenuContent align="start" className="w-56">
 								<DropdownMenuRadioGroup value={status || ALL} onValueChange={(value) => navigate({ status: value === ALL ? null : value })}>
 									<ItemCount value={ALL} count={total}>
-										All statuses
+										{t("allStatuses")}
 									</ItemCount>
 									<DropdownMenuSeparator />
 									{statuses.map((item) => (
 										<ItemCount key={item.value} value={item.value} count={item.count}>
 											<DotStatus status={item.value} className="mx-1" />
-											{statusLabel(item.value)}
+											{getStatusLabel(item.value)}
 										</ItemCount>
 									))}
 								</DropdownMenuRadioGroup>
@@ -106,20 +120,20 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 					)}
 				</ChipFilter>
 
-				<ChipFilter label="Signed up" value={signupLabel} onClear={() => navigate({ signedUpSince: null, signedUpBefore: null })}>
+				<ChipFilter label={t("signedUp")} clearLabel={t("clearSignedUp")} value={signupLabel} onClear={() => navigate({ signedUpSince: null, signedUpBefore: null })}>
 					{(trigger) => <PopoverSignup trigger={trigger} days={signupDays} onChange={navigate} />}
 				</ChipFilter>
 
 				{(sources.length > 0 || source) && (
-					<ChipFilter label="Source" value={source && getSourceLabel(source)} onClear={() => navigate({ source: null })}>
+					<ChipFilter label={t("source")} clearLabel={t("clearSource")} value={source && getSourceLabel(source)} onClear={() => navigate({ source: null })}>
 						{(trigger) => (
 							<MenuOptions
 								trigger={trigger}
 								value={source}
-								allLabel="All sources"
+								allLabel={t("allSources")}
 								options={sources}
 								getLabel={getSourceLabel}
-								help={{ label: "How sources work", href: getHelpHref("contacts", "sources") }}
+								help={{ label: t("sourcesHelp"), href: getHelpHref("contacts", "sources") }}
 								onChange={(value) => navigate({ source: value })}
 							/>
 						)}
@@ -127,14 +141,14 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 				)}
 
 				{(tags.length > 0 || tag) && (
-					<ChipFilter label="Tag" value={tag} onClear={() => navigate({ tag: null })}>
+					<ChipFilter label={t("tag")} clearLabel={t("clearTag")} value={tag} onClear={() => navigate({ tag: null })}>
 						{(trigger) => (
 							<MenuOptions
 								trigger={trigger}
 								value={tag}
-								allLabel="All tags"
+								allLabel={t("allTags")}
 								options={tags}
-								help={{ label: "How tags work", href: getHelpHref("contacts", "tags") }}
+								help={{ label: t("tagsHelp"), href: getHelpHref("contacts", "tags") }}
 								onChange={(value) => navigate({ tag: value })}
 							/>
 						)}
@@ -143,13 +157,13 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 
 				{hasFilters && (
 					<Button variant="ghost" size="sm" onClick={() => navigate(NO_FILTERS)} className="shrink-0 rounded-full text-muted-foreground">
-						Clear
+						{t("clear")}
 					</Button>
 				)}
 
 				{count !== undefined && (
 					<span className="ml-auto shrink-0 pl-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums max-md:hidden">
-						{formatCount(count, "contact")}
+						{t("count", { count })}
 					</span>
 				)}
 			</div>
@@ -159,7 +173,7 @@ export default function FilterContacts({ statuses = [], total = 0, tags = [], so
 
 // A filter as a pill: its name until it's set, then its value too, with a cross that clears it. children: its menu,
 // from the trigger it gets.
-function ChipFilter({ label, value, onClear, children }) {
+function ChipFilter({ label, clearLabel, value, onClear, children }) {
 	const trigger = (
 		<button
 			type="button"
@@ -188,7 +202,7 @@ function ChipFilter({ label, value, onClear, children }) {
 			{value && (
 				<button
 					type="button"
-					aria-label={`Clear ${label.toLowerCase()}`}
+					aria-label={clearLabel}
 					onClick={onClear}
 					className="mr-1 grid size-6 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
 				>
@@ -200,6 +214,7 @@ function ChipFilter({ label, value, onClear, children }) {
 }
 
 function ItemCount({ value, count, children }) {
+	const { formatNumber } = useFormat();
 	return (
 		<DropdownMenuRadioItem value={value}>
 			<span className="flex min-w-0 flex-1 items-center gap-1.5">{children}</span>
@@ -248,11 +263,12 @@ function MenuOptions({ trigger, value, allLabel, options, getLabel = (name) => n
 // Before a day, after one, or between two, both included.
 function PopoverSignup({ trigger, days, onChange }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const t = useT("contacts.filterContacts");
 
 	return (
 		<Popover open={isOpen} onOpenChange={setIsOpen}>
 			<PopoverTrigger asChild>{trigger}</PopoverTrigger>
-			<PopoverContent align="start" aria-label="Signup date" className="flex w-76 max-w-[calc(100vw-1rem)] flex-col gap-3 p-3">
+			<PopoverContent align="start" aria-label={t("signupDate")} className="flex w-76 max-w-[calc(100vw-1rem)] flex-col gap-3 p-3">
 				{isOpen && (
 					<FormSignup
 						picked={fromSignupDays(days)}
@@ -268,6 +284,7 @@ function PopoverSignup({ trigger, days, onChange }) {
 }
 
 function FormSignup({ picked, onApply }) {
+	const t = useT("contacts.filterContacts");
 	const [mode, setMode] = useState(picked?.mode ?? "after");
 	const [day, setDay] = useState(picked?.day ?? "");
 	const [endDay, setEndDay] = useState(picked?.endDay ?? "");
@@ -281,9 +298,9 @@ function FormSignup({ picked, onApply }) {
 
 	return (
 		<form onSubmit={apply} className="flex flex-col gap-3">
-			<span className="text-sm font-medium">Signed up</span>
-			<div role="radiogroup" aria-label="When" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-0.5">
-				{SIGNUP_MODES.map(({ value, label }) => (
+			<span className="text-sm font-medium">{t("signedUp")}</span>
+			<div role="radiogroup" aria-label={t("when")} className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-0.5">
+				{SIGNUP_MODES.map(({ value }) => (
 					<button
 						key={value}
 						type="button"
@@ -295,17 +312,31 @@ function FormSignup({ picked, onApply }) {
 							mode === value ? "bg-background font-medium text-foreground shadow-border" : "text-muted-foreground hover:text-foreground"
 						)}
 					>
-						{label}
+						{t(`modes.${value}`)}
 					</button>
 				))}
 			</div>
 			<div className="flex flex-col gap-2">
-				<InputDate value={day} onChange={setDay} max={isBetween ? endDay || undefined : undefined} aria-label={isBetween ? "From" : "Day"} />
-				{isBetween && <InputDate value={endDay} onChange={setEndDay} min={day || undefined} placeholder="And" aria-label="To" />}
+				<InputDate value={day} onChange={setDay} max={isBetween ? endDay || undefined : undefined} aria-label={isBetween ? t("from") : t("day")} />
+				{isBetween && <InputDate value={endDay} onChange={setEndDay} min={day || undefined} placeholder={t("and")} aria-label={t("to")} />}
 			</div>
 			<Button type="submit" size="sm" disabled={!canApply}>
-				Apply
+				{t("apply")}
 			</Button>
 		</form>
 	);
+}
+
+// lib/contact-filters.js's describeSignupDays in the page's language: "Before Oct 1, 2026", "After Oct 1, 2026",
+// "Oct 1 – Oct 15, 2026", "Dec 20, 2025 – Jan 5, 2026", or "Oct 1, 2026" for one day.
+function describeSignupDays(days, t, intlLocale) {
+	const picked = fromSignupDays(days);
+	if (!picked) return null;
+	const format = (key, options = { month: "short", day: "numeric" }) =>
+		new Date(`${key}T12:00:00Z`).toLocaleDateString(intlLocale, { ...options, timeZone: "UTC" });
+	if (picked.mode !== "between") return t(picked.mode === "before" ? "beforeDay" : "afterDay", { day: format(picked.day, LONG_DAY) });
+	const { day, endDay } = picked;
+	if (day === endDay) return format(day, LONG_DAY);
+	const isSameYear = day.slice(0, 4) === endDay.slice(0, 4);
+	return t("range", { from: format(day, isSameYear ? undefined : LONG_DAY), to: format(endDay, LONG_DAY) });
 }
