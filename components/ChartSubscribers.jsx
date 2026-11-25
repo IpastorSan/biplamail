@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import ChartFrame from "@/components/ChartFrame";
 import ChartHover from "@/components/ChartHover";
 import { areaPath, linePath, niceScale, toRatio } from "@/lib/charts";
-import { formatHour, formatNumber } from "@/lib/format";
+import { DEFAULT_LOCALE, INTL_LOCALES } from "@/lib/i18n/config";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
 import { formatDateKey } from "@/lib/time-zone";
 
 // The SVG stretches to the plot; strokes keep their width with non-scaling-stroke.
@@ -11,8 +12,12 @@ const DAY = { month: "short", day: "numeric" };
 const WEEKDAY = { weekday: "short", ...DAY };
 
 // Subscribers at the end of each point of the period, its days or its hours ("2026-10-08" or "2026-10-08 14" keys),
-// over the period before as a dashed line.
-export default function ChartSubscribers({ current, previous }) {
+// over the period before as a dashed line. locale: the page's; tests call this as a function, so it reads no context.
+export default function ChartSubscribers({ current, previous, locale }) {
+	const t = createT(locale, "settings.chartSubscribers");
+	const format = createLocaleFormat(locale);
+	const words = { format, intlLocale: INTL_LOCALES[locale ?? DEFAULT_LOCALE] };
+	const { formatNumber } = format;
 	const values = current.map(({ total }) => total);
 	const previousValues = previous.map(({ total }) => total);
 	const scale = niceScale([...values, ...previousValues]);
@@ -24,12 +29,12 @@ export default function ChartSubscribers({ current, previous }) {
 		const before = previous[index];
 		return {
 			x: xOf(index),
-			title: formatPoint(day.key, year, WEEKDAY),
+			title: formatPoint(day.key, year, words, WEEKDAY),
 			rows: [
-				{ label: "Subscribers", value: formatNumber(day.total), swatch: "line" },
-				{ label: "Joined", value: formatNumber(day.joined) },
-				{ label: "Left", value: formatNumber(day.left) },
-				before && { label: formatPoint(before.key, year), value: formatNumber(before.total), swatch: "dashed" },
+				{ label: t("subscribers"), value: formatNumber(day.total), swatch: "line" },
+				{ label: t("joined"), value: formatNumber(day.joined) },
+				{ label: t("left"), value: formatNumber(day.left) },
+				before && { label: formatPoint(before.key, year, words), value: formatNumber(before.total), swatch: "dashed" },
 			].filter(Boolean),
 			dots: [
 				before && { y: toRatio(before.total, scale), className: "bg-muted-foreground" },
@@ -39,10 +44,15 @@ export default function ChartSubscribers({ current, previous }) {
 	});
 
 	return (
-		<ChartFrame scale={scale} xLabels={getXLabels(current, year, xOf)} className="h-52 sm:h-64">
+		<ChartFrame scale={scale} xLabels={getXLabels(current, year, xOf, words)} className="h-52 sm:h-64">
 			<div
 				role="img"
-				aria-label={`Subscribers from ${formatPoint(current[0].key, year)} to ${formatPoint(last.key, year)}: ${formatNumber(current[0].total)} to ${formatNumber(last.total)}`}
+				aria-label={t("aria", {
+					from: formatPoint(current[0].key, year, words),
+					to: formatPoint(last.key, year, words),
+					first: formatNumber(current[0].total),
+					last: formatNumber(last.total),
+				})}
 				className="absolute inset-0"
 			>
 				<svg
@@ -91,7 +101,7 @@ export default function ChartSubscribers({ current, previous }) {
 
 // Days: about five labels, whole weeks apart (each day of a week), ending today. Hours: every 6 (every 12 over two
 // days), a day's first by its date. Every other one only on wider screens.
-function getXLabels(current, year, xOf) {
+function getXLabels(current, year, xOf, words) {
 	const isHourly = current[0].key.length > 10;
 	const indexes = [];
 	if (isHourly) {
@@ -105,19 +115,19 @@ function getXLabels(current, year, xOf) {
 		const { key } = current[index];
 		return {
 			x: xOf(index),
-			label: isHourly && Number(key.slice(11)) ? formatHour(Number(key.slice(11))) : formatDay(key.slice(0, 10), year),
+			label: isHourly && Number(key.slice(11)) ? words.format.formatHour(Number(key.slice(11))) : formatDay(key.slice(0, 10), year, words),
 			className: position % 2 ? "hidden sm:block" : undefined,
 		};
 	});
 }
 
 // "Mon, Oct 8" or "Oct 8" for a day, "Mon, Oct 8, 2 PM" or "Oct 8, 2 PM" for an hour.
-function formatPoint(key, year, options = DAY) {
-	const day = formatDay(key.slice(0, 10), year, options);
-	return key.length > 10 ? `${day}, ${formatHour(Number(key.slice(11)))}` : day;
+function formatPoint(key, year, words, options = DAY) {
+	const day = formatDay(key.slice(0, 10), year, words, options);
+	return key.length > 10 ? `${day}, ${words.format.formatHour(Number(key.slice(11)))}` : day;
 }
 
 // "Oct 8", with its year when it isn't the year of the chart's last day.
-function formatDay(key, year, options = DAY) {
-	return formatDateKey(key, key.startsWith(year) ? options : { ...options, year: "numeric" });
+function formatDay(key, year, words, options = DAY) {
+	return formatDateKey(key, key.startsWith(year) ? options : { ...options, year: "numeric" }, words.intlLocale);
 }

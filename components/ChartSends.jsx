@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import ChartFrame from "@/components/ChartFrame";
 import ChartHover from "@/components/ChartHover";
 import { niceScale, toRatio } from "@/lib/charts";
-import { formatHour, formatNumber } from "@/lib/format";
+import { DEFAULT_LOCALE, INTL_LOCALES } from "@/lib/i18n/config";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
 import { formatDateKey, formatDateKeyRange } from "@/lib/time-zone";
 import { cn } from "@/lib/utils";
 
@@ -12,8 +13,12 @@ const HIDDEN_ON_PHONES = "hidden sm:block";
 
 // The emails sent in each bar of the period (lib/overview-series.js buildSendBars), in front of the same stretch of the
 // period before as faint bars. unit: what a bar covers, an hour, a day, a week or a month. isLive: the period ends now,
-// its last hour under Now.
-export default function ChartSends({ bars, unit, isLive = false }) {
+// its last hour under Now. locale: the page's; tests call this as a function, so it reads no context.
+export default function ChartSends({ bars, unit, isLive = false, locale }) {
+	const t = createT(locale, "settings.chartSends");
+	const format = createLocaleFormat(locale);
+	const words = { t, format, intlLocale: INTL_LOCALES[locale ?? DEFAULT_LOCALE] };
+	const { formatNumber } = format;
 	const scale = niceScale([0, ...bars.flatMap(({ sent, previousSent }) => [sent, previousSent])], 3);
 	const xOf = (index) => (index + 0.5) / bars.length;
 	const sent = bars.reduce((total, bar) => total + bar.sent, 0);
@@ -21,23 +26,23 @@ export default function ChartSends({ bars, unit, isLive = false }) {
 
 	const points = bars.map((bar, index) => ({
 		x: xOf(index),
-		title: describeBar(bar.first, bar.last, unit, year),
+		title: describeBar(bar.first, bar.last, unit, year, words),
 		rows: [
-			{ label: "Sent", value: formatNumber(bar.sent), swatch: "bar" },
+			{ label: t("sent"), value: formatNumber(bar.sent), swatch: "bar" },
 			bar.previousFirst && {
-				label: unit === "hour" ? describeHour(bar.previousFirst, year) : describeBar(bar.previousFirst, bar.previousLast, unit, year),
+				label: unit === "hour" ? describeHour(bar.previousFirst, year, words) : describeBar(bar.previousFirst, bar.previousLast, unit, year, words),
 				value: formatNumber(bar.previousSent),
 				swatch: "ghost",
 			},
 		].filter(Boolean),
 	}));
-	const xLabels = getXLabels(bars, unit, isLive, year).map((label) => ({ ...label, x: xOf(label.index) }));
+	const xLabels = getXLabels(bars, unit, isLive, year, words).map((label) => ({ ...label, x: xOf(label.index) }));
 
 	return (
 		<ChartFrame scale={scale} xLabels={xLabels} className="h-36 sm:h-44">
 			<div
 				role="img"
-				aria-label={`${formatNumber(sent)} emails sent`}
+				aria-label={t("aria", { count: sent, sent: formatNumber(sent) })}
 				className={cn("absolute inset-0 flex items-end", bars.length > 31 ? "gap-px sm:gap-0.5" : "gap-[3px] sm:gap-1.5")}
 			>
 				{bars.map((bar) => (
@@ -57,7 +62,7 @@ export default function ChartSends({ bars, unit, isLive = false }) {
 			</div>
 			{sent === 0 && (
 				<p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-muted-foreground">
-					No emails sent in this period
+					{t("empty")}
 				</p>
 			)}
 			<Suspense fallback={null}>
@@ -70,7 +75,7 @@ export default function ChartSends({ bars, unit, isLive = false }) {
 // A bar's labels under the chart, by its index. Hours: every 6 (12 over two days), a day's first by its date, and Now
 // under the last of a period ending now, with room around it, more of it below lg, where the chart can be under 300px
 // wide. Days, weeks and months: about five, ending with the last, every other one only on wider screens.
-function getXLabels(bars, unit, isLive, year) {
+function getXLabels(bars, unit, isLive, year, words) {
 	if (unit === "hour") {
 		const every = bars.length > 24 ? 12 : 6;
 		const last = bars.length - 1;
@@ -79,10 +84,10 @@ function getXLabels(bars, unit, isLive, year) {
 			.filter(({ index, hour }) => hour % every === 0 && (!isLive || last - index > 1))
 			.map(({ index, hour }) => ({
 				index,
-				label: hour === 0 ? formatDay(bars[index].first.slice(0, 10), year) : formatHour(hour),
+				label: hour === 0 ? formatDay(bars[index].first.slice(0, 10), year, words) : words.format.formatHour(hour),
 				className: isLive && last - index < 5 ? "hidden lg:block" : undefined,
 			}));
-		if (isLive) labels.push({ index: last, label: "Now", isCentered: true, className: "font-medium text-emerald-600 dark:text-emerald-400" });
+		if (isLive) labels.push({ index: last, label: words.t("now"), isCentered: true, className: "font-medium text-emerald-600 dark:text-emerald-400" });
 		return labels;
 	}
 	const step = unit === "day" ? (bars.length <= 7 ? 1 : 7 * Math.max(1, Math.round(bars.length / 35))) : Math.max(1, Math.round(bars.length / 6));
@@ -91,7 +96,7 @@ function getXLabels(bars, unit, isLive, year) {
 		const first = bars[index].first;
 		labels.push({
 			index,
-			label: unit === "month" ? formatMonth(first, year) : formatDay(first, year),
+			label: unit === "month" ? formatMonth(first, year, words) : formatDay(first, year, words),
 			className: position % 2 ? HIDDEN_ON_PHONES : undefined,
 		});
 	}
@@ -99,28 +104,29 @@ function getXLabels(bars, unit, isLive, year) {
 }
 
 // "Mon, Oct 27, 2 PM – 3 PM", "Mon, Oct 27", "Oct 6 – Oct 12, 2026", "October 2026", or the days of a month in part.
-function describeBar(first, last, unit, year) {
+function describeBar(first, last, unit, year, words) {
+	const { formatHour } = words.format;
 	if (unit === "hour") {
 		const hour = Number(first.slice(11));
-		return `${formatDay(first.slice(0, 10), year, WEEKDAY)}, ${formatHour(hour)} – ${formatHour((hour + 1) % 24)}`;
+		return `${formatDay(first.slice(0, 10), year, words, WEEKDAY)}, ${formatHour(hour)} – ${formatHour((hour + 1) % 24)}`;
 	}
-	if (unit === "day") return formatDay(first, year, WEEKDAY);
-	if (unit === "month" && isWholeMonth(first, last)) return formatDateKey(first, { month: "long", year: "numeric" });
-	return formatDateKeyRange(first, last);
+	if (unit === "day") return formatDay(first, year, words, WEEKDAY);
+	if (unit === "month" && isWholeMonth(first, last)) return formatDateKey(first, { month: "long", year: "numeric" }, words.intlLocale);
+	return formatDateKeyRange(first, last, words.intlLocale);
 }
 
 // "Sun, Oct 26, 2 PM": the same hour of the period before.
-function describeHour(key, year) {
-	return `${formatDay(key.slice(0, 10), year, WEEKDAY)}, ${formatHour(Number(key.slice(11)))}`;
+function describeHour(key, year, words) {
+	return `${formatDay(key.slice(0, 10), year, words, WEEKDAY)}, ${words.format.formatHour(Number(key.slice(11)))}`;
 }
 
 // "Oct 8", with its year when it isn't the year of the chart's last bar.
-function formatDay(key, year, options = DAY) {
-	return formatDateKey(key, key.startsWith(year) ? options : { ...options, year: "numeric" });
+function formatDay(key, year, words, options = DAY) {
+	return formatDateKey(key, key.startsWith(year) ? options : { ...options, year: "numeric" }, words.intlLocale);
 }
 
-function formatMonth(key, year) {
-	return formatDateKey(key, key.startsWith(year) ? { month: "short" } : { month: "short", year: "numeric" });
+function formatMonth(key, year, words) {
+	return formatDateKey(key, key.startsWith(year) ? { month: "short" } : { month: "short", year: "numeric" }, words.intlLocale);
 }
 
 function isWholeMonth(first, last) {

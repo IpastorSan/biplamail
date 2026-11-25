@@ -1,14 +1,16 @@
 import TextEmpty from "@/components/TextEmpty";
 import TooltipChange from "@/components/TooltipChange";
 import { LIMITS } from "@/lib/config";
-import { formatChange, formatCompact, formatNumber, formatRate } from "@/lib/format";
+import { createLocaleFormat, createT } from "@/lib/i18n/locale";
 import { rateTone } from "@/lib/health";
 import { compareCount, compareRate } from "@/lib/overview-series";
 import { cn } from "@/lib/utils";
 
 // The email stats of a period, each with its change from the period before, span long, like "30 days". A rate changes
-// by the difference between the two rates.
-export default function ListStats({ current, previous, span }) {
+// by the difference between the two rates. locale: the page's, which a server component can't read here.
+export default function ListStats({ current, previous, span, locale }) {
+	const t = createT(locale, "settings.listStats");
+	const { formatChange, formatCompact, formatNumber, formatRate } = createLocaleFormat(locale);
 	const reached = current.delivered || current.sent;
 	const previousReached = previous.delivered || previous.sent;
 	const rate = (key, total, previousTotal, digits = 1) => ({
@@ -20,7 +22,7 @@ export default function ListStats({ current, previous, span }) {
 
 	const stats = [
 		{
-			label: "Sent",
+			label: t("sent"),
 			value: formatCompact(current.sent),
 			title: formatNumber(current.sent),
 			previousValue: formatNumber(previous.sent),
@@ -28,16 +30,16 @@ export default function ListStats({ current, previous, span }) {
 			digits: 0,
 			isCount: true,
 		},
-		{ label: "Delivered", ...rate("delivered", current.sent, previous.sent), higherIsBetter: true },
-		{ label: "Opened", ...rate("opened", reached, previousReached), higherIsBetter: true },
-		{ label: "Clicked", ...rate("clicked", reached, previousReached), higherIsBetter: true },
+		{ label: t("delivered"), ...rate("delivered", current.sent, previous.sent), higherIsBetter: true },
+		{ label: t("opened"), ...rate("opened", reached, previousReached), higherIsBetter: true },
+		{ label: t("clicked"), ...rate("clicked", reached, previousReached), higherIsBetter: true },
 		{
-			label: "Bounced",
+			label: t("bounced"),
 			...rate("bounced", current.sent, previous.sent, 2),
 			tone: rateTone(current.bounced, current.sent, LIMITS.pause.bounceRate),
 		},
 		{
-			label: "Complaints",
+			label: t("complaints"),
 			...rate("complained", current.sent, previous.sent, 3),
 			tone: rateTone(current.complained, current.sent, LIMITS.pause.complaintRate),
 		},
@@ -47,7 +49,7 @@ export default function ListStats({ current, previous, span }) {
 		<dl className="grid grid-cols-3 gap-px bg-border/60 lg:grid-cols-6">
 			{stats.map(({ label, value, title, previousValue, change, digits, isCount, higherIsBetter, tone = "default" }) => {
 				const text = formatChange(change, { digits });
-				const previousLabel = `${previousValue} in the previous ${span}`;
+				const previousLabel = t("inPrevious", { value: previousValue, span });
 				return (
 					<div key={label} className="flex min-w-0 flex-col gap-1 bg-card px-4 py-3.5 sm:px-5">
 						<dt className="text-xs text-muted-foreground">{label}</dt>
@@ -64,7 +66,7 @@ export default function ListStats({ current, previous, span }) {
 									<span className="sr-only"> ({previousLabel})</span>
 								</TooltipChange>
 							) : (
-								<TextEmpty label="No earlier data" />
+								<TextEmpty label={t("noEarlierData")} />
 							)}
 						</dd>
 					</div>
