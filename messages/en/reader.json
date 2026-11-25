@@ -1,6 +1,10 @@
 {
 	"linkBroken": "This link doesn't work",
 	"readPastIssues": "Read past issues",
+	"notFound": {
+		"title": "Page not found",
+		"text": "The link may be wrong, or this page is gone."
+	},
 	"subscribe": {
 		"button": "Subscribe",
 		"placeholder": "you@example.com",

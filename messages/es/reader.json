@@ -1,6 +1,10 @@
 {
 	"linkBroken": "Este enlace no funciona",
 	"readPastIssues": "Leer números anteriores",
+	"notFound": {
+		"title": "Página no encontrada",
+		"text": "Puede que el enlace esté mal o que esta página ya no exista."
+	},
 	"subscribe": {
 		"button": "Suscribirme",
 		"placeholder": "tu@ejemplo.com",
