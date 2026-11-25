@@ -3,6 +3,8 @@
 import { useLayoutEffect, useRef } from "react";
 import CalendarMonth from "@/components/CalendarMonth";
 import { addDays, startOfDay } from "@/lib/calendar";
+import { INTL_LOCALES } from "@/lib/i18n/config";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const SLOT_MINUTES = 15;
@@ -13,6 +15,8 @@ const MAX_DAYS_AHEAD = 365;
 // A month to pick the day in, and that day's times beside it, in the browser's time zone. Past days and times can't
 // be picked, nor days over a year ahead.
 export default function PickerSendTime({ value, onChange }) {
+	const t = useT("compose.pickerSendTime");
+	const intlLocale = INTL_LOCALES[useLocale()];
 	const now = new Date();
 	const today = startOfDay(now);
 	const listRef = useRef(null);
@@ -40,7 +44,7 @@ export default function PickerSendTime({ value, onChange }) {
 				<div
 					ref={listRef}
 					role="radiogroup"
-					aria-label="Time"
+					aria-label={t("time")}
 					className="relative grid max-h-52 grid-cols-3 content-start gap-1 overflow-y-auto overscroll-contain sm:absolute sm:inset-0 sm:max-h-none sm:grid-cols-1"
 				>
 					{times.map((minutes) => {
@@ -57,7 +61,7 @@ export default function PickerSendTime({ value, onChange }) {
 									isSelected ? "bg-foreground font-medium text-background" : "hover:bg-muted"
 								)}
 							>
-								{atMinutes(selectedDay, minutes).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+								{atMinutes(selectedDay, minutes).toLocaleTimeString(intlLocale, { hour: "numeric", minute: "2-digit" })}
 							</button>
 						);
 					})}

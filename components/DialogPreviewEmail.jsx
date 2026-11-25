@@ -27,6 +27,7 @@ import OverlayClicks from "@/components/OverlayClicks";
 import PickerReader from "@/components/PickerReader";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { forwardEscape, openLinksOutside } from "@/lib/email-preview";
+import { useT } from "@/lib/i18n/client";
 import { SAMPLE_READER, fillForReader } from "@/lib/merge-tags";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ import { cn } from "@/lib/utils";
 // links, shown on the email until Clicks hides them (components/OverlayClicks.jsx). language: the newsletter's, which
 // the reader's values print in.
 export default function DialogPreviewEmail({ isOpen, onOpenChange, onCloseAutoFocus, ...email }) {
+	const t = useT("compose.dialogPreviewEmail");
 	const [contact, setContact] = useState(null);
 
 	return (
@@ -53,7 +55,7 @@ export default function DialogPreviewEmail({ isOpen, onOpenChange, onCloseAutoFo
 					onCloseAutoFocus={onCloseAutoFocus}
 					className="fixed inset-0 z-50 outline-none duration-200 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0"
 				>
-					<DialogTitle className="sr-only">Preview</DialogTitle>
+					<DialogTitle className="sr-only">{t("preview")}</DialogTitle>
 					<Stage {...email} contact={contact} onContactChange={setContact} onClose={() => onOpenChange(false)} />
 				</DialogPrimitive.Content>
 			</DialogPortal>
@@ -83,6 +85,7 @@ function Stage({
 		// The readers a section names are all called Jane.
 		return newsletterId ? fillForReader(email, contact && !contact.isGroup ? contact : SAMPLE_READER, contactFields, language) : email;
 	}, [emailHtml, emailSubject, emailPreviewText, newsletterId, language, contact, contactFields, sections]);
+	const t = useT("compose.dialogPreviewEmail");
 	const [device, setDevice] = useState(() => (window.matchMedia(SMALL_SCREEN).matches ? "mobile" : "desktop"));
 	const [space, setSpace] = useState(null);
 	const [hasOpenedEmail, setHasOpenedEmail] = useState(false);
@@ -130,8 +133,8 @@ function Stage({
 						/>
 					)}
 				</div>
-				<div role="radiogroup" aria-label="Device" className="flex items-center gap-1 rounded-full bg-white/10 p-1">
-					{DEVICES.map(({ id, label, icon: Icon }) => (
+				<div role="radiogroup" aria-label={t("device")} className="flex items-center gap-1 rounded-full bg-white/10 p-1">
+					{DEVICES.map(({ id, icon: Icon }) => (
 						<button
 							key={id}
 							type="button"
@@ -144,7 +147,7 @@ function Stage({
 							)}
 						>
 							<Icon className="size-4" aria-hidden="true" />
-							<span className={cn(newsletterId && "max-sm:sr-only")}>{label}</span>
+							<span className={cn(newsletterId && "max-sm:sr-only")}>{t(id)}</span>
 						</button>
 					))}
 				</div>
@@ -160,13 +163,13 @@ function Stage({
 							)}
 						>
 							<MousePointerClick className="size-4" aria-hidden="true" />
-							<span className="max-sm:sr-only">Clicks</span>
+							<span className="max-sm:sr-only">{t("clicks")}</span>
 						</button>
 					)}
 					<button
 						type="button"
 						onClick={onClose}
-						aria-label="Close preview"
+						aria-label={t("close")}
 						className="grid size-9 place-items-center rounded-full bg-white/10 text-white outline-none transition-[background-color,scale] duration-150 ease-out hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-white/40 active:scale-[0.96]"
 					>
 						<X className="size-4" />
@@ -209,17 +212,18 @@ function Stage({
 // A mail app's reading pane: the window's bar, then the message's header scrolling with the email, which takes the
 // pane's whole width as inboxes give it. The phone shows the preview text, as an inbox's list does.
 function FrameDesktop({ sender, subject, html, clicks }) {
+	const t = useT("compose.dialogPreviewEmail");
 	return (
 		<div className="flex h-full flex-col overflow-hidden rounded-xl bg-white text-zinc-900 shadow-2xl ring-1 ring-black/10">
 			<div className="flex h-10 shrink-0 items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-4">
 				{["bg-[#ff5f57]", "bg-[#febc2e]", "bg-[#28c840]"].map((color) => (
 					<span key={color} aria-hidden="true" className={cn("size-3 rounded-full", color)} />
 				))}
-				<p className="min-w-0 flex-1 truncate px-16 text-center text-xs font-medium text-zinc-500">{subject || "No subject"}</p>
+				<p className="min-w-0 flex-1 truncate px-16 text-center text-xs font-medium text-zinc-500">{subject || t("noSubject")}</p>
 			</div>
 			<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 				<div className="border-b border-zinc-200 px-8 pt-6 pb-5">
-					<h2 className="truncate text-xl font-semibold tracking-tight">{subject || "No subject"}</h2>
+					<h2 className="truncate text-xl font-semibold tracking-tight">{subject || t("noSubject")}</h2>
 					<div className="mt-4 flex items-center gap-3 text-sm">
 						<AvatarNewsletter newsletter={sender} size={40} className="rounded-full bg-zinc-100 text-zinc-500" />
 						<div className="min-w-0 flex-1">
@@ -227,9 +231,9 @@ function FrameDesktop({ sender, subject, html, clicks }) {
 								<span className="font-semibold">{sender.fromName || sender.name}</span>{" "}
 								<span className="text-zinc-500">&lt;{sender.fromEmail}&gt;</span>
 							</p>
-							<p className="truncate text-zinc-500">to me</p>
+							<p className="truncate text-zinc-500">{t("toMe")}</p>
 						</div>
-						<span className="shrink-0 text-xs text-zinc-500">Now</span>
+						<span className="shrink-0 text-xs text-zinc-500">{t("now")}</span>
 					</div>
 				</div>
 				<FrameEmail html={html} clicks={clicks} />
@@ -242,11 +246,12 @@ function FrameDesktop({ sender, subject, html, clicks }) {
 // app pushes a screen. The screen out of view is inert, and the focus follows the one in view. Until the issue has been
 // opened once, a fingertip taps its row now and then, so it reads as something to tap.
 function FramePhone({ sender, subject, previewText, html, clicks, hasOpened, onOpen }) {
+	const t = useT("compose.dialogPreviewEmail");
 	const [isEmailOpen, setIsEmailOpen] = useState(false);
 	const rowRef = useRef(null);
 	const backRef = useRef(null);
 	const snippet = useMemo(() => previewText?.trim() || getBodyText(html), [previewText, html]);
-	const email = { sender, name: sender.fromName || sender.name, subject: subject || "No subject" };
+	const email = { sender, name: sender.fromName || sender.name, subject: subject || t("noSubject") };
 
 	function openEmail() {
 		flushSync(() => setIsEmailOpen(true));
@@ -305,6 +310,7 @@ export function BarStatus() {
 }
 
 function ScreenInbox({ sender, name, subject, snippet, rowRef, onOpen, isHidden, isHintShown }) {
+	const t = useT("compose.dialogPreviewEmail");
 	return (
 		<div
 			inert={isHidden}
@@ -316,43 +322,48 @@ function ScreenInbox({ sender, name, subject, snippet, rowRef, onOpen, isHidden,
 			<div className="shrink-0 px-3 pt-1 pb-1">
 				<div className="flex h-12 items-center gap-3.5 rounded-full bg-[#eaf1fb] pr-2 pl-4 text-[15px] text-zinc-600">
 					<LogoGmail className="h-3.5 w-[19px] shrink-0" />
-					<span className="flex-1">Search in mail</span>
+					<span className="flex-1">{t("search")}</span>
 					<span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-[#7b1fa2] text-sm font-medium text-white">
 						M
 					</span>
 				</div>
 			</div>
-			<p className="shrink-0 px-4 pt-3 pb-1 text-xs font-medium text-zinc-500">Primary</p>
+			<p className="shrink-0 px-4 pt-3 pb-1 text-xs font-medium text-zinc-500">{t("primary")}</p>
 			<ul className="min-h-0 flex-1 overflow-y-auto pb-28 [scrollbar-width:none]">
 				<li>
 					<button
 						ref={rowRef}
 						type="button"
 						onClick={onOpen}
-						aria-label={`Open the email from ${name}: ${subject}`}
+						aria-label={t("openEmail", { name, subject })}
 						className="relative flex w-full items-start gap-3 bg-[#e8f0fe] px-4 py-3 text-left outline-none transition-colors duration-150 hover:bg-[#dde8fc] focus-visible:bg-[#d3e3fd] active:bg-[#d3e3fd]"
 					>
 						<AvatarNewsletter newsletter={sender} size={40} className="rounded-full bg-white text-zinc-500" />
-						<RowInbox from={name} subject={subject} snippet={snippet} time="9:41 AM" isUnread />
+						<RowInbox from={name} subject={subject} snippet={snippet} time={t("time")} isUnread />
 						{isHintShown && <HintTap />}
 					</button>
 				</li>
-				{INBOX.map((email) => (
-					<li key={email.from} className="flex items-start gap-3 px-4 py-3">
+				{INBOX.map(({ id, color }) => (
+					<li key={id} className="flex items-start gap-3 px-4 py-3">
 						<span
 							aria-hidden="true"
-							style={{ backgroundColor: email.color }}
+							style={{ backgroundColor: color }}
 							className="grid size-10 shrink-0 place-items-center rounded-full text-base font-medium text-white"
 						>
-							{email.from[0]}
+							{t(`emails.${id}.from`)[0]}
 						</span>
-						<RowInbox {...email} />
+						<RowInbox
+							from={t(`emails.${id}.from`)}
+							subject={t(`emails.${id}.subject`)}
+							snippet={t(`emails.${id}.snippet`)}
+							time={t(`emails.${id}.time`)}
+						/>
 					</li>
 				))}
 			</ul>
 			<div aria-hidden="true" className="absolute right-4 bottom-[4.75rem] flex h-14 items-center gap-3 rounded-2xl bg-[#c2e7ff] px-5 text-sm font-medium shadow-md">
 				<Pencil className="size-5" />
-				Compose
+				{t("compose")}
 			</div>
 			<div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-16 items-start justify-around border-t border-zinc-200 bg-[#f6f8fc] pt-2.5">
 				<span className="relative grid h-8 w-16 place-items-center rounded-full bg-[#d3e3fd]">
@@ -398,22 +409,24 @@ function HintTap() {
 
 // On a phone's own screen: the message as its mail app opens it, edge to edge, with nothing drawn around it.
 function ViewEmail({ sender, subject, html, clicks }) {
+	const t = useT("compose.dialogPreviewEmail");
 	return (
 		<div className="absolute inset-0 animate-fade-in overflow-y-auto overscroll-contain bg-white text-zinc-900">
-			<HeaderMessage sender={sender} name={sender.fromName || sender.name} subject={subject || "No subject"} className="pt-4" />
+			<HeaderMessage sender={sender} name={sender.fromName || sender.name} subject={subject || t("noSubject")} className="pt-4" />
 			<FrameEmail html={html} clicks={clicks} />
 		</div>
 	);
 }
 
 function HeaderMessage({ sender, name, subject, className = "pt-1" }) {
+	const t = useT("compose.dialogPreviewEmail");
 	return (
 		<div className={cn("px-4 pb-3", className)}>
 			<div className="flex items-start gap-3">
 				<p className="min-w-0 flex-1 text-[22px] leading-snug">
 					{subject}
 					<span className="ml-2 inline-block rounded bg-zinc-100 px-1.5 py-0.5 align-middle text-[11px] leading-none text-zinc-600">
-						Inbox
+						{t("inbox")}
 					</span>
 				</p>
 				<Star aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-zinc-500" />
@@ -423,10 +436,10 @@ function HeaderMessage({ sender, name, subject, className = "pt-1" }) {
 				<div className="min-w-0 flex-1">
 					<p className="flex items-baseline gap-1.5">
 						<span className="truncate text-[15px] font-semibold">{name}</span>
-						<span className="shrink-0 text-[13px] text-zinc-500">9:41 AM</span>
+						<span className="shrink-0 text-[13px] text-zinc-500">{t("time")}</span>
 					</p>
 					<p className="flex items-center gap-0.5 text-[13px] text-zinc-500">
-						to me
+						{t("toMe")}
 						<ChevronDown aria-hidden="true" className="size-3.5" />
 					</p>
 				</div>
@@ -438,6 +451,7 @@ function HeaderMessage({ sender, name, subject, className = "pt-1" }) {
 }
 
 function ScreenEmail({ sender, name, subject, html, clicks, backRef, onBack, isHidden }) {
+	const t = useT("compose.dialogPreviewEmail");
 	return (
 		<div
 			inert={isHidden}
@@ -451,7 +465,7 @@ function ScreenEmail({ sender, name, subject, html, clicks, backRef, onBack, isH
 					ref={backRef}
 					type="button"
 					onClick={onBack}
-					aria-label="Back to the inbox"
+					aria-label={t("back")}
 					className="grid size-10 place-items-center rounded-full outline-none transition-colors duration-150 hover:bg-zinc-100 focus-visible:bg-zinc-100"
 				>
 					<ArrowLeft className="size-5" />
@@ -467,13 +481,13 @@ function ScreenEmail({ sender, name, subject, html, clicks, backRef, onBack, isH
 				<HeaderMessage sender={sender} name={name} subject={subject} />
 				<FrameEmail html={html} clicks={clicks} />
 				<div aria-hidden="true" className="flex gap-3 px-4 pt-6 pb-10">
-					{REPLIES.map(({ label, icon: Icon }) => (
+					{REPLIES.map(({ id, icon: Icon }) => (
 						<span
-							key={label}
+							key={id}
 							className="flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-zinc-300 text-sm font-medium text-zinc-700"
 						>
 							<Icon className="size-4" />
-							{label}
+							{t(id)}
 						</span>
 					))}
 				</div>
@@ -485,6 +499,7 @@ function ScreenEmail({ sender, name, subject, html, clicks, backRef, onBack, isH
 // As tall as the email, so the screen around it scrolls the message's header away with the email, as mail apps do. Its
 // clicks scroll with it, drawn over the frame.
 function FrameEmail({ html, clicks }) {
+	const t = useT("compose.dialogPreviewEmail");
 	const frameRef = useRef(null);
 
 	// Without allow-scripts nothing in the email runs; same origin only lets the frame be sized, Escape out, and its links
@@ -493,7 +508,7 @@ function FrameEmail({ html, clicks }) {
 		<div className="relative">
 			<iframe
 				ref={frameRef}
-				title="Email preview"
+				title={t("frame")}
 				sandbox="allow-same-origin"
 				srcDoc={html}
 				onLoad={(event) => {
@@ -540,8 +555,8 @@ const SMALL_SCREEN = "(max-width: 639px)";
 const DESKTOP = { minWidth: 1024, maxWidth: 1280 };
 const PHONE = { width: 390, height: 844 };
 const DEVICES = [
-	{ id: "desktop", label: "Desktop", icon: Monitor },
-	{ id: "mobile", label: "Mobile", icon: Smartphone },
+	{ id: "desktop", icon: Monitor },
+	{ id: "mobile", icon: Smartphone },
 ];
 const EMAIL_ACTIONS = [
 	{ name: "archive", icon: Archive },
@@ -550,16 +565,16 @@ const EMAIL_ACTIONS = [
 	{ name: "more", icon: Ellipsis },
 ];
 const REPLIES = [
-	{ label: "Reply", icon: Reply },
-	{ label: "Forward", icon: Forward },
+	{ id: "reply", icon: Reply },
+	{ id: "forward", icon: Forward },
 ];
-// The phone's inbox around the issue.
+// The phone's inbox around the issue, its words in messages/*/compose.json.
 const INBOX = [
-	{ from: "Julia Martins", subject: "Dinner on Saturday?", snippet: "We booked the place by the river, does 8 work for you?", time: "9:12 AM", color: "#e8710a" },
-	{ from: "Calendar", subject: "Reminder: dentist at 11:00", snippet: "Tomorrow, 11:00 to 11:30. Don't forget your insurance card", time: "8:30 AM", color: "#1a73e8" },
-	{ from: "Tom Becker", subject: "Photos from the trip", snippet: "Finally sorted them, the link is inside. The sunset ones came out great", time: "Yesterday", color: "#188038" },
-	{ from: "Order updates", subject: "Your order has shipped", snippet: "It's on its way and should arrive by Thursday. Track your package", time: "Yesterday", color: "#9334e6" },
-	{ from: "Lea Dubois", subject: "Re: Plans for the weekend", snippet: "Sounds good! I'll bring the board games and something sweet", time: "Wed", color: "#d93025" },
-	{ from: "Your bank", subject: "Your statement is ready", snippet: "Your monthly statement is now available in the app", time: "Tue", color: "#00897b" },
-	{ from: "Sam Okafor", subject: "Quick question", snippet: "Do you still have the notes from Monday's meeting? I lost mine", time: "Mon", color: "#f9ab00" },
+	{ id: "julia", color: "#e8710a" },
+	{ id: "calendar", color: "#1a73e8" },
+	{ id: "tom", color: "#188038" },
+	{ id: "order", color: "#9334e6" },
+	{ id: "lea", color: "#d93025" },
+	{ id: "bank", color: "#00897b" },
+	{ id: "sam", color: "#f9ab00" },
 ];

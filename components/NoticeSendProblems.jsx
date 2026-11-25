@@ -1,4 +1,7 @@
+import { useMemo } from "react";
 import { CircleX } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { cn } from "@/lib/utils";
 
 // What stops a send, each with its fix (lib/campaign-steps.js), in red: above the campaign editor's review and send
@@ -25,3 +28,54 @@ export function ListSendProblems({ problems, renderFix, className }) {
 		</ul>
 	);
 }
+
+// The checks and send problems (lib/presend-checks.js, lib/campaign-steps.js, lib/schedule.js) keep their English for
+// the API: their words here come from their id, or from their English for a fix or a schedule problem. A message the
+// check builds from what's wrong, like a link's, stays as it is. emailsLeft: the count an emails-left problem is about.
+export function useCheckWords() {
+	const t = useT("compose.checks");
+	return useMemo(() => {
+		function fix(value) {
+			if (!value) return value;
+			const key = FIX_KEYS[value.label];
+			return key ? { ...value, label: t(`fixes.${key}`) } : value;
+		}
+
+		function check(value, { emailsLeft } = {}) {
+			const { id } = value;
+			const translated = { ...value };
+			if (value.label !== undefined && t.has(`labels.${id}`)) translated.label = t(`labels.${id}`);
+			if (value.message && t.has(`messages.${id}`) && (id !== "emails-left" || emailsLeft !== undefined)) {
+				translated.message = t(`messages.${id}`, { tag: UNSUBSCRIBE_PLACEHOLDER, count: emailsLeft ?? 0 });
+			}
+			if (id === "time" && SCHEDULE_PROBLEMS[value.message]) translated.message = t(`time.${SCHEDULE_PROBLEMS[value.message]}`);
+			if (id === "domain" && value.detail) translated.detail = t("sharedAddress");
+			if (value.fix) {
+				translated.fix = { ...fix(value.fix) };
+				if (value.fix.hint && t.has(`hints.${id}`)) translated.fix.hint = t(`hints.${id}`);
+			}
+			return translated;
+		}
+
+		return { check, fix };
+	}, [t]);
+}
+
+const FIX_KEYS = {
+	"Edit subject": "editSubject",
+	"Add preview text": "addPreviewText",
+	"Edit preview text": "editPreviewText",
+	"Choose an author": "chooseAuthor",
+	"Edit content": "editContent",
+	"Edit HTML": "editHtml",
+	"Add a postal address": "addPostalAddress",
+	"Open sender settings": "openSenderSettings",
+	"Send a test": "sendTest",
+	"See plans": "seePlans",
+	"Open website settings": "openWebsiteSettings",
+};
+const SCHEDULE_PROBLEMS = {
+	"Pick a date and time": "pickDateTime",
+	"Pick a time in the future": "future",
+	"Pick a time within a year": "withinYear",
+};
