@@ -8,11 +8,11 @@ import { isSendingEnabled } from "@/lib/config";
 import { getSignupProblem, upsertContact } from "@/lib/contacts";
 import { readCountry } from "@/lib/countries";
 import { connectDb } from "@/lib/db";
-import { formatNumber } from "@/lib/format";
 import { resolveArchiveHost } from "@/lib/host-routing";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { getInbox } from "@/lib/inbox-links";
 import { getLanguageT } from "@/lib/newsletter-i18n";
+import { ownerText } from "@/lib/owner-text";
 import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { queueConfirmationEmail, queueWelcomeEmail } from "@/lib/sending";
@@ -60,8 +60,8 @@ export async function subscribe(_state, formData) {
 			sendAlert({
 				accountId: newsletter.accountId,
 				key: `signup-flood:${newsletter.slug}`,
-				title: "Website signup flood",
-				detail: `Over ${formatNumber(perNewsletter.limit)} signups to ${newsletter.name} in 10 minutes. They still go through (${PER_IP.limit} per visitor per 10 minutes); check new contacts for junk.`,
+				title: ownerText("alerts.websiteFlood.title"),
+				detail: ownerText("alerts.websiteFlood.detail", { limit: perNewsletter.limit, name: newsletter.name, perVisitor: PER_IP.limit }),
 				path: "/contacts",
 			})
 		);

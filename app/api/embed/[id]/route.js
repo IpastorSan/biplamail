@@ -7,10 +7,10 @@ import { cleanFirstName } from "@/lib/contact-fields";
 import { getSignupProblem } from "@/lib/contacts";
 import { readCountry } from "@/lib/countries";
 import { connectDb } from "@/lib/db";
-import { formatNumber } from "@/lib/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { getLanguageT } from "@/lib/newsletter-i18n";
 import { getNewsletterLanguage } from "@/lib/newsletter-language";
+import { ownerText } from "@/lib/owner-text";
 import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import {
@@ -40,7 +40,6 @@ const {
 	perNewsletterPlainDaily: PER_NEWSLETTER_PLAIN_DAILY,
 	perToken: PER_TOKEN,
 } = SIGNUP_FORM_RATE_LIMITS;
-const WINDOWS = { "10 m": "10 minutes", "1 d": "a day" };
 const CORS_HEADERS = {
 	"access-control-allow-origin": "*",
 	"access-control-allow-methods": "POST, OPTIONS",
@@ -132,13 +131,17 @@ export async function POST(request, { params }) {
 async function alertFlood(newsletter, { limit, isPlain }) {
 	const key = `${newsletter._id}${isPlain ? ":plain" : ""}`;
 	if (await isRateLimited({ name: "embed-flood-alert", limit: 1, window: "1 h", key })) return;
-	const form = isPlain ? "its HTML form" : "its forms on other sites";
 	after(() =>
 		sendAlert({
 			accountId: newsletter.accountId,
 			key: `embed-flood${isPlain ? "-plain" : ""}:${newsletter.slug}`,
-			title: "Signup form paused",
-			detail: `Over ${formatNumber(limit.limit)} signups to ${newsletter.name} from ${form} in ${WINDOWS[limit.window]}, so it refuses new ones until they slow down: no confirmation or welcome email goes to addresses a script typed.${isPlain ? " The script form takes more, since it checks for a real browser." : ""} Check new contacts for junk.`,
+			title: ownerText("alerts.formFlood.title"),
+			detail: ownerText("alerts.formFlood.detail", {
+				limit: limit.limit,
+				name: newsletter.name,
+				form: isPlain ? "plain" : "script",
+				window: limit.window === "1 d" ? "day" : "tenMinutes",
+			}),
 			path: "/newsletters/form",
 		})
 	);
@@ -151,8 +154,8 @@ async function alertPlainFormOff(newsletter) {
 		sendAlert({
 			accountId: newsletter.accountId,
 			key: `embed-plain-off:${newsletter.slug}`,
-			title: "HTML signup form refused",
-			detail: `A signup to ${newsletter.name} came from its HTML form, which is off while the form's settings list your sites: a plain form can't prove which site it's on. If that form is on your site, paste the script there instead.`,
+			title: ownerText("alerts.plainFormOff.title"),
+			detail: ownerText("alerts.plainFormOff.detail", { name: newsletter.name }),
 			path: "/newsletters/form",
 			cooldownMinutes: 24 * 60,
 		})

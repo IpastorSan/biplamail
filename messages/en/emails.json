@@ -37,5 +37,184 @@
 		"notOpened": "You haven't opened it in a while, so I'm checking before I stop sending it.",
 		"button": "Yes, keep sending it",
 		"lastEmail": "If I don't hear from you, this is the last {name} email you'll get."
+	},
+	"owner": {
+		"supportLine": "Questions? Chat with us: {url}",
+		"untitled": "Untitled",
+		"testSubject": "[Test] {subject}",
+		"unblock": {
+			"admin": "An admin can unblock it on the admin page.",
+			"chat": "Chat with us to unblock it."
+		},
+		"rates": {
+			"accountWarning": "{metric, select, bounce {Bounce rate} complaint {Complaint rate} other {Gmail refusal rate}} of {rate, number, ::percent .00} {window, select, unblocked {since the account was unblocked} other {over the last {days} days}} (limit {limit, number, ::percent .00}). Nothing is paused, but at {blockRate, number, ::percent .00} with {blockMin} {metric, select, bounce {bounces} complaint {complaints} other {refusals}} the account is blocked: check where your recent contacts came from."
+		},
+		"dns": {
+			"purpose": {
+				"dkim": "signature (DKIM)",
+				"mail-from": "return path",
+				"other": "DNS"
+			},
+			"and": "{first} and {second}",
+			"records": "{domain}'s {names} {count, plural, one {record} other {records}}",
+			"proxied": "{records} {count, plural, one {is behind a proxy, which hides it from inboxes. On Cloudflare, set it to DNS only.} other {are behind a proxy, which hides them from inboxes. On Cloudflare, set them to DNS only.}}",
+			"different": "{records} {count, plural, one {doesn't match the Domains page. Copy it again from there.} other {don't match the Domains page. Copy them again from there.}}",
+			"missing": "{records} {count, plural, one {isn't in its DNS anymore. Add it back.} other {aren't in its DNS anymore. Add them back.}}"
+		},
+		"alerts": {
+			"accountBlocked": {
+				"title": "Account blocked",
+				"detail": "{reason}Nothing is sent from this account, welcome emails included, and imports and changes are off. {ends}{hint}",
+				"ends": "Your plan isn't billed while it's blocked, and ends on {date} if it's still blocked then. "
+			},
+			"accountUnblocked": {
+				"title": "Account unblocked",
+				"detail": "Your account can send again.",
+				"paused": "{count, plural, one {The campaign the block paused waits for you to resume it from its page.} other {The {count} campaigns the block paused wait for you to resume them from their pages.}}",
+				"restarted": "Your plan starts a new {interval, select, year {year} other {month}} today, billed now.",
+				"renews": "Your plan is billed again from its renewal on {date}."
+			},
+			"planEnded": {
+				"title": "Your plan ended",
+				"blocked": "Your account has been blocked for {days} days, so we ended its plan, which wasn't billed meanwhile. Your newsletters, contacts and campaigns are kept, and you can pick a plan again once it's unblocked.",
+				"refunded": "Your card's bank reported a {amount, number, ::currency/USD .00} payment to Mailfast as unauthorized, so we refunded it and ended the plan it paid for. Your newsletters, contacts and campaigns are kept. If you made this payment, chat with us."
+			},
+			"domainDns": {
+				"title": "Sending from {domain} stopped",
+				"action": "Then click Check now on the Domains page. Until then nothing goes out from it, and a campaign sending from it pauses."
+			},
+			"approvedNotSent": {
+				"title": "Send didn't start",
+				"detail": "Your issue was approved, but it couldn't go out: {error}. It's a draft again."
+			},
+			"rejected": {
+				"title": "An issue can't be sent",
+				"acceptableUse": "It doesn't follow Mailfast's acceptable use policy."
+			},
+			"signupEmailRejected": {
+				"title": "Your {kind, select, confirmation {confirmation} welcome {welcome} other {last-chance}} email can't be sent",
+				"instead": "{kind, select, confirmation {New subscribers get the built-in confirmation email} welcome {New subscribers get no welcome email} other {Contacts who stopped opening get the built-in last-chance email}} until you change it."
+			},
+			"complaint": {
+				"title": "Spam complaint",
+				"detail": "{emails} marked an email as spam. Contacts are suppressed."
+			},
+			"gmailWarning": {
+				"title": "Gmail reports spam complaints",
+				"detail": "Gmail reported a spam rate of {rate, number, ::percent .00} for your emails (Google Postmaster Tools). Nothing is paused, but at {blockRate, number, ::percent .00} the account is blocked: check where your recent contacts came from."
+			},
+			"scheduledNotSent": {
+				"title": "Scheduled send didn't start",
+				"detail": "{error}. \"{subject}\" is a draft again."
+			},
+			"ratesWarning": {
+				"title": "Bounces or complaints are high"
+			},
+			"signupCap": {
+				"title": "Signup emails capped",
+				"detail": "Over {cap, number, grouped} welcome and confirmation emails for {name} in 10 minutes. New signups get none until it slows down.",
+				"canGrow": "Bigger plans send more."
+			},
+			"campaignPaused": {
+				"title": "Campaign paused"
+			},
+			"welcomePaused": {
+				"title": "Welcome emails paused: you've used this month's {limit, number, grouped} emails",
+				"detail": "They resume when your emails reset, or as soon as you upgrade. Subscribers who join before then won't get one later.",
+				"detailOn": "They resume when your emails reset on {date}, or as soon as you upgrade. Subscribers who join before then won't get one later.",
+				"confirmations": "Confirmation emails still go out."
+			},
+			"keySignupFlood": {
+				"title": "API signups paused",
+				"detail": "The \"{key}\" key sent over {limit, number, grouped} signups in an hour. New ones are refused until it slows down. If that isn't your site, revoke the key."
+			},
+			"accountSignupFlood": {
+				"title": "Signups paused",
+				"detail": "Your API keys, connected apps and the dashboard added over {limit, number, grouped} contacts in an hour. New signups are refused until it slows down. If that isn't you, revoke the key or app on the API keys page."
+			},
+			"formFlood": {
+				"title": "Signup form paused",
+				"detail": "Over {limit, number, grouped} signups to {name} from {form, select, plain {its HTML form} other {its forms on other sites}} in {window, select, day {a day} other {10 minutes}}, so it refuses new ones until they slow down: no confirmation or welcome email goes to addresses a script typed.{form, select, plain { The script form takes more, since it checks for a real browser.} other {}} Check new contacts for junk."
+			},
+			"plainFormOff": {
+				"title": "HTML signup form refused",
+				"detail": "A signup to {name} came from its HTML form, which is off while the form's settings list your sites: a plain form can't prove which site it's on. If that form is on your site, paste the script there instead."
+			},
+			"websiteFlood": {
+				"title": "Website signup flood",
+				"detail": "Over {limit, number, grouped} signups to {name} in 10 minutes. They still go through ({perVisitor} per visitor per 10 minutes); check new contacts for junk."
+			}
+		},
+		"inboxCheck": {
+			"subject": "Reply so Mailfast's emails reach your inbox",
+			"reply": "Reply to this email with anything, like “got it”.",
+			"why": "It tells your mail app you want Mailfast's emails, so the ones that matter reach your inbox instead of spam: a campaign that needs you, a problem with your domain, your summary.",
+			"noMarketing": "Mailfast only emails you about your account, never marketing.",
+			"spam": "Found this in spam? Mark it as not spam too."
+		},
+		"summary": {
+			"when": {
+				"daily": "yesterday",
+				"weekly": "this week"
+			},
+			"line": {
+				"people": "{count, plural, one {1 person} other {{count, number, grouped} people}}",
+				"milestone": "You passed {milestone, number, grouped} subscribers {when}.",
+				"firstJoins": "Every list starts here: {people} joined {when}.",
+				"record": "More people joined {when} than in any {frequency, select, daily {day of the last two weeks} other {week of the last two months}}.",
+				"streak": "Your list grew {streak} {frequency, select, daily {days} other {weeks}} in a row.",
+				"aboveAverage": "Your last issue opened {delta, number, ::percent .0} above your average.",
+				"growth": "Your list grew {growth, number, ::percent} {when}.",
+				"moreThanBefore": "{people} joined {when}, {more, number, grouped} more than the {frequency, select, daily {day} other {week}} before.",
+				"moreLeft": "More people left than joined {when}. That happens after an issue goes out.",
+				"quiet": "A link to your website in your next post brings readers in.",
+				"joined": "{people} joined {when}. Keep going."
+			},
+			"period": "{start} – {last}",
+			"periodInMonth": "{start} – {lastDay}",
+			"average": {
+				"same": "Same as your average",
+				"change": "{change} vs your average"
+			},
+			"change": {
+				"same": "Same as {frequency, select, daily {the day before} other {last week}}",
+				"difference": "{change} vs {frequency, select, daily {the day before} other {last week}}"
+			},
+			"noChange": "No change",
+			"headline": "{count, plural, =0 {No new subscribers} one {{signed} subscriber} other {{signed} subscribers}}",
+			"subject": "{count, plural, =0 {{name}: no new subscribers {frequency, select, daily {yesterday} other {this week}}} one {{name}: {signed} subscriber {frequency, select, daily {yesterday} other {this week}}} other {{name}: {signed} subscribers {frequency, select, daily {yesterday} other {this week}}}}",
+			"subscribers": "{count, plural, one {{number} subscriber} other {{number} subscribers}}",
+			"share": "{frequency, select, daily {Share yesterday} other {Share this week}}",
+			"schedule": "{frequency, select, daily {every morning at {hour}} other {every Monday at {hour}}}",
+			"kicker": "{frequency, select, daily {Yesterday} other {Your week}}",
+			"stats": {
+				"subscribers": "Subscribers",
+				"new": "New",
+				"unsubscribed": "Unsubscribed"
+			},
+			"chart": {
+				"title": "New subscribers",
+				"span": "{frequency, select, daily {Last {count} days} other {Last {count} weeks}}",
+				"label": "New subscribers per {frequency, select, daily {day} other {week}}: {list}",
+				"now": "{frequency, select, daily {Yesterday} other {This week}}"
+			},
+			"issue": {
+				"sent": "Sent",
+				"latest": "Latest issue",
+				"soFar": "so far",
+				"report": "Report",
+				"opened": "Opened",
+				"clicked": "Clicked",
+				"mostClicked": "Most clicked:",
+				"people": "{count, plural, one {{number} person} other {{number} people}}"
+			},
+			"untitled": "Untitled",
+			"openDashboard": "Open dashboard",
+			"footer": {
+				"why": "You get this summary {schedule} because summaries are on for {name} in Mailfast.",
+				"change": "<change>Change how often</change> or <off>turn it off</off>.",
+				"changeText": "Change how often or turn it off"
+			}
+		}
 	}
 }

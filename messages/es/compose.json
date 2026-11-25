@@ -41,7 +41,7 @@
 		"sendingOff": "Los envíos están desactivados",
 		"goesTo": "Va a {recipients}",
 		"previewDescription": "En ordenador y en móvil, a su ancho real",
-		"testDescription": "Envía este borrador tal como está ahora, con [Test] delante del asunto.",
+		"testDescription": "Envía este borrador tal como está ahora, con [Prueba] delante del asunto.",
 		"contactHintSections": "El email tal como lo recibe este contacto: su nombre, sus campos y sus secciones.",
 		"contactHint": "El email tal como lo recibe este contacto, con su nombre y sus campos.",
 		"insertFirstName": "Insertar nombre",

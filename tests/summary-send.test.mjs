@@ -153,6 +153,21 @@ test("a summary goes out once, to the owner, with its newsletter's numbers and a
 	assert.equal(emailsTo(user).at(-1).subject, "send-once-other news: +40 subscribers this week");
 });
 
+test("an owner who picked Spanish gets the summary, and its preview, in Spanish", async () => {
+	const user = await customer("send-spanish@example.com");
+	await addReaders(user, 5, new Date("2026-10-21T10:00:00Z"));
+	const locale = await import("../app/actions/locale.js");
+	await as(user, () => locale.setLocale("es"));
+	assert.deepEqual(await m.send.sendSummary({ newsletterId: user.newsletterId, key: WEEKLY_KEY, now: MONDAY }), { sent: true });
+	const [email] = emailsTo(user);
+	assert.equal(email.subject, "send-spanish news: +5 suscriptores esta semana");
+	assert.match(email.text, /^Tu semana · send-spanish news · 19–25 oct$/m);
+	assert.match(email.text, /Suscriptores: 5/);
+	assert.match(email.html, /<html lang="es">/);
+	const preview = await as(user, () => m.newsletters.previewSummaryEmail(user.newsletterId));
+	assert.match(preview.subject, /^send-spanish news: .+ esta semana$/);
+});
+
 test("a failed send is given back, so the job's retry sends it", async () => {
 	const user = await customer("send-retry@example.com");
 	const fetch = globalThis.fetch;

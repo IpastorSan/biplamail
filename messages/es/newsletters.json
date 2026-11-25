@@ -134,7 +134,7 @@
 			"recipientsMany": "{first} y {others} más",
 			"sendingOff": "Los envíos están desactivados",
 			"sendTest": "Enviar prueba",
-			"testDescription": "Envía el email de bienvenida guardado, con [Test] delante del asunto.",
+			"testDescription": "Envía el email de bienvenida guardado, con [Prueba] delante del asunto.",
 			"testContactHint": "El email de bienvenida tal como le llegaría a este contacto, con su nombre y sus campos."
 		},
 		"cleanup": {

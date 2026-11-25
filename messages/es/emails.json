@@ -37,5 +37,184 @@
 		"notOpened": "Hace tiempo que no la abres, así que te lo pregunto antes de dejar de enviártela.",
 		"button": "Sí, quiero seguir recibiéndola",
 		"lastEmail": "Si no sé nada de ti, este será el último email de {name} que recibas."
+	},
+	"owner": {
+		"supportLine": "¿Dudas? Escríbenos por el chat: {url}",
+		"untitled": "Sin título",
+		"testSubject": "[Prueba] {subject}",
+		"unblock": {
+			"admin": "Un admin puede desbloquearla en la página de administración.",
+			"chat": "Escríbenos por el chat para desbloquearla."
+		},
+		"rates": {
+			"accountWarning": "{metric, select, bounce {Tasa de rebote} complaint {Tasa de quejas de spam} other {Tasa de rechazo de Gmail}} del {rate, number, ::percent .00} {window, select, unblocked {desde que se desbloqueó la cuenta} other {en los últimos {days} días}} (límite: {limit, number, ::percent .00}). No se ha pausado nada, pero con un {blockRate, number, ::percent .00} y {blockMin} {metric, select, bounce {rebotes} complaint {quejas} other {rechazos}} la cuenta se bloquea: revisa de dónde salieron tus contactos recientes."
+		},
+		"dns": {
+			"purpose": {
+				"dkim": "de firma (DKIM)",
+				"mail-from": "de ruta de retorno",
+				"other": "DNS"
+			},
+			"and": "{first} y {second}",
+			"records": "{count, plural, one {El registro {names} de {domain}} other {Los registros {names} de {domain}}}",
+			"proxied": "{records} {count, plural, one {está detrás de un proxy, que lo oculta a los buzones. En Cloudflare, ponlo en DNS only.} other {están detrás de un proxy, que los oculta a los buzones. En Cloudflare, ponlos en DNS only.}}",
+			"different": "{records} {count, plural, one {no coincide con la página Dominios. Vuelve a copiarlo desde allí.} other {no coinciden con la página Dominios. Vuelve a copiarlos desde allí.}}",
+			"missing": "{records} {count, plural, one {ya no está en su DNS. Vuelve a añadirlo.} other {ya no están en su DNS. Vuelve a añadirlos.}}"
+		},
+		"alerts": {
+			"accountBlocked": {
+				"title": "Cuenta bloqueada",
+				"detail": "{reason}No se envía nada desde esta cuenta, tampoco los emails de bienvenida, y las importaciones y los cambios están desactivados. {ends}{hint}",
+				"ends": "Tu plan no se cobra mientras esté bloqueada, y termina el {date} si para entonces sigue bloqueada. "
+			},
+			"accountUnblocked": {
+				"title": "Cuenta desbloqueada",
+				"detail": "Tu cuenta puede volver a enviar.",
+				"paused": "{count, plural, one {La campaña que pausó el bloqueo espera a que la reanudes desde su página.} other {Las {count} campañas que pausó el bloqueo esperan a que las reanudes desde sus páginas.}}",
+				"restarted": "Tu plan empieza hoy {interval, select, year {un nuevo año} other {un nuevo mes}}, que se cobra ahora.",
+				"renews": "Tu plan vuelve a cobrarse a partir de su renovación el {date}."
+			},
+			"planEnded": {
+				"title": "Tu plan ha terminado",
+				"blocked": "Tu cuenta lleva {days} días bloqueada, así que hemos terminado su plan, que no se ha cobrado mientras tanto. Tus newsletters, contactos y campañas se conservan, y puedes elegir un plan de nuevo cuando se desbloquee.",
+				"refunded": "El banco de tu tarjeta ha marcado como no autorizado un pago de {amount, number, ::currency/USD .00} a Mailfast, así que lo hemos devuelto y hemos terminado el plan que pagaba. Tus newsletters, contactos y campañas se conservan. Si hiciste tú este pago, escríbenos por el chat."
+			},
+			"domainDns": {
+				"title": "Se han detenido los envíos desde {domain}",
+				"action": "Después, haz clic en Comprobar ahora en la página Dominios. Hasta entonces no sale nada desde él, y una campaña que envíe desde él se pausa."
+			},
+			"approvedNotSent": {
+				"title": "El envío no ha empezado",
+				"detail": "Tu número se ha aprobado, pero no ha podido salir: {error}. Vuelve a ser un borrador."
+			},
+			"rejected": {
+				"title": "Un número no se puede enviar",
+				"acceptableUse": "No cumple la política de uso aceptable de Mailfast."
+			},
+			"signupEmailRejected": {
+				"title": "Tu email {kind, select, confirmation {de confirmación} welcome {de bienvenida} other {de última oportunidad}} no se puede enviar",
+				"instead": "{kind, select, confirmation {Los nuevos suscriptores reciben el email de confirmación predeterminado} welcome {Los nuevos suscriptores no reciben email de bienvenida} other {Los contactos que dejaron de abrir reciben el email de última oportunidad predeterminado}} hasta que lo cambies."
+			},
+			"complaint": {
+				"title": "Queja de spam",
+				"detail": "{emails} marcó un email como spam. Los contactos quedan bloqueados."
+			},
+			"gmailWarning": {
+				"title": "Gmail informa de quejas de spam",
+				"detail": "Gmail ha informado de una tasa de spam del {rate, number, ::percent .00} en tus emails (Google Postmaster Tools). No se ha pausado nada, pero con un {blockRate, number, ::percent .00} la cuenta se bloquea: revisa de dónde salieron tus contactos recientes."
+			},
+			"scheduledNotSent": {
+				"title": "El envío programado no ha empezado",
+				"detail": "{error}. «{subject}» vuelve a ser un borrador."
+			},
+			"ratesWarning": {
+				"title": "Hay muchos rebotes o quejas de spam"
+			},
+			"signupCap": {
+				"title": "Emails de alta limitados",
+				"detail": "Más de {cap, number, grouped} emails de bienvenida y confirmación para {name} en 10 minutos. Las nuevas altas no reciben ninguno hasta que baje el ritmo.",
+				"canGrow": "Los planes más grandes envían más."
+			},
+			"campaignPaused": {
+				"title": "Campaña pausada"
+			},
+			"welcomePaused": {
+				"title": "Emails de bienvenida pausados: has usado los {limit, number, grouped} emails de este mes",
+				"detail": "Se reanudan cuando se renueven tus emails, o en cuanto mejores tu plan. Los suscriptores que se unan antes no lo recibirán después.",
+				"detailOn": "Se reanudan cuando se renueven tus emails el {date}, o en cuanto mejores tu plan. Los suscriptores que se unan antes no lo recibirán después.",
+				"confirmations": "Los emails de confirmación siguen saliendo."
+			},
+			"keySignupFlood": {
+				"title": "Altas por la API pausadas",
+				"detail": "La clave «{key}» envió más de {limit, number, grouped} altas en una hora. Las nuevas se rechazan hasta que baje el ritmo. Si no es tu web, revoca la clave."
+			},
+			"accountSignupFlood": {
+				"title": "Altas pausadas",
+				"detail": "Tus claves de API, apps conectadas y el dashboard añadieron más de {limit, number, grouped} contactos en una hora. Las nuevas altas se rechazan hasta que baje el ritmo. Si no has sido tú, revoca la clave o la app en la página Claves de API."
+			},
+			"formFlood": {
+				"title": "Formulario de alta pausado",
+				"detail": "Más de {limit, number, grouped} altas en {name} desde {form, select, plain {su formulario HTML} other {sus formularios en otras webs}} en {window, select, day {un día} other {10 minutos}}, así que rechaza las nuevas hasta que baje el ritmo: no sale ningún email de confirmación ni de bienvenida a direcciones que escribió un script.{form, select, plain { El formulario con script admite más, porque comprueba que haya un navegador real.} other {}} Revisa si hay basura entre los contactos nuevos."
+			},
+			"plainFormOff": {
+				"title": "Formulario de alta HTML rechazado",
+				"detail": "Llegó un alta en {name} desde su formulario HTML, que está desactivado mientras los ajustes del formulario indiquen tus webs: un formulario simple no puede demostrar en qué web está. Si ese formulario está en tu web, pega el script en su lugar."
+			},
+			"websiteFlood": {
+				"title": "Avalancha de altas en la web",
+				"detail": "Más de {limit, number, grouped} altas en {name} en 10 minutos. Siguen entrando ({perVisitor} por visitante cada 10 minutos); revisa si hay basura entre los contactos nuevos."
+			}
+		},
+		"inboxCheck": {
+			"subject": "Responde para que los emails de Mailfast lleguen a tu bandeja de entrada",
+			"reply": "Responde a este email con lo que sea, como «recibido».",
+			"why": "Así tu app de correo sabe que quieres los emails de Mailfast, y los importantes llegan a tu bandeja de entrada en vez de a spam: una campaña que te necesita, un problema con tu dominio, tu resumen.",
+			"noMarketing": "Mailfast solo te escribe sobre tu cuenta, nunca publicidad.",
+			"spam": "¿Lo has encontrado en spam? Márcalo también como no spam."
+		},
+		"summary": {
+			"when": {
+				"daily": "ayer",
+				"weekly": "esta semana"
+			},
+			"line": {
+				"people": "{count, plural, one {1 persona} other {{count, number, grouped} personas}}",
+				"milestone": "Has superado los {milestone, number, grouped} suscriptores {when}.",
+				"firstJoins": "Toda lista empieza así: {count, plural, one {{people} se unió} other {{people} se unieron}} {when}.",
+				"record": "Se unió más gente {when} que {frequency, select, daily {cualquier día de las dos últimas semanas} other {cualquier semana de los dos últimos meses}}.",
+				"streak": "Tu lista ha crecido {streak} {frequency, select, daily {días} other {semanas}} seguidas.",
+				"aboveAverage": "Tu último número tuvo una apertura un {delta, number, ::percent .0} por encima de tu media.",
+				"growth": "Tu lista creció un {growth, number, ::percent} {when}.",
+				"moreThanBefore": "{count, plural, one {{people} se unió} other {{people} se unieron}} {when}, {more, number, grouped} más que {frequency, select, daily {el día} other {la semana}} anterior.",
+				"moreLeft": "Se fue más gente de la que se unió {when}. Pasa después de enviar un número.",
+				"quiet": "Un enlace a tu web en tu próxima publicación atrae lectores.",
+				"joined": "{count, plural, one {{people} se unió} other {{people} se unieron}} {when}. Sigue así."
+			},
+			"period": "{start} – {last}",
+			"periodInMonth": "{startDay}–{last}",
+			"average": {
+				"same": "Igual que tu media",
+				"change": "{change} frente a tu media"
+			},
+			"change": {
+				"same": "Igual que {frequency, select, daily {el día anterior} other {la semana pasada}}",
+				"difference": "{change} frente {frequency, select, daily {al día anterior} other {a la semana pasada}}"
+			},
+			"noChange": "Sin cambios",
+			"headline": "{count, plural, =0 {Ningún suscriptor nuevo} one {{signed} suscriptor} other {{signed} suscriptores}}",
+			"subject": "{count, plural, =0 {{name}: ningún suscriptor nuevo {frequency, select, daily {ayer} other {esta semana}}} one {{name}: {signed} suscriptor {frequency, select, daily {ayer} other {esta semana}}} other {{name}: {signed} suscriptores {frequency, select, daily {ayer} other {esta semana}}}}",
+			"subscribers": "{count, plural, one {{number} suscriptor} other {{number} suscriptores}}",
+			"share": "{frequency, select, daily {Comparte lo de ayer} other {Comparte esta semana}}",
+			"schedule": "{frequency, select, daily {cada mañana a las {hour}} other {cada lunes a las {hour}}}",
+			"kicker": "{frequency, select, daily {Ayer} other {Tu semana}}",
+			"stats": {
+				"subscribers": "Suscriptores",
+				"new": "Nuevos",
+				"unsubscribed": "Bajas"
+			},
+			"chart": {
+				"title": "Nuevos suscriptores",
+				"span": "{frequency, select, daily {Últimos {count} días} other {Últimas {count} semanas}}",
+				"label": "Nuevos suscriptores por {frequency, select, daily {día} other {semana}}: {list}",
+				"now": "{frequency, select, daily {Ayer} other {Esta semana}}"
+			},
+			"issue": {
+				"sent": "Enviado",
+				"latest": "Último número",
+				"soFar": "por ahora",
+				"report": "Informe",
+				"opened": "Aperturas",
+				"clicked": "Clics",
+				"mostClicked": "Lo más clicado:",
+				"people": "{count, plural, one {{number} persona} other {{number} personas}}"
+			},
+			"untitled": "Sin título",
+			"openDashboard": "Abrir el dashboard",
+			"footer": {
+				"why": "Recibes este resumen {schedule} porque los resúmenes de {name} están activados en Mailfast.",
+				"change": "<change>Cambia la frecuencia</change> o <off>desactívalo</off>.",
+				"changeText": "Cambia la frecuencia o desactívalo"
+			}
+		}
 	}
 }
