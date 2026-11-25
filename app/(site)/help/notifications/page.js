@@ -1,11 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { isCloud } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 
-export const metadata = getHelpPageMetadata("notifications");
+export const generateMetadata = () => getHelpPageMetadata("notifications");
 
 export default function NotificationsPage() {
 	return (

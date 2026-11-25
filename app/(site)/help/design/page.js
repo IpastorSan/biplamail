@@ -1,14 +1,19 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { THEME_FONTS } from "@/lib/theme-fonts";
 import { THEME_PRESETS } from "@/lib/themes";
+import { getLocale } from "@/lib/i18n/server";
+import DesignEs from "./es.jsx";
 
-export const metadata = getHelpPageMetadata("design");
+export const generateMetadata = () => getHelpPageMetadata("design");
 
-export default function DesignPage() {
+export default async function DesignPage() {
+	if ((await getLocale()) === "es") return <DesignEs />;
+
 	const [mailfast, ...presets] = THEME_PRESETS;
 
 	return (

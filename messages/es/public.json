@@ -1,1 +1,16 @@
-{}
+{
+	"header": {
+		"label": "Principal",
+		"help": "Ayuda",
+		"api": "API",
+		"signIn": "Iniciar sesión",
+		"menu": "Menú"
+	},
+	"footer": {
+		"label": "Pie de página",
+		"tagline": "Newsletters enviadas desde tu propio servidor.",
+		"help": "Ayuda",
+		"docs": "API y MCP",
+		"source": "Código fuente"
+	}
+}

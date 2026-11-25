@@ -1,12 +1,17 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import SenderAddressesEs from "./es.jsx";
 
-export const metadata = getHelpPageMetadata("sender-addresses");
+export const generateMetadata = () => getHelpPageMetadata("sender-addresses");
 
-export default function SenderAddressesPage() {
+export default async function SenderAddressesPage() {
+	if ((await getLocale()) === "es") return <SenderAddressesEs />;
+
 	const sharedDomain = getSharedDomain();
 	const hasOwnHost = Boolean(getArchiveCnameTarget());
 

@@ -2,23 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HELP_PATH, getHelpHref } from "@/lib/help";
+import { useT } from "@/lib/i18n/client";
+import { splitLocalePath, useLocalizedHref } from "@/lib/i18n/links";
 import { cn } from "@/lib/utils";
 
-// The help center's articles by group (lib/help.js). On phones, one row that scrolls sideways.
+// The help center's articles by group (lib/help.js), in the page's language. On phones, one row that scrolls sideways.
+// usePathname() can give the rewritten path on the server (/help for /en/help) and the browser's on the client.
 export default function NavHelp({ groups }) {
-	const pathname = usePathname();
+	const t = useT("help");
+	const localize = useLocalizedHref();
+	const { path } = splitLocalePath(usePathname() ?? "");
 
 	return (
-		<nav aria-label="Help" className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:gap-6 md:overflow-visible md:pb-0">
+		<nav aria-label={t("nav.label")} className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:gap-6 md:overflow-visible md:pb-0">
 			<ul className="flex shrink-0 md:flex-col">
-				<ItemNav href="/help" label="All articles" isActive={pathname === "/help"} />
+				<ItemNav href={localize(HELP_PATH)} label={t("nav.all")} isActive={path === HELP_PATH} />
 			</ul>
 			{groups.map(({ group, articles }) => (
 				<div key={group} className="contents md:block">
 					<p className="mb-1.5 hidden px-2.5 text-xs font-medium text-muted-foreground md:block">{group}</p>
 					<ul className="flex shrink-0 gap-1 md:flex-col md:gap-0.5">
 						{articles.map(({ slug, title }) => (
-							<ItemNav key={slug} href={`/help/${slug}`} label={title} isActive={pathname === `/help/${slug}`} />
+							<ItemNav key={slug} href={localize(getHelpHref(slug))} label={title} isActive={path === getHelpHref(slug)} />
 						))}
 					</ul>
 				</div>

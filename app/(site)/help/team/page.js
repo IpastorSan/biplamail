@@ -1,13 +1,18 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { isCloud } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { INVITATION_DAYS, MAX_TEAM_MEMBERS } from "@/lib/team-rules";
+import { getLocale } from "@/lib/i18n/server";
+import TeamEs from "./es.jsx";
 
-export const metadata = getHelpPageMetadata("team");
+export const generateMetadata = () => getHelpPageMetadata("team");
 
-export default function TeamPage() {
+export default async function TeamPage() {
+	if ((await getLocale()) === "es") return <TeamEs />;
+
 	return (
 		<ArticleHelp slug="team">
 			<h2 id="invite">Inviting someone</h2>

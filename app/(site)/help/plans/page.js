@@ -1,15 +1,16 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
 import { LIMITS } from "@/lib/config";
 import { formatNumber, formatUsd } from "@/lib/format";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { PLANS, YEARLY_MONTHS } from "@/lib/plans";
 import { SIGNUP_FORM_RATE_LIMITS } from "@/lib/signup-form";
 
-export const metadata = getHelpPageMetadata("plans");
+export const generateMetadata = () => getHelpPageMetadata("plans");
 
 export default function PlansPage() {
 	const largest = PLANS.at(-1);

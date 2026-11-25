@@ -1,14 +1,19 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import LogoAnalyticsTool from "@/components/LogoAnalyticsTool";
 import { getArchiveCnameTarget, getSharedDomain } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
+import { getLocale } from "@/lib/i18n/server";
+import WebsiteAnalyticsEs from "./es.jsx";
 
-export const metadata = getHelpPageMetadata("website-analytics");
+export const generateMetadata = () => getHelpPageMetadata("website-analytics");
 
-export default function WebsiteAnalyticsPage() {
+export default async function WebsiteAnalyticsPage() {
+	if ((await getLocale()) === "es") return <WebsiteAnalyticsEs />;
+
 	const sharedDomain = getSharedDomain();
 	const hasOwnHost = Boolean(getArchiveCnameTarget());
 	const ownDomain = <Link href={getHelpHref("website", "own-domain")}>your own domain</Link>;

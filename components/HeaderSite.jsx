@@ -6,24 +6,26 @@ import LogoWordmark from "@/components/LogoWordmark";
 import { Button } from "@/components/ui/button";
 import { isCloud } from "@/lib/config";
 import { localizePath } from "@/lib/i18n/links";
-import { getLocale } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { siteExtensions } from "@/lib/site-extensions";
 
-// Public pages are static, so the header can't tell who's signed in: signing in leads signed-in users on to the dashboard.
+// The header doesn't look up who's signed in, which would make every public page wait on the session: signing in leads
+// signed-in users on to the dashboard.
 // On phones the links sit in a popover, which needs no client code. They're plain links there: the header outlives a
 // client-side navigation, and the popover would stay open over the next page.
 // Links stay in the page's language, except sign-in's and the action's, which lead to the app: it has no /en/.
 export default async function HeaderSite() {
 	const locale = await getLocale();
+	const t = await getT("public.header");
 	const { headerLinks, headerAction } = isCloud() ? siteExtensions : { headerLinks: [], headerAction: null };
 	const localize = (link) => (link.href === SIGNIN_PATH ? link : { ...link, href: localizePath(link.href, locale) });
-	const links = [...headerLinks, ...LINKS].map(localize);
+	const links = [...headerLinks, ...LINKS.map(({ href, label }) => ({ href, label: t(label) }))].map(localize);
 
 	return (
 		<header className="sticky top-0 z-30 border-b border-border/60 bg-site/80 backdrop-blur-md">
 			<div className="mx-auto flex h-14 max-w-(--site-width) items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
 				<LogoWordmark href={localizePath("/", locale)} className="-ml-1 rounded-lg px-1 py-1" />
-				<nav aria-label="Main" className="flex items-center gap-1">
+				<nav aria-label={t("label")} className="flex items-center gap-1">
 					<ButtonSearch />
 					<span className="hidden items-center gap-1 sm:flex">
 						{links.map(({ href, label }) => (
@@ -38,7 +40,7 @@ export default async function HeaderSite() {
 							<Link href={headerAction.href}>{headerAction.label}</Link>
 						</Button>
 					)}
-					<Button variant="ghost" size="icon-sm" popoverTarget="site-menu" aria-label="Menu" className="sm:hidden">
+					<Button variant="ghost" size="icon-sm" popoverTarget="site-menu" aria-label={t("menu")} className="sm:hidden">
 						<Menu />
 					</Button>
 					<div
@@ -65,7 +67,7 @@ export default async function HeaderSite() {
 const SIGNIN_PATH = "/signin";
 
 const LINKS = [
-	{ href: "/help", label: "Help" },
-	{ href: "/docs", label: "API" },
-	{ href: SIGNIN_PATH, label: "Sign in" },
+	{ href: "/help", label: "help" },
+	{ href: "/docs", label: "api" },
+	{ href: SIGNIN_PATH, label: "signIn" },
 ];

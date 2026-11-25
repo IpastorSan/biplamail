@@ -158,7 +158,7 @@ describe("the Contacts page", () => {
 		assert.doesNotMatch(nobody, /No contacts yet/);
 	});
 
-	test("the help center says where each action is", () => {
+	test("the help center says where each action is", async () => {
 		const text = renderToStaticMarkup(createElement(m.helpPage.default)).replace(/<[^>]+>/g, "");
 		assert.match(text, /Click Fields at the top of the Contacts page, or Contact fields in its ⋯ menu on a phone\./);
 		assert.match(text, /Segments, at the top of the Contacts page, opens yours,/);
@@ -171,7 +171,7 @@ describe("the Contacts page", () => {
 
 		const importing = renderToStaticMarkup(createElement(m.importingPage.default)).replace(/<[^>]+>/g, "");
 		assert.match(importing, /click Add contacts, pick Import a CSV and choose the file, or drop it\s+anywhere on the page\./);
-		const website = renderToStaticMarkup(createElement(m.websitePage.default)).replace(/<[^>]+>/g, "");
+		const website = renderToStaticMarkup(await m.websitePage.default()).replace(/<[^>]+>/g, "");
 		assert.match(website, /By hand or from a file: Add contacts, at the top of the\s+Contacts page, lists every way to add them\./);
 	});
 });
