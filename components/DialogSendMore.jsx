@@ -8,7 +8,7 @@ import { sendCampaignToMore } from "@/app/(app)/campaigns/actions";
 import InputAudienceLimit, { countRecipients } from "@/components/InputAudienceLimit";
 import ListCleanupPreview from "@/components/ListCleanupPreview";
 import NoticePace from "@/components/NoticePace";
-import NoticeSendProblems from "@/components/NoticeSendProblems";
+import NoticeSendProblems, { useCheckWords } from "@/components/NoticeSendProblems";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { getEmailsLeftProblem } from "@/lib/campaign-steps";
 import { summarizePreview } from "@/lib/cleanup";
-import { formatCount, formatNumber } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { toast } from "@/lib/toast";
 import { useToastError } from "@/lib/use-toast-error";
 import { useCleanupPreview } from "@/lib/use-cleanup-preview";
@@ -40,6 +40,10 @@ export default function DialogSendMore({
 }) {
 	const router = useRouter();
 	const toastError = useToastError();
+	const t = useT("compose.dialogSendMore");
+	const tc = useT("common");
+	const { formatNumber } = useFormat();
+	const words = useCheckWords();
 	const [isOpen, setIsOpen] = useState(false);
 	const [more, setMore] = useState("");
 	const [isSending, startSending] = useTransition();
@@ -63,7 +67,7 @@ export default function DialogSendMore({
 			if (result?.error) return toastError(result);
 			setIsOpen(false);
 			setMore("");
-			toast.success("Next step started");
+			toast.success(t("started"));
 			router.refresh();
 		});
 	}
@@ -73,22 +77,22 @@ export default function DialogSendMore({
 			<DialogTrigger asChild>
 				<Button>
 					<Send data-icon="inline-start" />
-					Send to more
+					{t("sendToMore")}
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle className="tabular-nums">Send to {formatCount(recipients, "more contact")}?</DialogTitle>
+					<DialogTitle className="tabular-nums">{t("title", { count: recipients })}</DialogTitle>
 					<DialogDescription className="tabular-nums">
-						{formatNumber(sentCount)} got it so far. The next most engaged contacts get it, and nobody receives it twice.
+						{t("description", { count: formatNumber(sentCount) })}
 					</DialogDescription>
 				</DialogHeader>
 				<NoticePace pace={pace} emails={emails} newContacts={newContacts} gmailShare={gmailShare} isSharedSender={isSharedSender} />
-				<InputAudienceLimit label="How many more" value={more} onChange={setMore} audienceCount={remaining} />
+				<InputAudienceLimit label={t("howMany")} value={more} onChange={setMore} audienceCount={remaining} />
 				{isCleanupEnabled && <ListCleanupPreview summary={summary} isCounting={isCounting} error={preview?.error} />}
 				{isOverPlan && (
 					<NoticeSendProblems
-						problems={[getEmailsLeftProblem(emailsLeft)]}
+						problems={[words.check(getEmailsLeftProblem(emailsLeft), { emailsLeft })]}
 						renderFix={({ fix }) => (
 							<Button asChild variant="outline" size="sm">
 								<Link href={fix.href}>{fix.label}</Link>
@@ -99,10 +103,10 @@ export default function DialogSendMore({
 				)}
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button variant="outline">Cancel</Button>
+						<Button variant="outline">{tc("cancel")}</Button>
 					</DialogClose>
 					<Button onClick={send} disabled={isSending || emails === 0 || isOverPlan} className="min-w-20">
-						{isSending ? <Loader2 className="animate-spin" /> : "Send"}
+						{isSending ? <Loader2 className="animate-spin" /> : t("send")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

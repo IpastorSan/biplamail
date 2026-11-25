@@ -7,7 +7,7 @@ import { listOtherIssuePictures } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { findWebAuthor } from "@/lib/authors";
 import { getFieldOptions } from "@/lib/contact-fields";
-import { formatDate } from "@/lib/format";
+import { getFormat, getT } from "@/lib/i18n/server";
 import { markdownToHtml } from "@/lib/markdown";
 import { isOnWebsite, sendsEmail } from "@/lib/publish-to";
 import { forWeb } from "@/lib/sections";
@@ -18,7 +18,10 @@ import { getWebContent, hasWebContent } from "@/lib/web-page";
 import Campaign from "@/models/Campaign";
 import Newsletter from "@/models/Newsletter";
 
-export const metadata = { title: "Web page" };
+export async function generateMetadata() {
+	const t = await getT("compose.webPage");
+	return { title: t("title") };
+}
 
 // The page of an issue that's on its website, which changes without its emails (lib/web-page.js). Before it goes out,
 // the send step sets its picture, title and description, and the email's content is the page's.
@@ -41,7 +44,7 @@ export default async function WebPagePage({ params }) {
 	const urls = getArchiveUrls(newsletter);
 	const publishedAt = campaign.sentAt ?? campaign.startedAt;
 	const author = getArchiveAuthor(newsletter);
-	const byline = await findWebAuthor(newsletter, campaign.authorId);
+	const [byline, { formatDate }] = await Promise.all([findWebAuthor(newsletter, campaign.authorId), getFormat()]);
 	return (
 		<FormWebPage
 			campaign={serialize({ _id, subject, previewText, archiveSlug: campaign.archiveSlug, web: { title: web.title, description: web.description, image: web.image } })}

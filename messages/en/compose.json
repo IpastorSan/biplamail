@@ -1,1 +1,346 @@
-{}
+{
+	"campaignPage": {
+		"title": "Campaign",
+		"overSubscribers": "Over your plan's subscriber limit",
+		"emailsUsedUp": "This month's emails are used up"
+	},
+	"webPage": {
+		"title": "Web page"
+	},
+	"navSteps": {
+		"label": "Steps",
+		"write": "Write",
+		"review": "Review",
+		"send": "Send"
+	},
+	"formCampaign": {
+		"uploading": "Wait for images to finish uploading",
+		"sendByAdmin": "Only the newsletter's admins send and schedule issues. Your draft is saved for them in Campaigns.",
+		"saveFailed": "Couldn't save the draft",
+		"publishNow": "Publish now",
+		"sendNow": "Send now",
+		"beforePublish": "Before you publish",
+		"beforeSend": "Before you send",
+		"schedule": "Schedule",
+		"beforeSchedule": "Before you schedule",
+		"nextReview": "Next: review",
+		"nextSend": "Next: send",
+		"adminsSend": "Admins send it",
+		"preview": "Preview",
+		"write": "Write",
+		"review": "Review",
+		"send": "Send",
+		"subject": "Subject",
+		"previewText": "Preview text",
+		"previewTextPlaceholder": "Shown after the subject in inboxes",
+		"author": "Author",
+		"content": "Content",
+		"tipsStatus": "{count, plural, one {# tip} other {{count, number, grouped} tips}} for more opens",
+		"testAndPreview": "Test and preview",
+		"sendTest": "Send a test email",
+		"sendingOff": "Sending is off",
+		"goesTo": "Goes to {recipients}",
+		"previewDescription": "On desktop and mobile, at their real width",
+		"testDescription": "Sends this draft as it is now, with [Test] before its subject.",
+		"contactHintSections": "The email as this contact gets it: their first name, fields and sections.",
+		"contactHint": "The email as this contact gets it, with their first name and fields.",
+		"insertFirstName": "Insert first name",
+		"insertTag": "Insert a first name or a field",
+		"firstName": "First name",
+		"yourFields": "Your fields",
+		"more": "More",
+		"duplicate": "Duplicate",
+		"notSaved": "Not saved, retry"
+	},
+	"checks": {
+		"checklist": "Checklist",
+		"toFix": "To fix",
+		"toCheck": "To check",
+		"passed": "Passed",
+		"labels": {
+			"subject": "Subject",
+			"subject-length": "Subject under 70 characters",
+			"preview": "Preview text",
+			"author": "Author",
+			"content": "Content",
+			"buttons": "Buttons",
+			"sections": "Sections",
+			"merge-tags": "Merge tags",
+			"links": "Links",
+			"html-blocks": "HTML blocks",
+			"placeholder-text": "Placeholder text",
+			"formatting": "Formatting",
+			"unsubscribe": "Unsubscribe link",
+			"size": "Under 100 KB",
+			"address": "Postal address",
+			"domain": "From address allowed",
+			"test": "Test sent",
+			"plan": "Within plan limits",
+			"sending": "Sending on",
+			"website": "Website on"
+		},
+		"messages": {
+			"subject": "Add a subject",
+			"author": "Choose an author for this issue",
+			"content": "Add content",
+			"unsubscribe": "Add {tag} to the HTML",
+			"size": "Gmail clips emails over 100 KB",
+			"address": "Add a postal address to the newsletter",
+			"sending": "Sending is off",
+			"website": "Turn on your website to publish on it",
+			"segment": "Its segment was deleted: pick who gets it",
+			"recipients": "No contacts to send to",
+			"emails-left": "Your plan has {count, plural, one {# email} other {{count, number, grouped} emails}} left this month"
+		},
+		"time": {
+			"pickDateTime": "Pick a date and time",
+			"future": "Pick a time in the future",
+			"withinYear": "Pick a time within a year"
+		},
+		"sharedAddress": "Shared address",
+		"fixes": {
+			"editSubject": "Edit subject",
+			"addPreviewText": "Add preview text",
+			"editPreviewText": "Edit preview text",
+			"chooseAuthor": "Choose an author",
+			"editContent": "Edit content",
+			"editHtml": "Edit HTML",
+			"addPostalAddress": "Add a postal address",
+			"openSenderSettings": "Open sender settings",
+			"sendTest": "Send a test",
+			"seePlans": "See plans",
+			"openWebsiteSettings": "Open website settings"
+		},
+		"hints": {
+			"subject-length": "Inboxes cut longer subjects off",
+			"preview": "Inboxes show it after the subject",
+			"test": "See it in a real inbox before your readers do"
+		}
+	},
+	"cardTips": {
+		"title": "Tips for more opens",
+		"tips": "Tips"
+	},
+	"panelSend": {
+		"whereItGoes": "Where it goes",
+		"publishTo": {
+			"both": "Email and web",
+			"bothDescription": "Sent to your contacts and on your website",
+			"email": "Email only",
+			"emailDescription": "Sent, but never on your website",
+			"web": "Web only",
+			"webDescription": "On your website, no email goes out"
+		},
+		"websiteOff": "Your website is off, so issues only go out by email.",
+		"turnOn": "Turn it on",
+		"whoGetsIt": "Who gets it",
+		"whoGetsItLabel": "Who gets it: {label}",
+		"from": "From",
+		"to": "To",
+		"deletedSegment": "Deleted segment",
+		"everyone": "Everyone",
+		"recipientsOf": "{recipients} of {count, plural, one {# contact} other {{count, number, grouped} contacts}}",
+		"contacts": "{count, plural, one {# contact} other {{count, number, grouped} contacts}}",
+		"limit": "Limit",
+		"mostEngaged": "The {count} most engaged",
+		"removeLimit": "Remove the limit",
+		"cleanupLater": "The list cleanup runs when it goes out, so cold contacts get the last-chance email instead.",
+		"when": "When",
+		"sendNow": "Send now",
+		"publishNow": "Publish now",
+		"insteadOf": "Instead of {time}",
+		"goesOutNow": "Goes out right away",
+		"goesLiveNow": "Goes on your website right away",
+		"schedule": "Schedule",
+		"scheduledFor": "Scheduled for {time}",
+		"pickDay": "Pick a day and time",
+		"goesOut": "Goes out",
+		"goesLive": "Goes live",
+		"unschedule": "Unschedule",
+		"sameTime": " · Same time as your last issue",
+		"confirmSend": "Send to {count, plural, one {# contact} other {{count, number, grouped} contacts}}?",
+		"goesOutInstead": "It goes out now instead of {time}.",
+		"engagedFirst": "Most engaged contacts receive it first.",
+		"sendMoreLater": " Send it to more later from its page.",
+		"notOnWebsite": " It won't be on your website.",
+		"confirmPublish": "Publish on your website?",
+		"goesLiveInstead": "It goes live now instead of {time}.",
+		"goesLiveRightAway": "It goes live right away.",
+		"noEmail": " No email goes out.",
+		"send": "Send",
+		"publish": "Publish",
+		"segments": "Segments",
+		"newSegment": "New segment",
+		"newSegmentHint": "Like your most engaged contacts",
+		"tipsTitle": "{count, plural, one {# tip} other {{count, number, grouped} tips}} for more opens",
+		"tipsSend": "Spam filters tend to catch these. Change them first, or send it as it is.",
+		"tipsSchedule": "Spam filters tend to catch these. Change them first, or schedule it as it is.",
+		"sendAsIs": "Send as is",
+		"scheduleAsIs": "Schedule as is"
+	},
+	"sendCampaign": {
+		"held": "Under review: it goes out once it's checked",
+		"published": "Published on your website",
+		"started": "Sending started",
+		"scheduled": "Scheduled for {time}",
+		"unscheduled": "Unscheduled, it's a draft again"
+	},
+	"pickerSendTime": {
+		"time": "Time"
+	},
+	"inputAudienceLimit": {
+		"limit": "Limit",
+		"all": "All {count}"
+	},
+	"dialogSendMore": {
+		"sendToMore": "Send to more",
+		"title": "Send to {count, plural, one {# more contact} other {{count, number, grouped} more contacts}}?",
+		"description": "{count} got it so far. The next most engaged contacts get it, and nobody receives it twice.",
+		"howMany": "How many more",
+		"send": "Send",
+		"started": "Next step started"
+	},
+	"dialogSendTest": {
+		"title": "Send a test email",
+		"to": "To",
+		"hint": "Up to {max} addresses, separated by commas",
+		"hintTeam": "Your team's addresses, up to {max}, separated by commas",
+		"saveDefault": "Save as my default test {isMany, select, true {addresses} other {address}}",
+		"previewAs": "Preview as",
+		"send": "Send",
+		"sent": "Test sent to {recipients}"
+	},
+	"testRecipients": {
+		"two": "{first} and {second}",
+		"many": "{first} and {count, number, grouped} others"
+	},
+	"pickerAuthor": {
+		"author": "Author",
+		"addAuthor": "Add an author",
+		"chooseAuthor": "Choose an author",
+		"authors": "Authors",
+		"chosen": "Chosen",
+		"edit": "Edit {name}",
+		"saved": "Author saved",
+		"removed": "{name} removed",
+		"webOnly": "Shown on the web only",
+		"emailsOnly": "Shown in emails only",
+		"notShown": "Not shown to readers"
+	},
+	"dialogAuthor": {
+		"edit": "Edit author",
+		"add": "Add an author",
+		"description": "Readers see their name and picture. Replies to their issues go to their email.",
+		"picture": "picture",
+		"name": "Name",
+		"email": "Email",
+		"emailHint": "Replies go here. It never shows on your issues or their pages.",
+		"showOnWeb": "Show on the web",
+		"showOnWebHint": "Under the title of their issues' pages",
+		"showInEmails": "Show in emails",
+		"showInEmailsHint": "At the top of their issues' emails",
+		"removeConfirm": "Remove {name}? Their name leaves their issues' pages.",
+		"keep": "Keep",
+		"addAuthor": "Add author"
+	},
+	"stackCollaborators": {
+		"label": "{names} {count, plural, one {is} other {are}} on this draft too"
+	},
+	"cardInboxCheck": {
+		"title": "Get Mailfast's emails in your inbox",
+		"description": "Mailfast only emails you when it matters, like a campaign that needs you or your summary. Never marketing.",
+		"sentTo": "Sent to {email}",
+		"done": "(done)",
+		"reply": "Reply to it with anything, like “got it”",
+		"replyHint": "Not in your inbox? Look in spam and mark it as not spam.",
+		"sendAgain": "Send again",
+		"sendYourself": "Send yourself an email",
+		"sendYourselfHint": "From Mailfast, to the address you sign in with.",
+		"sendMe": "Send me an email",
+		"replyAnything": "Reply to it with anything",
+		"dismiss": "Dismiss"
+	},
+	"sectionRecipients": {
+		"recipients": "Recipients",
+		"toShow": "Recipients to show",
+		"filters": {
+			"all": "Everyone",
+			"opened": "Opened",
+			"clicked": "Clicked",
+			"unopened": "Didn't open",
+			"undelivered": "Not delivered",
+			"bounced": "Bounced",
+			"unsubscribed": "Unsubscribed"
+		},
+		"noOne": "No one yet",
+		"showMore": "Show more",
+		"estimate": "Opens are an estimate: Gmail and some other inboxes load an email's images as it arrives.",
+		"deleted": "Deleted contact",
+		"unsubscribed": "Unsubscribed"
+	},
+	"dialogPreviewEmail": {
+		"preview": "Preview",
+		"device": "Device",
+		"desktop": "Desktop",
+		"mobile": "Mobile",
+		"clicks": "Clicks",
+		"close": "Close preview",
+		"noSubject": "No subject",
+		"toMe": "to me",
+		"now": "Now",
+		"search": "Search in mail",
+		"primary": "Primary",
+		"openEmail": "Open the email from {name}: {subject}",
+		"time": "9:41 AM",
+		"compose": "Compose",
+		"inbox": "Inbox",
+		"back": "Back to the inbox",
+		"reply": "Reply",
+		"forward": "Forward",
+		"frame": "Email preview",
+		"emails": {
+			"julia": {
+				"from": "Julia Martins",
+				"subject": "Dinner on Saturday?",
+				"snippet": "We booked the place by the river, does 8 work for you?",
+				"time": "9:12 AM"
+			},
+			"calendar": {
+				"from": "Calendar",
+				"subject": "Reminder: dentist at 11:00",
+				"snippet": "Tomorrow, 11:00 to 11:30. Don't forget your insurance card",
+				"time": "8:30 AM"
+			},
+			"tom": {
+				"from": "Tom Becker",
+				"subject": "Photos from the trip",
+				"snippet": "Finally sorted them, the link is inside. The sunset ones came out great",
+				"time": "Yesterday"
+			},
+			"order": {
+				"from": "Order updates",
+				"subject": "Your order has shipped",
+				"snippet": "It's on its way and should arrive by Thursday. Track your package",
+				"time": "Yesterday"
+			},
+			"lea": {
+				"from": "Lea Dubois",
+				"subject": "Re: Plans for the weekend",
+				"snippet": "Sounds good! I'll bring the board games and something sweet",
+				"time": "Wed"
+			},
+			"bank": {
+				"from": "Your bank",
+				"subject": "Your statement is ready",
+				"snippet": "Your monthly statement is now available in the app",
+				"time": "Tue"
+			},
+			"sam": {
+				"from": "Sam Okafor",
+				"subject": "Quick question",
+				"snippet": "Do you still have the notes from Monday's meeting? I lost mine",
+				"time": "Mon"
+			}
+		}
+	}
+}

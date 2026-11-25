@@ -1,20 +1,22 @@
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import CardSettings from "@/components/CardSettings";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The review step's checks (lib/presend-checks.js): the ones to fix, then the ones to check, each with its fix, then
 // the ones that pass. Each group reads as one block, so lines only fall between groups.
 export default function ListChecks({ checks, renderFix }) {
+	const t = useT("compose.checks");
 	const toFix = checks.filter(({ isOk, isWarning }) => !isOk && !isWarning);
 	const toCheck = checks.filter(({ isOk, isWarning }) => !isOk && isWarning);
 	const passed = checks.filter(({ isOk }) => isOk);
 
 	return (
-		<CardSettings title="Checklist">
-			{toFix.length > 0 && <ListProblems checks={toFix} label="To fix" renderFix={renderFix} />}
-			{toCheck.length > 0 && <ListProblems checks={toCheck} label="To check" isWarning renderFix={renderFix} />}
+		<CardSettings title={t("checklist")}>
+			{toFix.length > 0 && <ListProblems checks={toFix} label={t("toFix")} renderFix={renderFix} />}
+			{toCheck.length > 0 && <ListProblems checks={toCheck} label={t("toCheck")} isWarning renderFix={renderFix} />}
 			{passed.length > 0 && (
-				<ul aria-label="Passed" className="grid gap-x-6 gap-y-2.5 px-4 py-3.5 sm:grid-cols-2">
+				<ul aria-label={t("passed")} className="grid gap-x-6 gap-y-2.5 px-4 py-3.5 sm:grid-cols-2">
 					{passed.map(({ id, label, detail }) => (
 						<li key={id} className="flex min-w-0 items-center gap-2 text-sm">
 							<CircleCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-500" />

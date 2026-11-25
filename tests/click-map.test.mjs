@@ -116,7 +116,8 @@ test("a link's share is in whole percents, <1% under half a percent, and never o
 test("the report's preview shows the clicks until Clicks hides them, and the help center says so", () => {
 	const preview = read("components/DialogPreviewEmail.jsx");
 	assert.match(preview, /aria-pressed=\{isClicksShown\}/);
-	assert.match(preview, />Clicks</);
+	assert.match(preview, />\{t\("clicks"\)\}</);
+	assert.equal(JSON.parse(read("messages/en/compose.json")).dialogPreviewEmail.clicks, "Clicks");
 	assert.match(preview, /<OverlayClicks /);
 	for (const frame of ["FrameDesktop", "ScreenEmail", "ViewEmail"]) {
 		const body = preview.slice(preview.indexOf(`function ${frame}`));

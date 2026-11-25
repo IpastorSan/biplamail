@@ -16,6 +16,7 @@ import { getCampaignActivity, getCampaignComparison } from "@/lib/campaign-repor
 import { countCampaignGmail, countRemainingContacts, sendTimesPipeline } from "@/lib/campaign-queries";
 import { getSharedDomain, isSendingEnabled } from "@/lib/config";
 import { getFieldOptions } from "@/lib/contact-fields";
+import { getT } from "@/lib/i18n/server";
 import { getStoredTips } from "@/lib/content-review";
 import { gravatarHash } from "@/lib/gravatar";
 import { getPageViews } from "@/lib/page-views";
@@ -37,7 +38,10 @@ import { countEmailsInFlight, getUsage } from "@/lib/usage";
 import Campaign from "@/models/Campaign";
 import Newsletter from "@/models/Newsletter";
 
-export const metadata = { title: "Campaign" };
+export async function generateMetadata() {
+	const t = await getT("compose.campaignPage");
+	return { title: t("title") };
+}
 
 // The recipients a sent campaign's report lists at first, and how many more each Show more adds (?shown=).
 const RECIPIENTS_STEP = 50;
@@ -180,16 +184,16 @@ export default async function CampaignPage({ params, searchParams }) {
 // blocks any send. Without a plan, the send buttons open the paywall instead.
 async function getPlanState(account) {
 	if (!hasActiveSubscription(account)) return { emailsLeft: null, problem: null };
-	const [usage, inFlight] = await Promise.all([getUsage(account), countEmailsInFlight(account._id)]);
+	const [usage, inFlight, t] = await Promise.all([getUsage(account), countEmailsInFlight(account._id), getT("compose.campaignPage")]);
 	const accountProblem = getAccountSendProblem(account)?.message ?? null;
 	if (usage.emailsLimit === null) return { emailsLeft: null, problem: accountProblem };
 	const emailsLeft = Math.max(0, usage.emailsLimit - usage.emailsSent - inFlight);
 	const problem =
 		accountProblem ??
 		(usage.subscribers > usage.subscribersLimit
-			? "Over your plan's subscriber limit"
+			? t("overSubscribers")
 			: emailsLeft === 0
-				? "This month's emails are used up"
+				? t("emailsUsedUp")
 				: null);
 	return { emailsLeft, problem };
 }
