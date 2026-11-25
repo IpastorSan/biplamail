@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CircleAlert, CircleX } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isBeingWritten, problemsKey } from "@/lib/editor-problems";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The blocks' grip, with its gap before the text, and its height (lib/editor-block-handle.js): a dot in the editor keeps
@@ -30,6 +31,7 @@ const MAX_DOTS = 200;
 export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onReveal }) {
 	const [layout, setLayout] = useState({ container: null, dots: [] });
 	const [hovered, setHovered] = useState(null);
+	const t = useT("shell.gutterProblems");
 
 	useEffect(() => {
 		const { view } = editor;
@@ -97,7 +99,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 					<button
 						type="button"
 						data-problem-dot=""
-						aria-label={describeDot(dot)}
+						aria-label={describeDot(dot, t)}
 						onClick={() => onReveal(dot)}
 						style={{ width: dot.width, transform: `translate(${dot.left}px, ${dot.top}px)` }}
 						className="group/dot absolute top-0 left-0 z-10 grid h-8 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -111,7 +113,7 @@ export default function GutterProblems({ editor, gutterRef, pinned, onUnpin, onR
 					</button>
 				</TooltipTrigger>
 				<TooltipContent side={dot.side} align={dot.side === "left" ? "center" : "start"} className="px-2.5 py-1.5">
-					<ListProblems problems={dot.problems} />
+					<ListProblems problems={dot.problems} t={t} />
 				</TooltipContent>
 			</Tooltip>
 		)),
@@ -130,14 +132,13 @@ export function placeDots({ editorLeft, paddingLeft, pageLeft, hasGutter = true 
 }
 
 // What a screen reader says for a dot: the same first few problems as its message.
-function describeDot({ severity, problems }) {
+function describeDot({ severity, problems }, t) {
 	const messages = problems.slice(0, MAX_SHOWN).map(({ message }) => message);
-	const more = problems.length > MAX_SHOWN ? `, and ${problems.length - MAX_SHOWN} more` : "";
-	return `${severity === "error" ? "To fix" : "To check"}: ${messages.join(". ")}${more}`;
+	return t("label", { severity, messages: messages.join(". "), more: Math.max(0, problems.length - MAX_SHOWN) });
 }
 
 // What each problem says, with the review step's icon for it (components/ListChecks.jsx).
-function ListProblems({ problems }) {
+function ListProblems({ problems, t }) {
 	return (
 		<ul className="flex max-w-56 flex-col gap-1.5">
 			{problems.slice(0, MAX_SHOWN).map((problem, index) => {
@@ -150,7 +151,7 @@ function ListProblems({ problems }) {
 					</li>
 				);
 			})}
-			{problems.length > MAX_SHOWN && <li className="pl-4.5 text-background/60">{problems.length - MAX_SHOWN} more</li>}
+			{problems.length > MAX_SHOWN && <li className="pl-4.5 text-background/60">{t("more", { count: problems.length - MAX_SHOWN })}</li>}
 		</ul>
 	);
 }

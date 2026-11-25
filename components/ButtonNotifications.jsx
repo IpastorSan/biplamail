@@ -30,7 +30,7 @@ import LogoGmail from "@/components/LogoGmail";
 import { useNotifications } from "@/components/ProviderNotifications";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatRelativeShort, formatSendTime } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The bell and its tray: a row of the sidebar (variant "sidebar"), or a button of the phone's top bar ("header"). Its
@@ -40,7 +40,8 @@ export default function ButtonNotifications({ variant = "sidebar" }) {
 	const { unread, ringKey, open, close } = useNotifications();
 	const [isOpen, setIsOpen] = useState(false);
 	const titleId = useId();
-	const label = unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
+	const t = useT("shell.notifications");
+	const label = unread > 0 ? t("labelUnread", { count: unread }) : t("title");
 	const isSidebar = variant === "sidebar";
 
 	function onOpenChange(next) {
@@ -76,7 +77,7 @@ export default function ButtonNotifications({ variant = "sidebar" }) {
 						className="flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg pr-3 pl-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-muted data-[state=open]:text-foreground"
 					>
 						<span className="transition-[translate] duration-250 ease-drawer motion-reduce:transition-none sidebar-folded:translate-x-1">{bell}</span>
-						<span className="sidebar-label">Notifications</span>
+						<span className="sidebar-label">{t("title")}</span>
 						{unread > 0 && (
 							<span
 								aria-hidden="true"
@@ -108,16 +109,17 @@ export default function ButtonNotifications({ variant = "sidebar" }) {
 
 function TrayNotifications({ titleId, onNavigate }) {
 	const { notifications, fresh, hasMore, isLoadingMore, loadMore, clear, supportChatPath } = useNotifications();
+	const t = useT("shell.notifications");
 	return (
 		<div className="flex max-h-[min(34rem,var(--radix-popover-content-available-height))] flex-col">
 			<div className="flex h-11 shrink-0 items-center gap-2 border-b border-border/60 pr-2 pl-4">
 				<h2 id={titleId} className="text-sm font-semibold">
-					Notifications
+					{t("title")}
 				</h2>
-				{fresh.size > 0 && <span className="text-xs text-muted-foreground tabular-nums">{fresh.size} new</span>}
+				{fresh.size > 0 && <span className="text-xs text-muted-foreground tabular-nums">{t("fresh", { count: fresh.size })}</span>}
 				{notifications.length > 0 && (
 					<Button variant="ghost" size="xs" onClick={clear} className="ml-auto text-muted-foreground">
-						Clear all
+						{t("clearAll")}
 					</Button>
 				)}
 			</div>
@@ -144,7 +146,7 @@ function TrayNotifications({ titleId, onNavigate }) {
 								className="flex h-10 w-full items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:bg-muted/60 disabled:pointer-events-none"
 							>
 								{isLoadingMore && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-								Show older
+								{t("showOlder")}
 							</button>
 						</li>
 					)}
@@ -158,6 +160,8 @@ function TrayNotifications({ titleId, onNavigate }) {
 // place, or no link when it's about nothing to open.
 function RowNotification({ notification, isFresh, supportChatPath, onNavigate }) {
 	const { kind, tone, title, body, path, domain, at } = notification;
+	const t = useT("shell.notifications");
+	const { formatRelativeShort, formatSendTime } = useFormat();
 	const className = cn(
 		"relative flex gap-3 px-4 py-3 text-left outline-none transition-colors duration-150",
 		path && "hover:bg-muted/60 focus-visible:bg-muted/60",
@@ -170,7 +174,7 @@ function RowNotification({ notification, isFresh, supportChatPath, onNavigate })
 			<span className="min-w-0 flex-1">
 				<span className="flex items-baseline gap-3">
 					<span className="min-w-0 flex-1 text-sm font-medium text-pretty text-foreground">
-						{isFresh && <span className="sr-only">New: </span>}
+						{isFresh && <span className="sr-only">{t("new")} </span>}
 						{title}
 					</span>
 					<time dateTime={at} title={formatSendTime(at)} className="shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -212,14 +216,15 @@ function IconNotification({ kind, tone, domain }) {
 }
 
 function EmptyNotifications() {
+	const t = useT("shell.notifications");
 	return (
 		<div className="flex flex-col items-center px-6 py-10 text-center">
 			<span className="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
 				<Bell className="size-[1.125rem]" aria-hidden="true" />
 			</span>
-			<p className="mt-3 text-sm font-medium">No notifications</p>
+			<p className="mt-3 text-sm font-medium">{t("empty")}</p>
 			<p className="mt-1 max-w-64 text-[13px] leading-5 text-pretty text-muted-foreground">
-				A paused campaign, a finished import or anything else that needs you shows up here.{" "}
+				{t("emptyHint")}{" "}
 				<LinkHelp article="notifications" />
 			</p>
 		</div>

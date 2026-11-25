@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // A form's save bar, the form's last child: fixed at the bottom of the screen while the form has unsaved changes, in the
@@ -11,7 +12,9 @@ import { cn } from "@/lib/utils";
 // inside its padding), whose center line the form's column shares. Its place stays at the end of the page, whose bottom
 // padding it takes back, so the form's end never hides under it. The get-started pill steps aside while it shows
 // (app/globals.css). savedAt: the last save's time, null after a discard.
-export default function BarSave({ isDirty, isSaving, savedAt, onDiscard, label = "Save" }) {
+export default function BarSave({ isDirty, isSaving, savedAt, onDiscard, label }) {
+	const t = useT("shell.barSave");
+	const tCommon = useT("common");
 	const slotRef = useRef(null);
 	const barRef = useRef(null);
 	const saveRef = useRef(null);
@@ -27,7 +30,7 @@ export default function BarSave({ isDirty, isSaving, savedAt, onDiscard, label =
 	const isCued = cue === "playing";
 
 	useClearOfChat(slotRef, barRef, isShown);
-	useLeaveWarning(isDirty);
+	useLeaveWarning(isDirty, t("leave"));
 
 	useEffect(() => {
 		if (savedAt === null) return;
@@ -81,11 +84,11 @@ export default function BarSave({ isDirty, isSaving, savedAt, onDiscard, label =
 						</span>
 						{/* What fits: the sentence from 22.5rem inside the bar, the word from 15rem. */}
 						{isSaved ? (
-							<span className="truncate">Saved</span>
+							<span className="truncate">{tCommon("saved")}</span>
 						) : (
 							<>
-								<span className="truncate @max-[22.5rem]:hidden">You have unsaved changes</span>
-								<span className="truncate @min-[22.5rem]:hidden @max-[15rem]:sr-only">Unsaved</span>
+								<span className="truncate @max-[22.5rem]:hidden">{t("unsaved")}</span>
+								<span className="truncate @min-[22.5rem]:hidden @max-[15rem]:sr-only">{t("unsavedShort")}</span>
 							</>
 						)}
 					</p>
@@ -98,7 +101,7 @@ export default function BarSave({ isDirty, isSaving, savedAt, onDiscard, label =
 							onClick={onDiscard}
 							className={cn("px-3 text-background/70 hover:bg-background/10 hover:text-background dark:hover:bg-background/10", ON_BAR)}
 						>
-							Discard
+							{tCommon("discard")}
 						</Button>
 						<Button
 							ref={saveRef}
@@ -108,7 +111,7 @@ export default function BarSave({ isDirty, isSaving, savedAt, onDiscard, label =
 							aria-keyshortcuts="Meta+S Control+S"
 							className={cn("relative bg-background text-foreground hover:bg-background/85", ON_BAR)}
 						>
-							<span className={cn(isSaving && "opacity-0")}>{label}</span>
+							<span className={cn(isSaving && "opacity-0")}>{label ?? tCommon("save")}</span>
 							{isSaving && <Loader2 className="absolute animate-spin" />}
 						</Button>
 					</div>
@@ -140,8 +143,8 @@ export function useClearOfChat(slotRef, barRef, isShown) {
 	}, [slotRef, barRef, isShown]);
 }
 
-// Closing or reloading the tab gets the browser's own question; a link to another dashboard page asks here.
-function useLeaveWarning(isDirty) {
+// Closing or reloading the tab gets the browser's own question; a link to another dashboard page asks this one.
+function useLeaveWarning(isDirty, question) {
 	const onBeforeUnload = useEffectEvent((event) => {
 		if (isDirty) event.preventDefault();
 	});
@@ -152,7 +155,7 @@ function useLeaveWarning(isDirty) {
 		if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
 		const url = new URL(link.href);
 		if (url.origin !== window.location.origin || (url.pathname === window.location.pathname && url.search === window.location.search)) return;
-		if (window.confirm(LEAVE_QUESTION)) return;
+		if (window.confirm(question)) return;
 		event.preventDefault();
 		event.stopPropagation();
 	});
@@ -174,6 +177,5 @@ function useLeaveWarning(isDirty) {
 }
 
 const SAVED_MS = 1500;
-const LEAVE_QUESTION = "Leave without saving your changes?";
 // The theme's focus ring is drawn for its background; on the inverted bar it takes the bar's own text color.
 const ON_BAR = "focus-visible:border-background/50 focus-visible:ring-background/30";

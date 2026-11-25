@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { Loader2, Search } from "lucide-react";
 import ButtonClear from "@/components/ButtonClear";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // A search field with Mailfast's own cross to clear it, where browsers draw theirs (globals.css hides it). value, or
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 // the results follow. isPending turns the magnifier into a spinner. className goes on its box, the rest on the input,
 // like its name and label.
 export default function InputSearch({ value, defaultValue = "", onChange, isPending = false, className, ...props }) {
+	const t = useT("shell.inputSearch");
 	const inputRef = useRef(null);
 	const [ownValue, setOwnValue] = useState(defaultValue);
 	const text = value ?? ownValue;
@@ -43,7 +45,7 @@ export default function InputSearch({ value, defaultValue = "", onChange, isPend
 				className={cn("pl-8", text && "pr-9")}
 				{...props}
 			/>
-			{text && <ButtonClear aria-label="Clear the search" onClick={clear} />}
+			{text && <ButtonClear aria-label={t("clear")} onClick={clear} />}
 		</div>
 	);
 }

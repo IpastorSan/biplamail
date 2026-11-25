@@ -1,7 +1,16 @@
+"use client";
+
+import { useLocale, useT } from "@/lib/i18n/client";
+import { INTL_LOCALES } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 // A sent campaign's postmark in the campaigns table: its date inside a dashed double ring, tilted like a real one.
-export default function StampSent({ date, label = "Sent", locale = "en-US", className }) {
+// label and locale (an Intl one, like "en-US"): the dashboard's own by default.
+export default function StampSent({ date, label: ownLabel, locale: ownLocale, className }) {
+	const t = useT("common");
+	const dashboardLocale = useLocale();
+	const label = ownLabel ?? t("status.sent");
+	const locale = ownLocale ?? INTL_LOCALES[dashboardLocale];
 	const day = date ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short" }).format(date).replace(".", "") : null;
 	return (
 		<span

@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import CircleStep from "@/components/CircleStep";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // The get-started panel's steps (PanelGetStarted), one open at a time: the next one to do at first, and any other a
@@ -42,6 +43,8 @@ export default function ListSteps({ steps, nextId }) {
 
 function ItemStep({ step, isNext, isOpen, hasOpened, onToggle }) {
 	const contentId = useId();
+	const t = useT("shell.getStarted");
+	const tCommon = useT("common");
 	return (
 		<li
 			aria-current={isNext ? "step" : undefined}
@@ -59,11 +62,11 @@ function ItemStep({ step, isNext, isOpen, hasOpened, onToggle }) {
 			>
 				<CircleStep number={step.number} isDone={step.isDone} isNext={isNext && !step.isDone} />
 				<span className={cn("truncate", step.isDone && "text-muted-foreground", isOpen && "font-medium")}>{step.title}</span>
-				{step.isDone && <span className="sr-only">(done)</span>}
+				{step.isDone && <span className="sr-only">{t("done")}</span>}
 				{step.decoration}
 				{step.isOptional && (
 					<span className="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs text-muted-foreground inset-ring inset-ring-foreground/10">
-						Optional
+						{tCommon("optional")}
 					</span>
 				)}
 				<ChevronDown

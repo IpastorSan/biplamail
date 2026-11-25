@@ -7,6 +7,7 @@ import LogoWordmark from "@/components/LogoWordmark";
 import NavLinks from "@/components/NavLinks";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useT } from "@/lib/i18n/client";
 import { SIDEBAR_COLLAPSED, SIDEBAR_COOKIE, SIDEBAR_EXPANDED } from "@/lib/sidebar";
 import { readCookie } from "@/lib/storage";
 import { isSidebarCollapsed, readSidebarVisit, subscribeToSidebarVisits } from "@/lib/use-collapsed-sidebar";
@@ -27,6 +28,7 @@ export default function NavSidebar({ isCollapsed: isSavedCollapsed, isAdmin, rol
 	const [isPeeking, setIsPeeking] = useState(false);
 	const isFolded = isCollapsed && !isPeeking;
 	const isOverPage = isCollapsed && isPeeking;
+	const t = useT("shell.nav");
 	const asideRef = useRef(null);
 	const toggleRef = useRef(null);
 	const expandRef = useRef(null);
@@ -77,7 +79,7 @@ export default function NavSidebar({ isCollapsed: isSavedCollapsed, isAdmin, rol
 		if (hasFocusRing) (isCollapsed ? toggleRef : expandRef).current.focus();
 	}
 
-	const toggleLabel = isCollapsed ? "Keep sidebar open" : "Collapse sidebar";
+	const toggleLabel = isCollapsed ? t("keepOpen") : t("collapse");
 	const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose;
 
 	return (
@@ -127,7 +129,7 @@ export default function NavSidebar({ isCollapsed: isSavedCollapsed, isAdmin, rol
 							type="button"
 							onClick={toggle}
 							inert={!isFolded}
-							aria-label="Expand sidebar"
+							aria-label={t("expand")}
 							className="group/expand absolute inset-y-0 left-0 grid w-11 place-items-center rounded-lg outline-none transition-[background-color,box-shadow] duration-150 focus-visible:bg-[color-mix(in_oklab,var(--muted)_60%,var(--background))] focus-visible:ring-3 focus-visible:ring-ring/50"
 						>
 							<PanelLeftOpen className="size-4 opacity-0 transition-opacity duration-150 group-focus-visible/expand:opacity-100" />

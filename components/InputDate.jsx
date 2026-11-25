@@ -6,7 +6,7 @@ import ButtonClear from "@/components/ButtonClear";
 import CalendarMonth from "@/components/CalendarMonth";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fromDayKey, toDayKey } from "@/lib/calendar";
-import { formatDate } from "@/lib/format";
+import { useFormat, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -25,11 +25,13 @@ export default function InputDate({
 	min,
 	max,
 	size = "default",
-	placeholder = "Pick a date",
+	placeholder,
 	isClearable = true,
 	className,
 	...props
 }) {
+	const t = useT("shell.inputDate");
+	const { formatDate } = useFormat();
 	const calendarId = useId();
 	const triggerRef = useRef(null);
 	const [ownValue, setOwnValue] = useState(defaultValue);
@@ -72,12 +74,12 @@ export default function InputDate({
 						{...props}
 					>
 						<CalendarDays aria-hidden="true" />
-						<span className={cn("truncate tabular-nums", !day && "text-muted-foreground")}>{day ? formatDate(day) : placeholder}</span>
+						<span className={cn("truncate tabular-nums", !day && "text-muted-foreground")}>{day ? formatDate(day) : (placeholder ?? t("pick"))}</span>
 					</button>
 				</PopoverTrigger>
-				{canClear && <ButtonClear size={size} aria-label="Clear the date" onClick={clear} />}
+				{canClear && <ButtonClear size={size} aria-label={t("clear")} onClick={clear} />}
 			</div>
-			<PopoverContent id={calendarId} align="start" aria-label="Pick a date" className="w-82 max-w-[calc(100vw-1rem)] p-3">
+			<PopoverContent id={calendarId} align="start" aria-label={t("pick")} className="w-82 max-w-[calc(100vw-1rem)] p-3">
 				<CalendarMonth selected={day} min={fromDayKey(min)} max={fromDayKey(max)} onSelect={pick} autoFocus />
 			</PopoverContent>
 			{name && <input type="hidden" name={name} value={dayKey} />}

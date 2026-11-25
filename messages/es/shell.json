@@ -9,5 +9,164 @@
 	"locales": {
 		"es": "Español",
 		"en": "English"
+	},
+	"barSave": {
+		"unsaved": "Tienes cambios sin guardar",
+		"unsavedShort": "Sin guardar",
+		"leave": "¿Salir sin guardar los cambios?"
+	},
+	"buttonPinPage": {
+		"pin": "Fijar arriba",
+		"unpin": "Desfijar",
+		"pinned": "Fijada arriba en tu web",
+		"unpinned": "Ya no está fijada en tu web"
+	},
+	"notifications": {
+		"title": "Notificaciones",
+		"labelUnread": "Notificaciones, {count} sin leer",
+		"fresh": "{count, plural, one {# nueva} other {# nuevas}}",
+		"clearAll": "Borrar todas",
+		"showOlder": "Ver anteriores",
+		"new": "Nueva:",
+		"empty": "No hay notificaciones",
+		"emptyHint": "Aquí aparece una campaña en pausa, una importación terminada o cualquier cosa que te necesite.",
+		"clearFailed": "No se pudieron borrar tus notificaciones"
+	},
+	"pageViews": {
+		"title": "Visitas a la página",
+		"lastWeek": "Últimos 7 días",
+		"bestDay": "Mejor día",
+		"note": "Una vez por lector al día",
+		"noteSince": "Una vez por lector al día, y día a día desde el {since}",
+		"published": "{day} · Publicada",
+		"views": "Visitas",
+		"toCome": "Por llegar",
+		"chartLabel": "{total} visitas a la página del {from} al {to}",
+		"empty": "Las visitas de cada día aparecen aquí cuando los lectores abren la página"
+	},
+	"cardPublishedPage": {
+		"viewPage": "Ver página",
+		"pinned": "Fijada",
+		"edit": "Editar página web",
+		"copyLink": "Copiar enlace"
+	},
+	"gutterProblems": {
+		"label": "{severity, select, error {Por corregir} other {Por revisar}}: {messages}{more, plural, =0 {} other {, y # más}}",
+		"more": "{count} más"
+	},
+	"inputDate": {
+		"pick": "Elige una fecha",
+		"clear": "Borrar la fecha"
+	},
+	"inputSearch": {
+		"clear": "Borrar la búsqueda"
+	},
+	"getStarted": {
+		"title": "Primeros pasos",
+		"pillLabel": "Primeros pasos, {done} de {total} hechos",
+		"minimize": "Minimizar",
+		"hide": "Ocultar para siempre",
+		"progress": "Pasos hechos",
+		"count": "{done} de {total}",
+		"done": "(hecho)",
+		"newDraft": "Nuevo borrador",
+		"openDraft": "Abrir borrador",
+		"steps": {
+			"design": {
+				"title": "Elige tu diseño",
+				"description": "Elige el aspecto de tu web y tus emails. Puedes cambiarlo cuando quieras.",
+				"action": "Abrir diseño"
+			},
+			"write": {
+				"title": "Escribe tu primer número",
+				"description": "Empieza un borrador en el editor. Se guarda mientras escribes.",
+				"action": "Abrir campañas"
+			},
+			"subscribers": {
+				"title": "Añade tus suscriptores",
+				"description": "Importa un CSV, recoge altas en tu web o añádelos con la API o a mano.",
+				"action": "Añadir contactos"
+			},
+			"agent": {
+				"title": "Conecta tu agente de IA",
+				"description": "Escribe, prueba y programa números desde ChatGPT, Claude, Cursor, Codex o Grok Bot.",
+				"action": "Conectar"
+			},
+			"domain": {
+				"title": "Envía desde tu dominio",
+				"description": "Añade sus registros DNS y envía desde tu dirección.",
+				"action": "Añadir un dominio"
+			},
+			"send": {
+				"title": "Envía tu primer número",
+				"description": "Abre tu borrador y envíalo ya o prográmalo.",
+				"action": "Abrir campañas"
+			}
+		}
+	},
+	"nav": {
+		"menu": "Menú",
+		"keepOpen": "Mantener la barra lateral abierta",
+		"collapse": "Contraer la barra lateral",
+		"expand": "Expandir la barra lateral"
+	},
+	"noticePace": {
+		"steps": "{count, plural, one {{contacts} contacto nuevo lo recibe} other {{contacts} contactos nuevos lo reciben}} en {steps} tandas",
+		"gmailSlower": "Por ahora, Gmail lo recibe más despacio",
+		"gmailTomorrow": "Algunos lectores de Gmail lo reciben mañana",
+		"gmailSkip": "<link>Añade un dominio</link> con el que ya envíes newsletters y todo sale hoy."
+	},
+	"listCleanupPreview": {
+		"title": "Limpieza de la lista",
+		"error": "No se pudo contar la limpieza de la lista. Se hace igualmente cuando sale el número.",
+		"lastChance": "<number>{formatted}</number> {count, plural, one {recibe} other {reciben}} el email de última oportunidad en su lugar",
+		"dormant": "<number>{formatted}</number> {count, plural, one {pasa} other {pasan}} a inactivos",
+		"waiting": "<number>{formatted}</number> {count, plural, one {no lo recibe mientras tiene} other {no lo reciben mientras tienen}} tiempo para responder",
+		"none": "Nadie en este envío está inactivo."
+	},
+	"zoneUpload": {
+		"drop": "Suelta para subir"
+	},
+	"menuFormat": {
+		"pasteLink": "Pega un enlace",
+		"link": "Enlace",
+		"removeLink": "Quitar enlace",
+		"applyLink": "Aplicar enlace",
+		"bold": "Negrita",
+		"italic": "Cursiva",
+		"strikethrough": "Tachado",
+		"linkShortcut": "Enlace (⌘K)",
+		"heading1": "Título 1",
+		"heading2": "Título 2",
+		"quote": "Cita",
+		"section": "Quién ve esto",
+		"buttonLink": "Enlace del botón",
+		"deleteButton": "Eliminar botón",
+		"addLink": "Añadir un enlace",
+		"linkTo": "Enlace: {href}",
+		"actionLink": "Cada lector recibe su propio enlace"
+	},
+	"paywall": {
+		"description": "Todos los planes tienen todas las funciones. Tu newsletter y tus borradores están guardados.",
+		"titles": {
+			"default": "Elige un plan para empezar a enviar",
+			"send": "Elige un plan para enviar tu campaña",
+			"schedule": "Elige un plan para programar tu campaña",
+			"test": "Elige un plan para enviar emails de prueba",
+			"import": "Elige un plan para añadir suscriptores",
+			"contact": "Elige un plan para añadir más contactos",
+			"domain": "Elige un plan para enviar desde tu propio dominio",
+			"apiKey": "Elige un plan para usar la API",
+			"upload": "Elige un plan para subir más imágenes",
+			"website": "Elige un plan para publicar tu web",
+			"websiteDomain": "Elige un plan para poner tu web en tu propio dominio",
+			"team": "Elige un plan para invitar a tu equipo"
+		}
+	},
+	"skeletonOverview": {
+		"title": "Resumen",
+		"campaigns": "Campañas",
+		"sendingCapacity": "Capacidad de envío",
+		"sharedCapacity": "Compartida por todas las cuentas"
 	}
 }

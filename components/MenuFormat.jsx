@@ -7,11 +7,13 @@ import { NodeSelection } from "@tiptap/pm/state";
 import { Bold, CornerDownLeft, Heading1, Heading2, Italic, Link, SquareDashed, Strikethrough, TextQuote, Unlink } from "lucide-react";
 import { isInSection } from "@/components/BlockSection";
 import { findButton } from "@/lib/editor-button";
+import { useT } from "@/lib/i18n/client";
 import { normalizeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 	const menuRef = useRef(null);
+	const t = useT("shell.menuFormat");
 	const state = useEditorState({
 		editor,
 		selector: ({ editor: current }) => ({
@@ -82,59 +84,59 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 							inputMode="url"
 							autoFocus
 							defaultValue={state.href}
-							placeholder="Paste a link"
-							aria-label="Link"
+							placeholder={t("pasteLink")}
+							aria-label={t("link")}
 							onKeyDown={(event) => event.key === "Escape" && closeLink()}
 							className="h-8 w-60 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
 						/>
 						{state.isLink && (
-							<ButtonFormat label="Remove link" onClick={removeLink}>
+							<ButtonFormat label={t("removeLink")} onClick={removeLink}>
 								<Unlink />
 							</ButtonFormat>
 						)}
-						<ButtonFormat label="Apply link" type="submit">
+						<ButtonFormat label={t("applyLink")} type="submit">
 							<CornerDownLeft />
 						</ButtonFormat>
 					</form>
 				) : (
 					<>
-						<ButtonFormat label="Bold" isActive={state.isBold} onClick={() => editor.chain().focus().toggleBold().run()}>
+						<ButtonFormat label={t("bold")} isActive={state.isBold} onClick={() => editor.chain().focus().toggleBold().run()}>
 							<Bold />
 						</ButtonFormat>
 						<ButtonFormat
-							label="Italic"
+							label={t("italic")}
 							isActive={state.isItalic}
 							onClick={() => editor.chain().focus().toggleItalic().run()}
 						>
 							<Italic />
 						</ButtonFormat>
 						<ButtonFormat
-							label="Strikethrough"
+							label={t("strikethrough")}
 							isActive={state.isStrike}
 							onClick={() => editor.chain().focus().toggleStrike().run()}
 						>
 							<Strikethrough />
 						</ButtonFormat>
-						<ButtonFormat label="Link (⌘K)" isActive={state.isLink} onClick={() => onEditLink(true)}>
+						<ButtonFormat label={t("linkShortcut")} isActive={state.isLink} onClick={() => onEditLink(true)}>
 							<Link />
 						</ButtonFormat>
 						<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
 						<ButtonFormat
-							label="Heading 1"
+							label={t("heading1")}
 							isActive={state.isTitle}
 							onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
 						>
 							<Heading1 />
 						</ButtonFormat>
 						<ButtonFormat
-							label="Heading 2"
+							label={t("heading2")}
 							isActive={state.isHeading}
 							onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
 						>
 							<Heading2 />
 						</ButtonFormat>
 						<ButtonFormat
-							label="Quote"
+							label={t("quote")}
 							isActive={state.isQuote}
 							onClick={() => editor.chain().focus().toggleBlockquote().run()}
 						>
@@ -143,7 +145,7 @@ export default function MenuFormat({ editor, isEditingLink, onEditLink }) {
 						{state.canMakeSection && (
 							<>
 								<span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-								<ButtonFormat label="Who sees this" onClick={() => editor.chain().focus().wrapIn("section", { isNew: true }).run()}>
+								<ButtonFormat label={t("section")} onClick={() => editor.chain().focus().wrapIn("section", { isNew: true }).run()}>
 									<SquareDashed />
 								</ButtonFormat>
 							</>

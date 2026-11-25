@@ -1,7 +1,11 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // children: after the label, like a menu's chevron.
 export default function BadgeStatus({ status, label, className, children }) {
+	const t = useT("common");
 	const key = String(status ?? "").toLowerCase();
 
 	return (
@@ -12,7 +16,7 @@ export default function BadgeStatus({ status, label, className, children }) {
 			)}
 		>
 			<DotStatus status={key} />
-			{label || statusLabel(key)}
+			{label || statusLabel(key, t)}
 			{children}
 		</span>
 	);
@@ -22,7 +26,10 @@ export function DotStatus({ status, className }) {
 	return <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", DOT_TONES[STATUS_TONES[status] || "gray"], className)} />;
 }
 
-export function statusLabel(status) {
+// "past_due" -> "Past due". t: the common namespace's translator, for common.status's words in the page's language; a
+// status without them, or a call without t, gets the English words.
+export function statusLabel(status, t) {
+	if (t?.has(`status.${status}`)) return t(`status.${status}`);
 	const text = status.replaceAll("_", " ");
 	return text.charAt(0).toUpperCase() + text.slice(1);
 }
