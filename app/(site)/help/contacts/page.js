@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
@@ -6,10 +6,11 @@ import { TRIAL_CONTACTS } from "@/lib/actions/contacts";
 import { isCloud } from "@/lib/config";
 import { MAX_CONTACT_FIELDS, MAX_TAGS, MAX_TAG_LENGTH } from "@/lib/contact-fields";
 import { isSpamListEnabled } from "@/lib/domain-reputation";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { ACTIVITY_DAYS, MAX_SEGMENT_CONDITIONS, SEGMENT_PRESETS, describeSegment } from "@/lib/segments";
 
-export const metadata = getHelpPageMetadata("contacts");
+export const generateMetadata = () => getHelpPageMetadata("contacts");
 
 export default function ContactsPage() {
 	return (

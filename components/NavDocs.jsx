@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { splitLocalePath, useLocalizedHref } from "@/lib/i18n/links";
 import { cn } from "@/lib/utils";
 
+// Links stay in the page's language; usePathname() can give the rewritten path on the server (/docs for /en/docs).
 export default function NavDocs({ pages, groups }) {
-	const pathname = usePathname();
+	const localize = useLocalizedHref();
+	const { path: pathname } = splitLocalePath(usePathname() ?? "");
 
 	return (
 		<nav aria-label="API and MCP" className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:gap-6 md:overflow-visible md:pb-0">
@@ -15,7 +18,7 @@ export default function NavDocs({ pages, groups }) {
 					return (
 						<li key={href} className="shrink-0">
 							<Link
-								href={href}
+								href={localize(href)}
 								aria-current={isActive ? "page" : undefined}
 								className={cn(
 									"flex h-8 items-center rounded-lg px-2.5 text-sm transition-colors duration-150",
@@ -34,7 +37,7 @@ export default function NavDocs({ pages, groups }) {
 					{groups.map(({ group, slug, count }) => (
 						<li key={slug}>
 							<Link
-								href={`/docs/api#${slug}`}
+								href={localize(`/docs/api#${slug}`)}
 								className="flex h-7 items-center justify-between rounded-lg px-2.5 text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground"
 							>
 								{group}

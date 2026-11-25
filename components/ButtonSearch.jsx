@@ -3,6 +3,8 @@
 import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
+import { splitLocalePath } from "@/lib/i18n/links";
 import { formatShortcut } from "@/lib/keyboard";
 import { loadSearchIndex } from "@/lib/search-client";
 
@@ -10,10 +12,11 @@ const DialogSearch = lazy(() => import("@/components/DialogSearch"));
 
 // Search for the help center and the docs, in the site's header on their pages: a field on wide screens, an icon below,
 // and ⌘K (Ctrl+K off Apple devices) anywhere on those pages. The dialog's code and the index load on first use; pointing
-// at the button starts loading them.
+// at the button starts loading them. usePathname() gives /en/help in the browser for /help's English page.
 export default function ButtonSearch() {
-	const pathname = usePathname();
-	const isShown = SEARCH_SECTIONS.some((section) => pathname === section || pathname?.startsWith(`${section}/`));
+	const t = useT("help.search");
+	const { path } = splitLocalePath(usePathname() ?? "");
+	const isShown = SEARCH_SECTIONS.some((section) => path === section || path.startsWith(`${section}/`));
 	const [isOpen, setIsOpen] = useState(false);
 	const [hasOpened, setHasOpened] = useState(false);
 	const shortcut = useSyncExternalStore(subscribeNever, getShortcut, () => null);
@@ -48,7 +51,7 @@ export default function ButtonSearch() {
 				className="mr-1.5 hidden h-8 w-56 items-center gap-2 rounded-lg bg-muted/60 pr-1.5 pl-2.5 text-sm text-muted-foreground shadow-border transition-[background-color,color,scale] duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.98] lg:flex"
 			>
 				<Search className="size-4 shrink-0" aria-hidden="true" />
-				<span className="flex-1 text-left">Search help and API</span>
+				<span className="flex-1 text-left">{t("label")}</span>
 				{shortcut && (
 					<kbd className="rounded-md bg-background px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground shadow-border">
 						{shortcut}
@@ -59,7 +62,7 @@ export default function ButtonSearch() {
 				type="button"
 				onClick={open}
 				onPointerEnter={preload}
-				aria-label="Search help and API"
+				aria-label={t("label")}
 				aria-keyshortcuts="Meta+K Control+K"
 				className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-[background-color,color,scale] duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.96] lg:hidden"
 			>

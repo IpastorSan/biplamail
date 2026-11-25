@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // How far down the window a section's heading counts as reached: past the sticky header, where a link to it lands
@@ -11,6 +12,7 @@ const REACHED_PX = 120;
 // whose heading reached the top. Links jump as any anchor does. At the end of the page, where the last headings can't
 // reach the top, the section a link led to stays marked, else the last one.
 export default function NavArticleSections({ sections }) {
+	const t = useT("help.sections");
 	const [currentId, setCurrentId] = useState(sections[0]?.id);
 	const linkedId = useRef(null);
 
@@ -55,8 +57,8 @@ export default function NavArticleSections({ sections }) {
 	}
 
 	return (
-		<nav aria-label="On this page" className="text-sm">
-			<p className="mb-3 text-xs font-medium text-muted-foreground">On this page</p>
+		<nav aria-label={t("label")} className="text-sm">
+			<p className="mb-3 text-xs font-medium text-muted-foreground">{t("label")}</p>
 			<ul className="flex flex-col border-l border-border">
 				{sections.map(({ id, title }) => {
 					const isCurrent = id === currentId;

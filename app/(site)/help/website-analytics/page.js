@@ -1,12 +1,13 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import LogoAnalyticsTool from "@/components/LogoAnalyticsTool";
 import { getArchiveCnameTarget, getSharedDomain } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 
-export const metadata = getHelpPageMetadata("website-analytics");
+export const generateMetadata = () => getHelpPageMetadata("website-analytics");
 
 export default function WebsiteAnalyticsPage() {
 	const sharedDomain = getSharedDomain();

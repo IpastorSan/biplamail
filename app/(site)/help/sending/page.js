@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
@@ -6,10 +6,11 @@ import { FIRST_SEND, LIMITS, isCloud } from "@/lib/config";
 import { CLASSIFIER_CHECKS } from "@/lib/content-review-codes";
 import { getFirstSendSteps } from "@/lib/first-send";
 import { formatCount, formatNumber, formatPercent } from "@/lib/format";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { COMPARED_ISSUES, MAX_VIEW_DAYS, REFRESH_HOURS, REFRESH_SECONDS, TIMELINE_HOURS } from "@/lib/report-stats";
 
-export const metadata = getHelpPageMetadata("sending");
+export const generateMetadata = () => getHelpPageMetadata("sending");
 
 // A list imported from another platform, for the steps' example.
 const EXAMPLE_LIST = 9_335;

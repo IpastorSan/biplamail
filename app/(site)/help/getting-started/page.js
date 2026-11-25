@@ -1,13 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { TRIAL_CONTACTS } from "@/lib/actions/contacts";
 import { isGoogleEnabled } from "@/lib/auth";
 import { getSharedDomain, isCloud } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { BAR_DAYS, PERIODS, PERIOD_DAYS } from "@/lib/overview-series";
 
-export const metadata = getHelpPageMetadata("getting-started");
+export const generateMetadata = () => getHelpPageMetadata("getting-started");
 
 export default function GettingStartedPage() {
 	const sharedDomain = getSharedDomain();

@@ -1,11 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { isCloud } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { INVITATION_DAYS, MAX_TEAM_MEMBERS } from "@/lib/team-rules";
 
-export const metadata = getHelpPageMetadata("team");
+export const generateMetadata = () => getHelpPageMetadata("team");
 
 export default function TeamPage() {
 	return (

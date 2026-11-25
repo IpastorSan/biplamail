@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
@@ -7,11 +7,12 @@ import { FIRST_SEND, isCloud } from "@/lib/config";
 import { MAX_CONTACT_FIELDS } from "@/lib/contact-fields";
 import { MAX_IMPORT_ROWS } from "@/lib/csv-import";
 import { isSpamListEnabled } from "@/lib/domain-reputation";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { CONSENT_TEXT } from "@/lib/import-checks";
 import { siteExtensions } from "@/lib/site-extensions";
 
-export const metadata = getHelpPageMetadata("importing-contacts");
+export const generateMetadata = () => getHelpPageMetadata("importing-contacts");
 
 export default function ImportingContactsPage() {
 	const guides = isCloud() ? siteExtensions.importGuides : [];

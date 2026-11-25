@@ -1,1 +1,179 @@
-{}
+{
+	"metadata": {
+		"title": "Ayuda",
+		"titleTemplate": "%s · Ayuda de {appName}",
+		"description": "Cómo funciona Mailfast, en palabras sencillas: tu newsletter, tus contactos, escribir y enviar, y tu cuenta.",
+		"articleTitle": "{title} · Ayuda de {appName}"
+	},
+	"index": {
+		"metadataTitle": "Ayuda · {appName}",
+		"metadataDescription": "Cómo funciona Mailfast, en palabras sencillas: configurar tu newsletter, contactos e importaciones, escribir y enviar números, rebotes y quejas, planes y tu cuenta.",
+		"title": "Cómo funciona Mailfast",
+		"intro": "Respuestas claras sobre tu newsletter, tus contactos, cómo escribir y enviar números, y tu cuenta. ¿Trabajas con la API REST o con MCP? Consulta la <link>documentación de la API y MCP</link>.",
+		"questions": "Preguntas frecuentes",
+		"readMore": "Leer más"
+	},
+	"questions": {
+		"warmUp": {
+			"question": "¿Por qué algunos lectores de Gmail reciben mi número al día siguiente?",
+			"answer": "Gmail desconfía de los primeros emails de un dominio nuevo. Por eso, el primer día Mailfast envía el número a sus primeros {gmailFirstDay} lectores de Gmail, y el resto lo recibe al día siguiente. Los lectores de otras bandejas de entrada lo reciben enseguida, y un dominio propio con el que ya envías newsletters no se frena."
+		},
+		"pause": {
+			"question": "¿Por qué se ha pausado mi campaña?",
+			"answer": "Demasiados de sus emails rebotaron, se marcaron como spam o Gmail los rechazó como no deseados: más de un {bounceRate} de rebotes permanentes (al menos {minBounces}), un {complaintRate} de quejas (al menos {minComplaints}) o un {refusalRate} de rechazos de Gmail (al menos {minRefusals}). Los emails que ya salieron no se recuperan, y puedes reanudar el resto desde la página de la campaña. Por encima de un {blockBounceRate} de rebotes o un {blockComplaintRate} de quejas, se bloquea toda la cuenta."
+		},
+		"firstSend": {
+			"question": "¿Por qué mis contactos nuevos reciben el número por tandas?",
+			"answer": "La primera vez que escribes a contactos que nunca han recibido un email tuyo, primero sale un {firstShare} de ellos, luego un {secondShare} más {waitMinutes} minutos después y el resto {waitMinutes} minutos más tarde, y cada tanda solo sale si los rebotes, las quejas y los rechazos de Gmail siguen bajos. Una lista con problemas se detiene tras unos cientos de emails, antes de llegar a todo el mundo."
+		},
+		"ownDomain": {
+			"question": "¿Necesito mi propio dominio?",
+			"answer": "No. Cada newsletter puede enviar desde hello@tu-newsletter.{sharedDomain}, con su web en tu-newsletter.{sharedDomain}. Puedes añadir tu propio dominio cuando quieras en la página Dominios, y tus emails pasan a salir desde él."
+		},
+		"dormant": {
+			"question": "¿Qué pasa con los suscriptores que dejan de abrir?",
+			"answer": "Con la limpieza de la lista activada, un contacto que ha ignorado {issues} números seguidos y no ha dado señales de vida en {days} días recibe un único email de última oportunidad en lugar de tu número. Si no hace clic, pasa a inactivo en tu primer envío a partir de {lastChanceDays} días después: sigue en tu lista, pero deja de recibir números y de contar como suscriptor."
+		},
+		"unsend": {
+			"question": "¿Puedo anular el envío de un email?",
+			"answer": "No. Un email que ya ha salido no se puede recuperar. Mientras un envío sigue en marcha, puedes pausarlo: lo enviado, enviado está, y el resto espera hasta que lo reanudes."
+		},
+		"emailCount": {
+			"question": "¿Qué cuenta como un email?",
+			"answer": "Cada email que Mailfast envía por ti: números, emails de prueba y emails de bienvenida y de confirmación. La cuenta empieza de cero cada mes, el día en que empezó tu plan."
+		}
+	},
+	"groups": {
+		"start": "Empezar",
+		"newsletter": "Tu newsletter",
+		"contacts": "Contactos",
+		"sending": "Escribir y enviar",
+		"account": "Cuenta"
+	},
+	"articles": {
+		"getting-started": {
+			"title": "Primeros pasos",
+			"summary": "Inicia sesión, configura tu newsletter, elige su diseño, envía tu primer número y sigue sus cifras en el resumen.",
+			"description": "Cómo empezar con Mailfast: inicia sesión, configura tu newsletter, elige su diseño, añade a tus suscriptores, envía tu primer número y sigue sus cifras en el resumen."
+		},
+		"newsletters": {
+			"title": "Ajustes de la newsletter",
+			"summary": "Nombre, remitente, web, altas y los emails que reciben los nuevos suscriptores.",
+			"description": "Los ajustes de una newsletter en Mailfast: nombre y dirección, remitente y dirección postal, web, doble confirmación, email de bienvenida y limpieza de la lista."
+		},
+		"sender-addresses": {
+			"title": "Remitentes y dominios",
+			"summary": "Envía desde la dirección compartida, o desde tu propio dominio cuando tenga sus registros DNS, y qué pasa cuando alguno cambia.",
+			"description": "Envía tu newsletter de Mailfast desde la dirección compartida, sin configurar nada, o desde tu dominio: sus registros DKIM, return path y DMARC, paso a paso, y su revisión diaria."
+		},
+		"website": {
+			"title": "Web y altas",
+			"summary": "La web de cada newsletter, las páginas de sus números y cómo se apunta la gente.",
+			"description": "Cada newsletter de Mailfast tiene una web con una página por número y un formulario de alta, además de doble confirmación, email de bienvenida y formularios en tu propia web."
+		},
+		"website-analytics": {
+			"title": "Analítica web",
+			"summary": "Google Analytics, Tag Manager, el píxel de Meta y tu propio código en tu web: dónde está cada ID y cómo comprobar que funciona.",
+			"description": "Añade Google Analytics 4, Tag Manager, un píxel de Meta o el código de otra herramienta a la web de tu newsletter: dónde está cada ID, el evento de cada alta y cómo comprobarlo."
+		},
+		"team": {
+			"title": "Equipo",
+			"summary": "Invita a otras personas a una newsletter como administradores o miembros, qué puede hacer cada uno, escribir un borrador juntos y quitarlos.",
+			"description": "Trabaja con tu equipo en una newsletter de Mailfast: invita hasta a {maxTeamMembers} personas como administradores o miembros, qué hace cada rol, las invitaciones, escribir juntos y quitar a alguien."
+		},
+		"design": {
+			"title": "Diseño y temas",
+			"summary": "Elige un tema para tu web y tus emails, y cambia sus colores, fuentes y formas.",
+			"description": "Los temas de una newsletter en Mailfast para tu web y tus emails, y cómo cambiar sus colores, fuentes, títulos, esquinas, sombras, espaciado y la alineación del email."
+		},
+		"contacts": {
+			"title": "Contactos",
+			"summary": "Estados, seleccionar muchos a la vez, la página de cada contacto, nombres, etiquetas y campos, segmentos, formas de añadir gente, exportar y eliminar.",
+			"description": "Cómo funcionan los contactos en Mailfast: estados, selección múltiple, la página de cada contacto con sus emails y clics, nombres, etiquetas y campos, segmentos, exportar y eliminar."
+		},
+		"importing-contacts": {
+			"title": "Importar contactos",
+			"summary": "Trae tu lista de otra plataforma en un archivo CSV, con nombres, etiquetas y campos, y lo que la importación deja fuera.",
+			"description": "Importa suscriptores a Mailfast desde Substack, beehiiv, Mailchimp, Kit o cualquier CSV: las columnas que lee, nombres, etiquetas y campos, y las direcciones que deja fuera."
+		},
+		"list-cleanup": {
+			"title": "Limpieza de la lista",
+			"summary": "Qué pasa con los contactos que dejan de abrir: un email de última oportunidad y, después, inactivos.",
+			"description": "La limpieza de la lista en Mailfast: los contactos que ignoran tus números durante meses reciben un email de última oportunidad y, si no lo responden, dejan de recibir números."
+		},
+		"writing": {
+			"title": "Escribir un número",
+			"summary": "El editor, el autor, imágenes, botones, bloques HTML, mover y eliminar bloques, nombres y campos, secciones para algunos lectores, el pie, la vista previa y las pruebas.",
+			"description": "Escribe un número en el editor de Mailfast: autor, formato, imágenes, botones, bloques HTML, mover bloques, el nombre y los campos de cada lector, secciones, vista previa y pruebas."
+		},
+		"sending": {
+			"title": "Enviar y programar",
+			"summary": "Las comprobaciones antes de enviar, email, web o ambos, enviar ya o más tarde, quién lo recibe, primeros envíos por tandas e informes.",
+			"description": "Envía o programa una campaña de Mailfast por email, en la web o en ambos: qué comprueba antes, quién la recibe, contactos nuevos por tandas, pausar un envío y su informe."
+		},
+		"warm-up": {
+			"title": "Ritmo de envío",
+			"summary": "Por qué los contactos nuevos van por tandas, por qué los lectores de Gmail de un dominio nuevo pueden recibir un envío al día siguiente y qué pasa cuando Gmail pide ir más despacio.",
+			"description": "Cómo evita Mailfast que tu newsletter acabe en spam: contactos nuevos por tandas, los lectores de Gmail de un dominio nuevo en dos días y una pausa si Gmail pide ir más despacio."
+		},
+		"deliverability": {
+			"title": "Rebotes, quejas y pausas",
+			"summary": "Qué provocan los rebotes y las quejas de spam, cuándo se pausa un envío, cuándo se bloquea una cuenta y qué hacer si una prueba llega a spam.",
+			"description": "Cómo gestiona Mailfast los rebotes y las quejas de spam: las tasas que pausan una campaña o bloquean una cuenta, qué revisar si una prueba llega a spam y cómo mantenerlas bajas."
+		},
+		"plans": {
+			"title": "Planes y facturación",
+			"summary": "Qué cuenta como email y como suscriptor, los límites mensuales, y cambiar o cancelar.",
+			"description": "Planes y facturación de Mailfast: qué cuenta como email y como suscriptor, qué pasa al llegar al límite, qué funciona sin plan y cómo cambiar o cancelar un plan."
+		},
+		"api-and-ai": {
+			"title": "API y asistentes de IA",
+			"summary": "Hazlo todo desde código, o desde ChatGPT, Claude y otros asistentes.",
+			"description": "Usa Mailfast desde código con la API REST, o desde ChatGPT, Claude, Grok Bot, Claude Code, Codex y Cursor con su servidor MCP: claves de API y apps conectadas."
+		},
+		"account": {
+			"title": "Tu cuenta",
+			"summary": "Iniciar sesión, las apps conectadas, y eliminar o recuperar tu cuenta.",
+			"description": "Tu cuenta de Mailfast: cómo iniciar sesión, las apps conectadas a ella, y cómo eliminarla o recuperarla en un plazo de 30 días."
+		},
+		"notifications": {
+			"title": "Notificaciones",
+			"summary": "La campana del dashboard: lo que te necesita, como una campaña en pausa, y novedades, como una importación terminada.",
+			"description": "Las notificaciones de Mailfast: la campana del dashboard muestra lo que te necesita, como una campaña en pausa o una cuenta bloqueada, y novedades, como una importación terminada."
+		}
+	},
+	"article": {
+		"help": "Ayuda",
+		"moreArticles": "Más artículos",
+		"previous": "Anterior",
+		"next": "Siguiente",
+		"stuck": "¿Sigues con dudas? <link>Escríbenos por el chat</link> desde tu dashboard."
+	},
+	"nav": {
+		"label": "Ayuda",
+		"all": "Todos los artículos"
+	},
+	"sections": {
+		"label": "En esta página"
+	},
+	"search": {
+		"label": "Buscar en la ayuda y la API",
+		"close": "Cerrar la búsqueda",
+		"failed": "La búsqueda no se puede cargar ahora. Vuelve a intentarlo en un momento.",
+		"loading": "Cargando…",
+		"noResults": "No hay resultados para «<highlight>{query}</highlight>».",
+		"browse": "Ver todos los artículos de ayuda",
+		"results": "Resultados",
+		"suggestions": "Sugerencias",
+		"move": "para moverte",
+		"open": "para abrir",
+		"closeKey": "para cerrar",
+		"groups": {
+			"help": "Ayuda",
+			"api": "API y MCP"
+		}
+	},
+	"linkHelp": {
+		"learnMore": "Más información"
+	}
+}

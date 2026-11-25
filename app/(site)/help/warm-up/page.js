@@ -1,12 +1,13 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BACKOFF, FIRST_SEND, SENDER_WARMUP, getSharedDomain } from "@/lib/config";
 import { getFirstSendSteps } from "@/lib/first-send";
 import { formatCount, formatNumber, formatPercent } from "@/lib/format";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 
-export const metadata = getHelpPageMetadata("warm-up");
+export const generateMetadata = () => getHelpPageMetadata("warm-up");
 
 // New contacts of a few list sizes, and the steps they go in.
 const EXAMPLE_LISTS = [1_000, 10_000, 50_000];

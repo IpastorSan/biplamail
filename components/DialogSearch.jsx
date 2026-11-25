@@ -6,14 +6,19 @@ import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { CodeXml, CornerDownLeft, FileText, Hash, Search, X } from "lucide-react";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
+import { HELP_PATH } from "@/lib/help";
+import { useT } from "@/lib/i18n/client";
+import { useLocalizedHref } from "@/lib/i18n/links";
 import { SEARCH_GROUPS, getHighlights, getSnippet, search } from "@/lib/search";
 import { loadSearchIndex } from "@/lib/search-client";
 import { cn } from "@/lib/utils";
 
 // The help center's and the docs' search (components/ButtonSearch.jsx). Results follow the typing; arrows move through
 // them, Enter opens one, Escape closes. With nothing typed, it suggests where to start. The input keeps the focus while
-// the results are announced as its options.
+// the results are announced as its options. Results open in the page's language.
 export default function DialogSearch({ open, onOpenChange }) {
+	const t = useT("help.search");
+	const localize = useLocalizedHref();
 	const router = useRouter();
 	const listId = useId();
 	const inputRef = useRef(null);
@@ -62,7 +67,7 @@ export default function DialogSearch({ open, onOpenChange }) {
 		} else if (event.key === "Enter" && results[activeIndex]) {
 			event.preventDefault();
 			onOpenChange(false);
-			router.push(results[activeIndex].entry.href);
+			router.push(localize(results[activeIndex].entry.href));
 		}
 	}
 
@@ -79,19 +84,19 @@ export default function DialogSearch({ open, onOpenChange }) {
 					}}
 					className="fixed inset-x-3 top-3 z-50 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_24px_64px_-16px_rgb(0_0_0/0.35)] outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.98] data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none sm:inset-x-auto sm:top-[12vh] sm:left-1/2 sm:max-h-[min(34rem,76dvh)] sm:w-[36rem] sm:-translate-x-1/2 dark:shadow-border"
 				>
-					<DialogTitle className="sr-only">Search help and API</DialogTitle>
+					<DialogTitle className="sr-only">{t("label")}</DialogTitle>
 					<div className="flex h-14 shrink-0 items-center gap-3 border-b border-border/60 pr-2 pl-4">
 						<Search className="size-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
 						<input
 							ref={inputRef}
 							type="text"
 							role="combobox"
-							aria-label="Search help and API"
+							aria-label={t("label")}
 							aria-autocomplete="list"
 							aria-expanded={results.length > 0}
 							aria-controls={listId}
 							aria-activedescendant={results[activeIndex] ? optionId(activeIndex) : undefined}
-							placeholder="Search help and API"
+							placeholder={t("label")}
 							autoComplete="off"
 							autoCorrect="off"
 							spellCheck={false}
@@ -105,7 +110,7 @@ export default function DialogSearch({ open, onOpenChange }) {
 							className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-[15px]"
 						/>
 						<DialogPrimitive.Close
-							aria-label="Close search"
+							aria-label={t("close")}
 							className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-[background-color,color] duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
 						>
 							<kbd className="hidden rounded-md px-1.5 py-0.5 font-sans text-[11px] font-medium shadow-border sm:block">esc</kbd>
@@ -114,24 +119,24 @@ export default function DialogSearch({ open, onOpenChange }) {
 					</div>
 
 					<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
-						{!index && <p className="px-3 py-10 text-center text-sm text-muted-foreground">{hasFailed ? "Search can't load right now. Try again in a moment." : "Loading…"}</p>}
+						{!index && <p className="px-3 py-10 text-center text-sm text-muted-foreground">{hasFailed ? t("failed") : t("loading")}</p>}
 						{index && isSearching && groups.length === 0 && (
 							<div className="px-3 py-10 text-center text-sm text-muted-foreground">
 								<p>
-									No results for &ldquo;<span className="text-foreground">{deferredQuery.trim()}</span>&rdquo;.
+									{t.rich("noResults", { query: deferredQuery.trim(), highlight: (chunks) => <span className="text-foreground">{chunks}</span> })}
 								</p>
-								<Link href="/help" onClick={() => onOpenChange(false)} className="mt-2 inline-block font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
-									Browse the help center
+								<Link href={localize(HELP_PATH)} onClick={() => onOpenChange(false)} className="mt-2 inline-block font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+									{t("browse")}
 								</Link>
 							</div>
 						)}
-						<div id={listId} role="listbox" aria-label={isSearching ? "Results" : "Suggestions"}>
+						<div id={listId} role="listbox" aria-label={isSearching ? t("results") : t("suggestions")}>
 							{groups.map((group) => {
 								const offset = results.indexOf(group.results[0]);
 								return (
 									<div key={group.id} role="group" aria-labelledby={`${listId}-${group.id}`} className="not-first:mt-2">
 										<p id={`${listId}-${group.id}`} className="px-3 pt-2 pb-1.5 text-xs font-medium text-muted-foreground">
-											{group.label}
+											{t(`groups.${group.id}`)}
 										</p>
 										{group.results.map(({ entry }, position) => {
 											const resultIndex = offset + position;
@@ -140,6 +145,7 @@ export default function DialogSearch({ open, onOpenChange }) {
 													key={entry.href}
 													id={optionId(resultIndex)}
 													entry={entry}
+													href={localize(entry.href)}
 													query={isSearching ? deferredQuery : ""}
 													isActive={resultIndex === activeIndex}
 													onPoint={() => setActive(resultIndex)}
@@ -156,13 +162,13 @@ export default function DialogSearch({ open, onOpenChange }) {
 					<p className="hidden shrink-0 items-center gap-4 border-t border-border/60 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
 						<span className="flex items-center gap-1.5">
 							<Key>↑</Key>
-							<Key>↓</Key> to move
+							<Key>↓</Key> {t("move")}
 						</span>
 						<span className="flex items-center gap-1.5">
-							<Key>↵</Key> to open
+							<Key>↵</Key> {t("open")}
 						</span>
 						<span className="flex items-center gap-1.5">
-							<Key>esc</Key> to close
+							<Key>esc</Key> {t("closeKey")}
 						</span>
 					</p>
 				</DialogPrimitive.Content>
@@ -171,14 +177,14 @@ export default function DialogSearch({ open, onOpenChange }) {
 	);
 }
 
-function Result({ id, entry, query, isActive, onPoint, onOpen }) {
+function Result({ id, entry, href, query, isActive, onPoint, onOpen }) {
 	const Icon = entry.group === "api" ? CodeXml : entry.href.includes("#") ? Hash : FileText;
 	const snippet = getSnippet(entry, query);
 
 	return (
 		<Link
 			id={id}
-			href={entry.href}
+			href={href}
 			role="option"
 			aria-selected={isActive}
 			tabIndex={-1}

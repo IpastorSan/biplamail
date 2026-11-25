@@ -1,11 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { MAX_ACTIVE_API_KEYS } from "@/lib/actions/api-keys";
 import { isCloud } from "@/lib/config";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 
-export const metadata = getHelpPageMetadata("api-and-ai");
+export const generateMetadata = () => getHelpPageMetadata("api-and-ai");
 
 export default function ApiAndAiPage() {
 	return (

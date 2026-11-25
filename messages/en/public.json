@@ -1,1 +1,16 @@
-{}
+{
+	"header": {
+		"label": "Main",
+		"help": "Help",
+		"api": "API",
+		"signIn": "Sign in",
+		"menu": "Menu"
+	},
+	"footer": {
+		"label": "Footer",
+		"tagline": "Newsletters sent from your own server.",
+		"help": "Help",
+		"docs": "API and MCP",
+		"source": "Source code"
+	}
+}

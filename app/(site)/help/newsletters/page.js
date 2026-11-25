@@ -1,17 +1,18 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { CLEANUP_LIMITS, getCleanupDefaults } from "@/lib/cleanup";
 import { getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
 import { formatWindow } from "@/lib/format";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { INBOX_CHECK_LIMIT } from "@/lib/inbox-check";
 import { MAX_NEWSLETTERS_PER_ACCOUNT, SLUG_CHANGES } from "@/lib/newsletters";
 import { SUMMARY_BARS, SUMMARY_HOUR } from "@/lib/summary";
 import { MAX_TEAM_MEMBERS } from "@/lib/team-rules";
 
-export const metadata = getHelpPageMetadata("newsletters");
+export const generateMetadata = () => getHelpPageMetadata("newsletters");
 
 export default function NewslettersPage() {
 	const sharedDomain = getSharedDomain();

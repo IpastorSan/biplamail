@@ -1,8 +1,12 @@
+"use client";
+
 import { getHelpHref } from "@/lib/help";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 // "Learn more" in the dashboard: an article of the help center (lib/help.js), in a new tab so the page stays as it was.
-export default function LinkHelp({ article, section, className, children = "Learn more", ...props }) {
+export default function LinkHelp({ article, section, className, children, ...props }) {
+	const t = useT("help.linkHelp");
 	return (
 		<a
 			{...props}
@@ -14,7 +18,7 @@ export default function LinkHelp({ article, section, className, children = "Lear
 				className
 			)}
 		>
-			{children}
+			{children ?? t("learnMore")}
 		</a>
 	);
 }

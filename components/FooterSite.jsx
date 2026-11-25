@@ -3,26 +3,30 @@ import LogoWordmark from "@/components/LogoWordmark";
 import { FooterCredit, FooterNote } from "@/components/SiteExtensions";
 import { isCloud } from "@/lib/config";
 import { currentYear } from "@/lib/format";
+import { localizePath } from "@/lib/i18n/links";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { SOURCE_URL } from "@/lib/site";
 import { siteExtensions } from "@/lib/site-extensions";
 import { cn } from "@/lib/utils";
 
 // A self-hosted server keeps the link to the source: the AGPL asks it to offer its users the code it runs. On
-// Mailfast Cloud the marketing site's columns, credit and company take its place.
-export default function FooterSite() {
+// Mailfast Cloud the marketing site's columns, credit and company take its place. Links stay in the page's language.
+export default async function FooterSite() {
+	const locale = await getLocale();
+	const t = await getT("public.footer");
 	const cloudFooter = isCloud() ? siteExtensions.footer : null;
-	const { tagline, columns, company } = cloudFooter ?? SELF_HOSTED_FOOTER;
+	const { tagline, columns, company } = cloudFooter ?? getSelfHostedFooter(t);
 	return (
 		<footer className="border-t border-border/60">
 			<div className="mx-auto max-w-(--site-width) px-4 pt-12 pb-8 sm:px-6 lg:px-8">
 				<div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_auto]">
 					<div className="flex flex-col items-start gap-4">
-						<LogoWordmark href="/" className="-ml-1 rounded-lg px-1 py-1" />
+						<LogoWordmark href={localizePath("/", locale)} className="-ml-1 rounded-lg px-1 py-1" />
 						<p className="max-w-xs text-sm text-pretty text-muted-foreground">{tagline}</p>
 						{cloudFooter && FooterNote && <FooterNote />}
 						{cloudFooter && FooterCredit && <FooterCredit />}
 					</div>
-					<nav aria-label="Footer" className={cn("grid gap-x-12 gap-y-8", columns.length > 1 && "grid-cols-2 sm:grid-cols-3")}>
+					<nav aria-label={t("label")} className={cn("grid gap-x-12 gap-y-8", columns.length > 1 && "grid-cols-2 sm:grid-cols-3")}>
 						{columns.map(({ title, links }) => (
 							<div key={title} className="flex flex-col gap-3">
 								<p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{title}</p>
@@ -34,7 +38,7 @@ export default function FooterSite() {
 													{label}
 												</a>
 											) : (
-												<Link href={href} className="text-foreground/80 transition-colors hover:text-foreground">
+												<Link href={localizePath(href, locale)} className="text-foreground/80 transition-colors hover:text-foreground">
 													{label}
 												</Link>
 											)}
@@ -57,17 +61,19 @@ export default function FooterSite() {
 	);
 }
 
-const SELF_HOSTED_FOOTER = {
-	tagline: "Newsletters sent from your own server.",
-	columns: [
-		{
-			title: "Mailfast",
-			links: [
-				{ href: "/help", label: "Help" },
-				{ href: "/docs", label: "API and MCP" },
-				{ href: SOURCE_URL, label: "Source code", isExternal: true },
-			],
-		},
-	],
-	company: null,
-};
+function getSelfHostedFooter(t) {
+	return {
+		tagline: t("tagline"),
+		columns: [
+			{
+				title: "Mailfast",
+				links: [
+					{ href: "/help", label: t("help") },
+					{ href: "/docs", label: t("docs") },
+					{ href: SOURCE_URL, label: t("source"), isExternal: true },
+				],
+			},
+		],
+		company: null,
+	};
+}

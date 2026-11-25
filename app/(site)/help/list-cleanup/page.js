@@ -1,12 +1,13 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupDefaults } from "@/lib/cleanup";
 import { isCloud } from "@/lib/config";
 import { isSpamListEnabled } from "@/lib/domain-reputation";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 
-export const metadata = getHelpPageMetadata("list-cleanup");
+export const generateMetadata = () => getHelpPageMetadata("list-cleanup");
 
 export default function ListCleanupPage() {
 	const cleanup = getCleanupDefaults();

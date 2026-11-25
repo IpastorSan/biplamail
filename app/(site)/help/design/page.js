@@ -1,12 +1,13 @@
-import Link from "next/link";
+import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
-import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
+import { getHelpHref } from "@/lib/help";
+import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { THEME_FONTS } from "@/lib/theme-fonts";
 import { THEME_PRESETS } from "@/lib/themes";
 
-export const metadata = getHelpPageMetadata("design");
+export const generateMetadata = () => getHelpPageMetadata("design");
 
 export default function DesignPage() {
 	const [mailfast, ...presets] = THEME_PRESETS;
