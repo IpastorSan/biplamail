@@ -11,6 +11,7 @@ import { getArchiveUrls } from "@/lib/archive-hosts";
 import { BOTID_WEBSITE, isBotIdEnabled } from "@/lib/bot-check";
 import { getAppHost, getSharedDomain } from "@/lib/config";
 import { DEFAULT_LOCALE } from "@/lib/i18n/config";
+import { READER_NAMESPACES } from "@/lib/i18n/messages";
 import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { getOwnDomain, getWebsiteAnalytics } from "@/lib/website-analytics";
 
@@ -21,7 +22,7 @@ export const viewport = ROOT_VIEWPORT;
 // website that's off renders its pages' 404 in the server's language.
 export default async function ArchiveLayout({ children, params }) {
 	const newsletter = await getArchiveNewsletter((await params).slug);
-	if (!newsletter) return <RootDocument lang={DEFAULT_LOCALE}>{children}</RootDocument>;
+	if (!newsletter) return <RootDocument lang={DEFAULT_LOCALE} namespaces={READER_NAMESPACES}>{children}</RootDocument>;
 
 	const readers = await countReaders(newsletter);
 	const { index, host } = getArchiveUrls(newsletter);
@@ -36,7 +37,7 @@ export default async function ArchiveLayout({ children, params }) {
 	};
 
 	return (
-		<RootDocument lang={getNewsletterLanguage(newsletter)}>
+		<RootDocument lang={getNewsletterLanguage(newsletter)} namespaces={READER_NAMESPACES}>
 			<ProviderSubscribe newsletter={pitch} readers={readers}>
 				<StyleTheme theme={newsletter.theme} />
 				{isBotIdEnabled() && <ScriptBotId protect={BOTID_WEBSITE} />}
