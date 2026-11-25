@@ -535,7 +535,7 @@ function TableProviders({ providers, t, format }) {
 										<Globe className="size-4 shrink-0 text-muted-foreground" />
 									)}
 									<span className="flex min-w-0 flex-col">
-										<span className="truncate font-medium">{PROVIDER_LABELS[row.provider] || PROVIDER_LABELS.other}</span>
+										<span className="truncate font-medium">{row.provider !== "other" && PROVIDER_LABELS[row.provider] ? PROVIDER_LABELS[row.provider] : t("campaignReport.otherInbox")}</span>
 										<span className="text-xs text-muted-foreground">{t("campaignReport.sent", { count: formatNumber(row.sent) })}</span>
 									</span>
 								</span>

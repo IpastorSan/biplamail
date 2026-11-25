@@ -167,7 +167,8 @@
 		"domain": "Domain",
 		"add": "Add domain",
 		"sendsFrom": "Sends from",
-		"added": "{domain} added. Add its DNS records next."
+		"added": "{domain} added. Add its DNS records next.",
+		"placeholder": "yourdomain.com"
 	},
 	"formSwitchToDomain": {
 		"label": "Send <strong>{newsletter}</strong> from",

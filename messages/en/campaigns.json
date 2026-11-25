@@ -102,7 +102,8 @@
 		"later": "{opens, plural, one {# open} other {{opens, number, grouped} opens}} came after {unit, select, hours {{count} h} other {{count} days}}.",
 		"inbox": "Inbox",
 		"share": "Share",
-		"sent": "{count} sent"
+		"sent": "{count} sent",
+		"otherInbox": "Other"
 	},
 	"chartOpens": {
 		"opens": "Opens",
