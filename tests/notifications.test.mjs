@@ -365,6 +365,82 @@ describe("an account's notifications", () => {
 		);
 	});
 
+	test("the bell says each kind in the dashboard's language, the API in English, and an old one as it was stored", async () => {
+		const user = await customer("bell-language@example.com");
+		const spanish = { ...user, jar: new Map([...user.jar, ["mailfast-locale", "es"]]) };
+		const { ownerText } = await import("../lib/owner-text.js");
+		const name = "bell-language news";
+		const contactsPath = `/newsletters/${user.newsletterId}?next=%2Fcontacts`;
+		const id = (index) => new mongoose.Types.ObjectId(`6650f1c2e9b1d4a0123456${String(index).padStart(2, "0")}`);
+		const base = { accountId: user.accountId, newsletterId: user.newsletterId };
+		await m.alerts.sendAlert({
+			accountId: user.accountId,
+			key: "complaints",
+			title: ownerText("alerts.complaint.title"),
+			detail: ownerText("alerts.complaint.detail", { emails: "reader@example.org" }),
+			path: "/",
+		});
+		await m.lib.notifyImportStarted({ ...base, _id: id(1), fileName: "readers.csv", total: 1234 });
+		await m.lib.notifyImportEnded({ ...base, _id: id(2), status: "done", created: 1, existing: 2, dropped: { invalid: 3 } });
+		await m.lib.notifyImportEnded({ ...base, _id: id(3), status: "failed", fileName: "big.csv", created: 250, error: "The upload stopped before the end of the file" });
+		await m.lib.notifyImportEnded({ ...base, _id: id(4), status: "failed", created: 0, error: "Something else went wrong." });
+		await m.lib.notifyCampaignSent({ accountId: user.accountId, _id: id(5), subject: "October notes", stats: { sent: 1 } });
+		await m.lib.notifyIssueReview({ accountId: user.accountId, _id: id(6), subject: "" });
+		await m.lib.notifyIssueReview({ accountId: user.accountId, _id: id(7), subject: "November notes" }, { isApproved: true });
+		// From before notifications kept their texts, and one whose message is gone since.
+		await m.Notification.collection.insertOne({ accountId: user.accountId, key: "old", kind: "campaign-sent", title: "Campaign sent", body: "Stored in English.", at: new Date(Date.now() - 60_000) });
+		await m.Notification.collection.insertOne({
+			accountId: user.accountId,
+			key: "gone",
+			kind: "campaign-sent",
+			title: "Gone",
+			body: "Its message is gone.",
+			text: { title: ownerText("notifications.gone"), body: "" },
+			at: new Date(Date.now() - 120_000),
+		});
+
+		const said = (list) => Object.fromEntries(list.notifications.map(({ kind, title, body }, index) => [`${index} ${kind}`, [title, body]]));
+		const expected = {
+			es: {
+				"0 issue-approved": ["Número aprobado", "“November notes” ha pasado su revisión y está en camino."],
+				"1 issue-review": ["Número en revisión", "Una persona revisa tu número antes de que salga, normalmente en pocas horas."],
+				"2 campaign-sent": ["Campaña enviada", "“October notes” se ha enviado a 1 contacto."],
+				"3 import-stopped": ["La importación de contactos se ha detenido", "Something else went wrong. Vuelve a importar el archivo para el resto: los contactos que ya están se quedan como están."],
+				"4 import-stopped": [
+					"La importación de big.csv se ha detenido",
+					"La subida se detuvo antes del final del archivo. 250 añadidos antes de detenerse. Vuelve a importar el archivo para el resto: los contactos que ya están se quedan como están.",
+				],
+				"5 import-done": ["Importado 1 contacto nuevo", `En ${name} · 2 ya estaban · 3 excluidos`],
+				"6 import-started": ["Importando readers.csv", `1.234 filas en ${name}`],
+				"7 complaints": ["Queja de spam", "reader@example.org marcó un email como spam. Los contactos quedan bloqueados."],
+				"8 campaign-sent": ["Campaign sent", "Stored in English."],
+				"9 campaign-sent": ["Gone", "Its message is gone."],
+			},
+			en: {
+				"0 issue-approved": ["Issue approved", "“November notes” passed its review and is on its way."],
+				"1 issue-review": ["Issue under review", "A person checks your issue before it goes out, usually within a few hours."],
+				"2 campaign-sent": ["Campaign sent", "“October notes” went out to 1 contact."],
+				"3 import-stopped": ["Import of contacts stopped", "Something else went wrong. Import the file again for the rest: the contacts already in stay as they are."],
+				"4 import-stopped": [
+					"Import of big.csv stopped",
+					"The upload stopped before the end of the file. 250 added before it stopped. Import the file again for the rest: the contacts already in stay as they are.",
+				],
+				"5 import-done": ["Imported 1 new contact", `Into ${name} · 2 already there · 3 left out`],
+				"6 import-started": ["Importing readers.csv", `1,234 rows into ${name}`],
+				"7 complaints": ["Spam complaint", "reader@example.org marked an email as spam. Contacts are suppressed."],
+				"8 campaign-sent": ["Campaign sent", "Stored in English."],
+				"9 campaign-sent": ["Gone", "Its message is gone."],
+			},
+		};
+		const inSpanish = await as(spanish, () => m.notifications.getNotifications());
+		assert.deepEqual(said(inSpanish), expected.es);
+		assert.equal(inSpanish.notifications[6].path, contactsPath);
+		assert.deepEqual(said(await listFor(user)), expected.en, "an English dashboard");
+		const viaApi = await callApi("GET", "/api/v1/notifications", { key: await createKey(spanish) });
+		assert.equal(viaApi.status, 200, JSON.stringify(viaApi.body));
+		assert.deepEqual(said(viaApi.body), expected.en, "the API, whatever the owner's language");
+	});
+
 	test("a campaign that went out to everyone says so, with a link to its report", async () => {
 		const user = await customer("bell-sent@example.com");
 		const key = await createKey(user);

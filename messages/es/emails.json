@@ -215,6 +215,43 @@
 				"change": "<change>Cambia la frecuencia</change> o <off>desactívalo</off>.",
 				"changeText": "Cambia la frecuencia o desactívalo"
 			}
+		},
+		"notifications": {
+			"contacts": "contactos",
+			"rows": "{count, plural, one {# fila} other {{count, number, grouped} filas}}",
+			"into": "{what} en {newsletter}",
+			"intoNewsletter": "En {newsletter}",
+			"yourIssue": "Tu número",
+			"yourIssueLower": "tu número",
+			"importStarted": {
+				"title": "Importando {file}"
+			},
+			"importStopped": {
+				"title": "La importación de {file} se ha detenido",
+				"unfinished": "Se detuvo antes del final del archivo.",
+				"accountGone": "La cuenta ya no existe.",
+				"partFailed": "Parte del archivo no se ha podido importar.",
+				"uploadStopped": "La subida se detuvo antes del final del archivo.",
+				"added": "{count, number, grouped} añadidos antes de detenerse.",
+				"again": "Vuelve a importar el archivo para el resto: los contactos que ya están se quedan como están."
+			},
+			"importDone": {
+				"title": "{count, plural, one {Importado # contacto nuevo} other {Importados {count, number, grouped} contactos nuevos}}",
+				"existing": "{count, number, grouped} ya estaban",
+				"leftOut": "{count, number, grouped} excluidos"
+			},
+			"campaignSent": {
+				"title": "Campaña enviada",
+				"body": "{issue} se ha enviado a {count, plural, one {# contacto} other {{count, number, grouped} contactos}}."
+			},
+			"issueReview": {
+				"title": "Número en revisión",
+				"body": "Una persona revisa {issue} antes de que salga, normalmente en pocas horas."
+			},
+			"issueApproved": {
+				"title": "Número aprobado",
+				"body": "{issue} ha pasado su revisión y está en camino."
+			}
 		}
 	}
 }
