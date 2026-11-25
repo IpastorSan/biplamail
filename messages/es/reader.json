@@ -17,6 +17,12 @@
 			"closed": "Esta newsletter no admite suscripciones"
 		}
 	},
+	"signupProblems": {
+		"didYouMean": "¿Querías decir {suggestion}?",
+		"trap": "Esta dirección no se puede añadir",
+		"undeliverable": "Esta dirección no puede recibir emails",
+		"noMail": "El dominio de este email no puede recibir emails"
+	},
 	"pitch": {
 		"joinReaders": "Únete a {count} lectores",
 		"subscribeTo": "Suscríbete a {name}",

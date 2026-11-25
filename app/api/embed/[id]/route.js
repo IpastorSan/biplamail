@@ -99,7 +99,7 @@ export async function POST(request, { params }) {
 	if (await isRateLimited({ ...PER_EMAIL, key: hashEmail(email) })) {
 		return reply.error(429, "emailBusy");
 	}
-	const problem = await getSignupProblem(email);
+	const problem = await getSignupProblem(email, getNewsletterLanguage(newsletter));
 	if (problem) return reply.error(400, null, problem);
 
 	// The script form's limit grows with the plan; the plain form, which can't prove a browser sent it, keeps its own.

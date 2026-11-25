@@ -3,7 +3,7 @@ import { after, before, describe, test } from "node:test";
 import { checkImportRows } from "../lib/contact-import.js";
 import { normalizeEmail as normalizeCsvEmail } from "../lib/csv-import.js";
 import { getEmailSuggestion } from "../lib/email-typos.js";
-import { getDropReason, getSignupEmailProblem } from "../lib/import-checks.js";
+import { findSignupEmailProblem, getDropReason } from "../lib/import-checks.js";
 import { normalizeEmail } from "../lib/validation.js";
 import { activate, anonymous, as, callApi, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
@@ -38,11 +38,11 @@ test("misspellings and spam trap addresses are dropped from imports and refused 
 	for (const email of ["spamtrap@acme.com", "spam-trap.2@acme.com", "honeypot@acme.com", "the.honey_pot@acme.com"]) assert.equal(getDropReason(email), "trap", email);
 	assert.equal(getDropReason("jane.honeycutt@acme.com"), null);
 
-	assert.equal(getSignupEmailProblem("jane.doe@gmial.com"), "Did you mean jane.doe@gmail.com?");
-	assert.equal(getSignupEmailProblem("spamtrap@acme.com"), "This address can't be added");
-	assert.equal(getSignupEmailProblem("info@acme.com"), null, "people sign up with these themselves");
-	assert.equal(getSignupEmailProblem("jane@mailinator.com"), null);
-	assert.equal(getSignupEmailProblem("jane@acme.com"), null);
+	assert.deepEqual(findSignupEmailProblem("jane.doe@gmial.com"), { key: "didYouMean", values: { suggestion: "jane.doe@gmail.com" } });
+	assert.deepEqual(findSignupEmailProblem("spamtrap@acme.com"), { key: "trap" });
+	assert.equal(findSignupEmailProblem("info@acme.com"), null, "people sign up with these themselves");
+	assert.equal(findSignupEmailProblem("jane@mailinator.com"), null);
+	assert.equal(findSignupEmailProblem("jane@acme.com"), null);
 });
 
 test("role addresses and throwaway inboxes are dropped, people are kept", () => {

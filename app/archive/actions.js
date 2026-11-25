@@ -29,8 +29,9 @@ export async function subscribe(_state, formData) {
 	if (formData.get("website")) return { ok: true };
 
 	// The language the website's form is in: its newsletter's, without looking it up first.
-	const language = formData.get("language");
-	const t = getLanguageT(isLocale(language) ? language : DEFAULT_LOCALE, "reader.subscribe.errors");
+	const formLanguage = formData.get("language");
+	const language = isLocale(formLanguage) ? formLanguage : DEFAULT_LOCALE;
+	const t = getLanguageT(language, "reader.subscribe.errors");
 	const email = normalizeEmail(formData.get("email"));
 	if (!email) return { error: t("invalidEmail") };
 
@@ -40,7 +41,7 @@ export async function subscribe(_state, formData) {
 	if (await isRateLimited({ ...PER_IP, key: getClientIp(requestHeaders) })) {
 		return { error: t("busy") };
 	}
-	const emailProblem = await getSignupProblem(email);
+	const emailProblem = await getSignupProblem(email, language);
 	if (emailProblem) return { error: emailProblem };
 
 	const slug = String(formData.get("newsletter") ?? "");

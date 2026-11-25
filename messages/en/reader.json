@@ -17,6 +17,12 @@
 			"closed": "This newsletter is not taking signups"
 		}
 	},
+	"signupProblems": {
+		"didYouMean": "Did you mean {suggestion}?",
+		"trap": "This address can't be added",
+		"undeliverable": "This address can't receive email",
+		"noMail": "This email's domain can't receive email"
+	},
 	"pitch": {
 		"joinReaders": "Join {count} readers",
 		"subscribeTo": "Subscribe to {name}",
