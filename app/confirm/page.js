@@ -8,7 +8,7 @@ import { getArchiveUrls } from "@/lib/archive-hosts";
 import { verifyConfirmToken } from "@/lib/confirmation";
 import { connectDb } from "@/lib/db";
 import { ProviderI18n } from "@/lib/i18n/client";
-import { getMessages } from "@/lib/i18n/messages";
+import { pickMessages, READER_NAMESPACES } from "@/lib/i18n/messages";
 import { getLanguageT } from "@/lib/newsletter-i18n";
 import { findOpenNewsletter } from "@/lib/public-newsletters";
 import { getReaderLanguage } from "@/lib/reader-language";
@@ -33,7 +33,7 @@ export default async function ConfirmPage({ searchParams }) {
 	const t = getLanguageT(language, "reader");
 
 	return (
-		<ProviderI18n locale={language} messages={getMessages(language)}>
+		<ProviderI18n locale={language} messages={pickMessages(language, READER_NAMESPACES)}>
 			<main className="flex min-h-dvh items-center justify-center bg-background px-4 py-16">
 				<StyleTheme theme={newsletter?.theme} />
 				{newsletter ? (

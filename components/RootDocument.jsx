@@ -3,7 +3,7 @@ import ProviderTheme from "@/components/ProviderTheme";
 import Toaster from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProviderI18n } from "@/lib/i18n/client";
-import { getMessages } from "@/lib/i18n/messages";
+import { getMessages, pickMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { APP_NAME } from "@/lib/config";
 import "@/app/globals.css";
@@ -27,12 +27,14 @@ export const ROOT_METADATA = {
 // dialog's actions stay above the keyboard.
 export const ROOT_VIEWPORT = { interactiveWidget: "resizes-content" };
 
-export default function RootDocument({ lang, children }) {
+// The page sends the browser the messages its client components read: `namespaces` lists them (lib/i18n/messages.js),
+// and without it every namespace goes.
+export default function RootDocument({ lang, namespaces, children }) {
 	return (
 		<html lang={lang} suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable}`}>
 			<body className="min-h-dvh bg-background text-foreground">
 				<ProviderTheme>
-					<ProviderI18n locale={lang} messages={getMessages(lang)}>
+					<ProviderI18n locale={lang} messages={namespaces ? pickMessages(lang, namespaces) : getMessages(lang)}>
 						<TooltipProvider delayDuration={200}>{children}</TooltipProvider>
 						<Toaster />
 					</ProviderI18n>
@@ -43,6 +45,10 @@ export default function RootDocument({ lang, children }) {
 }
 
 // The root layout of a folder in the visitor's language.
-export async function LayoutRoot({ children }) {
-	return <RootDocument lang={await getLocale()}>{children}</RootDocument>;
+export async function LayoutRoot({ namespaces, children }) {
+	return (
+		<RootDocument lang={await getLocale()} namespaces={namespaces}>
+			{children}
+		</RootDocument>
+	);
 }
