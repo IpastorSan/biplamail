@@ -4,12 +4,15 @@ import { useActionState, useEffect } from "react";
 import { Check, Loader2, MailOpen } from "lucide-react";
 import { subscribe } from "@/app/archive/actions";
 import { Button } from "@/components/ui/button";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { storeValue, subscribedKey } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { SIGNUP_EVENT } from "@/lib/website-analytics";
 
 export default function FormSubscribe({ newsletterSlug, className }) {
 	const [state, action, isPending] = useActionState(subscribe, null);
+	const t = useT("reader.subscribe");
+	const language = useLocale();
 
 	useEffect(() => {
 		if (!state?.ok) return;
@@ -28,7 +31,7 @@ export default function FormSubscribe({ newsletterSlug, className }) {
 				<span className="grid size-6 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
 					<Check className="size-3.5 animate-icon-in" />
 				</span>
-				You&apos;re in. The next issue lands in your inbox.
+				{t("done")}
 			</p>
 		);
 	}
@@ -36,6 +39,7 @@ export default function FormSubscribe({ newsletterSlug, className }) {
 	return (
 		<form action={action} className={cn("w-full", className)}>
 			<input type="hidden" name="newsletter" value={newsletterSlug} />
+			<input type="hidden" name="language" value={language} />
 			<div aria-hidden="true" className="absolute -left-[10000px] size-px overflow-hidden">
 				<input type="text" name="website" tabIndex={-1} autoComplete="off" />
 			</div>
@@ -45,12 +49,12 @@ export default function FormSubscribe({ newsletterSlug, className }) {
 					name="email"
 					required
 					autoComplete="email"
-					placeholder="you@example.com"
-					aria-label="Email"
+					placeholder={t("placeholder")}
+					aria-label={t("emailLabel")}
 					className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground"
 				/>
 				<Button type="submit" disabled={isPending} className="h-9 min-w-24 rounded-md px-4">
-					{isPending ? <Loader2 className="animate-spin" /> : "Subscribe"}
+					{isPending ? <Loader2 className="animate-spin" /> : t("button")}
 				</Button>
 			</div>
 			{state?.error && (
@@ -65,6 +69,8 @@ export default function FormSubscribe({ newsletterSlug, className }) {
 // Until they click the link, they get nothing: say so plainly and put their inbox one tap away. Amber over the page's
 // own color, so it reads on every newsletter theme.
 function CardConfirmEmail({ email, inbox, className }) {
+	const t = useT("reader.subscribe");
+
 	return (
 		<div
 			role="status"
@@ -79,21 +85,23 @@ function CardConfirmEmail({ email, inbox, className }) {
 					<span className="absolute -top-0.5 -right-0.5 size-3 animate-pulse rounded-full bg-red-500 ring-2 ring-[color-mix(in_oklab,var(--color-amber-500)_12%,var(--background))]" />
 				</span>
 				<div className="min-w-0">
-					<p className="font-semibold text-foreground">You&apos;re not subscribed yet</p>
+					<p className="font-semibold text-foreground">{t("pendingTitle")}</p>
 					<p className="mt-1 text-sm leading-relaxed text-pretty text-foreground/75">
-						Click the link we just sent to <strong className="font-semibold break-words text-foreground">{email}</strong>.
-						Until you do, you won&apos;t get a single issue.
+						{t.rich("pendingText", {
+							email,
+							strong: (chunks) => <strong className="font-semibold break-words text-foreground">{chunks}</strong>,
+						})}
 					</p>
 				</div>
 			</div>
 			{inbox && (
 				<Button asChild size="lg" className="mt-4 w-full">
 					<a href={inbox.url} target="_blank" rel="noopener noreferrer">
-						Open {inbox.name}
+						{t("openInbox", { name: inbox.name })}
 					</a>
 				</Button>
 			)}
-			<p className="mt-3 text-xs text-foreground/60">Not in your inbox? Check Promotions or Spam.</p>
+			<p className="mt-3 text-xs text-foreground/60">{t("notThere")}</p>
 		</div>
 	);
 }

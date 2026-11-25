@@ -74,7 +74,8 @@ async function renderSettings(user, page = m.settingsPage) {
 // The confirm page's link to the website, shown once the reader is in. The page also holds the newsletter's theme.
 async function confirmPageArchiveUrl(token) {
 	const page = await anonymous(() => m.confirmPage({ searchParams: Promise.resolve({ token }) }));
-	const form = [page.props.children].flat().find((child) => child?.props && "archiveUrl" in child.props);
+	const main = page.props.children;
+	const form = [main.props.children].flat().find((child) => child?.props && "archiveUrl" in child.props);
 	return form.props.archiveUrl;
 }
 

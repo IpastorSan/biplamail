@@ -1,6 +1,11 @@
 import LayoutDashboard from "@/components/LayoutDashboard";
+import RootDocument, { ROOT_METADATA, ROOT_VIEWPORT } from "@/components/RootDocument";
 import { isAdmin, requireAccount } from "@/lib/auth";
+import { getLocale } from "@/lib/i18n/server";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
+
+export const metadata = ROOT_METADATA;
+export const viewport = ROOT_VIEWPORT;
 
 // The account page and billing only need a sign-in, and skip the newsletter setup: plan links on the public pages
 // lead to billing. They're the user's own account's, whichever newsletter is open; the sidebar follows the open one.
@@ -9,8 +14,10 @@ export default async function AccountLayout({ children }) {
 	const { role } = await getSelectedNewsletter();
 
 	return (
-		<LayoutDashboard user={user} account={account} ownAccount={account} role={role} isAdmin={isAdmin(user)}>
-			{children}
-		</LayoutDashboard>
+		<RootDocument lang={await getLocale()}>
+			<LayoutDashboard user={user} account={account} ownAccount={account} role={role} isAdmin={isAdmin(user)}>
+				{children}
+			</LayoutDashboard>
+		</RootDocument>
 	);
 }

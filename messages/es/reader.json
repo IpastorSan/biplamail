@@ -1,1 +1,127 @@
-{}
+{
+	"linkBroken": "Este enlace no funciona",
+	"readPastIssues": "Leer números anteriores",
+	"subscribe": {
+		"button": "Suscribirme",
+		"placeholder": "tu@ejemplo.com",
+		"emailLabel": "Email",
+		"done": "Ya estás dentro. El próximo número llegará a tu bandeja de entrada.",
+		"pendingTitle": "Aún no estás suscrito",
+		"pendingText": "Haz clic en el enlace que acabamos de enviar a <strong>{email}</strong>. Hasta que lo hagas, no recibirás ningún número.",
+		"openInbox": "Abrir {name}",
+		"notThere": "¿No está en tu bandeja de entrada? Mira en Promociones o Spam.",
+		"errors": {
+			"invalidEmail": "Escribe un email válido",
+			"bot": "No hemos podido suscribirte. Inténtalo de nuevo en un minuto.",
+			"busy": "Demasiadas suscripciones desde tu red. Inténtalo de nuevo en unos minutos.",
+			"closed": "Esta newsletter no admite suscripciones"
+		}
+	},
+	"pitch": {
+		"joinReaders": "Únete a {count} lectores",
+		"subscribeTo": "Suscríbete a {name}",
+		"free": "Gratis. Date de baja cuando quieras."
+	},
+	"home": {
+		"joinReaders": "Únete a {count} lectores. Gratis, date de baja cuando quieras.",
+		"featured": "Destacados",
+		"latest": "Último número",
+		"all": "Todos los números"
+	},
+	"issue": {
+		"keepReading": "Sigue leyendo",
+		"allIssues": "Todos los números →"
+	},
+	"author": {
+		"writes": "Escribe <link>{name}</link> · {count, plural, one {{shown} número} other {{shown} números}}",
+		"issuesBy": "Números de {name}"
+	},
+	"views": {
+		"label": "{count, plural, one {visita} other {visitas}}",
+		"readBy": "{count, plural, one {{shown} persona ha leído esto} other {{shown} personas han leído esto}}"
+	},
+	"mode": {
+		"label": "Apariencia",
+		"system": "Sistema",
+		"light": "Claro",
+		"dark": "Oscuro"
+	},
+	"shareOn": "Compartir en {platform}",
+	"shareCard": {
+		"joinReaders": "Únete a {count} lectores"
+	},
+	"unsubscribe": {
+		"metaTitle": "Darse de baja",
+		"button": "Darme de baja",
+		"thisNewsletter": "esta newsletter",
+		"invalidText": "Vuelve a abrir el enlace para darte de baja desde el email, o responde al email para pedir que te quiten de la lista.",
+		"confirmTitle": "¿Darte de baja de {name}?",
+		"confirmText": "Dejarás de recibir sus emails.",
+		"errorTitle": "Algo ha fallado",
+		"errorText": "Sigues suscrito a {name}. Inténtalo de nuevo en un minuto.",
+		"doneTitle": "Te has dado de baja",
+		"doneText": "Ya no recibirás emails de {name}."
+	},
+	"confirm": {
+		"metaTitle": "Confirma tu suscripción",
+		"invalidText": "Puede que tenga más de 30 días. Vuelve a suscribirte y usa el email de confirmación más reciente.",
+		"doneTitle": "Ya estás dentro",
+		"doneText": "El próximo número de {name} te llegará de <from>{sender}</from>{address, select, none {} other { ({address})}}. Si llega a Promociones, arrástralo a Principal.",
+		"title": "Confirma tu suscripción a {name}",
+		"text": "Un clic y el próximo número llegará a tu bandeja de entrada.",
+		"button": "Confirmar mi suscripción",
+		"pending": "Confirmando…"
+	},
+	"keep": {
+		"metaTitle": "Seguir recibiendo la newsletter",
+		"invalidText": "Puede que tenga más de 90 días. Vuelve a suscribirte para seguir recibiendo la newsletter.",
+		"doneTitle": "Seguirás recibiendo {name}",
+		"doneText": "Gracias por decírmelo. El próximo número llegará a tu bandeja de entrada.",
+		"refusedText": "Puede que tenga más de 90 días, o que te dieras de baja. Vuelve a suscribirte para recibir {name}.",
+		"signUpAgain": "Volver a suscribirme",
+		"title": "¿Quieres seguir recibiendo {name}?",
+		"text": "Un clic y seguirá llegando.",
+		"busy": "Demasiados clics desde tu red. Inténtalo de nuevo en unos minutos.",
+		"button": "Sí, quiero seguir recibiéndola",
+		"pending": "Guardando…"
+	},
+	"signupForm": {
+		"button": "Suscribirme",
+		"placeholder": "tu@ejemplo.com",
+		"firstName": "Nombre",
+		"emailLabel": "Email",
+		"title": "Suscríbete a {name}",
+		"subscribedTitle": "Ya estás dentro",
+		"subscribedText": "El próximo número llegará a tu bandeja de entrada.",
+		"pendingTitle": "Revisa tu bandeja de entrada",
+		"pendingText": "Haz clic en el enlace que hemos enviado a {email} para confirmar. Hasta que lo hagas, no recibirás ningún número.",
+		"notThere": "¿No está? Mira en Promociones o Spam.",
+		"openInbox": "Abrir {name}",
+		"failed": "Algo ha fallado. Inténtalo de nuevo.",
+		"doneSubscribedText": "El próximo número de {name} llegará a tu bandeja de entrada.",
+		"donePendingText": "Haz clic en el enlace que acabamos de enviarte para confirmar. Hasta que lo hagas, no recibirás ningún número.",
+		"doneFailedTitle": "No ha funcionado",
+		"doneExpired": "Esta página ha caducado. Vuelve atrás y suscríbete de nuevo.",
+		"backTo": "Volver a {site}",
+		"noticeTitle": "Formulario de suscripción",
+		"notices": {
+			"missing": "Este formulario de suscripción no existe.",
+			"busy": "Demasiadas visitas desde tu red. Inténtalo de nuevo en unos minutos.",
+			"closed": "Las suscripciones están cerradas por ahora.",
+			"otherSite": "Este formulario no funciona en este sitio."
+		},
+		"errors": {
+			"invalidEmail": "Escribe un email válido",
+			"closed": "Este formulario no admite suscripciones",
+			"busy": "Demasiadas suscripciones desde tu red. Inténtalo de nuevo en unos minutos.",
+			"expired": "Este formulario ha caducado. Recarga la página e inténtalo de nuevo.",
+			"tooFast": "Espera un segundo e inténtalo de nuevo.",
+			"notBrowser": "No hemos podido suscribirte. Inténtalo de nuevo desde el formulario.",
+			"otherSite": "Este formulario no admite suscripciones en este sitio",
+			"emailBusy": "Esta dirección se ha suscrito demasiadas veces hoy. Inténtalo de nuevo mañana.",
+			"formBusy": "Este formulario está saturado. Inténtalo de nuevo en unos minutos.",
+			"used": "Este formulario ya se ha usado. Recarga la página para suscribir otra dirección."
+		}
+	},
+	"byline": "Por <author>{name}</author>"
+}

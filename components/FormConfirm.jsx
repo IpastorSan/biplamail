@@ -5,12 +5,14 @@ import { Link2Off, Loader2, MailCheck } from "lucide-react";
 import { confirmSubscription } from "@/app/confirm/actions";
 import CardNotice from "@/components/CardNotice";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 // Confirms once the page's script runs, so a link scanner that only loads the page doesn't. No <form>: posted without
 // the script from this page, which sends no referrer, it would come with Origin: null, which Next.js refuses with an
 // error, and some scanners post forms that way.
 export default function FormConfirm({ token, newsletterName, fromName, fromEmail, archiveUrl }) {
 	const [state, confirm, isPending] = useActionState(confirmSubscription.bind(null, token), null);
+	const t = useT("reader");
 
 	useEffect(() => {
 		startTransition(confirm);
@@ -18,13 +20,16 @@ export default function FormConfirm({ token, newsletterName, fromName, fromEmail
 
 	if (state?.ok) {
 		return (
-			<CardNotice icon={MailCheck} tone="success" title="You're in">
-				The next issue of {newsletterName} comes from{" "}
-				<span className="font-medium text-foreground">{fromName || fromEmail}</span>
-				{fromName && ` (${fromEmail})`}. If it lands in Promotions, drag it to Primary.
+			<CardNotice icon={MailCheck} tone="success" title={t("confirm.doneTitle")}>
+				{t.rich("confirm.doneText", {
+					name: newsletterName,
+					sender: fromName || fromEmail,
+					address: fromName ? fromEmail : "none",
+					from: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+				})}
 				{archiveUrl && (
 					<Button asChild size="lg" variant="outline" className="mt-6 w-full">
-						<a href={archiveUrl}>Read past issues</a>
+						<a href={archiveUrl}>{t("readPastIssues")}</a>
 					</Button>
 				)}
 			</CardNotice>
@@ -33,8 +38,8 @@ export default function FormConfirm({ token, newsletterName, fromName, fromEmail
 
 	if (state?.error) {
 		return (
-			<CardNotice icon={Link2Off} title="This link doesn't work">
-				It may be older than 30 days. Sign up again and use the newest confirmation email.
+			<CardNotice icon={Link2Off} title={t("linkBroken")}>
+				{t("confirm.invalidText")}
 			</CardNotice>
 		);
 	}
@@ -43,11 +48,11 @@ export default function FormConfirm({ token, newsletterName, fromName, fromEmail
 		<CardNotice
 			icon={isPending ? Loader2 : MailCheck}
 			spin={isPending}
-			title={`Confirm your subscription to ${newsletterName}`}
+			title={t("confirm.title", { name: newsletterName })}
 		>
-			One click and the next issue lands in your inbox.
+			{t("confirm.text")}
 			<Button size="lg" disabled={isPending} onClick={() => startTransition(confirm)} className="mt-6 w-full">
-				{isPending ? "Confirming…" : "Confirm my subscription"}
+				{isPending ? t("confirm.pending") : t("confirm.button")}
 			</Button>
 		</CardNotice>
 	);

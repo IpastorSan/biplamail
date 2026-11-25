@@ -18,5 +18,5 @@ export async function GET(request, { params }) {
 }
 
 function notFound() {
-	return new Response(renderNoticePage("This signup form doesn't exist."), { status: 404, headers: HEADERS });
+	return new Response(renderNoticePage("missing"), { status: 404, headers: HEADERS });
 }

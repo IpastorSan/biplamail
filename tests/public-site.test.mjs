@@ -122,12 +122,14 @@ async function readPage(path) {
 }
 
 // The title as Next.js writes it: in the template of the nearest layout above the page's folder, since a layout's
-// template doesn't reach the page next to it.
+// template doesn't reach the page next to it. The public pages' root layout writes its metadata for each request.
 async function resolveTitle(file, title) {
 	if (title?.absolute) return title.absolute;
 	for (let folder = dirname(dirname(file)); folder !== "."; folder = dirname(folder)) {
 		const layout = `${folder}/layout.js`;
-		const template = (await exists(layout)) && (await importFile(layout)).metadata?.title?.template;
+		const exports = (await exists(layout)) && (await importFile(layout));
+		const metadata = exports && (exports.metadata ?? (exports.generateMetadata && (await runWithRequest({}, () => exports.generateMetadata()))));
+		const template = metadata?.title?.template;
 		if (template) return template.replace("%s", title);
 	}
 	return title;
@@ -338,7 +340,7 @@ describe("search engines", () => {
 			alternates: { canonical: `${SITE_URL}/signin` },
 		});
 		assert.deepEqual(await withEnv({ MAILFAST_CLOUD: "" }, () => generateMetadata()), { title: "Sign in" });
-		assert.deepEqual((await importFile("app/layout.js")).metadata.robots, { index: false, follow: false }, "which the app's layout keeps out");
+		assert.deepEqual((await importFile("app/signin/layout.js")).metadata.robots, { index: false, follow: false }, "which its layout keeps out");
 	});
 
 	test("public pages name their canonical URL in the language they're shown in, and their address in the other", () => {
@@ -375,7 +377,7 @@ describe("search engines", () => {
 		assert.deepEqual(metadata.robots, { index: true, follow: true });
 		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Mailfast", locale: "es_ES", url: "/help" });
 		assert.equal(metadata.twitter.card, "summary_large_image");
-		assert.deepEqual((await importFile("app/layout.js")).metadata.robots, { index: false, follow: false }, "the app's own pages stay out of search");
+		assert.deepEqual((await importFile("app/(app)/layout.js")).metadata.robots, { index: false, follow: false }, "the app's own pages stay out of search");
 	});
 
 	test("the sitemap lists public pages only, never one of the app's", async () => {

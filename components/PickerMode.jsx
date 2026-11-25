@@ -2,6 +2,7 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useT } from "@/lib/i18n/client";
 import { useIsClient } from "@/lib/use-is-client";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 // is only known in the browser, so the server renders none.
 export default function PickerMode() {
 	const { theme, setTheme } = useTheme();
+	const t = useT("reader.mode");
 	const isClient = useIsClient();
 	const value = isClient ? (theme ?? "system") : null;
 
@@ -23,9 +25,10 @@ export default function PickerMode() {
 	}
 
 	return (
-		<div role="radiogroup" aria-label="Appearance" className="flex h-8 items-center gap-0.5 rounded-full p-0.5 inset-ring inset-ring-border">
-			{MODES.map(({ value: mode, label, icon: Icon }, index) => {
+		<div role="radiogroup" aria-label={t("label")} className="flex h-8 items-center gap-0.5 rounded-full p-0.5 inset-ring inset-ring-border">
+			{MODES.map(({ value: mode, icon: Icon }, index) => {
 				const isChecked = value === mode;
+				const label = t(mode);
 				return (
 					<button
 						key={mode}
@@ -52,7 +55,7 @@ export default function PickerMode() {
 }
 
 const MODES = [
-	{ value: "system", label: "System", icon: Monitor },
-	{ value: "light", label: "Light", icon: Sun },
-	{ value: "dark", label: "Dark", icon: Moon },
+	{ value: "system", icon: Monitor },
+	{ value: "light", icon: Sun },
+	{ value: "dark", icon: Moon },
 ];

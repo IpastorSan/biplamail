@@ -16,6 +16,7 @@ import { countReaders, getArchiveIssue, getArchiveNewsletter, listArchiveIssues 
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getIssueDate } from "@/lib/archive-issues";
 import { getIssueSeo } from "@/lib/archive-seo";
+import { getNewsletterT } from "@/lib/newsletter-i18n";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -45,6 +46,7 @@ export default async function IssuePage({ params }) {
 		listArchiveIssues(newsletter, { limit: 3, excludeId: issue._id }),
 		countReaders(newsletter),
 	]);
+	const t = getNewsletterT(newsletter, "reader.issue");
 	const urls = getArchiveUrls(newsletter);
 	const body = renderIssueBody(issue);
 	const date = getIssueDate(issue);
@@ -117,12 +119,12 @@ export default async function IssuePage({ params }) {
 			{more.length > 0 && (
 				<section className="mx-auto max-w-5xl px-5 pt-20 pb-24">
 					<div className="mb-6 flex items-baseline justify-between gap-4 border-b border-border/60 pb-4">
-						<h2 className="text-sm font-medium text-muted-foreground">Keep reading</h2>
+						<h2 className="text-sm font-medium text-muted-foreground">{t("keepReading")}</h2>
 						<a
 							href={urls.index}
 							className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
 						>
-							All issues →
+							{t("allIssues")}
 						</a>
 					</div>
 					<ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

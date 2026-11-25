@@ -8,6 +8,9 @@ import { getSignupProblem } from "@/lib/contacts";
 import { readCountry } from "@/lib/countries";
 import { connectDb } from "@/lib/db";
 import { formatNumber } from "@/lib/format";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
+import { getLanguageT } from "@/lib/newsletter-i18n";
+import { getNewsletterLanguage } from "@/lib/newsletter-language";
 import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import {
@@ -37,9 +40,6 @@ const {
 	perNewsletterPlainDaily: PER_NEWSLETTER_PLAIN_DAILY,
 	perToken: PER_TOKEN,
 } = SIGNUP_FORM_RATE_LIMITS;
-const FORM_OFF = "This form isn't taking signups";
-const NOT_A_BROWSER = "Couldn't sign you up. Try again from the form.";
-const OTHER_SITE = "This form doesn't take signups on this site";
 const WINDOWS = { "10 m": "10 minutes", "1 d": "a day" };
 const CORS_HEADERS = {
 	"access-control-allow-origin": "*",
@@ -54,20 +54,22 @@ export function OPTIONS() {
 
 export async function POST(request, { params }) {
 	const { id } = await params;
-	const reply = createReply(request, id);
 	const fields = await readFields(request);
-	if (!fields) return reply.error(400, "Enter a valid email");
+	// What readers read is in the newsletter's language: the framed form names it until the newsletter is found.
+	const reply = createReply(request, id, isLocale(fields?.language) ? fields.language : DEFAULT_LOCALE);
+	if (!fields) return reply.error(400, "invalidEmail");
 	// People never see this field; bots fill in every input they find.
 	if (fields.website) return reply.done({ result: "subscribed" });
-	if (!isObjectIdString(id)) return reply.error(404, FORM_OFF);
+	if (!isObjectIdString(id)) return reply.error(404, "closed");
 	if (await isRateLimited({ ...PER_IP, key: getClientIp(request.headers) })) {
-		return reply.error(429, "Too many signups from your network. Try again in a few minutes.");
+		return reply.error(429, "busy");
 	}
 
 	await connectDb();
 	const { newsletter, signupScale } = (await findSignupNewsletterWithScale({ _id: id })) ?? {};
+	if (newsletter) reply.setLanguage(getNewsletterLanguage(newsletter));
 	const settings = toSignupFormSettings(newsletter?.signupForm);
-	if (!newsletter || !settings.enabled) return reply.error(404, FORM_OFF);
+	if (!newsletter || !settings.enabled) return reply.error(404, "closed");
 
 	// The framed form names the page it was on in its token, from when it loaded; for the plain form, the browser names it.
 	// Every browser sends an Origin with a form posted from another site: without one, a script is posting.
@@ -75,30 +77,30 @@ export async function POST(request, { params }) {
 	let formToken = null;
 	if (fields.token) {
 		formToken = readFormToken(fields.token, { newsletterId: id });
-		if (!formToken || formToken.age > MAX_FORM_AGE_MS) return reply.error(400, "This form expired. Reload the page and try again.");
-		if (formToken.age < MIN_FILL_MS) return reply.error(400, "One second, then try again.");
+		if (!formToken || formToken.age > MAX_FORM_AGE_MS) return reply.error(400, "expired");
+		if (formToken.age < MIN_FILL_MS) return reply.error(400, "tooFast");
 		// With sites listed, BotID is what stops a script that names one of them, so a check that fails refuses the signup.
 		const failClosed = settings.allowedDomains.length > 0;
-		if (await isBotRequest("signup from a form on another site", { failClosed })) return reply.error(403, NOT_A_BROWSER);
+		if (await isBotRequest("signup from a form on another site", { failClosed })) return reply.error(403, "notBrowser");
 		host = getHost(formToken.origin);
 	} else {
 		if (settings.allowedDomains.length) {
 			await alertPlainFormOff(newsletter);
-			return reply.error(403, OTHER_SITE);
+			return reply.error(403, "otherSite");
 		}
 		const origin = request.headers.get("origin");
-		if (origin === null) return reply.error(400, NOT_A_BROWSER);
+		if (origin === null) return reply.error(400, "notBrowser");
 		host = getHost(origin) ?? getHost(request.headers.get("referer"));
 	}
-	if (!isAllowedHost(host, settings.allowedDomains)) return reply.error(403, OTHER_SITE);
+	if (!isAllowedHost(host, settings.allowedDomains)) return reply.error(403, "otherSite");
 
 	const email = normalizeEmail(fields.email);
-	if (!email) return reply.error(400, "Enter a valid email");
+	if (!email) return reply.error(400, "invalidEmail");
 	if (await isRateLimited({ ...PER_EMAIL, key: hashEmail(email) })) {
-		return reply.error(429, "This address signed up too many times today. Try again tomorrow.");
+		return reply.error(429, "emailBusy");
 	}
 	const problem = await getSignupProblem(email);
-	if (problem) return reply.error(400, problem);
+	if (problem) return reply.error(400, null, problem);
 
 	// The script form's limit grows with the plan; the plain form, which can't prove a browser sent it, keeps its own.
 	const isPlain = !fields.token;
@@ -106,11 +108,11 @@ export async function POST(request, { params }) {
 	for (const limit of isPlain ? [PER_NEWSLETTER_PLAIN, PER_NEWSLETTER_PLAIN_DAILY] : [perNewsletter]) {
 		if (!(await isRateLimited({ ...limit, key: id }))) continue;
 		await alertFlood(newsletter, { limit, isPlain });
-		return reply.error(429, "This form is busy. Try again in a few minutes.");
+		return reply.error(429, "formBusy");
 	}
 	// Last, so a typo doesn't use it up: the limiter counts atomically, so two posts of one token can't both get through.
 	if (formToken && (await isRateLimited({ ...PER_TOKEN, key: formToken.id }))) {
-		return reply.error(400, "This form was already used. Reload the page to sign up another address.");
+		return reply.error(400, "used");
 	}
 
 	const { isPending, inbox } = await addSignup({
@@ -158,7 +160,8 @@ async function alertPlainFormOff(newsletter) {
 }
 
 // JSON for the framed form and for scripts that ask for it; a redirect to the result page for the plain HTML form.
-function createReply(request, id) {
+// Errors by their key in reader.signupForm.errors, in language, or as a message already written.
+function createReply(request, id, language) {
 	const wantsJson = [request.headers.get("accept"), request.headers.get("content-type")].some((value) =>
 		String(value ?? "").includes("application/json")
 	);
@@ -175,7 +178,11 @@ function createReply(request, id) {
 			if (!wantsJson) return redirect({ result, inbox });
 			return Response.json({ ok: true, pending: result === "pending", inbox }, { headers: CORS_HEADERS });
 		},
-		error(status, message) {
+		setLanguage(next) {
+			language = next;
+		},
+		error(status, key, written) {
+			const message = written ?? getLanguageT(language, "reader.signupForm.errors")(key);
 			if (!wantsJson) return redirect({ result: "error", message });
 			return Response.json({ error: message }, { status, headers: CORS_HEADERS });
 		},
@@ -188,7 +195,7 @@ async function readFields(request) {
 		const body = isJson ? await request.json() : Object.fromEntries(await request.formData());
 		if (!isPlainObject(body)) return null;
 		const read = (key) => (typeof body[key] === "string" ? body[key] : "");
-		return { email: read("email"), firstName: read("first_name") || read("firstName"), website: read("website"), token: read("token") };
+		return { email: read("email"), firstName: read("first_name") || read("firstName"), website: read("website"), token: read("token"), language: read("language") };
 	} catch {
 		return null;
 	}

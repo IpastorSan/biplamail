@@ -190,13 +190,13 @@ describe("signups from forms on other sites", () => {
 		return app?.stop();
 	});
 
-	// A paying customer with a newsletter and the form on. fields: the newsletter's other settings.
+	// A paying customer with an English newsletter and the form on. fields: the newsletter's other settings.
 	async function customer(email, { signupForm = {}, ...fields } = {}) {
 		const user = await signIn(email);
 		await activate(user);
 		const slug = email.split("@")[0];
 		const url = await as(user, () =>
-			catchRedirect(m.newsletters.saveNewsletter(null, form({ name: slug, slug, postalAddress: "1 Main St, Paris", ...fields })))
+			catchRedirect(m.newsletters.saveNewsletter(null, form({ name: slug, slug, postalAddress: "1 Main St, Paris", language: "en", ...fields })))
 		);
 		user.newsletterId = url.split("/").at(-1);
 		const saved = await as(user, () => m.newsletters.saveSignupForm(user.newsletterId, { enabled: true, ...signupForm }));
