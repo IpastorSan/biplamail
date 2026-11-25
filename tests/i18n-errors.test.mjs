@@ -12,7 +12,8 @@ import { findErrorWords, translateMessage } from "../lib/error-words.js";
 import { LOCALE_COOKIE } from "../lib/i18n/config.js";
 import { createT } from "../lib/i18n/locale.js";
 import { getMessages } from "../lib/i18n/messages.js";
-import { getSignupEmailProblem } from "../lib/import-checks.js";
+import { findSignupEmailProblem } from "../lib/import-checks.js";
+import { getLanguageT } from "../lib/newsletter-i18n.js";
 import { getNewsletterProblem, getSlugFormatProblem } from "../lib/newsletter-settings.js";
 import { NEWSLETTER_LIMIT_MESSAGE } from "../lib/newsletters.js";
 import { getDomainProblem, getFromEmailSaveProblem, resolveFrom } from "../lib/sender-rules.js";
@@ -158,7 +159,7 @@ describe("the English helpers write", () => {
 		getAuthorProblem({ name: "{x}" }).message,
 		getAuthorProblem({ email: "nope" }).message,
 		getAuthorProblem({ imageUrl: "http://x" }).message,
-		getSignupEmailProblem("jane@gmial.com"),
+		signupProblemInEnglish("jane@gmial.com"),
 		checkFieldDefinition({ label: "" }).problem,
 		checkFieldDefinition({ label: "Email", type: "text" }).problem,
 		checkFieldDefinition({ label: "Plan", type: "text" }, [{ key: "plan" }]).problem,
@@ -213,3 +214,9 @@ describe("the English helpers write", () => {
 		assert.equal(translateMessage(es, "Something else"), "Something else");
 	});
 });
+
+// The English a signup address check reads in (MF-4 turned it into a key in reader.signupProblems).
+function signupProblemInEnglish(email) {
+	const { key, values } = findSignupEmailProblem(email);
+	return getLanguageT("en", "reader")(`signupProblems.${key}`, values);
+}
