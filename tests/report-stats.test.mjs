@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatRateChange, formatWeekdayHour } from "../lib/format.js";
+import { createFormat, formatRateChange, formatWeekdayHour } from "../lib/format.js";
 import { COMPARED_ISSUES, TIMELINE_HOURS, buildTimeline, compareRates, findPeak, hoursToHalf } from "../lib/report-stats.js";
 
 const START = new Date("2026-10-13T09:20:00Z");
@@ -107,4 +107,5 @@ test("an hour reads with its weekday in the viewer's timezone, with minutes only
 	assert.equal(formatWeekdayHour("2026-10-13T09:00:00Z", "UTC"), "Tue 9 AM");
 	assert.equal(formatWeekdayHour("2026-10-13T09:00:00Z", "Europe/Athens"), "Tue 12 PM");
 	assert.equal(formatWeekdayHour("2026-10-13T09:00:00Z", "Asia/Kolkata"), "Tue 2:30 PM");
+	assert.equal(createFormat("es-ES").formatWeekdayHour("2026-10-13T09:00:00Z", "UTC"), "mar 9:00", "a 24-hour clock shows its minutes");
 });

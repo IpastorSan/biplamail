@@ -10,7 +10,7 @@ import ButtonPeriod from "../components/ButtonPeriod.jsx";
 import ListStats from "../components/ListStats.jsx";
 import { TooltipProvider } from "../components/ui/tooltip.jsx";
 import { linePath, niceScale } from "../lib/charts.js";
-import { formatChange, formatHour, formatSigned } from "../lib/format.js";
+import { createFormat, formatChange, formatHour, formatSigned } from "../lib/format.js";
 import {
 	MAX_RANGE_DAYS,
 	PERIODS,
@@ -342,6 +342,7 @@ test("changes need something to compare with; rates change by their difference, 
 	assert.equal(formatSigned(0), "0");
 	assert.equal(formatHour(0), "12 AM");
 	assert.equal(formatHour(14), "2 PM");
+	assert.equal(createFormat("es-ES").formatHour(14), "14:00", "never a bare 14 on a 24-hour clock");
 });
 
 test("chart axes round to readable steps around the data", () => {
