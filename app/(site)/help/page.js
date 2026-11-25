@@ -4,15 +4,13 @@ import ScriptJsonLd from "@/components/ScriptJsonLd";
 import { LAST_CHANCE_DAYS, getCleanupDefaults } from "@/lib/cleanup";
 import { APP_NAME, FIRST_SEND, LIMITS, SENDER_WARMUP, getSharedDomain, isCloud } from "@/lib/config";
 import { formatNumber, formatPercent } from "@/lib/format";
-import { HELP_PATH, getHelpGroups, getHelpHref } from "@/lib/help";
-import { getPageMetadata } from "@/lib/site";
+import { getHelpGroups, getHelpHref } from "@/lib/help";
 
-export const metadata = getPageMetadata({
+export const metadata = {
 	title: { absolute: `Help · ${APP_NAME}` },
 	description:
 		"How Mailfast works, in plain words: setting up your newsletter, contacts and imports, writing and sending issues, bounces and complaints, plans and your account.",
-	path: HELP_PATH,
-});
+};
 
 export default function HelpPage() {
 	const groups = getHelpGroups();

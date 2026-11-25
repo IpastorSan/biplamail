@@ -3,6 +3,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { runWithRequest } from "./stubs/next-headers.mjs";
 import { activate, anonymous, as, catchRedirect, form, listPlanPrices, mockStripe, platformEmails, signIn, startTestApp, withEnv } from "./helpers/app.mjs";
 
 // The public side of the app on every server: where / sends signed-out visitors, which paths open without a session,
@@ -37,6 +38,12 @@ function outcome(response) {
 	if (rewrite) return { rewrite: new URL(rewrite).pathname };
 	if (response.headers.get("x-middleware-next")) return { next: true };
 	return { status: response.status, location: response.headers.get("location") };
+}
+
+// The public layout's metadata for a page asked at path, as the proxy passes it on.
+async function siteMetadata(path, locale = "es") {
+	const { generateMetadata } = await importFile("app/(site)/layout.js");
+	return runWithRequest({ headers: { "x-mailfast-locale": locale, "x-mailfast-path": path } }, () => generateMetadata());
 }
 
 function cookieOf(user) {
@@ -140,6 +147,7 @@ before(async () => {
 		docs: await import("../lib/docs/llms.js"),
 		format: await import("../lib/format.js"),
 		help: await import("../lib/help.js"),
+		links: await import("../lib/i18n/links.js"),
 		plans: await import("../lib/plans.js"),
 		site: await import("../lib/site.js"),
 		siteExtensions: (await import("@/lib/site-extensions")).siteExtensions,
@@ -285,9 +293,19 @@ describe("copy", () => {
 describe("search engines", () => {
 	test("the sitemap lists the marketing site's pages, then the docs, then the help center", () => {
 		const urls = withSiteUrl(() => m.sitemap()).map(({ url }) => url);
-		const docs = m.docs.DOC_PAGES.map(({ href }) => `${SITE_URL}${href}`);
-		const help = helpPaths().map((path) => `${SITE_URL}${path}`);
-		assert.deepEqual(urls, [...m.siteExtensions.publicPages.map((path) => (path === "/" ? SITE_URL : `${SITE_URL}${path}`)), ...docs, ...help]);
+		const paths = [...m.siteExtensions.publicPages, ...m.docs.DOC_PAGES.map(({ href }) => href), ...helpPaths()];
+		const inBoth = paths.flatMap((path) => (path === "/" ? [SITE_URL, `${SITE_URL}/en`] : [`${SITE_URL}${path}`, `${SITE_URL}/en${path}`]));
+		assert.deepEqual(urls, inBoth);
+	});
+
+	test("the sitemap gives each page its address in every language", () => {
+		const entries = withSiteUrl(() => m.sitemap());
+		const languages = { es: `${SITE_URL}/help`, en: `${SITE_URL}/en/help`, "x-default": `${SITE_URL}/help` };
+		const help = entries.filter(({ url }) => url === `${SITE_URL}/help` || url === `${SITE_URL}/en/help`);
+		assert.deepEqual(help, [
+			{ url: `${SITE_URL}/help`, alternates: { languages } },
+			{ url: `${SITE_URL}/en/help`, alternates: { languages } },
+		]);
 	});
 
 	test("robots.txt keeps crawlers out of every dashboard page, the admin and the APIs, and points at the sitemap", async () => {
@@ -323,12 +341,14 @@ describe("search engines", () => {
 		assert.deepEqual((await importFile("app/layout.js")).metadata.robots, { index: false, follow: false }, "which the app's layout keeps out");
 	});
 
-	test("public pages name their canonical URL", () => {
-		assert.deepEqual(m.site.getPageMetadata({ title: "Errors", description: "Codes", path: "/docs/errors" }).alternates, { canonical: "/docs/errors" });
-		assert.deepEqual(m.docs.getDocsPageMetadata("/docs/mcp").alternates, { canonical: "/docs/mcp" });
+	test("public pages name their canonical URL in the language they're shown in, and their address in the other", () => {
+		const languages = { es: "/docs/errors", en: "/en/docs/errors", "x-default": "/docs/errors" };
+		assert.deepEqual(m.site.getSiteAlternates("/docs/errors", "es"), { canonical: "/docs/errors", languages });
+		assert.deepEqual(m.site.getSiteAlternates("/docs/errors", "en"), { canonical: "/en/docs/errors", languages });
+		assert.deepEqual(m.site.getLanguageAlternates("/"), { es: "/", en: "/en", "x-default": "/" });
 	});
 
-	test("every public page has a title, a description and a canonical URL of its own", async () => {
+	test("every public page has a title and a description of its own, and leaves its address to the layout", async () => {
 		const paths = [...m.siteExtensions.publicPages, ...m.docs.DOC_PAGES.map(({ href }) => href), ...helpPaths()];
 		const titles = new Set();
 		const descriptions = new Set();
@@ -337,9 +357,10 @@ describe("search engines", () => {
 			const title = await resolveTitle(file, metadata.title);
 			assert.match(title, /Mailfast/, `${path}: ${title}`);
 			assert.ok(metadata.description?.length >= 50 && metadata.description.length <= 200, `${path}: ${metadata.description}`);
-			assert.equal(metadata.alternates?.canonical, path, path);
-			// A page's openGraph would replace its layouts' whole: the share image and the page's address with it.
+			// A page's openGraph or alternates would replace its layouts' whole: the share image, the page's address
+			// and its other languages with them.
 			assert.equal(metadata.openGraph, undefined, `${path} sets an openGraph of its own`);
+			assert.equal(metadata.alternates, undefined, `${path} sets alternates of its own`);
 			assert.doesNotMatch(`${title} ${metadata.description}`, PROVIDERS, path);
 			titles.add(title);
 			descriptions.add(metadata.description);
@@ -349,10 +370,10 @@ describe("search engines", () => {
 	});
 
 	test("public pages are indexed on the app's address, with large social cards that name each page", async () => {
-		const { metadata } = await importFile("app/(site)/layout.js");
+		const metadata = await siteMetadata("/help");
 		assert.equal(metadata.metadataBase.href, new URL("/", m.config.getAppUrl()).href);
 		assert.deepEqual(metadata.robots, { index: true, follow: true });
-		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Mailfast", locale: "en_US", url: "./" });
+		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Mailfast", locale: "es_ES", url: "/help" });
 		assert.equal(metadata.twitter.card, "summary_large_image");
 		assert.deepEqual((await importFile("app/layout.js")).metadata.robots, { index: false, follow: false }, "the app's own pages stay out of search");
 	});
@@ -363,17 +384,18 @@ describe("search engines", () => {
 		const appRoutes = await listAppRoutes();
 		assert.ok(["/signin", "/admin", "/api/v1", "/campaigns", "/billing", "/welcome", "/archive"].every((route) => appRoutes.includes(route)), appRoutes.join());
 		for (const url of urls) {
-			const path = url === SITE_URL ? "/" : new URL(url).pathname;
+			const address = url === SITE_URL ? "/" : new URL(url).pathname;
+			const { path } = m.links.splitLocalePath(address);
 			assert.ok(url === SITE_URL || url.startsWith(`${SITE_URL}/`), url);
 			const renderedAt = path === "/" ? m.siteExtensions.landingPath : path;
 			assert.ok(sitePages.some(({ pattern }) => pattern.test(renderedAt)), `${url} isn't a page of app/(site)`);
 			assert.ok(!appRoutes.some((route) => path === route || path.startsWith(`${route}/`)), `${url} is one of the app's routes`);
-			assert.deepEqual(outcome(await visit(path)), path === "/" ? { rewrite: renderedAt } : { next: true }, url);
+			assert.deepEqual(outcome(await visit(address)), path === "/" || address !== path ? { rewrite: renderedAt } : { next: true }, url);
 		}
 	});
 
 	test("public pages link a web manifest with the app's icons at 192 and 512 pixels", async () => {
-		assert.equal((await importFile("app/(site)/layout.js")).metadata.manifest, "/site.webmanifest");
+		assert.equal((await siteMetadata("/help")).manifest, "/site.webmanifest");
 		assert.deepEqual(outcome(await visit("/site.webmanifest")), { next: true });
 		const response = (await importFile("app/site.webmanifest/route.js")).GET();
 		assert.equal(response.headers.get("content-type"), "application/manifest+json");

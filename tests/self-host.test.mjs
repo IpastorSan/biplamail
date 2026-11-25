@@ -345,7 +345,8 @@ describe("public pages", () => {
 	test("the sitemap lists the docs and the help center, without the articles about plans and the warm-up", () => {
 		const urls = m.sitemap().map(({ url }) => url);
 		const help = ["/help", ...m.help.HELP_ARTICLES.filter(({ isCloudOnly }) => !isCloudOnly).map(({ slug }) => `/help/${slug}`)];
-		assert.deepEqual(urls, [...m.docs.DOC_PAGES.map(({ href }) => href), ...help].map((path) => `http://localhost:3000${path}`));
+		const paths = [...m.docs.DOC_PAGES.map(({ href }) => href), ...help];
+		assert.deepEqual(urls, paths.flatMap((path) => [`http://localhost:3000${path}`, `http://localhost:3000/en${path}`]));
 		assert.ok(!urls.some((url) => url.endsWith("/help/warm-up") || url.endsWith("/help/plans")));
 	});
 });
