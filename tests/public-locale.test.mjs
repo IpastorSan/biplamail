@@ -55,6 +55,13 @@ describe("the proxy", () => {
 		assert.deepEqual(outcome(await visit("/help/team")), { next: true, headers: { "x-mailfast-locale": "es", "x-mailfast-path": "/help/team" } });
 	});
 
+	test("never sends /en/<path> off the site", async () => {
+		for (const path of ["/en//evil.com", "/en/\\evil.com", "/en//evil.com/x?next=1"]) {
+			const { location } = outcome(await visit(path));
+			assert.equal(new URL(location).host, "localhost:3000", path);
+		}
+	});
+
 	test("sends /en/<dashboard path> to the path itself, query kept, signed in or not", async () => {
 		assert.deepEqual(outcome(await visit("/en/campaigns?status=sent")), { status: 307, location: "http://localhost:3000/campaigns?status=sent" });
 		assert.deepEqual(outcome(await visit("/en/signin")), { status: 307, location: "http://localhost:3000/signin" });

@@ -141,7 +141,12 @@ export async function proxy(request) {
 		return rewriteTo(request, NOT_FOUND_PATH);
 	}
 	if (SITE_PATHS.some((pattern) => pattern.test(path))) return renderSitePage(request, { locale, path });
-	if (isPrefixed) return NextResponse.redirect(new URL(`${path}${request.nextUrl.search}`, request.url));
+	if (isPrefixed) {
+		// Set as the pathname, never parsed as a URL: /en//evil.com would otherwise leave for evil.com.
+		const target = request.nextUrl.clone();
+		target.pathname = path;
+		return NextResponse.redirect(target);
+	}
 	if (PUBLIC_PATHS.some((pattern) => pattern.test(pathname))) return NextResponse.next();
 	if (hasSession) return NextResponse.next();
 	if (pathname === "/") return NextResponse.redirect(new URL("/signin", request.url));
