@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { guardJoins } from "../lib/account-scope.js";
 
 // The never-email list every account shares (lib/global-suppressions.js): addresses an email provider said don't exist,
 // and spam traps. An address is only ever its keyed hash, and nothing names the account or the newsletter it came from.
@@ -17,5 +18,7 @@ const globalSuppressionSchema = new mongoose.Schema(
 globalSuppressionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 // The admin page's counts.
 globalSuppressionSchema.index({ reason: 1, expiresAt: 1 });
+
+globalSuppressionSchema.plugin(guardJoins);
 
 export default mongoose.models.GlobalSuppression || mongoose.model("GlobalSuppression", globalSuppressionSchema);
