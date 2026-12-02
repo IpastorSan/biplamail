@@ -85,7 +85,7 @@ Without Redis, Mailfast counts the same rate limits in each server instance's me
 3. Sign-in codes need a way to reach you. The quickest is [Resend](https://resend.com): verify `EMAIL_FROM`'s domain there and add `RESEND_API_KEY`. Without it, codes go through SES or PostShiba once step 4 is done.
 4. Open `https://<your-project>.vercel.app/signin` and sign in with your email.
 
-Sending stays off until you finish the next steps, so nothing goes out to readers by mistake. On any other Node.js host: `npm ci && npm run build && npm start`, with the same variables, behind HTTPS. `/api/health` answers 200 with `{ ok, db, version }`, or 503 when the database doesn't answer a ping within a second or a setting needs fixing (with what to fix); point an uptime check at it, every 30 seconds or slower.
+Sending stays off until you finish the next steps, so nothing goes out to readers by mistake. On any other Node.js host: `npm ci && npm run build && npm start`, with the same variables, behind HTTPS. `/api/health` answers 200 with `{ ok, db }` (and `version` when the request sends `HEALTH_TOKEN` in `x-health-token`), or 503 when the database doesn't answer a ping within a second or a setting needs fixing (with what to fix); point an uptime check at it, every 30 seconds or slower.
 
 If you plan to use your own domain for the dashboard (like `mailfast.example.com`), add it in Vercel now and set `APP_URL` to it. Links in your emails use `APP_URL`, so it should be final before your first send.
 

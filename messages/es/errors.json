@@ -246,6 +246,7 @@
 		"outsideTeam": "Solo los admins de la newsletter envían pruebas fuera de su equipo, y {email} no está en él",
 		"dailyCap": "Tus pruebas llegan a {count, number, grouped} direcciones fuera de tu equipo al día. Inténtalo de nuevo mañana.",
 		"enoughForAddress": "{email} ya ha recibido suficientes pruebas hoy. Inténtalo de nuevo mañana.",
+		"oneInReview": "{email} ya ha recibido una prueba hoy. Mientras revisamos tu cuenta, cada dirección de fuera de tu equipo recibe una al día.",
 		"notAnAddress": "{value} no es una dirección de email"
 	},
 	"team": {

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
+import { REASSESS_AFTER_APPROVAL_DAYS } from "@/lib/account-assessment-rules";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS, PROBATION, PROBATION_RAMP } from "@/lib/config";
+import { LIMITS, PROBATION, PROBATION_RAMP, REVIEW_SIGNUP_EMAILS } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { createLocaleFormat } from "@/lib/i18n/locale";
 import { PLANS, YEARLY_MONTHS } from "@/lib/plans";
@@ -115,21 +116,23 @@ export default function PlansEs() {
 			<p>
 				Los emails de todos los clientes comparten la reputación de envío de Mailfast, así que revisamos cada cuenta nueva antes de
 				que salga su primera campaña. Mientras tanto puedes configurar tu newsletter, escribir,
-				importar tus contactos y enviar emails de prueba, y las altas reciben sus emails de bienvenida y de confirmación. Te llega
-				un email cuando se decide.
+				importar tus contactos y enviar emails de prueba, y las altas reciben sus emails de bienvenida y de confirmación, hasta{" "}
+				{formatNumber(REVIEW_SIGNUP_EMAILS.welcome)} y {formatNumber(REVIEW_SIGNUP_EMAILS.confirmation)} al día. Te llega un email
+				cuando se decide.
 			</p>
 			<p>
 				Cuando llega tu primera importación, una revisión automática lee lo que Mailfast ha medido de tu cuenta, como el tipo de
 				direcciones de tu lista y si tu web responde, nunca las direcciones en sí, junto con la descripción de tu newsletter y tu
 				primer número. Puede aprobar tu cuenta con tope diario, o no aprobarla cuando las señales de una lista recogida sin
-				consentimiento son claras. Todo lo que no está claro lo decide una persona. Si después, con el tope diario, importas una
-				lista mucho más grande o con señales de riesgo, la revisión vuelve a mirar tu cuenta.
+				consentimiento son claras. Todo lo que no está claro lo decide una persona. Si después, con el tope diario o en los{" "}
+				{REASSESS_AFTER_APPROVAL_DAYS} días siguientes a que se levante solo, importas una lista mucho más grande o con señales
+				de riesgo, la revisión vuelve a mirar tu cuenta.
 			</p>
 			<ul>
 				<li>Aprobada: tus campañas salen, hasta los límites de tu plan.</li>
 				<li>
 					Aprobada con tope diario: tus campañas salen, hasta {formatNumber(PROBATION.dailyRecipients)} emails de campaña cada{" "}
-					{PROBATION.windowHours} horas mientras salen tus primeros envíos. Un envío más grande espera: envíalo a menos contactos, o
+					{PROBATION.windowHours} horas mientras salen tus primeros envíos, contando los de bienvenida. Un envío más grande espera: envíalo a menos contactos, o
 					más tarde. Cada campaña se valora {PROBATION_RAMP.judgeAfterHours} horas después de salir, cuando ya han llegado sus
 					aperturas. Una sana, con pocos rebotes y abierta por al menos un {formatPercent(PROBATION_RAMP.healthy.openRate)}, duplica el
 					tope, y después de {PROBATION_RAMP.approveAfter.healthySends}, con {formatNumber(PROBATION_RAMP.approveAfter.sent)} emails
