@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { guardJoins } from "../lib/account-scope.js";
 
 export const ATTENTION_KINDS = ["alert", "account", "campaign"];
 
@@ -21,5 +22,7 @@ const dismissalSchema = new mongoose.Schema(
 );
 
 dismissalSchema.index({ kind: 1, targetId: 1 }, { unique: true });
+
+dismissalSchema.plugin(guardJoins);
 
 export default mongoose.models.AttentionDismissal || mongoose.model("AttentionDismissal", dismissalSchema);

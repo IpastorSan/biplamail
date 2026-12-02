@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { guardJoins } from "../lib/account-scope.js";
 import { FIELD_TYPE_IDS } from "../lib/contact-fields.js";
 import { INTERVALS, PLAN_IDS } from "../lib/plans.js";
 
@@ -158,5 +159,7 @@ accountSchema.index({ stripeSubscriptionId: 1 }, { partialFilterExpression: { st
 accountSchema.index({ createdAt: -1 });
 accountSchema.index({ "ses.tenantName": 1 }, { unique: true, partialFilterExpression: { "ses.tenantName": { $type: "string" } } });
 accountSchema.index({ "postshiba.tenantSlug": 1 }, { unique: true, partialFilterExpression: { "postshiba.tenantSlug": { $type: "string" } } });
+
+accountSchema.plugin(guardJoins);
 
 export default mongoose.models.Account || mongoose.model("Account", accountSchema);
