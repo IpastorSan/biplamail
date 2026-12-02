@@ -138,3 +138,23 @@ test("the list cleanup page shows the last-chance email while the cleanup is on,
 	await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { "cleanup.enabled": false } });
 	assert.ok(!(await render()).includes('name="lastChanceSubject"'), "off, it's hidden and nothing of it is sent");
 });
+
+test("a new newsletter starts with double opt-in on, however it's made; saved ones keep theirs", async () => {
+	const user = await customer("opt-in-default@example.com");
+	const created = await callApi("POST", "/api/v1/newsletters", { key: user.key, body: { name: "Second notes", postalAddress: "1 Main St, Paris" } });
+	assert.equal(created.status, 201);
+	assert.equal(created.body.requireConfirmation, true, "create_newsletter");
+	const direct = await m.Newsletter.create({ accountId: user.accountId, name: "Direct", slug: "opt-in-direct", fromEmail: "hello@opt-in-direct.example.com" });
+	assert.equal(direct.requireConfirmation, true, "the model's default");
+
+	// Saved before the default changed: one that stored false, and one that never stored it.
+	const { insertedId: legacyId } = await m.Newsletter.collection.insertOne({ accountId: user.accountId, name: "Legacy", slug: "opt-in-legacy", fromEmail: "hello@opt-in-legacy.example.com" });
+	await m.Newsletter.updateOne({ accountId: user.accountId, _id: direct._id }, { $set: { requireConfirmation: false } });
+	const legacy = await m.Newsletter.findOne({ accountId: user.accountId, _id: legacyId });
+	assert.equal(legacy.requireConfirmation, undefined, "loaded through the model, it isn't turned on");
+	legacy.name = "Legacy renamed";
+	await legacy.save();
+	const stored = await m.Newsletter.collection.findOne({ _id: legacyId });
+	assert.equal("requireConfirmation" in stored, false, "saving it writes no default either");
+	assert.equal((await m.Newsletter.findOne({ accountId: user.accountId, _id: direct._id })).requireConfirmation, false);
+});
