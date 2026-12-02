@@ -122,6 +122,8 @@ describe("first sends in steps", () => {
 		const [second] = await runJobs({ checks: true });
 		assert.ok(second.notBefore * 1000 >= start + 29 * 60_000, "30 minutes later");
 		assert.deepEqual([second.result.released, second.result.step], [250, 2]);
+		const { firstSend } = (await m.Account.findById(user.accountId).lean()).review.signals.v1;
+		assert.deepEqual([firstSend.campaignId, firstSend.sent, firstSend.outcome], [String(user.campaignId), 200, "ok"], "the account review reads it");
 		assert.equal(await count(user, "held"), 4550);
 		assert.deepEqual([(await campaignOf(user)).firstSend.step, (await campaignOf(user)).firstSend.held], [2, 4550]);
 		assert.equal((await runJobs()).reduce((sum, { result }) => sum + result.sent, 0), 250);

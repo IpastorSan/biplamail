@@ -1,4 +1,5 @@
 import ButtonsReview from "@/components/ButtonsReview";
+import ListRiskSignals from "@/components/ListRiskSignals";
 import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PROBATION } from "@/lib/config";
@@ -6,7 +7,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { getAccountPlan } from "@/lib/plans";
 
 // The accounts waiting for the account review (lib/account-review.js listReviewQueue), oldest first: what they told
-// /welcome and their newsletters, to decide on.
+// /welcome, their newsletters and the review's signals (lib/account-risk-rules.js), to decide on.
 export default function TableReviewQueue({ accounts }) {
 	return (
 		<div className="overflow-hidden rounded-xl bg-card shadow-border">
@@ -16,6 +17,7 @@ export default function TableReviewQueue({ accounts }) {
 						<TableHead className="pl-4">Owner</TableHead>
 						<TableHead className="hidden md:table-cell">Newsletters</TableHead>
 						<TableHead className="hidden lg:table-cell">List</TableHead>
+						<TableHead className="hidden md:table-cell">Signals</TableHead>
 						<TableHead className="hidden text-right sm:table-cell">Subscribers</TableHead>
 						<TableHead className="hidden text-right sm:table-cell">Waiting since</TableHead>
 						<TableHead className="pr-4" />
@@ -46,6 +48,9 @@ export default function TableReviewQueue({ accounts }) {
 								) : (
 									<TextEmpty />
 								)}
+							</TableCell>
+							<TableCell className="hidden max-w-80 min-w-56 whitespace-normal md:table-cell">
+								<ListRiskSignals account={account} />
 							</TableCell>
 							<TableCell className="hidden text-right sm:table-cell">{formatNumber(account.activeContacts)}</TableCell>
 							<TableCell className="hidden text-right text-muted-foreground sm:table-cell">
