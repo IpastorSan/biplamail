@@ -209,6 +209,21 @@ describe("sending tests", () => {
 		assert.deepEqual((await sendTest(owner, { to: ["reader0@example.org"] })).result, refused, "from every account together");
 	});
 
+	test("while the account is in review, each address outside its team gets one test a day from it, its own addresses as many as before", async () => {
+		const sender = await customer("review@example.com");
+		const id = await draft(sender, { subject: "In review", body: "<p>Hi</p>" });
+		await m.Account.updateOne({ _id: sender.accountId }, { $set: { "review.state": "pending_review" } });
+		assert.deepEqual((await sendTest(sender, { to: ["first@example.org", "second@example.org"] }, id)).result, { ok: true });
+		const again = await sendTest(sender, { to: ["first@example.org"] }, id);
+		assert.deepEqual(again.result, { error: "first@example.org got a test today. While the account is in review, each address outside your team gets one a day." });
+		assert.deepEqual(again.emails, []);
+		for (let count = 1; count <= 3; count++) {
+			assert.deepEqual((await sendTest(sender, { to: ["review@example.com"] }, id)).result, { ok: true }, `own address, test ${count}`);
+		}
+		await m.Account.updateOne({ _id: sender.accountId }, { $set: { "review.state": "approved" } });
+		assert.deepEqual((await sendTest(sender, { to: ["first@example.org"] }, id)).result, { ok: true }, "once approved, the usual limits");
+	});
+
 	test("takes room in the plan's month before it goes out, for all its addresses or none", async () => {
 		const sender = await customer("quota@example.com");
 		const id = await draft(sender, { subject: "Counted", body: "<p>Hi</p>" });

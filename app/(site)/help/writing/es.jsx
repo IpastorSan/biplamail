@@ -10,7 +10,7 @@ import { SAMPLE_FIRST_NAMES, firstNameTag } from "@/lib/merge-tags";
 import { getSignupScale } from "@/lib/plans";
 import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { MAX_SECTION_GROUPS, MAX_SECTIONS } from "@/lib/sections";
-import { MAX_TEST_RECIPIENTS, OUTSIDE_TEST_ADDRESSES_PER_DAY, TESTS_PER_OUTSIDE_ADDRESS_PER_DAY } from "@/lib/test-email-rules";
+import { MAX_TEST_RECIPIENTS, OUTSIDE_TEST_ADDRESSES_PER_DAY, TESTS_PER_OUTSIDE_ADDRESS_IN_REVIEW, TESTS_PER_OUTSIDE_ADDRESS_PER_DAY } from "@/lib/test-email-rules";
 
 export default function WritingEs() {
 	const { formatNumber } = createLocaleFormat("es");
@@ -405,7 +405,7 @@ export default function WritingEs() {
 				miembros les envían pruebas a ellas, y los administradores también a cualquier otra, hasta{" "}
 				{formatNumber(OUTSIDE_TEST_ADDRESSES_PER_DAY * getSignupScale(null))} direcciones de fuera del equipo al día
 				{isCloud() && " en Starter, más en los planes superiores"}, y cada una recibe {TESTS_PER_OUTSIDE_ADDRESS_PER_DAY} al día como
-				mucho. Una dirección que se dio de baja de tu newsletter, rebotó o se quejó no recibe pruebas. El paso de revisión te lo
+				mucho{isCloud() && `, o ${TESTS_PER_OUTSIDE_ADDRESS_IN_REVIEW} mientras revisamos tu cuenta`}. Una dirección que se dio de baja de tu newsletter, rebotó o se quejó no recibe pruebas. El paso de revisión te lo
 				recuerda si no has enviado ninguna. Si llega a spam:{" "}
 				<Link href={getHelpHref("deliverability", "test-in-spam")}>Cuando una prueba llega a spam</Link>
 			</p>

@@ -10,7 +10,7 @@ import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { getSignupScale } from "@/lib/plans";
 import { UNSUBSCRIBE_PLACEHOLDER } from "@/lib/render-email";
 import { MAX_SECTION_GROUPS, MAX_SECTIONS } from "@/lib/sections";
-import { MAX_TEST_RECIPIENTS, OUTSIDE_TEST_ADDRESSES_PER_DAY, TESTS_PER_OUTSIDE_ADDRESS_PER_DAY } from "@/lib/test-email-rules";
+import { MAX_TEST_RECIPIENTS, OUTSIDE_TEST_ADDRESSES_PER_DAY, TESTS_PER_OUTSIDE_ADDRESS_IN_REVIEW, TESTS_PER_OUTSIDE_ADDRESS_PER_DAY } from "@/lib/test-email-rules";
 import { getLocale } from "@/lib/i18n/server";
 import WritingEs from "./es.jsx";
 
@@ -391,7 +391,8 @@ export default async function WritingPage() {
 				Your team&apos;s addresses, yours and those of the people who joined the newsletter&apos;s{" "}
 				<Link href={getHelpHref("team")}>team</Link>, get tests whenever you want. Members send tests to them, and admins to anyone
 				else too, up to {formatNumber(OUTSIDE_TEST_ADDRESSES_PER_DAY * getSignupScale(null))} addresses outside the team a day
-				{isCloud() && " on Starter, more on bigger plans"}, each getting {TESTS_PER_OUTSIDE_ADDRESS_PER_DAY} a day at most. An address
+				{isCloud() && " on Starter, more on bigger plans"}, each getting {TESTS_PER_OUTSIDE_ADDRESS_PER_DAY} a day at most
+				{isCloud() && `, or ${TESTS_PER_OUTSIDE_ADDRESS_IN_REVIEW} while your account is in review`}. An address
 				that unsubscribed from your newsletter, bounced or complained doesn&apos;t get tests. The review step reminds you when you
 				haven&apos;t sent one. If it lands in spam:{" "}
 				<Link href={getHelpHref("deliverability", "test-in-spam")}>When a test lands in spam</Link>
