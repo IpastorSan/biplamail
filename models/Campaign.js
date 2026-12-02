@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { accountScoped } from "../lib/account-scope.js";
 import { contentReviewSchema } from "../lib/content-review-schema.js";
+import { RAMP_VERDICTS } from "../lib/probation-ramp-rules.js";
 import { PUBLISH_TARGETS } from "../lib/publish-to.js";
 
 export const CAMPAIGN_STATUSES = ["draft", "scheduled", "sending", "paused", "sent", "canceled"];
@@ -95,6 +96,11 @@ const campaignSchema = new mongoose.Schema(
 		draftReview: { type: contentReviewSchema, select: false },
 		// The check of its page's latest change once it was out, which went live unless the check would hold it.
 		webReview: { type: contentReviewSchema, select: false },
+		// The probation ramp's verdict on it, sent by an account on probation (lib/probation-ramp-rules.js): judged once.
+		probationCheck: {
+			verdict: { type: String, enum: RAMP_VERDICTS },
+			at: { type: Date },
+		},
 		stats: {
 			recipients: counter,
 			sent: counter,

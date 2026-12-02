@@ -54,7 +54,9 @@ const accountSchema = new mongoose.Schema(
 		// billing and its blocks: without a state it's from before the review, and approved (lib/account-review-rules.js).
 		// reason: what its owner reads when it's rejected. decidedBy: the admin's email, or what decided it. dailyLimit: the
 		// campaign emails a day on probation, instead of PROBATION's. signals: what the review read about the account.
-		// history: every state it had, oldest first.
+		// ramp: since when the probation ramp (lib/probation-ramp.js) judges its sends, the last decision not its own, and
+		// whether that decision set a daily cap of its own, which the ramp then leaves as it is. history: every state it
+		// had, oldest first, with the daily cap a decision set.
 		review: {
 			state: { type: String, enum: REVIEW_STATES },
 			reason: { type: String, trim: true },
@@ -63,6 +65,10 @@ const accountSchema = new mongoose.Schema(
 			queuedAt: { type: Date },
 			dailyLimit: { type: Number, min: 0 },
 			signals: { type: mongoose.Schema.Types.Mixed },
+			ramp: {
+				since: { type: Date },
+				isPinned: { type: Boolean },
+			},
 			history: {
 				type: [
 					{
@@ -70,6 +76,7 @@ const accountSchema = new mongoose.Schema(
 						state: { type: String, enum: REVIEW_STATES, required: true },
 						reason: { type: String, trim: true },
 						by: { type: String, trim: true },
+						dailyLimit: { type: Number },
 						at: { type: Date, required: true },
 					},
 				],

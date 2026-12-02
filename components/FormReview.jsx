@@ -70,6 +70,7 @@ export default function FormReview({ accountId, email, state, dailyLimit = null,
 						placeholder={`${formatNumber(probation.dailyRecipients)} (default)`}
 						className="tabular-nums"
 					/>
+					<p className="text-xs text-muted-foreground">Empty, it grows with healthy sends; a number stays until your next decision.</p>
 				</div>
 			)}
 			<Input
