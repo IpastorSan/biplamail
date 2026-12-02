@@ -124,6 +124,11 @@
 				"detailOn": "They resume when your emails reset on {date}, or as soon as you upgrade. Subscribers who join before then won't get one later.",
 				"confirmations": "Confirmation emails still go out."
 			},
+			"welcomeHeld": {
+				"title": "Welcome emails paused for today",
+				"review": "While your account is in review, new subscribers get up to {limit, number, grouped} welcome emails a day, and today's have gone out. They resume once it's approved, or tomorrow. Subscribers who join before then won't get one later.",
+				"probation": "Welcome emails count toward the {limit, number, grouped} emails your account sends in {hours} hours while your first sends go out, and they're used up. Subscribers who join before there's room won't get one later."
+			},
 			"keySignupFlood": {
 				"title": "API signups paused",
 				"detail": "The \"{key}\" key sent over {limit, number, grouped} signups in an hour. New ones are refused until it slows down. If that isn't your site, revoke the key."

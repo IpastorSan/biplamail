@@ -3,7 +3,7 @@ import { after, before, describe, test } from "node:test";
 import mongoose from "mongoose";
 import { getInitialReview, getProbationLimit, getReviewState } from "../lib/account-review-rules.js";
 import { ERROR_CODES, getAccountSendProblem, getReviewSendProblem, getSendingStatus } from "../lib/account-state.js";
-import { PROBATION } from "../lib/config.js";
+import { PROBATION, REVIEW_SIGNUP_EMAILS } from "../lib/config.js";
 import { activate, addAuthor, as, callApi, catchRedirect, form, platformEmails, signIn, startTestApp } from "./helpers/app.mjs";
 
 // Mailfast Cloud's review of new accounts (lib/account-review.js): what each state lets through, on every surface.
@@ -135,6 +135,8 @@ before(async () => {
 		Account: (await import("../models/Account.js")).default,
 		Alert: (await import("../models/Alert.js")).default,
 		Message: (await import("../models/Message.js")).default,
+		Newsletter: (await import("../models/Newsletter.js")).default,
+		Contact: (await import("../models/Contact.js")).default,
 	};
 	admin = await signIn("admin@example.com");
 });
@@ -240,6 +242,66 @@ describe("the account review on Mailfast Cloud", () => {
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { "probationHold.at": new Date(Date.now() - 11 * 60 * 1000) } });
 		const sent = await callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: { audienceLimit: 3 } });
 		assert.equal(sent.status, 200, JSON.stringify(sent.body));
+	});
+
+	// Signup emails sent earlier today, an hour ago so the 10-minute signup cap doesn't count them.
+	async function sentEarlier(user, kind, count) {
+		const createdAt = new Date(Date.now() - 60 * 60 * 1000);
+		const messages = Array.from({ length: count }, (_, index) => ({
+			kind,
+			accountId: user.accountId,
+			newsletterId: user.newsletterId,
+			contactId: new mongoose.Types.ObjectId(),
+			email: `earlier${index}@example.org`,
+			status: "sent",
+			createdAt,
+		}));
+		await m.Message.collection.insertMany(messages);
+	}
+
+	async function signUp(user, email, { kind = "welcome" } = {}) {
+		const status = kind === "welcome" ? "active" : "pending";
+		const contact = await m.Contact.create({ accountId: user.accountId, newsletterId: user.newsletterId, email, status, subscribedAt: new Date() });
+		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).lean();
+		const queue = kind === "welcome" ? m.sending.queueWelcomeEmail : m.sending.queueConfirmationEmail;
+		return queue({ newsletter, contact: contact.toObject() });
+	}
+
+	const welcomeOn = (user, values = {}) =>
+		m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { welcome: { enabled: true, subject: "Welcome", markdown: "Thanks." }, ...values } });
+
+	test("in review: welcome and confirmation emails go out up to a daily cap, its owner and the admins told", async () => {
+		const user = await customer("signups@example.com", { contacts: 0 });
+		await welcomeOn(user);
+		assert.equal((await signUp(user, "first@example.org")).sent, 1);
+		await sentEarlier(user, "welcome", REVIEW_SIGNUP_EMAILS.welcome - 1);
+		const since = platformEmails.length;
+		assert.deepEqual(await signUp(user, "over@example.org"), { skipped: "account in review" });
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Welcome emails paused for today"]);
+		const alert = await m.Alert.findOne({ accountId: null, key: `review-signups:${user.accountId}` }).lean();
+		assert.equal(alert?.title, "Account in review taking many signups");
+
+		await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { requireConfirmation: true } });
+		assert.equal((await signUp(user, "confirm@example.org", { kind: "confirmation" })).sent, 1, "confirmations have their own room");
+		await sentEarlier(user, "confirmation", REVIEW_SIGNUP_EMAILS.confirmation - 1);
+		assert.deepEqual(await signUp(user, "confirm-over@example.org", { kind: "confirmation" }), { skipped: "account in review" });
+
+		assert.equal((await decide(user.accountId, { state: "approved" })).ok, true);
+		assert.equal((await signUp(user, "approved@example.org", { kind: "confirmation" })).sent, 1, "approved: only the plan's caps");
+	});
+
+	test("probation: welcome emails count toward the daily cap, and stop when it's used up", async () => {
+		const user = await customer("welcomes@example.com", { contacts: 3 });
+		assert.equal((await decide(user.accountId, { state: "probation", dailyLimit: "3" })).ok, true);
+		await welcomeOn(user);
+		await sentEarlier(user, "welcome", 2);
+		const id = await draft(user);
+		const tooMany = await callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: { audienceLimit: 2 } });
+		assert.equal(tooMany.body.error?.code, ERROR_CODES.probationLimit, JSON.stringify(tooMany.body));
+		assert.equal((await signUp(user, "third@example.org")).sent, 1);
+		const since = platformEmails.length;
+		assert.deepEqual(await signUp(user, "fourth@example.org"), { skipped: "probation limit" });
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Welcome emails paused for today"]);
 	});
 
 	test("rejected: blocked with its reason everywhere, only the review lifts it", async () => {

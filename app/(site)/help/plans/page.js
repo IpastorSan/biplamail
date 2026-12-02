@@ -4,7 +4,7 @@ import LinkApp from "@/components/LinkApp";
 import { REASSESS_AFTER_APPROVAL_DAYS } from "@/lib/account-assessment-rules";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS, PROBATION, PROBATION_RAMP } from "@/lib/config";
+import { LIMITS, PROBATION, PROBATION_RAMP, REVIEW_SIGNUP_EMAILS } from "@/lib/config";
 import { formatNumber, formatPercent, formatUsd } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
@@ -117,7 +117,8 @@ export default async function PlansPage() {
 			<p>
 				Every customer&apos;s emails share Mailfast&apos;s sending reputation, so we look at each new account before its first campaign
 				goes out. Meanwhile you can set up your newsletter, write, import your contacts and send test emails,
-				and signups get their welcome and confirmation emails. You get an email when it&apos;s decided.
+				and signups get their welcome and confirmation emails, up to {formatNumber(REVIEW_SIGNUP_EMAILS.welcome)} and{" "}
+				{formatNumber(REVIEW_SIGNUP_EMAILS.confirmation)} a day. You get an email when it&apos;s decided.
 			</p>
 			<p>
 				Once your first import is in, an automatic review reads what Mailfast measured about your account, like the kinds of
@@ -131,7 +132,8 @@ export default async function PlansPage() {
 				<li>Approved: your campaigns go out, up to your plan&apos;s limits.</li>
 				<li>
 					Approved with a daily cap: your campaigns go out, up to {formatNumber(PROBATION.dailyRecipients)} campaign emails in{" "}
-					{PROBATION.windowHours} hours while your first sends go out. A bigger send waits: send it to fewer contacts, or later.
+					{PROBATION.windowHours} hours while your first sends go out, welcome emails included. A bigger send waits: send it to fewer
+					contacts, or later.
 					Each campaign is judged {PROBATION_RAMP.judgeAfterHours} hours after it goes out, once its opens are in. A healthy one, with
 					few bounces and at least {formatPercent(PROBATION_RAMP.healthy.openRate)} of it opened, doubles the cap, and after{" "}
 					{PROBATION_RAMP.approveAfter.healthySends} of them, with {formatNumber(PROBATION_RAMP.approveAfter.sent)} emails between them,

@@ -124,6 +124,11 @@
 				"detailOn": "Se reanudan cuando se renueven tus emails el {date}, o en cuanto mejores tu plan. Los suscriptores que se unan antes no lo recibirán después.",
 				"confirmations": "Los emails de confirmación siguen saliendo."
 			},
+			"welcomeHeld": {
+				"title": "Emails de bienvenida pausados por hoy",
+				"review": "Mientras revisamos tu cuenta, los nuevos suscriptores reciben hasta {limit, number, grouped} emails de bienvenida al día, y ya han salido los de hoy. Vuelven en cuanto la aprobemos, o mañana. Los suscriptores que se unan antes no lo recibirán después.",
+				"probation": "Los emails de bienvenida cuentan para los {limit, number, grouped} emails que tu cuenta envía en {hours} horas mientras salen tus primeros envíos, y ya se han agotado. Los suscriptores que se unan antes de que haya hueco no lo recibirán después."
+			},
 			"keySignupFlood": {
 				"title": "Altas por la API pausadas",
 				"detail": "La clave «{key}» envió más de {limit, number, grouped} altas en una hora. Las nuevas se rechazan hasta que baje el ritmo. Si no es tu web, revoca la clave."
