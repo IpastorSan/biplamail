@@ -31,6 +31,7 @@ const STUBS = {
 	"@/lib/mail-domains": stub("mail-domains.mjs"),
 	"@/lib/dns-broker": stub("dns-broker.mjs"),
 	"@/lib/remote-image": stub("remote-image.mjs"),
+	"@/lib/website-check": stub("website-check.mjs"),
 	"@/lib/i18n/fallback": stub("i18n-fallback.mjs"),
 };
 
