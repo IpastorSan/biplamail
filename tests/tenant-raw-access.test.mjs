@@ -18,7 +18,7 @@ const REVIEWED = {
 		lines: 4,
 		reason: "Hands Better Auth the database for its own collections, and asks the server whether it has a replica set; no customer model goes through it",
 	},
-	"lib/db.js": { lines: 1, reason: "Hands the driver's pool to Vercel to close idle connections; no queries" },
+	"lib/db.js": { lines: 2, reason: "Hands the driver's pool to Vercel to close idle connections, and pings the server for /api/health; no queries" },
 	"lib/oauth.js": {
 		lines: 1,
 		reason: "Through its collection() helper: Better Auth's OAuth consents and tokens, always by the account owner's user ID or a verified token's, and its registered apps by client ID",
