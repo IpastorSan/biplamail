@@ -59,6 +59,32 @@ function failedRequestEvent() {
 }
 
 describe("error report scrubbing", () => {
+	test("a frame from a page's inline script keeps its path but not the page's query or tracking token", () => {
+		const event = scrubEvent({
+			exception: {
+				values: [
+					{
+						stacktrace: {
+							frames: [
+								{ filename: `https://mailfast.example.com/unsubscribe?token=${CONTACT_TOKEN}`, abs_path: "https://mailfast.example.com/confirm?token=abc", lineno: 1 },
+								{ filename: "https://mailfast.example.com/o/6a0000000000000000000001.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx", lineno: 2 },
+							],
+						},
+					},
+				],
+			},
+		});
+		const [inline, open] = event.exception.values[0].stacktrace.frames;
+		assert.equal(inline.filename, "https://mailfast.example.com/unsubscribe?token=[filtered]");
+		assert.equal(inline.abs_path, "https://mailfast.example.com/confirm?token=[filtered]");
+		assert.equal(open.filename, "https://mailfast.example.com/o/[token]");
+	});
+
+	test("open and click tracking tokens are masked in text", () => {
+		assert.equal(scrubText("GET /o/6a0000000000000000000001.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx failed"), "GET /o/[token] failed");
+		assert.equal(scrubText("/c/6a0000000000000000000001.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx.aHR0cHM6Ly9leGFtcGxlLmNvbQ"), "/c/[token]");
+	});
+
 	test("no email address, token, cookie, request body or user leaves", () => {
 		const event = scrubEvent(failedRequestEvent());
 		const sent = JSON.stringify(event);

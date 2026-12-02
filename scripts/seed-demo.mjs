@@ -612,10 +612,16 @@ async function seedDemo(locale, demo, { secret, now }) {
 }
 
 async function main() {
-	const { values } = parseArgs({ options: { out: { type: "string" } } });
+	const { values } = parseArgs({ options: { out: { type: "string" }, "allow-remote": { type: "boolean" } } });
 	const uri = process.env.MONGODB_URI;
 	const secret = process.env.BETTER_AUTH_SECRET;
 	if (!uri || !secret) throw new Error("MONGODB_URI and BETTER_AUTH_SECRET are needed: run with --env-file=.env.local");
+	// It empties the database and signs sessions with the secret it's given: a local database only, unless asked.
+	const hosts = uri.replace(/^mongodb(\+srv)?:\/\/([^@/]*@)?/, "").split(/[/?]/)[0].split(",");
+	const local = hosts.every((host) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host));
+	if ((!local || process.env.NODE_ENV === "production") && !values["allow-remote"]) {
+		throw new Error("Refusing to seed a database that isn't local (or with NODE_ENV=production): pass --allow-remote if you mean it");
+	}
 	await mongoose.connect(uri);
 	const { db } = mongoose.connection;
 	if (!db.databaseName.endsWith("demo")) throw new Error(`Refusing to empty ${db.databaseName}: the demo database's name ends in "demo"`);

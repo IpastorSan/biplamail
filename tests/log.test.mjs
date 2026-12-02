@@ -47,11 +47,12 @@ test("no email address or credential reaches a line", async () => {
 		telegram: `123456789:${"A".repeat(35)}`,
 		jwt: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl",
 		random: "Zx9".repeat(20),
+		open: "6a0000000000000000000001.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx",
 	};
 	const lines = await capture(() => {
 		log.info("activity", `New sign-in | ${secrets.email} | IP 198.51.100.1`);
 		log.error("signin", `Code for ${secrets.email} failed`, new Error(`Rejected ${secrets.email} with ${secrets.apiKey}`));
-		log.warn("billing", "Keys", { stripe: secrets.stripe, note: `${secrets.webhook} ${secrets.resend} ${secrets.telegram} ${secrets.jwt} ${secrets.random}` });
+		log.warn("billing", "Keys", { stripe: secrets.stripe, note: `${secrets.webhook} ${secrets.resend} ${secrets.telegram} ${secrets.jwt} ${secrets.random} /o/${secrets.open}` });
 		log.info("oauth", "Callback", { url: "https://mailfast.example.com/cb?code=abc123&state=xyz&next=%2F", authorization: "Bearer abc.def", token: "short", nested: { password: "hunter2" } });
 	});
 	const text = lines.map(({ args }) => args.join(" ")).join("\n");
