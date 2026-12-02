@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { guardJoins } from "../lib/account-scope.js";
 
 // A downloaded domain list in use (lib/domain-lists.js), one document per list: the last download that passed its
 // checks, so a failed or broken one never empties it.
@@ -12,5 +13,7 @@ const domainListSchema = new mongoose.Schema(
 	},
 	{ timestamps: true }
 );
+
+domainListSchema.plugin(guardJoins);
 
 export default mongoose.models.DomainList || mongoose.model("DomainList", domainListSchema);
