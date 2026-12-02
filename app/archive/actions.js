@@ -17,6 +17,7 @@ import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { queueConfirmationEmail, queueWelcomeEmail } from "@/lib/sending";
 import { normalizeEmail } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 const PER_IP = { name: "subscribe-ip", limit: 5, window: "10 m" };
 // Only alerts: refusing signups past a shared limit would let one flooder block every real signup.
@@ -79,7 +80,7 @@ export async function subscribe(_state, formData) {
 		const queue = isPending ? queueConfirmationEmail : queueWelcomeEmail;
 		after(() =>
 			queue({ newsletter, contact }).catch((error) =>
-				console.error(`[subscribe] Signup email for ${contact._id} failed:`, error.message)
+				log.error("subscribe", `Signup email for ${contact._id} failed: ${error.message}`)
 			)
 		);
 	}

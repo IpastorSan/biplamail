@@ -9,6 +9,7 @@ import { getLanguageT } from "@/lib/newsletter-i18n";
 import { verifyKeepToken } from "@/lib/last-chance";
 import { findNewsletterAnywhere } from "@/lib/public-newsletters";
 import { getReaderLanguage } from "@/lib/reader-language";
+import { log } from "@/lib/log";
 
 // The URL carries the keep token: keep it out of search results and referrer headers.
 export async function generateMetadata({ searchParams }) {
@@ -52,7 +53,7 @@ const getNewsletter = cache(async (newsletterId) => {
 		await connectDb();
 		return await findNewsletterAnywhere({ _id: newsletterId });
 	} catch (error) {
-		console.error("[keep] Could not load the newsletter:", error.message);
+		log.error("keep", `Could not load the newsletter: ${error.message}`);
 		return null;
 	}
 });

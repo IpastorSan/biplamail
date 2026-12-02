@@ -4,6 +4,7 @@ import { withQStashSignature } from "@/lib/qstash-route";
 import { publishBatchRetry, sendMessageBatch } from "@/lib/sending";
 import { MAX_BATCH_MESSAGES } from "@/lib/sending-rules";
 import { isObjectIdString } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -32,7 +33,7 @@ async function handleBatch(request) {
 	if (result.retry && result.retryAfter) {
 		const isRepublished = await publishBatchRetry({ accountId: body.accountId, messageIds }, result.retryAfter).then(
 			() => true,
-			(error) => console.error(`[send-batch] Could not republish the batch: ${error.message}`)
+			(error) => log.error("send-batch", `Could not republish the batch: ${error.message}`)
 		);
 		if (isRepublished) return NextResponse.json({ ...result, republished: true });
 	}

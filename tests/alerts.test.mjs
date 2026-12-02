@@ -303,8 +303,8 @@ describe("delivery", () => {
 			assert.equal(telegramMessages.length, before.telegram);
 			assert.equal(toAdmins(platformEmails.slice(before.emails)).length, 2, "the emails went anyway");
 			const log = logged.join("\n");
-			assert.match(log, /\[alert\] Could not send: Telegram answered 401: Unauthorized/);
-			assert.match(log, /\[alert\] Could not send: Telegram didn't answer \(TypeError\)/);
+			assert.match(log, /"scope":"alert","msg":"Could not send: Telegram answered 401: Unauthorized"/);
+			assert.match(log, /"scope":"alert","msg":"Could not send: Telegram didn't answer \(TypeError\)"/);
 			assert.ok(!log.includes(TELEGRAM.TELEGRAM_BOT_TOKEN) && !log.includes("api.telegram.org"));
 
 			await m.alerts.sendAlert(refused);

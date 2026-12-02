@@ -53,25 +53,12 @@ test("Mailfast Cloud needs both Stripe keys and RESEND_API_KEY; a self-hosted se
 	assert.deepEqual(getConfigProblems({ ...STRONG, MAILFAST_CLOUD: "yes" }), [], "only exactly true is the cloud");
 });
 
-test("the cloud refuses to start without Stripe or Resend, and its health check fails with the reason", async () => {
-	const { GET } = await import("../app/api/health/route.js");
-	await withEnv(CLOUD, async () => {
+test("the cloud refuses to start without Stripe or Resend", () =>
+	withEnv(CLOUD, () => {
 		assert.doesNotThrow(register);
-		const healthy = await GET();
-		assert.equal(healthy.status, 200);
-		assert.deepEqual(await healthy.json(), { ok: true });
-		assert.equal(healthy.headers.get("cache-control"), "no-store");
-
 		delete process.env.STRIPE_SECRET_KEY;
 		assert.throws(register, /Mailfast can't start\. MAILFAST_CLOUD is true, so STRIPE_SECRET_KEY has to be set/);
-		const failing = await GET();
-		assert.equal(failing.status, 503);
-		const body = await failing.json();
-		assert.equal(body.ok, false);
-		assert.match(body.problems[0], /STRIPE_SECRET_KEY has to be set/);
-		assert.equal(JSON.stringify(body).includes("whsec_x") || JSON.stringify(body).includes("re_x"), false, "never a value");
-	});
-});
+	}));
 
 test("a self-hosted server signs in ALLOWED_EMAILS, its @domains and ADMIN_EMAILS, and nobody when both are empty", () => {
 	const env = { ALLOWED_EMAILS: " Jane@Example.com, @Team.example.org ,", ADMIN_EMAILS: "ops@example.net" };

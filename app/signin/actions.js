@@ -18,6 +18,7 @@ import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { rememberNewsletter } from "@/lib/selected-newsletter";
 import { acceptInvitation, findInvitation, isSameInbox } from "@/lib/team";
 import { normalizeEmail, toSafeNextPath } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 const CODES_PER_IP = { name: "signin-code-ip", limit: 10, window: "15 m" };
 const CODES_PER_EMAIL = { name: "signin-code-email", limit: 5, window: "15 m" };
@@ -55,7 +56,7 @@ export async function sendSigninCode(_state, formData) {
 	try {
 		await sendSigninCodeEmail(email);
 	} catch (error) {
-		console.error("[signin] Could not send a code:", error.message);
+		log.error("signin", `Could not send a code: ${error.message}`);
 		return { error: t("codeFailed") };
 	}
 	return { email };

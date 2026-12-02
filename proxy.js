@@ -12,15 +12,15 @@ const NOT_FOUND_PATH = "/_not-on-this-server";
 // without a session, or every form it checks would look sent by a bot.
 const BOTID_PATH_PREFIX = "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/";
 
+const HEALTH_PATH = "/api/health";
+
 // The docs and the help center, which open without a session in every language (SITE_PATHS).
 const SITE_PATHS = [/^\/docs(\/.*)?$/, /^\/help(\/.*)?$/];
 
 // Reachable without a session: recipients, mail providers, AWS, Stripe, QStash, Vercel Cron, API-key
-// and OAuth clients (REST and MCP, OAuth discovery), the docs' and the help center's search index and
-// uptime checks. The consent page checks the session itself, so a signed-out visitor goes to sign-in with
-// the app's request.
+// and OAuth clients (REST and MCP, OAuth discovery) and the docs' and the help center's search index. The consent
+// page checks the session itself, so a signed-out visitor goes to sign-in with the app's request.
 const PUBLIC_PATHS = [
-	/^\/api\/health$/,
 	/^\/favicon\.ico$/,
 	/^\/(robots\.txt|sitemap\.xml|site\.webmanifest)$/,
 	/^\/opengraph-image(-\w+)?$/,
@@ -97,6 +97,8 @@ function renderReaderPage(request) {
 export async function proxy(request) {
 	const { pathname } = request.nextUrl;
 	if (pathname.startsWith(BOTID_PATH_PREFIX)) return NextResponse.next();
+	// Uptime checks and container probes, on any host and before the host lookup, which needs the database.
+	if (pathname === HEALTH_PATH) return NextResponse.next();
 	if (READER_PAGE_PATHS.includes(pathname)) return renderReaderPage(request);
 
 	const { isArchiveHost, slug: archiveSlug } = await resolveArchiveHost(request.headers.get("host"));

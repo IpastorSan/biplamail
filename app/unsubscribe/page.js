@@ -8,6 +8,7 @@ import { findNewsletterAnywhere } from "@/lib/public-newsletters";
 import { getReaderLanguage } from "@/lib/reader-language";
 import { verifyUnsubscribeToken } from "@/lib/unsubscribe";
 import Contact from "@/models/Contact";
+import { log } from "@/lib/log";
 
 const SUBSCRIBED_STATUSES = ["active", "dormant"];
 
@@ -74,7 +75,7 @@ const getSubscription = cache(async (contactId, newsletterId) => {
 			isSubscribed: !contact || SUBSCRIBED_STATUSES.includes(contact.status),
 		};
 	} catch (error) {
-		console.error("[unsubscribe] Could not load the subscription:", error.message);
+		log.error("unsubscribe", `Could not load the subscription: ${error.message}`);
 		return { language: getReaderLanguage(null), isSubscribed: true };
 	}
 });

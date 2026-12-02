@@ -1,6 +1,7 @@
 import { withCronSecret } from "@/lib/cron";
 import { refreshDomainLists } from "@/lib/domain-lists";
 import { runListHygiene } from "@/lib/list-hygiene";
+import { log } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -10,6 +11,6 @@ export const maxDuration = 300;
 export const GET = withCronSecret(async () => {
 	const lists = await refreshDomainLists();
 	const hygiene = await runListHygiene();
-	console.info(`[list-hygiene] lists ${JSON.stringify(lists)}`);
+	log.info("list-hygiene", "Lists", { lists });
 	return { lists, hygiene };
 });

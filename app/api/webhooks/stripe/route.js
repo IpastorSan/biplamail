@@ -4,6 +4,7 @@ import { handleStripeEvent } from "@/lib/billing";
 import { isCloud } from "@/lib/config";
 import { siteExtensions } from "@/lib/site-extensions";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
+import { log } from "@/lib/log";
 
 function reply(status, body) {
 	return NextResponse.json(body, { status });
@@ -28,7 +29,7 @@ export async function POST(request) {
 		const billing = await handleStripeEvent(event);
 		return reply(200, { received: true, ...billing, ...(await siteExtensions.onStripeEvent(event)) });
 	} catch (error) {
-		console.error(`[stripe-webhook] ${event.type} ${event.id} failed:`, error);
+		log.error("stripe-webhook", `${event.type} ${event.id} failed`, error);
 		await sendAlert({
 			accountId: null,
 			key: `stripe-webhook-failed:${event.type}`,

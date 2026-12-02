@@ -10,6 +10,7 @@ import { connectDb } from "@/lib/db";
 import { getLanguageT } from "@/lib/newsletter-i18n";
 import { findOpenNewsletter } from "@/lib/public-newsletters";
 import { getReaderLanguage } from "@/lib/reader-language";
+import { log } from "@/lib/log";
 
 // The URL carries the confirmation token: keep it out of search results and referrer headers.
 export async function generateMetadata({ searchParams }) {
@@ -56,7 +57,7 @@ const getNewsletter = cache(async (newsletterId) => {
 		const newsletter = await findOpenNewsletter({ _id: newsletterId });
 		return newsletter && { ...newsletter, isArchiveLive: newsletter.archiveEnabled && (await hasPublishedIssue(newsletter)) };
 	} catch (error) {
-		console.error("[confirm] Could not load the newsletter:", error.message);
+		log.error("confirm", `Could not load the newsletter: ${error.message}`);
 		return null;
 	}
 });

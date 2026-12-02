@@ -9,6 +9,7 @@ import { getT } from "@/lib/i18n/server";
 import { saveProfile } from "@/lib/profile";
 import { isRateLimited } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 // Each code also dies after 3 wrong tries and 5 minutes (Better Auth's emailOTP).
 const CODES_PER_ACCOUNT = { name: "deletion-code", limit: 3, window: "15 m" };
@@ -30,7 +31,7 @@ export async function sendDeletionCode() {
 	try {
 		await sendDeletionCodeEmail(user.email);
 	} catch (error) {
-		console.error("[account] Could not send a deletion code:", error.message);
+		log.error("account", `Could not send a deletion code: ${error.message}`);
 		return { error: t("sendFailed") };
 	}
 	return { sent: true };
@@ -49,7 +50,7 @@ export async function deleteAccount(_state, formData) {
 	try {
 		await requestDeletion({ account, user });
 	} catch (error) {
-		console.error("[account] Deletion failed:", error);
+		log.error("account", "Deletion failed", error);
 		return { error: t("deleteFailed") };
 	}
 	await notifyActivity(["Account deleted", user.email], { accountId: account._id });

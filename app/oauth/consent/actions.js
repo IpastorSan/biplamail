@@ -8,6 +8,7 @@ import { getAuth, getCurrentAccount } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { answerConsent } from "@/lib/oauth";
 import { isExpiredOAuthQuery, readOAuthQuery, readOAuthQueryField } from "@/lib/oauth-rules";
+import { log } from "@/lib/log";
 
 // Allow or Cancel: either way the browser goes back to the app, with a code or with access_denied.
 export async function answerConsentRequest(_state, formData) {
@@ -23,7 +24,7 @@ export async function answerConsentRequest(_state, formData) {
 		url = await answerConsent({ query, accept });
 	} catch (error) {
 		if (isExpiredOAuthQuery(error)) return { error: t("expired") };
-		console.error("[oauth] Consent failed:", error?.message);
+		log.error("oauth", `Consent failed: ${error?.message}`);
 		return { error: t("failed") };
 	}
 	if (!url) return { error: t("expired") };

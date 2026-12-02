@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runImport } from "@/lib/import-jobs";
 import { withQStashSignature } from "@/lib/qstash-route";
+import { log } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -12,7 +13,7 @@ async function handleImport(request) {
 	const job = { accountId: body?.accountId, importId: body?.importId, index: body?.index };
 	const result = await runImport(job);
 	const { next: _next, ...outcome } = result;
-	console.info(`[import] ${JSON.stringify({ importId: job.importId, index: job.index, ...outcome })}`);
+	log.info("import", "Done", { importId: job.importId, index: job.index, ...outcome });
 	return NextResponse.json(outcome);
 }
 

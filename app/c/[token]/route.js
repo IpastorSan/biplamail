@@ -4,6 +4,7 @@ import { readCountry } from "@/lib/countries";
 import { findTrackedMessage, recordEngagement } from "@/lib/email-events";
 import { escapeHtml } from "@/lib/render-email";
 import { readClickToken } from "@/lib/tracking";
+import { log } from "@/lib/log";
 
 // A blocked account's links stop lending this domain to its emails: no redirect, no destination. Nothing keeps the
 // answer, in browsers or at the CDN, so unblocking the account brings its links back on the next click.
@@ -43,7 +44,7 @@ async function findLinkMessage(messageId) {
 	try {
 		return await findTrackedMessage(messageId);
 	} catch (error) {
-		console.error("[tracking] Link not checked:", error);
+		log.error("tracking", "Link not checked", error);
 		return null;
 	}
 }
@@ -60,7 +61,7 @@ export async function GET(request, { params }) {
 	const country = readCountry(request.headers);
 	after(() =>
 		recordEngagement({ message, type: "Click", userAgent, url: link.url, country }).catch((error) =>
-			console.error("[tracking] Click not recorded:", error)
+			log.error("tracking", "Click not recorded", error)
 		)
 	);
 	return redirectTo(link.url);
