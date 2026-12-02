@@ -1,28 +1,6 @@
 import TextEmpty from "@/components/TextEmpty";
-import { getImportShares, getRiskFlags, readRiskSignals } from "@/lib/account-risk-rules";
+import { RISK_FLAG_LABELS, getImportShares, getRiskFlags, readRiskSignals } from "@/lib/account-risk-rules";
 import { formatNumber, formatPercent } from "@/lib/format";
-
-const FLAG_LABELS = {
-	signupThrowaway: "Throwaway sign-up",
-	signupTypo: "Misspelled sign-up",
-	signupNewDomain: "New sign-up domain",
-	leadFileName: "Lead file",
-	trapAddresses: "Spam traps",
-	roleAddresses: "Role addresses",
-	throwawayAddresses: "Throwaway addresses",
-	misspelledAddresses: "Misspelled addresses",
-	noMailAddresses: "Domains without mail",
-	spamDomainAddresses: "Spam domains",
-	invalidRows: "Invalid rows",
-	mostlyCompanies: "Mostly companies",
-	oneDomain: "One domain",
-	bigFirstDay: "Big first day",
-	noLinks: "No links",
-	linkDown: "Link down",
-	randomSlug: "Random slug",
-	firstSendPaused: "First send paused",
-	firstSendBlocked: "First send blocked",
-};
 
 const DOMAIN_KINDS = { mailbox: "mailbox provider", company: "company domain", disposable: "throwaway domain", spam: "spam domain" };
 
@@ -79,7 +57,7 @@ export default function ListRiskSignals({ account }) {
 				<ul className="flex flex-wrap gap-1" aria-label="Risks">
 					{flags.map((flag) => (
 						<li key={flag} className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium whitespace-nowrap text-destructive">
-							{FLAG_LABELS[flag] ?? flag}
+							{RISK_FLAG_LABELS[flag] ?? flag}
 						</li>
 					))}
 				</ul>

@@ -118,6 +118,12 @@ export default function PlansEs() {
 				importar tus contactos y enviar emails de prueba, y las altas reciben sus emails de bienvenida y de confirmación. Te llega
 				un email cuando se decide.
 			</p>
+			<p>
+				Cuando llega tu primera importación, una revisión automática lee lo que Mailfast ha medido de tu cuenta, como el tipo de
+				direcciones de tu lista y si tu web responde, nunca las direcciones en sí, junto con la descripción de tu newsletter y tu
+				primer número. Puede aprobar tu cuenta con tope diario, o no aprobarla cuando las señales de una lista recogida sin
+				consentimiento son claras. Todo lo que no está claro lo decide una persona.
+			</p>
 			<ul>
 				<li>Aprobada: tus campañas salen, hasta los límites de tu plan.</li>
 				<li>
@@ -131,6 +137,7 @@ export default function PlansEs() {
 				</li>
 				<li>
 					No aprobada: no se envía nada desde la cuenta, y el email dice por qué. Si crees que es un error, escríbenos por el chat.
+					Si lo decidió la revisión automática, el email lo dice, y una persona la revisa si se lo pides.
 				</li>
 			</ul>
 

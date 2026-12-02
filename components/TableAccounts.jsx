@@ -2,6 +2,7 @@ import BadgeStatus from "@/components/BadgeStatus";
 import MenuAccount from "@/components/MenuAccount";
 import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { AI_DECIDER } from "@/lib/account-assessment-rules";
 import { getProbationLimit, getReviewState } from "@/lib/account-review-rules";
 import { describeBlocker, getAccountStatus, isBlocked } from "@/lib/account-state";
 import { LIMITS, PROBATION, isCloud } from "@/lib/config";
@@ -100,9 +101,13 @@ function ReviewState({ account, state }) {
 		probation: `Probation: ${formatNumber(getProbationLimit(account))} campaign emails a day`,
 		rejected: `Rejected${account.review?.reason ? `: ${account.review.reason}` : ""}`,
 	}[state];
+	// The automatic assessment's decisions name their reasons, which the admins read to answer an owner asking for a person.
+	const assessment = account.review?.decidedBy === AI_DECIDER ? account.review.assessment : null;
+	const detail = assessment?.reasons?.length ? ` · by the automatic review: ${assessment.reasons.join("; ")}` : "";
 	return (
-		<span className={cn("block truncate text-xs", state === "rejected" ? "text-red-600 dark:text-red-400" : "text-muted-foreground")} title={text}>
+		<span className={cn("block truncate text-xs", state === "rejected" ? "text-red-600 dark:text-red-400" : "text-muted-foreground")} title={`${text}${detail}`}>
 			{text}
+			{detail}
 		</span>
 	);
 }

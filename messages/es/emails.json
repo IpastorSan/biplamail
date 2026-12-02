@@ -163,7 +163,9 @@
 			"accountRejected": {
 				"title": "Tu cuenta no se ha aprobado",
 				"detail": "{reason}Mailfast no puede enviar emails desde esta cuenta.",
-				"action": "Si crees que es un error, responde a este email o escríbenos por el chat."
+				"action": "Si crees que es un error, responde a este email o escríbenos por el chat.",
+				"automatic": "Nuestra revisión automática ha encontrado señales de que tu lista no se recogió con el consentimiento de tus lectores, como los nombres de los archivos que has importado o el tipo de direcciones que contienen. ",
+				"automaticAction": "Ha sido una decisión automática: puedes pedir que la revise una persona respondiendo a este email o escribiéndonos por el chat."
 			}
 		},
 		"inboxCheck": {

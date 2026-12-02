@@ -560,6 +560,7 @@ const ROUTES = {
 	"app/api/cron/postmaster/route.js": "needs CRON_SECRET, takes no ID",
 	"app/api/embed/[id]/route.js": "a newsletter's public signup form, which anyone may post to by design, from the sites its owner lists",
 	"app/api/health/route.js": "takes nothing",
+	"app/api/jobs/assess-account/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
 	"app/api/jobs/check-first-send/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
 	"app/api/jobs/import-contacts/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
 	"app/api/jobs/purge-account/route.js": "QStash-signed: the IDs come from Mailfast's own queue",

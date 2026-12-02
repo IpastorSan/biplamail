@@ -201,6 +201,7 @@
 		"adminCanUnblock": "Un administrador puede desbloquearla",
 		"rejected": "Cuenta no aprobada",
 		"rejectedWithReason": "Cuenta no aprobada: {reason}",
+		"rejectedAutomatically": "Cuenta no aprobada por nuestra revisión automática: puedes pedir que la revise una persona",
 		"nothingSentRejected": " · No se envía nada desde esta cuenta"
 	},
 	"tableDnsRecords": {
