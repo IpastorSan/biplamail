@@ -1,6 +1,7 @@
 import Link from "@/components/LinkSite";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
+import { REASSESS_AFTER_APPROVAL_DAYS } from "@/lib/account-assessment-rules";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
 import { LIMITS, PROBATION, PROBATION_RAMP } from "@/lib/config";
@@ -123,7 +124,8 @@ export default async function PlansPage() {
 				addresses in your list and whether your website answers, never the addresses themselves, along with your
 				newsletter&apos;s description and first issue. It can approve your account with a daily cap, or not approve it when the
 				signs of a list collected without consent are clear. Anything less clear waits for a person. If you later import a much
-				bigger list, or one with risk signs, while on the daily cap, the review looks at your account again.
+				bigger list, or one with risk signs, while on the daily cap or in the {REASSESS_AFTER_APPROVAL_DAYS} days after it&apos;s
+				lifted on its own, the review looks at your account again.
 			</p>
 			<ul>
 				<li>Approved: your campaigns go out, up to your plan&apos;s limits.</li>

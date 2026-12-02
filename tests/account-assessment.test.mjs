@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
 	ASSESSMENT,
 	REASSESSMENT,
+	REASSESS_AFTER_APPROVAL_DAYS,
 	applyHardRules,
 	decideAssessment,
 	getProbationDecider,
@@ -445,6 +446,53 @@ describe("again after a later import, on the probation the assessment chose", ()
 		for (const review of [onProbation("admin@example.com"), { ...ai, state: "approved" }, { ...ai, state: "pending_review" }, null]) {
 			assert.equal(getReassessment({ review, signals: withBoughtList() }), null, JSON.stringify(review?.state));
 		}
+	});
+
+	test("for 30 days after an automatic approval too, never after a person's", () => {
+		const day = 24 * 60 * 60 * 1000;
+		const approved = (decidedBy, daysAgo) => ({
+			state: "approved",
+			decidedBy,
+			decidedAt: new Date(Date.now() - daysAgo * day),
+			ramp: { since: new Date(), by: "ai", isPinned: false },
+			assessment: { status: "done", addresses: 300, flags: [] },
+		});
+		const bought = withBoughtList();
+		for (const by of ["auto", "ai"]) assert.ok(getReassessment({ review: approved(by, 1), signals: bought }), by);
+		assert.ok(getReassessment({ review: approved("auto", REASSESS_AFTER_APPROVAL_DAYS - 1), signals: bought }));
+		assert.equal(getReassessment({ review: approved("auto", REASSESS_AFTER_APPROVAL_DAYS + 1), signals: bought }), null, "too long ago");
+		assert.equal(getReassessment({ review: approved("admin@example.com", 1), signals: bought }), null, "a person's");
+		assert.equal(getReassessment({ review: approved("auto", 1), signals: FIXTURES.cleanCreator }), null, "nothing new");
+	});
+
+	test("approved by the ramp, then a bought list: rejected; a clean bigger list goes back on probation's default cap", async () => {
+		const approve = async (user) => {
+			const { ramp } = await loadReview(user);
+			assert.equal((await m.review.decideReview({ accountId: user.accountId, state: "probation", dailyLimit: 8_000, by: "auto", rampSince: ramp.since })).ok, true);
+			assert.equal((await m.review.decideReview({ accountId: user.accountId, state: "approved", by: "auto", rampSince: ramp.since })).ok, true);
+		};
+		const user = await fixture(FIXTURES.cleanCreator);
+		assert.equal((await m.assessment.runAssessment({ accountId: user.accountId })).verdict, "probation");
+		await approve(user);
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { "review.signals.v1": withBoughtList() } });
+		const before = published.length;
+		assert.deepEqual(await m.assessment.queueAssessment({ accountId: user.accountId, trigger: "import" }), { queued: true });
+		const [job] = published.slice(before).filter(({ url }) => url.endsWith("/api/jobs/assess-account"));
+		assert.deepEqual(job.body, { accountId: String(user.accountId), trigger: "reimport" });
+		assert.deepEqual(await m.assessment.runAssessment(job.body), { verdict: "reject", source: "rules", applied: true });
+		const account = await m.Account.findById(user.accountId).lean();
+		assert.deepEqual([account.review.state, account.review.decidedBy, account.status], ["rejected", "ai", "paused"]);
+
+		const grower = await fixture(FIXTURES.socialCreator);
+		answer = { verdict: "probation", score: 10, reasons: ["Mailbox addresses"] };
+		await m.assessment.runAssessment({ accountId: grower.accountId });
+		await approve(grower);
+		await m.Account.updateOne({ _id: grower.accountId }, { $set: { "review.signals.v1": grown(FIXTURES.socialCreator, 3_000) } });
+		answer = { verdict: "probation", score: 15, reasons: ["Still mailbox addresses"] };
+		assert.deepEqual(await m.assessment.runAssessment({ accountId: grower.accountId, trigger: "reimport" }), { verdict: "probation", source: "ai", applied: true });
+		const review = await loadReview(grower);
+		assert.deepEqual([review.state, review.decidedBy, review.dailyLimit, review.ramp.by], ["probation", "ai", undefined, "ai"]);
+		assert.deepEqual(await m.assessment.runAssessment({ accountId: grower.accountId, trigger: "reimport" }), { skipped: "not waiting" }, "the same addresses once");
 	});
 
 	test("who put an account on probation: the ramp's own steps never count, and an older ramp reads the history", () => {

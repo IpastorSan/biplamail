@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
+import { REASSESS_AFTER_APPROVAL_DAYS } from "@/lib/account-assessment-rules";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
 import { LIMITS, PROBATION, PROBATION_RAMP } from "@/lib/config";
@@ -122,8 +123,9 @@ export default function PlansEs() {
 				Cuando llega tu primera importación, una revisión automática lee lo que Mailfast ha medido de tu cuenta, como el tipo de
 				direcciones de tu lista y si tu web responde, nunca las direcciones en sí, junto con la descripción de tu newsletter y tu
 				primer número. Puede aprobar tu cuenta con tope diario, o no aprobarla cuando las señales de una lista recogida sin
-				consentimiento son claras. Todo lo que no está claro lo decide una persona. Si después, con el tope diario, importas una
-				lista mucho más grande o con señales de riesgo, la revisión vuelve a mirar tu cuenta.
+				consentimiento son claras. Todo lo que no está claro lo decide una persona. Si después, con el tope diario o en los{" "}
+				{REASSESS_AFTER_APPROVAL_DAYS} días siguientes a que se levante solo, importas una lista mucho más grande o con señales
+				de riesgo, la revisión vuelve a mirar tu cuenta.
 			</p>
 			<ul>
 				<li>Aprobada: tus campañas salen, hasta los límites de tu plan.</li>
