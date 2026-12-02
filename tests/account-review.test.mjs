@@ -220,6 +220,28 @@ describe("the account review on Mailfast Cloud", () => {
 		assert.equal(later.output?.status, "sending", JSON.stringify(later));
 	});
 
+	test("probation: sends at once share the cap, never each the whole of it", async () => {
+		const user = await customer("parallel@example.com");
+		assert.equal((await decide(user.accountId, { state: "probation", dailyLimit: "3" })).ok, true);
+		const drafts = [await draft(user, "One"), await draft(user, "Two"), await draft(user, "Three")];
+		const results = await Promise.all(drafts.map((id) => callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: { audienceLimit: 3 } })));
+		assert.deepEqual(results.map(({ status }) => status).sort(), [200, 429, 429], JSON.stringify(results.map(({ body }) => body)));
+		assert.equal(await countMessages(user), 3);
+		assert.equal((await loadAccount(user)).probationHold.count, 0, "every hold let go");
+	});
+
+	test("probation: a hold a crash left stops counting after a while", async () => {
+		const user = await customer("crashed@example.com");
+		assert.equal((await decide(user.accountId, { state: "probation", dailyLimit: "3" })).ok, true);
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { probationHold: { count: 3, at: new Date() } } });
+		const id = await draft(user);
+		const held = await callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: { audienceLimit: 3 } });
+		assert.equal(held.body.error?.code, ERROR_CODES.probationLimit);
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { "probationHold.at": new Date(Date.now() - 11 * 60 * 1000) } });
+		const sent = await callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: { audienceLimit: 3 } });
+		assert.equal(sent.status, 200, JSON.stringify(sent.body));
+	});
+
 	test("rejected: blocked with its reason everywhere, only the review lifts it", async () => {
 		const user = await customer("rejected@example.com");
 		const id = await draft(user);

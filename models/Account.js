@@ -37,6 +37,12 @@ const accountSchema = new mongoose.Schema(
 			paidThrough: { type: Date },
 			welcomePausedAt: { type: Date },
 		},
+		// The campaign emails sends on probation are writing right now (lib/sending.js holdProbationEmails), and when one
+		// last held some.
+		probationHold: {
+			count: { type: Number, default: undefined },
+			at: { type: Date },
+		},
 		// "paused" is a blocked account (lib/account-blocks.js): it sends nothing, welcome and confirmation emails
 		// included, and refuses every change but stopping things, until an admin unblocks it. pauseReason is what its
 		// owner sees.
