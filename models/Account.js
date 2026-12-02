@@ -55,8 +55,8 @@ const accountSchema = new mongoose.Schema(
 		// billing and its blocks: without a state it's from before the review, and approved (lib/account-review-rules.js).
 		// reason: what its owner reads when it's rejected. decidedBy: the admin's email, or what decided it. dailyLimit: the
 		// campaign emails a day on probation, instead of PROBATION's. signals: what the review read about the account.
-		// ramp: since when the probation ramp (lib/probation-ramp.js) judges its sends, the last decision not its own, and
-		// whether that decision set a daily cap of its own, which the ramp then leaves as it is. history: every state it
+		// ramp: since when the probation ramp (lib/probation-ramp.js) judges its sends, the last decision not its own, who
+		// made that decision, and whether it set a daily cap of its own, which the ramp then leaves as it is. history: every state it
 		// had, oldest first, with the daily cap a decision set, and the assessment's reasons and score.
 		review: {
 			state: { type: String, enum: REVIEW_STATES },
@@ -68,15 +68,19 @@ const accountSchema = new mongoose.Schema(
 			signals: { type: mongoose.Schema.Types.Mixed },
 			ramp: {
 				since: { type: Date },
+				by: { type: String, trim: true },
 				isPinned: { type: Boolean },
 			},
 			// The automatic assessment's last run (lib/account-assessment.js): running while it goes on, then its verdict,
 			// what decided it (lib/account-assessment-rules.js ASSESSMENT_SOURCES), the AI's risk score, its reasons for the
-			// admins, the hard rules that applied and why the AI couldn't answer.
+			// admins, the hard rules that applied and why the AI couldn't answer. addresses and flags: the imported addresses
+			// and risk flags it read, which a later import is measured against (lib/account-assessment-rules.js getReassessment).
 			assessment: {
 				status: { type: String, enum: ["running", "done"] },
 				trigger: { type: String, enum: ASSESSMENT_TRIGGERS },
 				startedAt: { type: Date },
+				addresses: { type: Number },
+				flags: { type: [String], default: undefined },
 				verdict: { type: String, enum: ASSESSMENT_VERDICTS },
 				source: { type: String, enum: ASSESSMENT_SOURCES },
 				score: { type: Number },
