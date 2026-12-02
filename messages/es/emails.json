@@ -154,6 +154,12 @@
 				"title": "Tus envíos diarios tienen un tope por ahora",
 				"detail": "Por ahora tu cuenta envía hasta {limit, number} emails de campaña al día. Los emails de prueba, bienvenida y confirmación no tienen tope."
 			},
+			"accountInReview": {
+				"title": "Tus campañas esperan una nueva revisión",
+				"detail": "Tus campañas esperan hasta que volvamos a revisar tu cuenta.",
+				"bad": "Tu última campaña tuvo {metric, select, bounce {una tasa de rebote} complaint {una tasa de quejas de spam} refusal {una tasa de rechazo de Gmail} other {una tasa de apertura}} del {rate, number, ::percent .00} ({metric, select, open {mínimo} other {límite}} en una cuenta nueva: {limit, number, ::percent .00}), así que tus campañas esperan hasta que volvamos a revisar tu cuenta. Los emails de prueba, bienvenida y confirmación siguen saliendo.",
+				"action": "Si crees que es un error, responde a este email o escríbenos por el chat."
+			},
 			"accountRejected": {
 				"title": "Tu cuenta no se ha aprobado",
 				"detail": "{reason}Mailfast no puede enviar emails desde esta cuenta.",

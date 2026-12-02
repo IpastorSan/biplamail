@@ -3,8 +3,8 @@ import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS, PROBATION } from "@/lib/config";
-import { formatNumber, formatUsd } from "@/lib/format";
+import { LIMITS, PROBATION, PROBATION_RAMP } from "@/lib/config";
+import { formatNumber, formatPercent, formatUsd } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
 import { getLocale } from "@/lib/i18n/server";
@@ -123,6 +123,11 @@ export default async function PlansPage() {
 				<li>
 					Approved with a daily cap: your campaigns go out, up to {formatNumber(PROBATION.dailyRecipients)} campaign emails in{" "}
 					{PROBATION.windowHours} hours while your first sends go out. A bigger send waits: send it to fewer contacts, or later.
+					Each campaign is judged {PROBATION_RAMP.judgeAfterHours} hours after it goes out, once its opens are in. A healthy one, with
+					few bounces and at least {formatPercent(PROBATION_RAMP.healthy.openRate)} of it opened, doubles the cap, and after{" "}
+					{PROBATION_RAMP.approveAfter.healthySends} of them, with {formatNumber(PROBATION_RAMP.approveAfter.sent)} emails between them,
+					your account is approved. A middling one halves it. Many bounces, spam complaints or Gmail refusals, or almost no opens, send
+					your account back to review, and you get an email saying why.
 				</li>
 				<li>Not approved: nothing is sent from the account, and the email says why. If you think it&apos;s a mistake, chat with us.</li>
 			</ul>

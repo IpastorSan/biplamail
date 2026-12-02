@@ -154,6 +154,12 @@
 				"title": "Your daily sends are capped for now",
 				"detail": "Your account sends up to {limit, number} campaign emails a day for now. Test, welcome and confirmation emails aren't capped."
 			},
+			"accountInReview": {
+				"title": "Your campaigns wait for a new review",
+				"detail": "Your campaigns wait until we look at your account again.",
+				"bad": "Your latest campaign had {metric, select, bounce {a bounce rate} complaint {a spam complaint rate} refusal {a Gmail refusal rate} other {an open rate}} of {rate, number, ::percent .00} ({metric, select, open {minimum} other {limit}} on a new account: {limit, number, ::percent .00}), so your campaigns wait until we look at your account again. Test, welcome and confirmation emails still go out.",
+				"action": "If you think it's a mistake, reply to this email or chat with us."
+			},
 			"accountRejected": {
 				"title": "Your account wasn't approved",
 				"detail": "{reason}Mailfast can't send emails for this account.",

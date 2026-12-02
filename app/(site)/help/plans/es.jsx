@@ -3,14 +3,14 @@ import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS, PROBATION } from "@/lib/config";
+import { LIMITS, PROBATION, PROBATION_RAMP } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { createLocaleFormat } from "@/lib/i18n/locale";
 import { PLANS, YEARLY_MONTHS } from "@/lib/plans";
 import { SIGNUP_FORM_RATE_LIMITS } from "@/lib/signup-form";
 
 export default function PlansEs() {
-	const { formatNumber, formatUsd } = createLocaleFormat("es");
+	const { formatNumber, formatPercent, formatUsd } = createLocaleFormat("es");
 	const largest = PLANS.at(-1);
 
 	return (
@@ -123,7 +123,11 @@ export default function PlansEs() {
 				<li>
 					Aprobada con tope diario: tus campañas salen, hasta {formatNumber(PROBATION.dailyRecipients)} emails de campaña cada{" "}
 					{PROBATION.windowHours} horas mientras salen tus primeros envíos. Un envío más grande espera: envíalo a menos contactos, o
-					más tarde.
+					más tarde. Cada campaña se valora {PROBATION_RAMP.judgeAfterHours} horas después de salir, cuando ya han llegado sus
+					aperturas. Una sana, con pocos rebotes y abierta por al menos un {formatPercent(PROBATION_RAMP.healthy.openRate)}, duplica el
+					tope, y después de {PROBATION_RAMP.approveAfter.healthySends}, con {formatNumber(PROBATION_RAMP.approveAfter.sent)} emails
+					entre todas, tu cuenta queda aprobada. Una floja lo reduce a la mitad. Muchos rebotes, quejas de spam o rechazos de Gmail,
+					o casi ninguna apertura, devuelven tu cuenta a revisión, y te llega un email que explica por qué.
 				</li>
 				<li>
 					No aprobada: no se envía nada desde la cuenta, y el email dice por qué. Si crees que es un error, escríbenos por el chat.
