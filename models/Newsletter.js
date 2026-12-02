@@ -71,8 +71,14 @@ const newsletterSchema = new mongoose.Schema(
 		},
 		// Its own HTML for the head of its website's pages, only ever sent on its own domain (lib/website-code.js).
 		customCode: { type: String },
-		// New signups get an email with a link and only join once they click it (confirmed opt-in).
-		requireConfirmation: { type: Boolean, default: false },
+		// New signups get an email with a link and only join once they click it (confirmed opt-in). On for new newsletters;
+		// one saved without it stays off, even loaded through the model (a plain default would turn it on there).
+		requireConfirmation: {
+			type: Boolean,
+			default() {
+				return this.isNew ? true : undefined;
+			},
+		},
 		// Checked when an issue is sent (lib/cleanup.js). Empty numbers use the newsletter's defaults.
 		cleanup: {
 			enabled: { type: Boolean, default: false },
