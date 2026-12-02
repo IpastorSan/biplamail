@@ -72,11 +72,13 @@ describe("the request's locale", () => {
 
 	test("is what the user menu sets", async () => {
 		const jar = new Map();
-		await runWithRequest({ jar }, () => setLocale("es"));
+		const revalidated = revalidatedPaths.length;
+		assert.equal(await runWithRequest({ jar }, () => setLocale("es")), true);
 		assert.equal(jar.get(LOCALE_COOKIE), "es");
-		assert.deepEqual(revalidatedPaths.at(-1), ["/", "layout"]);
-		await runWithRequest({ jar }, () => setLocale("fr"));
+		assert.equal(await runWithRequest({ jar }, () => setLocale("fr")), false);
+		assert.equal(await runWithRequest({ jar }, () => setLocale({ toString: () => "en" })), false);
 		assert.equal(jar.get(LOCALE_COOKIE), "es");
+		assert.equal(revalidatedPaths.length, revalidated, "anyone can call it: it never flushes the cache of the archives");
 	});
 });
 

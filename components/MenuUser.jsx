@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronsUpDown, CircleHelp, CreditCard, Languages, LogOut, UserRound } from "lucide-react";
 import { setLocale } from "@/app/actions/locale";
 import { signOut } from "@/app/signin/actions";
@@ -31,10 +32,15 @@ export default function MenuUser({ name, email, image, gravatarHash, status, has
 	const [isSigningOut, startSigningOut] = useTransition();
 	const t = useT("shell");
 	const locale = useLocale();
+	const router = useRouter();
 	const displayName = name?.trim() || email;
 
 	function signOutAfterAsking() {
 		if (askToSignOut()) startSigningOut(() => signOut());
+	}
+
+	async function switchLocale(next) {
+		if (await setLocale(next)) router.refresh();
 	}
 
 	return (
@@ -89,7 +95,7 @@ export default function MenuUser({ name, email, image, gravatarHash, status, has
 						{t("menuUser.language")}
 					</DropdownMenuSubTrigger>
 					<DropdownMenuSubContent>
-						<DropdownMenuRadioGroup value={locale} onValueChange={setLocale}>
+						<DropdownMenuRadioGroup value={locale} onValueChange={switchLocale}>
 							{LOCALES.map((option) => (
 								<DropdownMenuRadioItem key={option} value={option} lang={option}>
 									{t(`locales.${option}`)}
