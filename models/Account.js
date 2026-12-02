@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { guardJoins } from "../lib/account-scope.js";
+import { ASSESSMENT_SOURCES, ASSESSMENT_TRIGGERS, ASSESSMENT_VERDICTS } from "../lib/account-assessment-rules.js";
 import { REVIEW_STATES } from "../lib/account-review-rules.js";
 import { FIELD_TYPE_IDS } from "../lib/contact-fields.js";
 import { INTERVALS, PLAN_IDS } from "../lib/plans.js";
@@ -56,7 +57,7 @@ const accountSchema = new mongoose.Schema(
 		// campaign emails a day on probation, instead of PROBATION's. signals: what the review read about the account.
 		// ramp: since when the probation ramp (lib/probation-ramp.js) judges its sends, the last decision not its own, and
 		// whether that decision set a daily cap of its own, which the ramp then leaves as it is. history: every state it
-		// had, oldest first, with the daily cap a decision set.
+		// had, oldest first, with the daily cap a decision set, and the assessment's reasons and score.
 		review: {
 			state: { type: String, enum: REVIEW_STATES },
 			reason: { type: String, trim: true },
@@ -69,6 +70,22 @@ const accountSchema = new mongoose.Schema(
 				since: { type: Date },
 				isPinned: { type: Boolean },
 			},
+			// The automatic assessment's last run (lib/account-assessment.js): running while it goes on, then its verdict,
+			// what decided it (lib/account-assessment-rules.js ASSESSMENT_SOURCES), the AI's risk score, its reasons for the
+			// admins, the hard rules that applied and why the AI couldn't answer.
+			assessment: {
+				status: { type: String, enum: ["running", "done"] },
+				trigger: { type: String, enum: ASSESSMENT_TRIGGERS },
+				startedAt: { type: Date },
+				verdict: { type: String, enum: ASSESSMENT_VERDICTS },
+				source: { type: String, enum: ASSESSMENT_SOURCES },
+				score: { type: Number },
+				reasons: { type: [String], default: undefined },
+				rules: { type: [String], default: undefined },
+				model: { type: String },
+				failure: { type: String },
+				at: { type: Date },
+			},
 			history: {
 				type: [
 					{
@@ -77,6 +94,8 @@ const accountSchema = new mongoose.Schema(
 						reason: { type: String, trim: true },
 						by: { type: String, trim: true },
 						dailyLimit: { type: Number },
+						reasons: { type: [String], default: undefined },
+						score: { type: Number },
 						at: { type: Date, required: true },
 					},
 				],

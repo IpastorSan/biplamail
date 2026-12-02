@@ -3,6 +3,7 @@
 import { isValidObjectId } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { blockAccount, unblockAccount } from "@/lib/account-blocks";
+import { queueAssessment } from "@/lib/account-assessment";
 import { decideReview } from "@/lib/account-review";
 import { setLimitOverrides } from "@/lib/accounts";
 import { dismissAlertType, dismissAttention, getAttentionDetails } from "@/lib/admin-alerts";
@@ -152,6 +153,17 @@ export async function decideReviewAction(accountId, { state, reason, dailyLimit 
 	if (result.ok) log.info("admin", `Admin set account ${accountId} to ${result.state}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return result;
+}
+
+// The automatic assessment of an account in the review queue (lib/account-assessment.js), again: in the background, so
+// its verdict shows on the next look.
+export async function rerunAssessmentAction(accountId) {
+	const admin = await requireAdmin();
+	if (!isValidObjectId(accountId)) return { error: "Account not found" };
+	const { queued } = await queueAssessment({ accountId: String(accountId), trigger: "admin" });
+	if (!queued) return { error: "Only an account waiting for review is assessed" };
+	log.info("admin", `Admin re-ran the assessment of account ${accountId}`, { adminId: admin.id });
+	return { ok: true };
 }
 
 export async function saveLimits(_state, formData) {

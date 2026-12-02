@@ -1,4 +1,5 @@
 import ButtonsReview from "@/components/ButtonsReview";
+import ListAssessment from "@/components/ListAssessment";
 import ListRiskSignals from "@/components/ListRiskSignals";
 import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -7,7 +8,8 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { getAccountPlan } from "@/lib/plans";
 
 // The accounts waiting for the account review (lib/account-review.js listReviewQueue), oldest first: what they told
-// /welcome, their newsletters and the review's signals (lib/account-risk-rules.js), to decide on.
+// /welcome, their newsletters, the automatic assessment's last verdict and the review's signals (lib/account-risk-rules.js),
+// to decide on.
 export default function TableReviewQueue({ accounts }) {
 	return (
 		<div className="overflow-hidden rounded-xl bg-card shadow-border">
@@ -50,7 +52,10 @@ export default function TableReviewQueue({ accounts }) {
 								)}
 							</TableCell>
 							<TableCell className="hidden max-w-80 min-w-56 whitespace-normal md:table-cell">
-								<ListRiskSignals account={account} />
+								<div className="flex flex-col gap-2">
+									<ListAssessment assessment={account.review?.assessment} />
+									<ListRiskSignals account={account} />
+								</div>
 							</TableCell>
 							<TableCell className="hidden text-right sm:table-cell">{formatNumber(account.activeContacts)}</TableCell>
 							<TableCell className="hidden text-right text-muted-foreground sm:table-cell">

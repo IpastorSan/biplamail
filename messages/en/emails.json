@@ -163,7 +163,9 @@
 			"accountRejected": {
 				"title": "Your account wasn't approved",
 				"detail": "{reason}Mailfast can't send emails for this account.",
-				"action": "If you think it's a mistake, reply to this email or chat with us."
+				"action": "If you think it's a mistake, reply to this email or chat with us.",
+				"automatic": "Our automatic review found signs that your list wasn't collected with your readers' consent, like the names of the files you imported or the kinds of addresses in them. ",
+				"automaticAction": "This was an automatic decision: you can ask for a person to review it by replying to this email or chatting with us."
 			}
 		},
 		"inboxCheck": {

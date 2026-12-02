@@ -118,6 +118,12 @@ export default async function PlansPage() {
 				goes out. Meanwhile you can set up your newsletter, write, import your contacts and send test emails,
 				and signups get their welcome and confirmation emails. You get an email when it&apos;s decided.
 			</p>
+			<p>
+				Once your first import is in, an automatic review reads what Mailfast measured about your account, like the kinds of
+				addresses in your list and whether your website answers, never the addresses themselves, along with your
+				newsletter&apos;s description and first issue. It can approve your account with a daily cap, or not approve it when the
+				signs of a list collected without consent are clear. Anything less clear waits for a person.
+			</p>
 			<ul>
 				<li>Approved: your campaigns go out, up to your plan&apos;s limits.</li>
 				<li>
@@ -129,7 +135,10 @@ export default async function PlansPage() {
 					your account is approved. A middling one halves it. Many bounces, spam complaints or Gmail refusals, or almost no opens, send
 					your account back to review, and you get an email saying why.
 				</li>
-				<li>Not approved: nothing is sent from the account, and the email says why. If you think it&apos;s a mistake, chat with us.</li>
+				<li>
+					Not approved: nothing is sent from the account, and the email says why. If you think it&apos;s a mistake, chat with us.
+					When the automatic review decided it, the email says so, and a person reviews it if you ask.
+				</li>
 			</ul>
 
 			<h2 id="change">Changing or canceling</h2>

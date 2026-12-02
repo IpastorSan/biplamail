@@ -58,6 +58,7 @@ function fakeImport({ chunks = [], total } = {}) {
 		hasChunk: async ({ index }) => state.chunks.has(index),
 		queue: async ({ index }) => state.queued.push(index),
 		announce: async () => {},
+		assess: async () => {},
 	};
 	return { state, deps, add: (rows) => state.chunks.set(state.job.chunks++, { rows }) };
 }

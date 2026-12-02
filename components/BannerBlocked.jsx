@@ -1,6 +1,6 @@
 import { Ban, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getReviewReason, isRejected as isAccountRejected } from "@/lib/account-review-rules";
+import { getReviewReason, isRejected as isAccountRejected, isRejectedAutomatically } from "@/lib/account-review-rules";
 import { getT } from "@/lib/i18n/server";
 import { siteExtensions } from "@/lib/site-extensions";
 
@@ -21,7 +21,15 @@ export default async function BannerBlocked({ account }) {
 		>
 			<Ban aria-hidden className="size-4 shrink-0" />
 			<p className="line-clamp-2 min-w-0 text-[13px] leading-snug font-medium text-pretty md:truncate md:text-sm" title={reason}>
-				{isRejected ? (reason ? t("rejectedWithReason", { reason }) : t("rejected")) : reason ? t("titleWithReason", { reason }) : t("title")}
+				{isRejectedAutomatically(account)
+					? t("rejectedAutomatically")
+					: isRejected
+						? reason
+							? t("rejectedWithReason", { reason })
+							: t("rejected")
+						: reason
+							? t("titleWithReason", { reason })
+							: t("title")}
 				<span className="hidden font-normal text-white/75 xl:inline">
 					{isRejected ? t("nothingSentRejected") : account.billingPausedAt ? t("nothingSentOrBilled") : t("nothingSent")}
 				</span>

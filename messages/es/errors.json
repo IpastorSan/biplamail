@@ -394,6 +394,7 @@
 	"review": {
 		"pending": "Mailfast revisa las cuentas nuevas antes de que salga su primera campaña. Mientras tanto puedes escribir, importar y enviar emails de prueba, y te escribiremos en cuanto se apruebe.",
 		"rejected": "Esta cuenta no se ha aprobado para enviar{hasReason, select, yes {: {reason}} other {}}. Escríbenos por el chat si crees que es un error.",
+		"rejectedAutomatically": "Nuestra revisión automática no ha aprobado esta cuenta para enviar. Escríbenos por el chat para pedir que la revise una persona.",
 		"probation": "Por ahora las cuentas nuevas envían hasta {limit, number} emails de campaña cada {hours} horas, y quedan {left, number}: este envío necesita {recipients, number}. Envíalo a menos contactos, o más tarde."
 	}
 }
