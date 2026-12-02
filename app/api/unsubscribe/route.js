@@ -5,6 +5,7 @@ import { moveContact } from "@/lib/status-changes";
 import { verifyUnsubscribeToken } from "@/lib/unsubscribe";
 import Campaign from "@/models/Campaign";
 import Message from "@/models/Message";
+import { log } from "@/lib/log";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 // Bounced and complained contacts stay as they are: those statuses also block sending.
@@ -51,9 +52,9 @@ async function unsubscribe({ contactId, newsletterId }, via) {
 	);
 	if (!previous) return;
 
-	console.log(`[unsubscribe] Contact ${contactId} unsubscribed from newsletter ${newsletterId}`);
+	log.info("unsubscribe", `Contact ${contactId} unsubscribed from newsletter ${newsletterId}`);
 	await creditLatestCampaign({ accountId: previous.accountId, contactId, newsletterId, at }).catch((error) =>
-		console.error("[unsubscribe] Could not credit the campaign:", error.message)
+		log.error("unsubscribe", `Could not credit the campaign: ${error.message}`)
 	);
 }
 
@@ -95,7 +96,7 @@ export async function POST(request) {
 		await unsubscribe(reference, isPageForm ? "link" : "mail-app");
 		return respond(200, "done");
 	} catch (error) {
-		console.error("[unsubscribe] Failed:", error);
+		log.error("unsubscribe", "Failed", error);
 		return respond(500, "error");
 	}
 }

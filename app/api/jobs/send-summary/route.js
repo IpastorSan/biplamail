@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { withQStashSignature } from "@/lib/qstash-route";
 import { sendSummary } from "@/lib/summary-send";
 import { isObjectIdString } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -13,7 +14,7 @@ async function handleSummary(request) {
 	const newsletterId = String(body?.newsletterId ?? "");
 	if (!isObjectIdString(newsletterId)) return NextResponse.json({ skipped: "invalid" });
 	const result = await sendSummary({ newsletterId, key: body?.key });
-	console.info(`[summary] ${JSON.stringify({ newsletterId, key: body?.key, ...result })}`);
+	log.info("summary", "Done", { newsletterId, key: body?.key, ...result });
 	return NextResponse.json(result);
 }
 

@@ -4,6 +4,7 @@ import { requireAccount } from "@/lib/auth";
 import { syncCheckoutSession } from "@/lib/billing";
 import { isCloud } from "@/lib/config";
 import Account from "@/models/Account";
+import { log } from "@/lib/log";
 
 // Checkout's success URL. The webhook may not have arrived yet, so the session is read here too.
 export async function GET(request) {
@@ -14,7 +15,7 @@ export async function GET(request) {
 		try {
 			await syncCheckoutSession({ account, sessionId });
 		} catch (error) {
-			console.error("[billing] Couldn't read the checkout session:", error.message);
+			log.error("billing", `Couldn't read the checkout session: ${error.message}`);
 		}
 	}
 	const current = await Account.findById(account._id).lean();

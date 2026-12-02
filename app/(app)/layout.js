@@ -11,6 +11,7 @@ import { getSelectedNewsletter } from "@/lib/selected-newsletter";
 import { rememberTimeZone } from "@/lib/summary-send";
 import { OWNER_ROLE } from "@/lib/team-rules";
 import { TIME_ZONE_COOKIE } from "@/lib/time-zone";
+import { log } from "@/lib/log";
 
 export const metadata = ROOT_METADATA;
 export const viewport = ROOT_VIEWPORT;
@@ -23,7 +24,7 @@ export default async function AppLayout({ children }) {
 	const { account, ownAccount, role } = await getSelectedNewsletter();
 	if (role === OWNER_ROLE && (await needsOnboarding(ownAccount))) redirect("/welcome");
 	const timeZone = (await cookies()).get(TIME_ZONE_COOKIE)?.value;
-	after(() => rememberTimeZone(ownAccount, timeZone).catch((error) => console.error("[summary] Could not save the timezone:", error.message)));
+	after(() => rememberTimeZone(ownAccount, timeZone).catch((error) => log.error("summary", `Could not save the timezone: ${error.message}`)));
 
 	return (
 		<RootDocument lang={await getLocale()} namespaces={DASHBOARD_NAMESPACES} catalog={CATALOG_NAMESPACES}>

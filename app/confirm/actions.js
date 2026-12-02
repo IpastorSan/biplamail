@@ -9,6 +9,7 @@ import { readCountry } from "@/lib/countries";
 import { connectDb } from "@/lib/db";
 import { findOpenNewsletter } from "@/lib/public-newsletters";
 import { queueWelcomeEmail } from "@/lib/sending";
+import { log } from "@/lib/log";
 
 export async function confirmSubscription(token) {
 	const reference = verifyConfirmToken(token);
@@ -24,7 +25,7 @@ export async function confirmSubscription(token) {
 		// Skipped while the newsletter confirms signups: the confirmation was their one email.
 		after(() =>
 			queueWelcomeEmail({ newsletter, contact }).catch((error) =>
-				console.error(`[confirm] Welcome email for ${contact._id} failed:`, error.message)
+				log.error("confirm", `Welcome email for ${contact._id} failed: ${error.message}`)
 			)
 		);
 	}

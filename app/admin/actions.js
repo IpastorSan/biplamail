@@ -13,6 +13,7 @@ import { getGlobalSuppression, removeGlobalSuppression } from "@/lib/global-supp
 import { getPlan } from "@/lib/plans";
 import { serialize } from "@/lib/serialize";
 import { normalizeEmail } from "@/lib/validation";
+import { log } from "@/lib/log";
 
 const MAX_REASON_LENGTH = 200;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -46,7 +47,7 @@ export async function loadAttention(kind, id) {
 export async function dismissAttentionAction(kind, id) {
 	const admin = await requireAdmin();
 	if (!(await dismissAttention({ kind: String(kind), id: String(id), by: admin.email }))) return { error: "Not found" };
-	console.info(`[admin] ${admin.email} dismissed ${kind} ${id}`);
+	log.info("admin", `Admin dismissed ${kind} ${id}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true };
 }
@@ -56,7 +57,7 @@ export async function dismissAlertTypeAction(id) {
 	const admin = await requireAdmin();
 	const count = await dismissAlertType({ id: String(id), by: admin.email });
 	if (count === null) return { error: "Not found" };
-	console.info(`[admin] ${admin.email} dismissed ${count} alerts like ${id}`);
+	log.info("admin", `Admin dismissed ${count} alerts like ${id}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true, count };
 }
@@ -67,7 +68,7 @@ export async function blockAccountAction(accountId, reason) {
 	if (!isValidObjectId(accountId)) return { error: "Account not found" };
 	const text = String(reason ?? "").trim().slice(0, MAX_REASON_LENGTH);
 	const isBlocked = await blockAccount(accountId, { reason: text, by: "admin", detail: `Blocked by ${admin.email}` });
-	console.info(`[admin] ${admin.email} blocked account ${accountId}`);
+	log.info("admin", `Admin blocked account ${accountId}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return isBlocked ? { ok: true } : { error: "Already blocked" };
 }
@@ -126,10 +127,10 @@ export async function unblockAccountAction(accountId) {
 	try {
 		if (!(await unblockAccount(accountId))) return { error: "Not blocked" };
 	} catch (error) {
-		console.error(`[admin] The provider didn't resume account ${accountId}:`, error);
+		log.error("admin", `The provider didn't resume account ${accountId}`, error);
 		return { error: `Still blocked, the tenant wasn't resumed: ${error.message}` };
 	}
-	console.info(`[admin] ${admin.email} unblocked account ${accountId}`);
+	log.info("admin", `Admin unblocked account ${accountId}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true };
 }
@@ -142,7 +143,7 @@ export async function saveLimits(_state, formData) {
 	if (Object.values(limits).some(Number.isNaN)) return { error: "Use whole numbers, or leave empty for the plan's" };
 
 	if (!(await setLimitOverrides(accountId, limits))) return { error: "Account not found" };
-	console.info(`[admin] ${admin.email} set limits for account ${accountId}: ${JSON.stringify(limits)}`);
+	log.info("admin", `Admin set limits for account ${accountId}: ${JSON.stringify(limits)}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true, savedAt: Date.now() };
 }
@@ -158,7 +159,7 @@ export async function giveFreePlan(_state, formData) {
 	if (until && !(until > new Date())) return { error: "Pick an end date after today, or none" };
 
 	if (!(await grantFreePlan({ accountId, plan: plan.id, until, by: admin.email }))) return { error: "Account not found" };
-	console.info(`[admin] ${admin.email} gave account ${accountId} a free ${plan.name} plan${until ? ` until ${until.toISOString()}` : ""}`);
+	log.info("admin", `Admin gave account ${accountId} a free ${plan.name} plan${until ? ` until ${until.toISOString()}` : ""}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true, savedAt: Date.now() };
 }
@@ -167,7 +168,7 @@ export async function endFreePlan(accountId) {
 	const admin = await requireAdmin();
 	if (!isValidObjectId(accountId)) return { error: "Account not found" };
 	if (!(await revokeFreePlan(accountId))) return { error: "No free plan to end" };
-	console.info(`[admin] ${admin.email} ended the free plan of account ${accountId}`);
+	log.info("admin", `Admin ended the free plan of account ${accountId}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true };
 }
@@ -190,7 +191,7 @@ export async function removeUndeliverableAddress(email) {
 	if (!address) return { error: "Enter a valid email" };
 	const removed = await removeGlobalSuppression(address);
 	if (!removed) return { error: "Not on the list" };
-	console.info(`[admin] ${admin.email} took an address off the never-email list: ${removed.restored} contacts active again`);
+	log.info("admin", `Admin took an address off the never-email list: ${removed.restored} contacts active again`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true, restored: removed.restored };
 }

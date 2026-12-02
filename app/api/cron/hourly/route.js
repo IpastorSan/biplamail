@@ -5,6 +5,7 @@ import { recheckDomains } from "@/lib/domains";
 import { mendStalledImports } from "@/lib/import-jobs";
 import { checkPostshibaStatus } from "@/lib/postshiba-status";
 import { queueDueSummaries } from "@/lib/summary-send";
+import { log } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -21,6 +22,6 @@ export const GET = withCronSecret(async () => {
 		mendStalledImports(),
 		reconcileBillingPauses(),
 	]);
-	console.info(`[hourly] ${JSON.stringify({ postshiba, telegram, summaries, domains, imports, billing })}`);
+	log.info("hourly", "Done", { postshiba, telegram, summaries, domains, imports, billing });
 	return { postshiba, telegram, summaries, domains, imports, billing };
 });

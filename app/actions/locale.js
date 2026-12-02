@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { saveUserLocale } from "@/lib/accounts";
 import { getSession } from "@/lib/auth";
 import { isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
+import { log } from "@/lib/log";
 
 const ONE_YEAR = 365 * 24 * 60 * 60;
 
@@ -24,6 +25,6 @@ async function keepUserLocale(locale) {
 		const session = await getSession();
 		if (session?.user) await saveUserLocale(session.user.id, locale);
 	} catch (error) {
-		console.error("[locale] Could not keep the user's language:", error?.message);
+		log.error("locale", `Could not keep the user's language: ${error?.message}`);
 	}
 }

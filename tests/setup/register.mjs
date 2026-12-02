@@ -9,6 +9,9 @@ register("./hooks.mjs", import.meta.url);
 // The UI defaults to Spanish; the tests read the English copy unless they set the locale.
 process.env.DEFAULT_LOCALE = "en";
 
+// Server logs (lib/log.js) print errors only; a test that reads the others sets LOG_LEVEL itself.
+process.env.LOG_LEVEL ??= "error";
+
 // Mongoose warns on stderr each time a query uses an option it deprecated, which Vercel logs as an error: a test that
 // sets one off fails.
 process.on("warning", (warning) => {

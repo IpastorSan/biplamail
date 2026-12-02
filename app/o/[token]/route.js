@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { findTrackedMessage, recordEngagement } from "@/lib/email-events";
 import { readOpenToken } from "@/lib/tracking";
+import { log } from "@/lib/log";
 
 // A 1×1 transparent GIF.
 const PIXEL = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
@@ -12,7 +13,7 @@ export async function GET(_request, { params }) {
 		after(() =>
 			findTrackedMessage(messageId)
 				.then((message) => recordEngagement({ message, type: "Open" }))
-				.catch((error) => console.error("[tracking] Open not recorded:", error))
+				.catch((error) => log.error("tracking", "Open not recorded", error))
 		);
 	}
 	return new Response(PIXEL, {

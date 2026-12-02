@@ -3,6 +3,7 @@ import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { getSummarySettingsPath } from "@/lib/summary-links";
 import { saveSummaryFrequency } from "@/lib/summary-send";
 import { verifySummarySettingsToken } from "@/lib/summary-token";
+import { log } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function POST(request) {
 		return new NextResponse("Too many requests.", { status: 429, headers: NO_STORE });
 	}
 	await saveSummaryFrequency({ ...reference, frequency: "off" });
-	console.info(`[summary] Turned off by one-click unsubscribe for newsletter ${reference.newsletterId} of account ${reference.accountId}`);
+	log.info("summary", `Turned off by one-click unsubscribe for newsletter ${reference.newsletterId} of account ${reference.accountId}`);
 	return new NextResponse("Summary emails are off.", { status: 200, headers: NO_STORE });
 }
 
