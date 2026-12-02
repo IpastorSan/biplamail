@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { withBotId } from "botid/next/config";
 
@@ -43,9 +44,22 @@ const SITE_EXTENSIONS = Object.entries({
 // (lib/i18n/catalog.js). tests/i18n-layouts.test.mjs follows this alias.
 export const BROWSER_ALIASES = { "@/lib/i18n/catalog": "./lib/i18n/catalog.browser.js" };
 
+// Error reports' release (lib/error-reporting-rules.js): the commit built, read here so the browser's reports carry it
+// too.
+function getGitCommit() {
+	try {
+		return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+	} catch {
+		return undefined;
+	}
+}
+const IS_REPORTING = Boolean(process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN);
+const RELEASE = IS_REPORTING ? process.env.SENTRY_RELEASE || process.env.VERCEL_GIT_COMMIT_SHA || getGitCommit() : undefined;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	poweredByHeader: false,
+	env: RELEASE ? { NEXT_PUBLIC_SENTRY_RELEASE: RELEASE } : {},
 	turbopack: {
 		resolveAlias: {
 			...Object.fromEntries(SITE_EXTENSIONS),

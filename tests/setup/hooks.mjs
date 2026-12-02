@@ -25,6 +25,7 @@ const STUBS = {
 	"@better-auth/cimd/node": stub("cimd-node.mjs"),
 	"botid/server": stub("botid-server.mjs"),
 	"canvas-confetti": stub("canvas-confetti.mjs"),
+	"@sentry/nextjs": stub("sentry.mjs"),
 	"@/lib/ses": stub("ses.mjs"),
 	"@/lib/dns-check": stub("dns-check.mjs"),
 	"@/lib/mail-domains": stub("mail-domains.mjs"),
