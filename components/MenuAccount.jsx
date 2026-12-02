@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { Ban, CircleOff, Gauge, Gift, Loader2, MoreHorizontal, ShieldCheck } from "lucide-react";
+import { Ban, CircleCheck, CircleOff, Gauge, Gift, Hourglass, Loader2, MoreHorizontal, ShieldCheck, UserX } from "lucide-react";
 import { blockAccountAction, endFreePlan, giveFreePlan, saveLimits, unblockAccountAction } from "@/app/admin/actions";
+import FormReview from "@/components/FormReview";
 import InputDate from "@/components/InputDate";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,11 +22,15 @@ import { formatCompact, formatNumber } from "@/lib/format";
 import { PLANS } from "@/lib/plans";
 import { toast } from "@/lib/toast";
 
-// freePlan: { plan, until } while the account has a free plan running. blockedBy: who blocked it, while it's blocked.
+// freePlan: { plan, until } while the account has a free plan running. blockedBy: who blocked it, while it's blocked and
+// not rejected. reviewState: where the account review has it (lib/account-review.js), null on a self-hosted server.
 export default function MenuAccount({
 	accountId,
 	email,
 	blockedBy,
+	reviewState = null,
+	dailyLimit = null,
+	probation,
 	blockReason,
 	hasLimits,
 	canGiveFreePlan,
@@ -62,7 +67,25 @@ export default function MenuAccount({
 							End free plan
 						</DropdownMenuItem>
 					)}
-					{blockedBy ? (
+					{reviewState && reviewState !== "approved" && (
+						<DropdownMenuItem onSelect={() => setDialog("approved")}>
+							<CircleCheck />
+							Approve account
+						</DropdownMenuItem>
+					)}
+					{reviewState && (
+						<DropdownMenuItem onSelect={() => setDialog("probation")}>
+							<Hourglass />
+							{reviewState === "probation" ? "Change probation" : "Put on probation"}
+						</DropdownMenuItem>
+					)}
+					{reviewState && reviewState !== "rejected" && (
+						<DropdownMenuItem variant="destructive" onSelect={() => setDialog("rejected")}>
+							<UserX />
+							Reject account
+						</DropdownMenuItem>
+					)}
+					{reviewState === "rejected" ? null : blockedBy ? (
 						<DropdownMenuItem onSelect={() => setDialog("unblock")}>
 							<ShieldCheck />
 							Unblock account
@@ -79,6 +102,16 @@ export default function MenuAccount({
 				<DialogContent className={dialog === "free-plan" ? "sm:max-w-md" : "sm:max-w-sm"}>
 					{dialog === "free-plan" && <FormFreePlan accountId={accountId} email={email} freePlan={freePlan} onDone={() => setDialog(null)} />}
 					{dialog === "end-free-plan" && <FormEndFreePlan accountId={accountId} email={email} onDone={() => setDialog(null)} />}
+					{["approved", "probation", "rejected"].includes(dialog) && (
+						<FormReview
+							accountId={accountId}
+							email={email}
+							state={dialog}
+							dailyLimit={dailyLimit}
+							probation={probation}
+							onDone={() => setDialog(null)}
+						/>
+					)}
 					{dialog === "block" && <FormBlock accountId={accountId} email={email} onDone={() => setDialog(null)} />}
 					{dialog === "unblock" && (
 						<FormUnblock accountId={accountId} email={email} blockedBy={blockedBy} blockReason={blockReason} onDone={() => setDialog(null)} />

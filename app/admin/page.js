@@ -15,7 +15,9 @@ import { SkeletonSendingCapacity, SkeletonSesAccount } from "@/components/Skelet
 import StateEmpty from "@/components/StateEmpty";
 import TableAccounts from "@/components/TableAccounts";
 import TableRecentCampaigns from "@/components/TableRecentCampaigns";
+import TableReviewQueue from "@/components/TableReviewQueue";
 import TextEmpty from "@/components/TextEmpty";
+import { countReviewQueue, listReviewQueue } from "@/lib/account-review";
 import { listAccountsForAdmin } from "@/lib/accounts";
 import { getAccountTotals, getEmailStats, listAttention, listRecentCampaigns } from "@/lib/admin-stats";
 import { requireAdmin } from "@/lib/auth";
@@ -41,7 +43,7 @@ export default async function AdminPage({ searchParams }) {
 	const pinnedId = isObjectIdString(account) ? account : null;
 	const now = new Date();
 	const capacity = getSendingCapacity({ now });
-	const [totals, emails, campaigns, attention, accounts, pinned, undeliverable] = await Promise.all([
+	const [totals, emails, campaigns, attention, accounts, pinned, undeliverable, queue, queued] = await Promise.all([
 		getAccountTotals({ now }),
 		getEmailStats({ now }),
 		listRecentCampaigns(),
@@ -49,6 +51,8 @@ export default async function AdminPage({ searchParams }) {
 		listAccountsForAdmin({ search, limit: ACCOUNTS_SHOWN }),
 		pinnedId ? listAccountsForAdmin({ accountId: pinnedId }) : [],
 		countGlobalSuppressions(),
+		listReviewQueue(),
+		countReviewQueue(),
 	]);
 	const hasPlans = isCloud();
 	const listed = [...pinned, ...accounts.filter(({ _id }) => String(_id) !== pinnedId)];
@@ -87,6 +91,18 @@ export default async function AdminPage({ searchParams }) {
 						<CardSendingCapacity capacity={capacity} />
 					</Suspense>
 				</div>
+
+				{queue.length > 0 && (
+					<section id="review" style={{ "--stagger": 2 }} className="flex scroll-mt-6 flex-col gap-3 animate-enter">
+						<h2 className="text-sm font-medium text-muted-foreground">
+							Waiting for review
+							<span className="font-normal tabular-nums">
+								{` · ${formatNumber(queued)}${queued > queue.length ? `, the oldest ${formatNumber(queue.length)}` : ""}`}
+							</span>
+						</h2>
+						<TableReviewQueue accounts={serialize(queue)} />
+					</section>
+				)}
 
 				<div style={{ "--stagger": 2 }} className="grid gap-8 animate-enter lg:grid-cols-3">
 					<section className="flex min-w-0 flex-col gap-3 lg:col-span-2">

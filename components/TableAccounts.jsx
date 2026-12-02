@@ -2,8 +2,9 @@ import BadgeStatus from "@/components/BadgeStatus";
 import MenuAccount from "@/components/MenuAccount";
 import TextEmpty from "@/components/TextEmpty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getProbationLimit, getReviewState } from "@/lib/account-review-rules";
 import { describeBlocker, getAccountStatus, isBlocked } from "@/lib/account-state";
-import { LIMITS, isCloud } from "@/lib/config";
+import { LIMITS, PROBATION, isCloud } from "@/lib/config";
 import { formatCompact, formatDate, formatNumber } from "@/lib/format";
 import { getAccountLimits, getAccountPlan, getPlan, hasActiveFreePlan, isOnFreePlan } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,8 @@ export default function TableAccounts({ accounts, pinnedId }) {
 						const freePlan = hasActiveFreePlan(account) ? { plan: account.comp.plan, until: account.comp.until ?? null } : null;
 						const limits = getAccountLimits(account);
 						const hasOverrides = Object.values(account.limitOverrides ?? {}).some((value) => value !== undefined && value !== null);
-						const blockedBy = isBlocked(account) ? `Blocked by ${describeBlocker(account.pausedBy)}` : null;
+						const reviewState = getReviewState(account);
+						const blockedBy = isBlocked(account) && reviewState !== "rejected" ? `Blocked by ${describeBlocker(account.pausedBy)}` : null;
 						return (
 							<TableRow key={account._id} data-state={account._id === pinnedId ? "selected" : undefined} className="tabular-nums">
 								<TableCell className="max-w-0 py-2.5 pl-4 sm:w-1/4">
@@ -43,6 +45,7 @@ export default function TableAccounts({ accounts, pinnedId }) {
 											{account.pauseReason && `: ${account.pauseReason}`}
 										</span>
 									)}
+									<ReviewState account={account} state={reviewState} />
 								</TableCell>
 								{hasPlans && (
 									<TableCell className="whitespace-nowrap">
@@ -69,6 +72,9 @@ export default function TableAccounts({ accounts, pinnedId }) {
 										accountId={account._id}
 										email={account.ownerEmail}
 										blockedBy={blockedBy}
+										reviewState={hasPlans ? reviewState : null}
+										dailyLimit={account.review?.dailyLimit ?? null}
+										probation={PROBATION}
 										blockReason={account.pauseReason ?? null}
 										hasLimits={hasPlans}
 										canGiveFreePlan={hasPlans}
@@ -83,6 +89,21 @@ export default function TableAccounts({ accounts, pinnedId }) {
 				</TableBody>
 			</Table>
 		</div>
+	);
+}
+
+// Where the account review has it (lib/account-review.js), unless approved.
+function ReviewState({ account, state }) {
+	if (state === "approved") return null;
+	const text = {
+		pending_review: "In review",
+		probation: `Probation: ${formatNumber(getProbationLimit(account))} campaign emails a day`,
+		rejected: `Rejected${account.review?.reason ? `: ${account.review.reason}` : ""}`,
+	}[state];
+	return (
+		<span className={cn("block truncate text-xs", state === "rejected" ? "text-red-600 dark:text-red-400" : "text-muted-foreground")} title={text}>
+			{text}
+		</span>
 	);
 }
 
