@@ -228,7 +228,7 @@ describe("the probation ramp", () => {
 		assert.equal((await loadReview(user)).dailyLimit, undefined);
 	});
 
-	test("only the ramp sends an account back to review, and a self-hosted server has no ramp", async () => {
+	test("an admin never sends an account back to review, and a self-hosted server has no ramp", async () => {
 		const user = await onProbation("ramp-only@example.com");
 		assert.equal((await decide(user, { state: "pending_review" })).error, "Approve, put on probation or reject");
 		const saved = process.env.MAILFAST_CLOUD;

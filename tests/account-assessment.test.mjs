@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ASSESSMENT, applyHardRules, decideAssessment, parseAssessment, summarizeSignals } from "../lib/account-assessment-rules.js";
+import {
+	ASSESSMENT,
+	REASSESSMENT,
+	applyHardRules,
+	decideAssessment,
+	getProbationDecider,
+	getReassessment,
+	parseAssessment,
+	summarizeSignals,
+} from "../lib/account-assessment-rules.js";
 import { getRejectedProblem } from "../lib/account-state.js";
 import { translateOwnerText } from "../lib/owner-i18n.js";
 import { ownerText } from "../lib/owner-text.js";
@@ -384,5 +393,198 @@ describe("when it runs", () => {
 		const result = await withEnv({ MAILFAST_CLOUD: "" }, () => m.assessment.runAssessment({ accountId: user.accountId }));
 		assert.deepEqual(result, { skipped: "self-hosted" });
 		assert.equal((await loadReview(user)).assessment, undefined);
+	});
+});
+
+// A bought list on top of the clean creator's 300 readers, as MF-41 counts it after a second import.
+function withBoughtList(base = FIXTURES.cleanCreator) {
+	const imports = base.imports;
+	return {
+		...base,
+		imports: {
+			...imports,
+			count: imports.count + 1,
+			fileLabels: ["apollo", "leads"],
+			rows: imports.rows + 5_200,
+			addresses: imports.addresses + 5_000,
+			mailbox: imports.mailbox + 200,
+			company: imports.company + 4_600,
+			role: imports.role + 700,
+		},
+	};
+}
+
+function grown(base, addresses) {
+	return { ...base, imports: { ...base.imports, count: base.imports.count + 1, addresses: base.imports.addresses + addresses, mailbox: base.imports.mailbox + addresses } };
+}
+
+describe("again after a later import, on the probation the assessment chose", () => {
+	const onProbation = (by, assessed = { addresses: 300, flags: [] }) => ({
+		state: "probation",
+		ramp: { since: new Date(), by, isPinned: false },
+		assessment: { status: "done", ...assessed },
+	});
+
+	test("a big or risky import while the assessment's probation lasts; never a person's probation", () => {
+		const clean = FIXTURES.cleanCreator;
+		const ai = onProbation("ai");
+		assert.equal(getReassessment({ review: ai, signals: clean }), null, "nothing new");
+		assert.deepEqual(getReassessment({ review: ai, signals: grown(clean, REASSESSMENT.maxAddedAddresses + 1) }), [
+			"It imported 2,001 more addresses after its assessment (300 then)",
+		]);
+		assert.ok(getReassessment({ review: ai, signals: grown(clean, REASSESSMENT.minAddedAddresses) }), "500 more on 300: more than doubled");
+		assert.equal(getReassessment({ review: ai, signals: grown(clean, REASSESSMENT.minAddedAddresses - 1) }), null, "under the floor");
+		const big = onProbation("ai", { addresses: 1_500, flags: [] });
+		assert.equal(getReassessment({ review: big, signals: grown({ ...clean, imports: { ...clean.imports, addresses: 1_500 } }, 1_400) }), null, "grew, but not doubled");
+
+		const leads = { ...clean, imports: { ...clean.imports, count: 2, fileLabels: ["leads"] } };
+		assert.deepEqual(getReassessment({ review: ai, signals: leads }), ["A later import brought: Lead file"]);
+		assert.equal(getReassessment({ review: onProbation("ai", { addresses: 300, flags: ["leadFileName"] }), signals: leads }), null, "already read");
+		assert.ok(getReassessment({ review: onProbation("ai", {}), signals: grown(clean, 300) }), "a run from before kept nothing: everything counts as new");
+
+		for (const review of [onProbation("admin@example.com"), { ...ai, state: "approved" }, { ...ai, state: "pending_review" }, null]) {
+			assert.equal(getReassessment({ review, signals: withBoughtList() }), null, JSON.stringify(review?.state));
+		}
+	});
+
+	test("who put an account on probation: the ramp's own steps never count, and an older ramp reads the history", () => {
+		const history = (...by) => by.map((who) => ({ state: "probation", by: who, at: new Date() }));
+		assert.equal(getProbationDecider({ state: "probation", ramp: { since: new Date(), by: "ai" }, history: history("admin@example.com") }), "ai");
+		assert.equal(getProbationDecider({ state: "probation", ramp: { since: new Date() }, history: history("ai", "auto", "auto") }), "ai");
+		assert.equal(getProbationDecider({ state: "probation", ramp: { since: new Date() }, history: history("ai", "admin@example.com", "auto") }), "admin@example.com");
+		assert.equal(getProbationDecider({ state: "approved", ramp: { by: "ai" } }), null);
+	});
+
+	test("a clean small first import, then a bought list: rejected, never sent to", async () => {
+		const user = await fixture(FIXTURES.cleanCreator);
+		assert.equal((await m.assessment.runAssessment({ accountId: user.accountId })).verdict, "probation");
+		const first = await loadReview(user);
+		assert.deepEqual([first.state, first.ramp.by, first.assessment.addresses, first.assessment.flags], ["probation", "ai", 300, []]);
+		// The ramp's own steps keep it the assessment's probation.
+		assert.equal((await m.review.decideReview({ accountId: user.accountId, state: "probation", dailyLimit: 2_000, by: "auto", rampSince: first.ramp.since })).ok, true);
+
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { "review.signals.v1": withBoughtList() } });
+		const before = published.length;
+		assert.deepEqual(await m.assessment.queueAssessment({ accountId: user.accountId, trigger: "import" }), { queued: true });
+		const [job] = published.slice(before).filter(({ url }) => url.endsWith("/api/jobs/assess-account"));
+		assert.deepEqual(job.body, { accountId: String(user.accountId), trigger: "reimport" });
+
+		const requests = openaiRequests.length;
+		const since = platformEmails.length;
+		assert.deepEqual(await m.assessment.runAssessment(job.body), { verdict: "reject", source: "rules", applied: true });
+		assert.equal(openaiRequests.length, requests);
+		const account = await m.Account.findById(user.accountId).lean();
+		assert.deepEqual([account.review.state, account.review.decidedBy, account.status, account.pausedBy], ["rejected", "ai", "paused", "review"]);
+		assert.deepEqual(account.review.assessment.trigger, "reimport");
+		assert.equal(account.review.history.at(-1).reasons[0], "It imported 5,000 more addresses after its assessment (300 then)");
+		assert.ok(account.review.history.at(-1).reasons.includes("Import file names say apollo"));
+		assert.equal(emailsTo(user, since)[0].subject, "[Mailfast] Your account wasn't approved");
+		assert.deepEqual(await m.assessment.runAssessment(job.body), { skipped: "not waiting" }, "a second delivery does nothing");
+	});
+
+	test("an import with a lead file name, through the import job, goes back to the queue when the AI is unsure", async () => {
+		const user = await fixture(FIXTURES.cleanCreator);
+		await m.assessment.runAssessment({ accountId: user.accountId });
+		const before = published.length;
+		const rows = [{ email: "reader1@example.org" }, { email: "reader2@example.org" }];
+		const imported = await as(user, () => m.contacts.importContacts({ newsletterId: user.newsletterId, consent: true, rows, fileName: "leads-q3.csv" }));
+		assert.equal(imported.status, "done", JSON.stringify(imported));
+		const jobs = published.slice(before).filter(({ url }) => url.endsWith("/api/jobs/assess-account"));
+		assert.deepEqual(jobs.map(({ body }) => body), [{ accountId: String(user.accountId), trigger: "reimport" }]);
+
+		answer = (body) => {
+			assert.match(body.input, /assessed again because \(reliable\):\nA later import brought: Lead file/);
+			return respond({ verdict: "probation", score: 5, reasons: ["Mailbox addresses"] });
+		};
+		const since = platformEmails.length;
+		assert.deepEqual(await m.assessment.runAssessment(jobs[0].body), { verdict: "review", source: "ai", applied: true });
+		const review = await loadReview(user);
+		assert.deepEqual([review.state, review.decidedBy, review.history.at(-1).state], ["pending_review", "ai", "pending_review"]);
+		const [email] = emailsTo(user, since);
+		assert.equal(email.subject, "[Mailfast] Your campaigns wait for a new review");
+		assert.match(email.text, /You imported a large list, or one with addresses that need a closer look/);
+		assert.match(translateOwnerText(ownerText("alerts.accountInReview.import"), "es"), /Has importado una lista grande/);
+		const alert = await m.Alert.findOne({ accountId: null, key: `account-back-in-review:${user.accountId}` }).lean();
+		assert.match(alert.occurrences.at(-1).detail, /A later import brought: Lead file/);
+
+		const queue = (await m.review.listReviewQueue()).filter(({ _id }) => _id.equals(user.accountId));
+		const html = renderToStaticMarkup(createElement(m.TableReviewQueue, { accounts: JSON.parse(JSON.stringify(queue)) }));
+		assert.ok(html.includes("after a later import"), html);
+		assert.deepEqual(await m.assessment.queueAssessment({ accountId: user.accountId, trigger: "import" }), { queued: false }, "waiting: a person decides");
+	});
+
+	test("a clean list that grew stays on probation, its ramp as it was, and isn't assessed again for the same addresses", async () => {
+		const user = await fixture(FIXTURES.socialCreator);
+		answer = { verdict: "probation", score: 10, reasons: ["Mailbox addresses"] };
+		await m.assessment.runAssessment({ accountId: user.accountId });
+		const first = await loadReview(user);
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { "review.signals.v1": grown(FIXTURES.socialCreator, 1_200), "review.dailyLimit": 2_000 } });
+		answer = { verdict: "probation", score: 15, reasons: ["Still mailbox addresses"] };
+		assert.deepEqual(await m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" }), { verdict: "probation", source: "ai", applied: true });
+		const review = await loadReview(user);
+		assert.deepEqual([review.state, review.dailyLimit, review.ramp.since.getTime(), review.ramp.by], ["probation", 2_000, first.ramp.since.getTime(), "ai"]);
+		assert.deepEqual([review.history.at(-1).by, review.history.at(-1).score, review.assessment.addresses], ["ai", 15, 2_080]);
+		assert.deepEqual(await m.assessment.queueAssessment({ accountId: user.accountId, trigger: "import" }), { queued: false });
+		assert.deepEqual(await m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" }), { skipped: "not waiting" });
+	});
+
+	test("an account a person put on probation or approved is never assessed again", async () => {
+		const onProbation = await fixture(FIXTURES.cleanCreator);
+		await m.assessment.runAssessment({ accountId: onProbation.accountId });
+		assert.equal((await as(admin, () => m.admin.decideReviewAction(String(onProbation.accountId), { state: "probation", dailyLimit: "500" }))).ok, true);
+		const approved = await fixture(FIXTURES.cleanCreator);
+		assert.equal((await as(admin, () => m.admin.decideReviewAction(String(approved.accountId), { state: "approved" }))).ok, true);
+
+		for (const user of [onProbation, approved]) {
+			const before = (await loadReview(user)).history.length;
+			await m.Account.updateOne({ _id: user.accountId }, { $set: { "review.signals.v1": withBoughtList() } });
+			assert.deepEqual(await m.assessment.queueAssessment({ accountId: user.accountId, trigger: "import" }), { queued: false });
+			assert.deepEqual(await m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" }), { skipped: "not waiting" });
+			const review = await loadReview(user);
+			assert.equal(review.decidedBy, "admin@example.com");
+			assert.equal(review.history.length, before);
+		}
+	});
+
+	test("a person's decision while it runs wins, and two runs never overlap", async () => {
+		const user = await fixture(FIXTURES.socialCreator);
+		answer = { verdict: "probation", score: 10, reasons: ["Mailbox addresses"] };
+		await m.assessment.runAssessment({ accountId: user.accountId });
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { "review.signals.v1": grown(FIXTURES.socialCreator, 3_000) } });
+		let release;
+		answer = () => new Promise((resolve) => (release = () => resolve(respond({ verdict: "reject", score: 99, reasons: ["Bought"] }))));
+		const first = m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" });
+		while (!release) await new Promise((resolve) => setImmediate(resolve));
+		assert.deepEqual(await m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" }), { skipped: "not waiting" });
+		assert.equal((await as(admin, () => m.admin.decideReviewAction(String(user.accountId), { state: "probation", dailyLimit: "800" }))).ok, true);
+		release();
+		assert.equal((await first).applied, false);
+		const review = await loadReview(user);
+		assert.deepEqual([review.state, review.decidedBy, review.dailyLimit], ["probation", "admin@example.com", 800]);
+	});
+
+	test("a run that died leaves the import to the next one", async () => {
+		const user = await fixture(FIXTURES.socialCreator);
+		answer = { verdict: "probation", score: 10, reasons: ["Mailbox addresses"] };
+		await m.assessment.runAssessment({ accountId: user.accountId });
+		const died = new Date(Date.now() - 10 * 60 * 1000);
+		await m.Account.updateOne(
+			{ _id: user.accountId },
+			{ $set: { "review.signals.v1": grown(FIXTURES.socialCreator, 3_000), "review.assessment.status": "running", "review.assessment.startedAt": died } }
+		);
+		assert.deepEqual(await m.assessment.queueAssessment({ accountId: user.accountId, trigger: "import" }), { queued: true });
+		answer = { verdict: "review", score: 60, reasons: ["A big jump"] };
+		assert.deepEqual(await m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" }), { verdict: "review", source: "ai", applied: true });
+		assert.equal((await loadReview(user)).state, "pending_review");
+	});
+
+	test("without an AI answer, a person decides", async () => {
+		const user = await fixture(FIXTURES.socialCreator);
+		answer = { verdict: "probation", score: 10, reasons: ["Mailbox addresses"] };
+		await m.assessment.runAssessment({ accountId: user.accountId });
+		await m.Account.updateOne({ _id: user.accountId }, { $set: { "review.signals.v1": grown(FIXTURES.socialCreator, 3_000) } });
+		const result = await withEnv({ OPENAI_MODERATION_API_KEY: "", OPENAI_API_KEY: "" }, () => m.assessment.runAssessment({ accountId: user.accountId, trigger: "reimport" }));
+		assert.deepEqual(result, { verdict: "review", source: "fallback", applied: true });
+		assert.equal((await loadReview(user)).state, "pending_review");
 	});
 });
