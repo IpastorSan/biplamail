@@ -198,7 +198,10 @@
 		"nothingSentOrBilled": " · Nothing is sent or billed until it's unblocked",
 		"nothingSent": " · Nothing is sent until it's unblocked",
 		"chat": "Chat with us",
-		"adminCanUnblock": "An admin can unblock it"
+		"adminCanUnblock": "An admin can unblock it",
+		"rejected": "Account not approved",
+		"rejectedWithReason": "Account not approved: {reason}",
+		"nothingSentRejected": " · Nothing is sent from this account"
 	},
 	"tableDnsRecords": {
 		"type": "Type",
@@ -213,5 +216,9 @@
 		"clicks": "Clicks",
 		"share": "Share",
 		"countedSince": "Counted since {date}."
+	},
+	"bannerReview": {
+		"title": "Your account is in review",
+		"detail": " · Campaigns go out once it's approved. Write, import and send tests meanwhile."
 	}
 }

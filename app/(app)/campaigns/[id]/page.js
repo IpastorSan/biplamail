@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import CampaignReport from "@/components/CampaignReport";
 import FormCampaign from "@/components/FormCampaign";
 import { scoped } from "@/lib/account-scope";
+import { isInReview } from "@/lib/account-review-rules";
 import { getAccountSendProblem, hasActiveSubscription, isBlocked } from "@/lib/account-state";
 import { getArchiveIssue, listOtherIssuePictures } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
@@ -172,6 +173,7 @@ export default async function CampaignPage({ params, searchParams }) {
 			sendTimes={sendTimes}
 			archiveUrlBase={newsletter.archiveEnabled ? getArchiveUrls(newsletter).absolutePost("") : null}
 			planProblem={plan.problem}
+			isInReview={!getAccountSendProblem(account) && isInReview(account)}
 			emailsLeft={plan.emailsLeft}
 			pace={getPace({ sender: senderVolumes })}
 			newContacts={audience.neverMailed}

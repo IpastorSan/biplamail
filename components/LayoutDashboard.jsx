@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import BannerBlocked from "@/components/BannerBlocked";
 import BannerPlan from "@/components/BannerPlan";
+import BannerReview from "@/components/BannerReview";
 import ButtonNotifications from "@/components/ButtonNotifications";
 import MenuUser from "@/components/MenuUser";
 import NavMobile from "@/components/NavMobile";
@@ -14,6 +15,7 @@ import ProviderPaywall from "@/components/ProviderPaywall";
 import ProviderTeamRole from "@/components/ProviderTeamRole";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MenuItems, SiteAnalytics, SupportChat, WhatsNew } from "@/components/SiteExtensions";
+import { isInReview, isRejected } from "@/lib/account-review-rules";
 import { getSendingStatus, hasActiveSubscription, isBlocked } from "@/lib/account-state";
 import { translateMessage } from "@/lib/error-words";
 import { getT } from "@/lib/i18n/server";
@@ -58,7 +60,7 @@ export default async function LayoutDashboard({ user, account, ownAccount = acco
 		<ProviderPaywall hasPlan={hasPlan} pricing={getPricing(getRecommendedPlanId(account, plans), plans)}>
 			<ProviderTeamRole role={role}>
 				<ProviderNotifications initial={notifications} supportChatPath={siteExtensions.supportChatPath}>
-					{!isTeam && (isBlocked(account) ? <BannerBlocked account={account} /> : isCloud() && !hasPlan && <BannerPlan account={account} plans={plans} />)}
+					{!isTeam && <BannerAccount account={account} hasPlan={hasPlan} plans={plans} />}
 					<div className="flex min-h-[calc(100dvh-var(--plan-bar-height))] flex-col md:flex-row">
 						<NavSidebar
 							isCollapsed={isSidebarCollapsed}
@@ -116,8 +118,23 @@ export default async function LayoutDashboard({ user, account, ownAccount = acco
 }
 
 // getSendingStatus in the dashboard's language: a block's reason, written by an admin, stays as it is.
-async function translateSendingStatus(status) {
+async function translateSendingStatus({ limit, ...status }) {
 	const [t, tErrors] = await Promise.all([getT("shell.menuUser.status"), getT("errors")]);
-	const hints = { blocked: () => translateMessage(tErrors, status.hint), noPlan: () => t("noPlanHint"), off: () => t("offHint") };
+	const hints = {
+		blocked: () => translateMessage(tErrors, status.hint),
+		rejected: () => t("rejectedHint"),
+		noPlan: () => t("noPlanHint"),
+		off: () => t("offHint"),
+		inReview: () => t("inReviewHint"),
+		probation: () => t("probationHint", { limit }),
+	};
 	return { ...status, label: t(status.id), hint: hints[status.id]?.() ?? null };
+}
+
+// Across the top while the account can't send as it should: blocked or rejected by the account review, without a plan,
+// or still in the review (lib/account-review.js).
+function BannerAccount({ account, hasPlan, plans }) {
+	if (isBlocked(account) || isRejected(account)) return <BannerBlocked account={account} />;
+	if (isCloud() && !hasPlan) return <BannerPlan account={account} plans={plans} />;
+	return isInReview(account) ? <BannerReview /> : null;
 }

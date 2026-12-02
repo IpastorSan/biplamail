@@ -123,8 +123,8 @@
 		},
 		"plans": {
 			"title": "Plans and billing",
-			"summary": "What counts as an email and a subscriber, the monthly limits, and changing or canceling.",
-			"description": "Mailfast plans and billing: what counts as an email and as a subscriber, what happens at the limit, what works without a plan, and changing or canceling a plan."
+			"summary": "What counts as an email and a subscriber, the monthly limits, the review of new accounts, and changing or canceling.",
+			"description": "Mailfast plans and billing: what counts as an email and as a subscriber, what happens at the limit, what works without a plan, the review of new accounts, and changing or canceling a plan."
 		},
 		"api-and-ai": {
 			"title": "API and AI assistants",

@@ -3,7 +3,7 @@ import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS } from "@/lib/config";
+import { LIMITS, PROBATION } from "@/lib/config";
 import { getHelpHref } from "@/lib/help";
 import { createLocaleFormat } from "@/lib/i18n/locale";
 import { PLANS, YEARLY_MONTHS } from "@/lib/plans";
@@ -110,6 +110,25 @@ export default function PlansEs() {
 				contactos al día a mano. Enviar, los emails de prueba, importar, exportar, tu propio dominio, las claves de API y los
 				asistentes de IA necesitan un plan, igual que tu web y su formulario de alta, que se ponen en línea con tu plan.
 			</p>
+
+			<h2 id="review">Revisión de cuentas nuevas</h2>
+			<p>
+				Los emails de todos los clientes comparten la reputación de envío de Mailfast, así que revisamos cada cuenta nueva antes de
+				que salga su primera campaña. Mientras tanto puedes configurar tu newsletter, escribir,
+				importar tus contactos y enviar emails de prueba, y las altas reciben sus emails de bienvenida y de confirmación. Te llega
+				un email cuando se decide.
+			</p>
+			<ul>
+				<li>Aprobada: tus campañas salen, hasta los límites de tu plan.</li>
+				<li>
+					Aprobada con tope diario: tus campañas salen, hasta {formatNumber(PROBATION.dailyRecipients)} emails de campaña cada{" "}
+					{PROBATION.windowHours} horas mientras salen tus primeros envíos. Un envío más grande espera: envíalo a menos contactos, o
+					más tarde.
+				</li>
+				<li>
+					No aprobada: no se envía nada desde la cuenta, y el email dice por qué. Si crees que es un error, escríbenos por el chat.
+				</li>
+			</ul>
 
 			<h2 id="change">Cambiar o cancelar</h2>
 			<p>

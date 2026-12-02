@@ -77,7 +77,8 @@
 			"test": "Prueba enviada",
 			"plan": "Dentro de los límites del plan",
 			"sending": "Envíos activados",
-			"website": "Web activada"
+			"website": "Web activada",
+			"review": "Cuenta aprobada"
 		},
 		"messages": {
 			"subject": "Añade un asunto",
@@ -90,7 +91,8 @@
 			"website": "Activa tu web para publicar en ella",
 			"segment": "Su segmento se ha eliminado: elige quién lo recibe",
 			"recipients": "No hay contactos a los que enviar",
-			"emails-left": "A tu plan le {count, plural, one {queda # email} other {quedan {count, number, grouped} emails}} este mes"
+			"emails-left": "A tu plan le {count, plural, one {queda # email} other {quedan {count, number, grouped} emails}} este mes",
+			"review": "Tu cuenta está en revisión: las campañas saldrán cuando se apruebe"
 		},
 		"time": {
 			"pickDateTime": "Elige un día y una hora",
