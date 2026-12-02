@@ -143,6 +143,21 @@
 			"websiteFlood": {
 				"title": "Website signup flood",
 				"detail": "Over {limit, number, grouped} signups to {name} in 10 minutes. They still go through ({perVisitor} per visitor per 10 minutes); check new contacts for junk."
+			},
+			"accountApproved": {
+				"title": "Your account is approved",
+				"detail": "Your campaigns can go out now.",
+				"probation": "Your campaigns can go out now, up to {limit, number} campaign emails a day while your first sends go out.",
+				"full": "Your account sends up to your plan's limits now, with no daily cap."
+			},
+			"accountProbation": {
+				"title": "Your daily sends are capped for now",
+				"detail": "Your account sends up to {limit, number} campaign emails a day for now. Test, welcome and confirmation emails aren't capped."
+			},
+			"accountRejected": {
+				"title": "Your account wasn't approved",
+				"detail": "{reason}Mailfast can't send emails for this account.",
+				"action": "If you think it's a mistake, reply to this email or chat with us."
 			}
 		},
 		"inboxCheck": {

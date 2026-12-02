@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 import { guardJoins } from "../lib/account-scope.js";
+import { REVIEW_STATES } from "../lib/account-review-rules.js";
 import { FIELD_TYPE_IDS } from "../lib/contact-fields.js";
 import { INTERVALS, PLAN_IDS } from "../lib/plans.js";
 
 export const ACCOUNT_STATUSES = ["active", "paused"];
-export const BLOCK_SOURCES = ["admin", "rates", "campaign", "slice", "trap", "ses", "postshiba", "gmail"];
+export const BLOCK_SOURCES = ["admin", "rates", "campaign", "slice", "trap", "ses", "postshiba", "gmail", "review"];
 
 const accountSchema = new mongoose.Schema(
 	{
@@ -43,11 +44,38 @@ const accountSchema = new mongoose.Schema(
 		pauseReason: { type: String, trim: true },
 		// admin: by hand. rates: the 7-day check (lib/account-health.js). campaign: a send's own rates. slice: a first
 		// send's slice (lib/first-send.js). trap: a bounce from a spam trap. ses, postshiba: the provider stopped the
-		// account's tenant. gmail: Gmail's spam rate in Google Postmaster Tools (lib/postmaster.js).
+		// account's tenant. gmail: Gmail's spam rate in Google Postmaster Tools (lib/postmaster.js). review: the account
+		// review rejected it (lib/account-review.js).
 		pausedBy: { type: String, enum: BLOCK_SOURCES },
 		// The last time an admin unblocked it: the bounces and complaints of the emails sent before, and Gmail's data on the
 		// days up to then, don't block it again.
 		unblockedAt: { type: Date },
+		// Mailfast Cloud's review of a new account before its campaigns go out (lib/account-review.js), apart from its
+		// billing and its blocks: without a state it's from before the review, and approved (lib/account-review-rules.js).
+		// reason: what its owner reads when it's rejected. decidedBy: the admin's email, or what decided it. dailyLimit: the
+		// campaign emails a day on probation, instead of PROBATION's. signals: what the review read about the account.
+		// history: every state it had, oldest first.
+		review: {
+			state: { type: String, enum: REVIEW_STATES },
+			reason: { type: String, trim: true },
+			decidedBy: { type: String, trim: true },
+			decidedAt: { type: Date },
+			queuedAt: { type: Date },
+			dailyLimit: { type: Number, min: 0 },
+			signals: { type: mongoose.Schema.Types.Mixed },
+			history: {
+				type: [
+					{
+						_id: false,
+						state: { type: String, enum: REVIEW_STATES, required: true },
+						reason: { type: String, trim: true },
+						by: { type: String, trim: true },
+						at: { type: Date, required: true },
+					},
+				],
+				default: undefined,
+			},
+		},
 		// The account's SES tenant and configuration set, created when its plan starts (lib/email-provider/ses.js).
 		ses: {
 			tenantName: { type: String },
@@ -157,6 +185,8 @@ accountSchema.index(
 );
 accountSchema.index({ stripeSubscriptionId: 1 }, { partialFilterExpression: { stripeSubscriptionId: { $type: "string" } } });
 accountSchema.index({ createdAt: -1 });
+// The account review's queue (lib/account-review.js), oldest first.
+accountSchema.index({ "review.state": 1, "review.queuedAt": 1, createdAt: 1 }, { partialFilterExpression: { "review.state": "pending_review" } });
 accountSchema.index({ "ses.tenantName": 1 }, { unique: true, partialFilterExpression: { "ses.tenantName": { $type: "string" } } });
 accountSchema.index({ "postshiba.tenantSlug": 1 }, { unique: true, partialFilterExpression: { "postshiba.tenantSlug": { $type: "string" } } });
 

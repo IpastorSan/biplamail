@@ -17,7 +17,10 @@
 		"plan": "This newsletter's owner needs a plan for this",
 		"blocked": "This newsletter's account is paused for now: its owner knows why",
 		"emails": "This newsletter's plan has no emails left this month: its owner can upgrade it",
-		"subscribers": "This newsletter's plan is over its subscribers: its owner can upgrade it"
+		"subscribers": "This newsletter's plan is over its subscribers: its owner can upgrade it",
+		"review": "This newsletter's account is in review: its campaigns go out once it's approved",
+		"rejected": "This newsletter's account wasn't approved: its owner knows why",
+		"probation": "This newsletter's account sends a limited number of emails a day for now: send to fewer contacts, or later"
 	},
 	"plan": {
 		"none": "The account has no active plan",
@@ -387,5 +390,10 @@
 		"addFirst": "Add a domain for the website first",
 		"oneAtATime": "Remove {host} first: a newsletter has one domain at a time",
 		"none": "The newsletter has no website domain"
+	},
+	"review": {
+		"pending": "Mailfast reviews new accounts before their first campaign goes out. You can write, import and send test emails meanwhile, and we'll email you once it's approved.",
+		"rejected": "This account wasn't approved to send{hasReason, select, yes {: {reason}} other {}}. Chat with us if you think it's a mistake.",
+		"probation": "New accounts send up to {limit, number} campaign emails in {hours} hours for now, and {left, number} are left: this send needs {recipients, number}. Send it to fewer contacts, or later."
 	}
 }

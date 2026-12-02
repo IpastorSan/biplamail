@@ -143,6 +143,21 @@
 			"websiteFlood": {
 				"title": "Avalancha de altas en la web",
 				"detail": "Más de {limit, number, grouped} altas en {name} en 10 minutos. Siguen entrando ({perVisitor} por visitante cada 10 minutos); revisa si hay basura entre los contactos nuevos."
+			},
+			"accountApproved": {
+				"title": "Tu cuenta está aprobada",
+				"detail": "Tus campañas ya pueden salir.",
+				"probation": "Tus campañas ya pueden salir, hasta {limit, number} emails de campaña al día mientras salen tus primeros envíos.",
+				"full": "Tu cuenta ya envía hasta los límites de tu plan, sin tope diario."
+			},
+			"accountProbation": {
+				"title": "Tus envíos diarios tienen un tope por ahora",
+				"detail": "Por ahora tu cuenta envía hasta {limit, number} emails de campaña al día. Los emails de prueba, bienvenida y confirmación no tienen tope."
+			},
+			"accountRejected": {
+				"title": "Tu cuenta no se ha aprobado",
+				"detail": "{reason}Mailfast no puede enviar emails desde esta cuenta.",
+				"action": "Si crees que es un error, responde a este email o escríbenos por el chat."
 			}
 		},
 		"inboxCheck": {

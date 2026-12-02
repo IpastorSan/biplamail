@@ -200,8 +200,10 @@ export function anonymous(run) {
 	return runWithRequest({ jar: new Map() }, run);
 }
 
-// The real sign-in: a code by email (through the Resend API), then the code.
-export async function signIn(email) {
+// The real sign-in: a code by email (through the Resend API), then the code. A new Mailfast Cloud account waits for the
+// account review (lib/account-review.js): tests take it as approved, as the accounts from before the review are, unless
+// they ask for { isReviewed: false }.
+export async function signIn(email, { isReviewed = true } = {}) {
 	const { sendSigninCode, verifySigninCode } = await import("../../app/signin/actions.js");
 	const user = { email, jar: new Map(), ip: `198.51.100.${++visitor}` };
 	const sent = await as(user, () => sendSigninCode(null, form({ email })));
@@ -213,6 +215,7 @@ export async function signIn(email) {
 	const Account = (await import("../../models/Account.js")).default;
 	const stored = await mongoose.connection.db.collection("users").findOne({ email: email.toLowerCase() });
 	user.userId = stored._id;
+	if (isReviewed) await Account.updateOne({ ownerId: stored._id, "review.state": "pending_review" }, { $set: { "review.state": "approved" } });
 	user.account = await Account.findOne({ ownerId: stored._id }).lean();
 	user.accountId = user.account._id;
 	return user;
