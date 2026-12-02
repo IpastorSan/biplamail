@@ -209,6 +209,17 @@ describe("delivery", () => {
 		});
 	});
 
+	test("Telegram never gets a whole email address, the admins' email does", async () => {
+		await withEnv(TELEGRAM, async () => {
+			const before = { telegram: telegramMessages.length, emails: platformEmails.length };
+			await m.alerts.sendAlert({ accountId: null, key: `account-blocked:${ACCOUNT_ID}:masked`, title: "Account blocked", detail: "Its owner jane.doe@example.com sent to spam traps." });
+			const [{ text }] = telegramMessages.slice(before.telegram);
+			assert.match(text, /j…@example\.com/);
+			assert.doesNotMatch(text, /jane\.doe@/);
+			assert.match(toAdmins(platformEmails.slice(before.emails))[0].text, /jane\.doe@example\.com/);
+		});
+	});
+
 	test("the same alert reaches Telegram at most once every 6 hours, two at once included, whatever its email's cooldown", async () => {
 		await withEnv(TELEGRAM, async () => {
 			const alert = { accountId: null, key: "inbound-cap", title: "Forwards from Mailfast's inboxes paused", detail: "Over 200 emails in 24 hours.", cooldownMinutes: 0 };
