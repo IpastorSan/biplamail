@@ -26,21 +26,31 @@ after(async () => {
 });
 
 // Each check from its own address, so the rate limit only counts where a test means it to.
-function check({ ip = `198.51.100.${++address}`, host = "localhost:3000" } = {}) {
-	return GET(new Request(`http://${host}/api/health`, { headers: { host, "x-forwarded-for": ip } }));
+function check({ ip = `198.51.100.${++address}`, host = "localhost:3000", token } = {}) {
+	return GET(new Request(`http://${host}/api/health`, { headers: { host, "x-forwarded-for": ip, ...(token && { "x-health-token": token }) } }));
 }
 
-test("healthy: 200 with the database up and the version, never cached", () =>
-	withEnv({ ...STRONG, MAILFAST_CLOUD: "" }, async () => {
+test("healthy: 200 with the database up, never cached, and no version", () =>
+	withEnv({ ...STRONG, MAILFAST_CLOUD: "", HEALTH_TOKEN: "h".repeat(32) }, async () => {
 		const response = await check();
 		assert.equal(response.status, 200);
 		assert.equal(response.headers.get("cache-control"), "no-store");
 		const body = await response.json();
-		assert.deepEqual(Object.keys(body), ["ok", "db", "version"]);
+		assert.deepEqual(Object.keys(body), ["ok", "db"]);
 		assert.equal(body.ok, true);
 		assert.equal(body.db, "up");
-		assert.match(body.version, /^\d+\.\d+\.\d+$/);
+		assert.deepEqual(Object.keys(await (await check({ token: "wrong" })).json()), ["ok", "db"]);
 	}));
+
+test("the version only with HEALTH_TOKEN in x-health-token", async () => {
+	await withEnv({ ...STRONG, MAILFAST_CLOUD: "", HEALTH_TOKEN: "h".repeat(32) }, async () => {
+		const body = await (await check({ token: "h".repeat(32) })).json();
+		assert.match(body.version, /^\d+\.\d+\.\d+$/);
+	});
+	await withEnv({ ...STRONG, MAILFAST_CLOUD: "", HEALTH_TOKEN: "" }, async () => {
+		assert.equal((await (await check({ token: "anything" })).json()).version, undefined);
+	});
+});
 
 test("a setting the server refuses to run with answers 503 with its name, never a value", () =>
 	withEnv(CLOUD, async () => {

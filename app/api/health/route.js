@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getConfigProblems } from "@/lib/config";
 import { pingDb } from "@/lib/db";
@@ -13,6 +14,15 @@ const DB_TIMEOUT_MS = 1000;
 const RATE_LIMIT = { name: "health", limit: 60, window: "1 m" };
 const VERSION = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || packageJson.version;
 
+// Which commit runs tells an attacker which known bugs it has: only a request with HEALTH_TOKEN in x-health-token sees it.
+function canSeeVersion(headers) {
+	const token = process.env.HEALTH_TOKEN;
+	const given = headers.get("x-health-token");
+	if (!token || !given) return false;
+	const [a, b] = [crypto.createHash("sha256").update(token).digest(), crypto.createHash("sha256").update(given).digest()];
+	return crypto.timingSafeEqual(a, b);
+}
+
 // For uptime checks: 200 when the database answers a ping within a second, else 503. A server set up in a way it
 // refuses to run with (instrumentation.js) answers 503 and why: names, never values.
 export async function GET(request) {
@@ -23,5 +33,6 @@ export async function GET(request) {
 	const problems = getConfigProblems();
 	const isDbUp = await pingDb(DB_TIMEOUT_MS);
 	const ok = problems.length === 0 && isDbUp;
-	return NextResponse.json({ ok, db: isDbUp ? "up" : "down", version: VERSION, ...(problems.length > 0 && { problems }) }, { status: ok ? 200 : 503, headers });
+	const body = { ok, db: isDbUp ? "up" : "down", ...(canSeeVersion(request.headers) && { version: VERSION }), ...(problems.length > 0 && { problems }) };
+	return NextResponse.json(body, { status: ok ? 200 : 503, headers });
 }
