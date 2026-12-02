@@ -122,7 +122,8 @@ export default function PlansEs() {
 				Cuando llega tu primera importación, una revisión automática lee lo que Mailfast ha medido de tu cuenta, como el tipo de
 				direcciones de tu lista y si tu web responde, nunca las direcciones en sí, junto con la descripción de tu newsletter y tu
 				primer número. Puede aprobar tu cuenta con tope diario, o no aprobarla cuando las señales de una lista recogida sin
-				consentimiento son claras. Todo lo que no está claro lo decide una persona.
+				consentimiento son claras. Todo lo que no está claro lo decide una persona. Si después, con el tope diario, importas una
+				lista mucho más grande o con señales de riesgo, la revisión vuelve a mirar tu cuenta.
 			</p>
 			<ul>
 				<li>Aprobada: tus campañas salen, hasta los límites de tu plan.</li>

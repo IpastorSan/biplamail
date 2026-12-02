@@ -122,7 +122,8 @@ export default async function PlansPage() {
 				Once your first import is in, an automatic review reads what Mailfast measured about your account, like the kinds of
 				addresses in your list and whether your website answers, never the addresses themselves, along with your
 				newsletter&apos;s description and first issue. It can approve your account with a daily cap, or not approve it when the
-				signs of a list collected without consent are clear. Anything less clear waits for a person.
+				signs of a list collected without consent are clear. Anything less clear waits for a person. If you later import a much
+				bigger list, or one with risk signs, while on the daily cap, the review looks at your account again.
 			</p>
 			<ul>
 				<li>Approved: your campaigns go out, up to your plan&apos;s limits.</li>
