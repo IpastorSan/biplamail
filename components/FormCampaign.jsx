@@ -107,6 +107,7 @@ export default function FormCampaign({
 	sendTimes,
 	archiveUrlBase,
 	planProblem,
+	isInReview = false,
 	emailsLeft,
 	pace,
 	newContacts,
@@ -292,6 +293,7 @@ export default function FormCampaign({
 		isSharedSender,
 		isSendingEnabled,
 		planProblem,
+		isInReview,
 		contentWarnings,
 		segmentIds: sections.segments.map(({ id }) => id),
 	});

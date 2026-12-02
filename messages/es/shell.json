@@ -11,7 +11,13 @@
 			"noPlanHint": "Elige un plan para enviar",
 			"off": "Envío desactivado",
 			"offHint": "El envío está desactivado en este servidor",
-			"on": "Envío activado"
+			"on": "Envío activado",
+			"rejected": "No aprobada",
+			"rejectedHint": "Escríbenos por el chat si crees que es un error",
+			"inReview": "En revisión",
+			"inReviewHint": "Las campañas saldrán cuando se apruebe",
+			"probation": "Envío activado",
+			"probationHint": "Por ahora, hasta {limit, number} emails de campaña al día"
 		}
 	},
 	"locales": {

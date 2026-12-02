@@ -337,7 +337,7 @@ describe("delivery", () => {
 			assert.deepEqual(await m.alerts.announceTelegram(), { skipped: "already announced" });
 			const sent = telegramMessages.slice(before);
 			assert.equal(sent.length, 1);
-			assert.match(sent[0].text, /^<b>Mailfast<\/b> · Telegram alerts are on\n\nOnly what needs you comes here: account blocks, PostShiba stopping sends, .+\.$/);
+			assert.match(sent[0].text, /^<b>Mailfast<\/b> · Telegram alerts are on\n\nOnly what needs you comes here: new accounts to review, account blocks, PostShiba stopping sends, .+\.$/);
 		});
 	});
 });

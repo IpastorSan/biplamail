@@ -198,7 +198,10 @@
 		"nothingSentOrBilled": " · No se envía ni se cobra nada hasta que se desbloquee",
 		"nothingSent": " · No se envía nada hasta que se desbloquee",
 		"chat": "Escríbenos",
-		"adminCanUnblock": "Un administrador puede desbloquearla"
+		"adminCanUnblock": "Un administrador puede desbloquearla",
+		"rejected": "Cuenta no aprobada",
+		"rejectedWithReason": "Cuenta no aprobada: {reason}",
+		"nothingSentRejected": " · No se envía nada desde esta cuenta"
 	},
 	"tableDnsRecords": {
 		"type": "Tipo",
@@ -213,5 +216,9 @@
 		"clicks": "Clics",
 		"share": "Porcentaje",
 		"countedSince": "Contados desde el {date}."
+	},
+	"bannerReview": {
+		"title": "Tu cuenta está en revisión",
+		"detail": " · Las campañas saldrán cuando se apruebe. Mientras tanto, escribe, importa y envía pruebas."
 	}
 }

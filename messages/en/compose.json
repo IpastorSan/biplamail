@@ -77,7 +77,8 @@
 			"test": "Test sent",
 			"plan": "Within plan limits",
 			"sending": "Sending on",
-			"website": "Website on"
+			"website": "Website on",
+			"review": "Account approved"
 		},
 		"messages": {
 			"subject": "Add a subject",
@@ -90,7 +91,8 @@
 			"website": "Turn on your website to publish on it",
 			"segment": "Its segment was deleted: pick who gets it",
 			"recipients": "No contacts to send to",
-			"emails-left": "Your plan has {count, plural, one {# email} other {{count, number, grouped} emails}} left this month"
+			"emails-left": "Your plan has {count, plural, one {# email} other {{count, number, grouped} emails}} left this month",
+			"review": "Your account is in review: campaigns go out once it's approved"
 		},
 		"time": {
 			"pickDateTime": "Pick a date and time",

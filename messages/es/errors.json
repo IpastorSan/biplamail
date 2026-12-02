@@ -17,7 +17,10 @@
 		"plan": "El propietario de esta newsletter necesita un plan para esto",
 		"blocked": "La cuenta de esta newsletter está en pausa por ahora: su propietario sabe por qué",
 		"emails": "Al plan de esta newsletter no le quedan emails este mes: su propietario puede mejorarlo",
-		"subscribers": "Esta newsletter tiene más suscriptores de los que permite su plan: su propietario puede mejorarlo"
+		"subscribers": "Esta newsletter tiene más suscriptores de los que permite su plan: su propietario puede mejorarlo",
+		"review": "La cuenta de esta newsletter está en revisión: sus campañas saldrán cuando se apruebe",
+		"rejected": "La cuenta de esta newsletter no se ha aprobado: su propietario sabe por qué",
+		"probation": "Por ahora la cuenta de esta newsletter envía un número limitado de emails al día: envía a menos contactos, o más tarde"
 	},
 	"plan": {
 		"none": "La cuenta no tiene un plan activo",
@@ -387,5 +390,10 @@
 		"addFirst": "Añade antes un dominio para la web",
 		"oneAtATime": "Quita antes {host}: una newsletter tiene un dominio a la vez",
 		"none": "La newsletter no tiene dominio para la web"
+	},
+	"review": {
+		"pending": "Mailfast revisa las cuentas nuevas antes de que salga su primera campaña. Mientras tanto puedes escribir, importar y enviar emails de prueba, y te escribiremos en cuanto se apruebe.",
+		"rejected": "Esta cuenta no se ha aprobado para enviar{hasReason, select, yes {: {reason}} other {}}. Escríbenos por el chat si crees que es un error.",
+		"probation": "Por ahora las cuentas nuevas envían hasta {limit, number} emails de campaña cada {hours} horas, y quedan {left, number}: este envío necesita {recipients, number}. Envíalo a menos contactos, o más tarde."
 	}
 }

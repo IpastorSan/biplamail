@@ -3,7 +3,7 @@ import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
 import { BLOCKED_PLAN_DAYS } from "@/lib/account-state";
 import { SIGNUPS_PER_KEY, TRIAL_CONTACTS } from "@/lib/actions/contacts";
-import { LIMITS } from "@/lib/config";
+import { LIMITS, PROBATION } from "@/lib/config";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { getHelpHref } from "@/lib/help";
 import { getHelpPageMetadata } from "@/lib/help-metadata";
@@ -111,6 +111,21 @@ export default async function PlansPage() {
 				hand. Sending, test emails, imports, exports, your own domain, API keys and AI assistants need a plan, and so do your website
 				and its signup form, which go online with your plan.
 			</p>
+
+			<h2 id="review">New account review</h2>
+			<p>
+				Every customer&apos;s emails share Mailfast&apos;s sending reputation, so we look at each new account before its first campaign
+				goes out. Meanwhile you can set up your newsletter, write, import your contacts and send test emails,
+				and signups get their welcome and confirmation emails. You get an email when it&apos;s decided.
+			</p>
+			<ul>
+				<li>Approved: your campaigns go out, up to your plan&apos;s limits.</li>
+				<li>
+					Approved with a daily cap: your campaigns go out, up to {formatNumber(PROBATION.dailyRecipients)} campaign emails in{" "}
+					{PROBATION.windowHours} hours while your first sends go out. A bigger send waits: send it to fewer contacts, or later.
+				</li>
+				<li>Not approved: nothing is sent from the account, and the email says why. If you think it&apos;s a mistake, chat with us.</li>
+			</ul>
 
 			<h2 id="change">Changing or canceling</h2>
 			<p>

@@ -11,7 +11,13 @@
 			"noPlanHint": "Pick a plan to send",
 			"off": "Sending off",
 			"offHint": "Sending is off on this server",
-			"on": "Sending on"
+			"on": "Sending on",
+			"rejected": "Not approved",
+			"rejectedHint": "Chat with us if you think it's a mistake",
+			"inReview": "In review",
+			"inReviewHint": "Campaigns go out once it's approved",
+			"probation": "Sending on",
+			"probationHint": "Up to {limit, number} campaign emails a day for now"
 		}
 	},
 	"locales": {

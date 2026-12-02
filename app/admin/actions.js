@@ -3,6 +3,7 @@
 import { isValidObjectId } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { blockAccount, unblockAccount } from "@/lib/account-blocks";
+import { decideReview } from "@/lib/account-review";
 import { setLimitOverrides } from "@/lib/accounts";
 import { dismissAlertType, dismissAttention, getAttentionDetails } from "@/lib/admin-alerts";
 import { requireAdmin } from "@/lib/auth";
@@ -127,12 +128,30 @@ export async function unblockAccountAction(accountId) {
 	try {
 		if (!(await unblockAccount(accountId))) return { error: "Not blocked" };
 	} catch (error) {
+		if (error.isRejected) return { error: error.message };
 		log.error("admin", `The provider didn't resume account ${accountId}`, error);
 		return { error: `Still blocked, the tenant wasn't resumed: ${error.message}` };
 	}
 	log.info("admin", `Admin unblocked account ${accountId}`, { adminId: admin.id });
 	revalidatePath("/admin");
 	return { ok: true };
+}
+
+// The account review (lib/account-review.js): state approved, probation or rejected. reason: what the owner reads when
+// it's rejected. dailyLimit: probation's campaign emails a day, empty for the default.
+export async function decideReviewAction(accountId, { state, reason, dailyLimit } = {}) {
+	const admin = await requireAdmin();
+	if (!isValidObjectId(accountId)) return { error: "Account not found" };
+	const result = await decideReview({
+		accountId: String(accountId),
+		state: String(state ?? ""),
+		reason: typeof reason === "string" ? reason : "",
+		by: admin.email,
+		dailyLimit: typeof dailyLimit === "string" ? dailyLimit : undefined,
+	});
+	if (result.ok) log.info("admin", `Admin set account ${accountId} to ${result.state}`, { adminId: admin.id });
+	revalidatePath("/admin");
+	return result;
 }
 
 export async function saveLimits(_state, formData) {

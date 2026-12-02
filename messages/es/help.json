@@ -123,8 +123,8 @@
 		},
 		"plans": {
 			"title": "Planes y facturación",
-			"summary": "Qué cuenta como email y como suscriptor, los límites mensuales, y cambiar o cancelar.",
-			"description": "Planes y facturación de Mailfast: qué cuenta como email y como suscriptor, qué pasa al llegar al límite, qué funciona sin plan y cómo cambiar o cancelar un plan."
+			"summary": "Qué cuenta como email y como suscriptor, los límites mensuales, la revisión de cuentas nuevas, y cambiar o cancelar.",
+			"description": "Planes y facturación de Mailfast: qué cuenta como email y como suscriptor, qué pasa al llegar al límite, qué funciona sin plan, la revisión de cuentas nuevas y cómo cambiar o cancelar un plan."
 		},
 		"api-and-ai": {
 			"title": "API y asistentes de IA",
