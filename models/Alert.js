@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { guardJoins } from "../lib/account-scope.js";
 
 // One document per alert kind and account: lastSentAt enforces the cooldown between repeated alerts, and
 // telegramSentAt Telegram's. Platform alerts (the rate limiter) have no account.
@@ -22,5 +23,7 @@ const alertSchema = new mongoose.Schema(
 );
 
 alertSchema.index({ accountId: 1, key: 1 }, { unique: true });
+
+alertSchema.plugin(guardJoins);
 
 export default mongoose.models.Alert || mongoose.model("Alert", alertSchema);
