@@ -14,20 +14,20 @@ import {
 	withActiveProvider,
 } from "../lib/sender-rules.js";
 
-const SHARED = "mailfastmail.com";
-const ready = { domain: "field-notes.mailfastmail.com", provider: "ses", verified: true };
-const newsletter = { slug: "field-notes", fromEmail: "hello@field-notes.mailfastmail.com", sharedSender: ready };
+const SHARED = "biplamailmail.com";
+const ready = { domain: "field-notes.biplamailmail.com", provider: "ses", verified: true };
+const newsletter = { slug: "field-notes", fromEmail: "hello@field-notes.biplamailmail.com", sharedSender: ready };
 const domains = [
 	{ domain: "example.com", verified: true },
 	{ domain: "pending.example.org", verified: false },
 ];
 
 test("the shared address is hello@ on the newsletter's own subdomain, and replies go to the customer", () => {
-	assert.equal(getSharedSendingDomain("field-notes", SHARED), "field-notes.mailfastmail.com");
-	assert.equal(getSharedAddress("field-notes", SHARED), "hello@field-notes.mailfastmail.com");
+	assert.equal(getSharedSendingDomain("field-notes", SHARED), "field-notes.biplamailmail.com");
+	assert.equal(getSharedAddress("field-notes", SHARED), "hello@field-notes.biplamailmail.com");
 	assert.equal(getSharedAddress("field-notes", null), null);
 	assert.deepEqual(resolveFrom({ newsletter, domains: [], ownerEmail: "jane@example.com", sharedDomain: SHARED, providerId: "ses" }), {
-		identity: "field-notes.mailfastmail.com",
+		identity: "field-notes.biplamailmail.com",
 		replyTo: "jane@example.com",
 		isShared: true,
 	});
@@ -35,10 +35,10 @@ test("the shared address is hello@ on the newsletter's own subdomain, and replie
 		resolveFrom({ newsletter: { ...newsletter, replyTo: "hi@jane.dev" }, ownerEmail: "jane@example.com", sharedDomain: SHARED, providerId: "ses" }).replyTo,
 		"hi@jane.dev"
 	);
-	for (const fromEmail of ["hello@other-slug.mailfastmail.com", "jane@field-notes.mailfastmail.com", "field-notes@mailfastmail.com"]) {
+	for (const fromEmail of ["hello@other-slug.biplamailmail.com", "jane@field-notes.biplamailmail.com", "field-notes@biplamailmail.com"]) {
 		assert.match(
 			resolveFrom({ newsletter: { ...newsletter, fromEmail }, ownerEmail: "jane@example.com", sharedDomain: SHARED, providerId: "ses" }).problem,
-			/The shared address for this newsletter is hello@field-notes.mailfastmail.com/,
+			/The shared address for this newsletter is hello@field-notes.biplamailmail.com/,
 			fromEmail
 		);
 	}
@@ -60,9 +60,9 @@ test("replies go to the newsletter's default author, then to its reply-to from b
 
 test("the shared address sends once its subdomain is verified at the active provider", () => {
 	const from = (sharedSender, providerId = "ses") => resolveFrom({ newsletter: { ...newsletter, sharedSender }, ownerEmail: "jane@example.com", sharedDomain: SHARED, providerId });
-	assert.match(from(undefined).problem, /hello@field-notes.mailfastmail.com is still being set up/);
+	assert.match(from(undefined).problem, /hello@field-notes.biplamailmail.com is still being set up/);
 	assert.match(from({ ...ready, verified: false }).problem, /still being set up/);
-	assert.match(from({ ...ready, domain: "old-slug.mailfastmail.com" }).problem, /still being set up/, "the old slug's subdomain");
+	assert.match(from({ ...ready, domain: "old-slug.biplamailmail.com" }).problem, /still being set up/, "the old slug's subdomain");
 	assert.match(from(ready, "postshiba").problem, /still being set up/, "set up at the other provider");
 	assert.equal(isSharedSenderReady({ ...newsletter, sharedSender: { ...ready, provider: "postshiba" } }, { sharedDomain: SHARED, providerId: "postshiba" }), true);
 });
@@ -85,44 +85,44 @@ test("a domain counts as verified at the provider it was added at", () => {
 
 test("saving a newsletter takes the shared address or a domain the account added", () => {
 	const problem = (fromEmail) => getFromEmailSaveProblem({ fromEmail, slug: "field-notes", domains, sharedDomain: SHARED });
-	assert.equal(problem("hello@field-notes.mailfastmail.com"), null);
+	assert.equal(problem("hello@field-notes.biplamailmail.com"), null);
 	assert.equal(problem("hi@example.com"), null);
 	assert.equal(problem("hi@pending.example.org"), null, "unverified is fine to save; sends wait");
-	assert.match(problem("hello@someone-else.mailfastmail.com"), /Use hello@field-notes.mailfastmail.com/);
-	assert.match(problem("field-notes@mailfastmail.com"), /Use hello@field-notes.mailfastmail.com/, "the old format");
-	assert.match(problem("hi@stranger.com"), /Add stranger.com on the Domains page first, or use hello@field-notes.mailfastmail.com/);
+	assert.match(problem("hello@someone-else.biplamailmail.com"), /Use hello@field-notes.biplamailmail.com/);
+	assert.match(problem("field-notes@biplamailmail.com"), /Use hello@field-notes.biplamailmail.com/, "the old format");
+	assert.match(problem("hi@stranger.com"), /Add stranger.com on the Domains page first, or use hello@field-notes.biplamailmail.com/);
 	assert.match(getFromEmailSaveProblem({ fromEmail: "hi@stranger.com", slug: "x", domains: [], sharedDomain: null }), /Domains page first$/);
 });
 
-test("customers can't claim Mailfast's domains", () => {
-	const options = { sharedDomain: SHARED, appHost: "mailfast.ai" };
+test("customers can't claim Biplamail's domains", () => {
+	const options = { sharedDomain: SHARED, appHost: "biplamail.com" };
 	assert.equal(getDomainProblem("example.com", options), null);
 	assert.equal(getDomainProblem("news.example.co.uk", options), null);
-	for (const domain of ["mailfastmail.com", "x.mailfastmail.com", "mailfast.ai", "app.mailfast.ai", "amazonses.com", "postshiba.com", "foo.vercel.app"]) {
+	for (const domain of ["biplamailmail.com", "x.biplamailmail.com", "biplamail.com", "app.biplamail.com", "amazonses.com", "postshiba.com", "foo.vercel.app"]) {
 		assert.match(getDomainProblem(domain, options), /can't be added/, domain);
 	}
 	for (const domain of ["example", "-bad.com", "a..b.com", "exa mple.com"]) assert.match(getDomainProblem(domain, options), /Enter a domain/, domain);
 });
 
-test("with the app's own domain shared, <slug>.mailfast.ai is the shared address and the rest of mailfast.ai stays Mailfast's", () => {
-	const sharedDomain = "mailfast.ai";
-	const options = { sharedDomain, appHost: "mailfast.ai" };
-	for (const domain of ["mailfast.ai", "r.mailfast.ai", "weekly.mailfast.ai", "news.weekly.mailfast.ai"]) {
+test("with the app's own domain shared, <slug>.biplamail.com is the shared address and the rest of biplamail.com stays Biplamail's", () => {
+	const sharedDomain = "biplamail.com";
+	const options = { sharedDomain, appHost: "biplamail.com" };
+	for (const domain of ["biplamail.com", "r.biplamail.com", "weekly.biplamail.com", "news.weekly.biplamail.com"]) {
 		assert.match(getDomainProblem(domain, options), /can't be added/, domain);
 	}
 	assert.equal(getDomainProblem("example.com", options), null);
 
 	const save = (fromEmail) => getFromEmailSaveProblem({ fromEmail, slug: "weekly", domains: [], sharedDomain });
-	assert.equal(save("hello@weekly.mailfast.ai"), null);
-	for (const fromEmail of ["hello@mailfast.ai", "hello@r.mailfast.ai", "hello@www.mailfast.ai", "hello@other.mailfast.ai"]) {
-		assert.match(save(fromEmail), /^Use hello@weekly.mailfast.ai, the shared address/, fromEmail);
+	assert.equal(save("hello@weekly.biplamail.com"), null);
+	for (const fromEmail of ["hello@biplamail.com", "hello@r.biplamail.com", "hello@www.biplamail.com", "hello@other.biplamail.com"]) {
+		assert.match(save(fromEmail), /^Use hello@weekly.biplamail.com, the shared address/, fromEmail);
 	}
 
-	const ready = { domain: "weekly.mailfast.ai", provider: "postshiba", verified: true };
+	const ready = { domain: "weekly.biplamail.com", provider: "postshiba", verified: true };
 	const from = (fromEmail) => resolveFrom({ newsletter: { slug: "weekly", fromEmail, sharedSender: ready }, ownerEmail: "jane@example.com", sharedDomain, providerId: "postshiba" });
-	assert.deepEqual(from("hello@weekly.mailfast.ai"), { identity: "weekly.mailfast.ai", replyTo: "jane@example.com", isShared: true });
-	assert.match(from("hello@r.mailfast.ai").problem, /The shared address for this newsletter is hello@weekly.mailfast.ai/, "never Mailfast's own sender");
-	assert.equal(getOwnDomainLocalPart("hello@weekly.mailfast.ai", sharedDomain), "hi");
+	assert.deepEqual(from("hello@weekly.biplamail.com"), { identity: "weekly.biplamail.com", replyTo: "jane@example.com", isShared: true });
+	assert.match(from("hello@r.biplamail.com").problem, /The shared address for this newsletter is hello@weekly.biplamail.com/, "never Biplamail's own sender");
+	assert.equal(getOwnDomainLocalPart("hello@weekly.biplamail.com", sharedDomain), "hi");
 });
 
 test("pasted domains lose their scheme, path and trailing dot", () => {
@@ -151,7 +151,7 @@ test("a sending domain can be pasted as an address at it or a link to it", () =>
 });
 
 test("on a domain of its own, a newsletter keeps the name before its @, and hi after the shared address", () => {
-	assert.equal(getOwnDomainLocalPart("hello@field-notes.mailfastmail.com", SHARED), "hi");
+	assert.equal(getOwnDomainLocalPart("hello@field-notes.biplamailmail.com", SHARED), "hi");
 	assert.equal(getOwnDomainLocalPart("Jane@Example.com", SHARED), "jane");
 	assert.equal(getOwnDomainLocalPart("", SHARED), "hi");
 	assert.equal(getOwnDomainLocalPart(undefined, null), "hi");

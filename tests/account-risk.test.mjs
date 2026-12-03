@@ -21,7 +21,7 @@ import { domainsWithoutMail } from "./stubs/mail-domains.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { checkedWebsites, websiteAnswers } from "./stubs/website-check.mjs";
 
-// The signals Mailfast Cloud's account review reads (lib/account-risk-rules.js, lib/account-risk.js), with made-up data.
+// The signals Biplamail Cloud's account review reads (lib/account-risk-rules.js, lib/account-risk.js), with made-up data.
 
 const DAY_MS = 86_400_000;
 const NOW = new Date("2026-12-02T10:00:00Z");
@@ -159,7 +159,7 @@ describe("risk signals", () => {
 	});
 });
 
-describe("collecting risk signals on Mailfast Cloud", () => {
+describe("collecting risk signals on Biplamail Cloud", () => {
 	let app;
 	let m;
 
@@ -314,14 +314,14 @@ describe("collecting risk signals on Mailfast Cloud", () => {
 		const user = await signIn("later-self-hosted@example.com");
 		await flushAfter();
 		await m.Account.updateOne({ _id: user.accountId }, { $unset: { "review.signals": 1 } });
-		const saved = process.env.MAILFAST_CLOUD;
-		process.env.MAILFAST_CLOUD = "";
+		const saved = process.env.BIPLAMAIL_CLOUD;
+		process.env.BIPLAMAIL_CLOUD = "";
 		try {
 			await m.risk.collectSignupSignals({ id: user.userId, email: user.email });
 			await m.risk.collectImportStart({ account: { _id: user.accountId }, fileName: "leads.csv" });
 			await m.risk.collectFirstSend({ campaign: { _id: user.accountId, accountId: user.accountId }, sent: { sent: 1 }, problem: null });
 		} finally {
-			process.env.MAILFAST_CLOUD = saved;
+			process.env.BIPLAMAIL_CLOUD = saved;
 		}
 		assert.equal(await signalsOf(user), null);
 	});

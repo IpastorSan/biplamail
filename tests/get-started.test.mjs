@@ -42,7 +42,7 @@ async function addNewsletter(user, slug) {
 		catchRedirect(
 			m.newsletters.saveNewsletter(
 				null,
-				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.mailfastmail.com`, postalAddress: "1 Main St, Paris" })
+				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamailmail.com`, postalAddress: "1 Main St, Paris" })
 			)
 		)
 	);
@@ -77,7 +77,7 @@ function connectApp(user) {
 	const now = new Date();
 	return mongoose.connection.db
 		.collection("oauthConsent")
-		.insertOne({ clientId: "https://chatgpt.com/connector/mailfast", userId: user.userId, scopes: ["openid", "mcp"], createdAt: now, updatedAt: now });
+		.insertOne({ clientId: "https://chatgpt.com/connector/biplamail", userId: user.userId, scopes: ["openid", "mcp"], createdAt: now, updatedAt: now });
 }
 
 function tomorrow() {
@@ -126,25 +126,25 @@ describe("the steps", () => {
 		assert.equal(m.getStarted.isGetStartedOpen(await loadAccount(user), null), false, "no list without a newsletter");
 	});
 
-	test("its design: a preset picked, Mailfast's own as it was included, from the dashboard or the API, or a theme changed or picked before the step was there", async () => {
+	test("its design: a preset picked, Biplamail's own as it was included, from the dashboard or the API, or a theme changed or picked before the step was there", async () => {
 		const user = await customer("gs-design@example.com", { hasPlan: true });
-		assert.deepEqual((await loadNewsletter(user)).theme, { preset: "mailfast" }, "every newsletter has a theme from the start");
+		assert.deepEqual((await loadNewsletter(user)).theme, { preset: "biplamail" }, "every newsletter has a theme from the start");
 		const { key } = await createKey(user, "full");
 		const patch = (body) => callApi("PATCH", `/api/v1/newsletters/${user.newsletterId}`, { key, body });
 		assert.equal((await patch({ description: "Notes from the road.", theme: {} })).status, 200);
 		assert.deepEqual(await doneSteps(user), ["agent"], "the other settings and a theme without a preset pick nothing");
 
-		assert.equal((await pickTheme(user, "mailfast")).ok, true);
-		assert.deepEqual(await doneSteps(user), ["design", "agent"], "keeping Mailfast's counts");
+		assert.equal((await pickTheme(user, "biplamail")).ok, true);
+		assert.deepEqual(await doneSteps(user), ["design", "agent"], "keeping Biplamail's counts");
 		assert.ok((await loadNewsletter(user)).getStarted.themeChosenAt instanceof Date);
 		assert.deepEqual(await doneSteps(user, await addNewsletter(user, "gs-design-b")), ["agent"], "each newsletter picks its own");
 
 		const viaApi = await customer("gs-design-api@example.com", { hasPlan: true });
 		const apiKey = (await createKey(viaApi, "full")).key;
-		const themed = await callApi("PATCH", `/api/v1/newsletters/${viaApi.newsletterId}`, { key: apiKey, body: { theme: { preset: "mailfast" } } });
+		const themed = await callApi("PATCH", `/api/v1/newsletters/${viaApi.newsletterId}`, { key: apiKey, body: { theme: { preset: "biplamail" } } });
 		assert.equal(themed.status, 200);
 		assert.deepEqual(await doneSteps(viaApi), ["design", "agent"], "an AI agent can pick it");
-		const body = { name: "Design notes", postalAddress: "1 Main St, Paris", theme: { preset: "mailfast" } };
+		const body = { name: "Design notes", postalAddress: "1 Main St, Paris", theme: { preset: "biplamail" } };
 		const created = await callApi("POST", "/api/v1/newsletters", { key: apiKey, body });
 		assert.equal(created.status, 201);
 		assert.deepEqual(await doneSteps(viaApi, created.body.id), ["design", "agent"], "or create a newsletter with one");
@@ -153,8 +153,8 @@ describe("the steps", () => {
 		const _id = new mongoose.Types.ObjectId(before.newsletterId);
 		await mongoose.connection.db.collection("newsletters").updateOne({ _id }, { $set: { theme: { preset: "midnight" } } });
 		assert.deepEqual(await doneSteps(before), ["design"]);
-		await mongoose.connection.db.collection("newsletters").updateOne({ _id }, { $set: { theme: { preset: "mailfast", radius: "none" } } });
-		assert.deepEqual(await doneSteps(before), ["design"], "Mailfast's, changed");
+		await mongoose.connection.db.collection("newsletters").updateOne({ _id }, { $set: { theme: { preset: "biplamail", radius: "none" } } });
+		assert.deepEqual(await doneSteps(before), ["design"], "Biplamail's, changed");
 
 		const stranger = await customer("gs-design-stranger@example.com");
 		assert.ok((await pickTheme(stranger, "garden", before.newsletterId)).error, "another account's newsletter");

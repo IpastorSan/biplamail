@@ -9,7 +9,7 @@ import { THEME_PRESETS } from "@/lib/themes";
 const list = new Intl.ListFormat("es", { type: "conjunction" });
 
 export default function DesignEs() {
-	const [mailfast, ...presets] = THEME_PRESETS;
+	const [biplamail, ...presets] = THEME_PRESETS;
 
 	return (
 		<ArticleHelp slug="design">
@@ -26,12 +26,12 @@ export default function DesignEs() {
 				paso. <Link href={getHelpHref("getting-started", "first-issue")}>Primeros pasos</Link>
 			</p>
 			<p>
-				Hay {THEME_PRESETS.length}: {mailfast.name}, el aspecto en blanco y negro con el que empiezan las newsletters, y luego{" "}
+				Hay {THEME_PRESETS.length}: {biplamail.name}, el aspecto en blanco y negro con el que empiezan las newsletters, y luego{" "}
 				{list.format(presets.map(({ name }) => name))}.
 			</p>
 			<FigureHelp
 				src="/help/design/themes.webp"
-				alt="Los temas de la página Diseño, cada uno con la web de la newsletter y un email, con Mailfast en uso."
+				alt="Los temas de la página Diseño, cada uno con la web de la newsletter y un email, con Biplamail en uso."
 				caption="Los temas en la página Diseño"
 			/>
 

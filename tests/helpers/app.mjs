@@ -111,12 +111,12 @@ export function answerTelegram(answer) {
 	telegramAnswer = answer;
 }
 
-// Mailfast Cloud by default; a self-hosted server with { MAILFAST_CLOUD: "" }.
+// Biplamail Cloud by default; a self-hosted server with { BIPLAMAIL_CLOUD: "" }.
 export async function startTestApp(env = {}) {
 	const mongo = await startMongo();
 	Object.assign(process.env, {
 		NODE_ENV: "test",
-		MAILFAST_CLOUD: "true",
+		BIPLAMAIL_CLOUD: "true",
 		MONGODB_URI: mongo.uri,
 		BETTER_AUTH_SECRET: "test-secret-for-integration-tests-0123456789",
 		SUPPRESSION_HASH_KEY: "test-suppression-hash-key-0123456789abcdef",
@@ -125,12 +125,12 @@ export async function startTestApp(env = {}) {
 		SENDING_ENABLED: "true",
 		QSTASH_TOKEN: "qstash-test",
 		SEND_RATE_PER_SECOND: "14",
-		STRIPE_SECRET_KEY: "sk_test_mailfast",
-		STRIPE_WEBHOOK_SECRET: "whsec_test_mailfast",
+		STRIPE_SECRET_KEY: "sk_test_biplamail",
+		STRIPE_WEBHOOK_SECRET: "whsec_test_biplamail",
 		ADMIN_EMAILS: "admin@example.com",
 		BLOB_READ_WRITE_TOKEN: "blob-test",
-		SHARED_DOMAIN: "mailfastmail.com",
-		ARCHIVE_CNAME_TARGET: "cname.mailfast.ai",
+		SHARED_DOMAIN: "biplamailmail.com",
+		ARCHIVE_CNAME_TARGET: "cname.biplamail.com",
 		SES_AWS_ACCOUNT_ID: "111122223333",
 		SES_ACCESS_KEY_ID: "test-ses-key-id",
 		SES_SECRET_ACCESS_KEY: "test-ses-secret",
@@ -200,7 +200,7 @@ export function anonymous(run) {
 	return runWithRequest({ jar: new Map() }, run);
 }
 
-// The real sign-in: a code by email (through the Resend API), then the code. A new Mailfast Cloud account waits for the
+// The real sign-in: a code by email (through the Resend API), then the code. A new Biplamail Cloud account waits for the
 // account review (lib/account-review.js): tests take it as approved, as the accounts from before the review are, unless
 // they ask for { isReviewed: false }.
 export async function signIn(email, { isReviewed = true } = {}) {
@@ -305,7 +305,7 @@ export async function pointWebsiteDomain(user, host) {
 	const { cnames, txts } = await import("../stubs/dns-check.mjs");
 	const { getOwnershipRecord } = await import("../../lib/website-domain-rules.js");
 	const ownership = getOwnershipRecord(user.accountId, host);
-	cnames.set(host, ["cname.mailfast.ai"]);
+	cnames.set(host, ["cname.biplamail.com"]);
 	txts.set(ownership.name, [[ownership.value]]);
 	return ownership;
 }

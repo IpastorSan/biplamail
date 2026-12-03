@@ -5,7 +5,7 @@ import { translateOwnerText } from "../lib/owner-i18n.js";
 import { ownerText } from "../lib/owner-text.js";
 import { as, catchRedirect, form, platformEmails, signIn, startTestApp } from "./helpers/app.mjs";
 
-// What Mailfast emails an account's owner from jobs and webhooks (alerts, summaries) is in the language they keep on
+// What Biplamail emails an account's owner from jobs and webhooks (alerts, summaries) is in the language they keep on
 // their user: the one they signed up in, then the one they pick in the user menu. Users from before have none, and get
 // the default.
 describe("owner texts", () => {
@@ -54,7 +54,7 @@ describe("an owner's language", () => {
 		const english = await signIn("owner-en@example.com");
 		assert.equal((await readUser(english)).locale, "en", "the request's: the default here");
 
-		const spanish = { jar: new Map([["mailfast-locale", "es"]]) };
+		const spanish = { jar: new Map([["biplamail-locale", "es"]]) };
 		const { sendSigninCode, verifySigninCode } = await import("../app/signin/actions.js");
 		const email = "owner-es@example.com";
 		const ip = "198.51.100.240";
@@ -67,7 +67,7 @@ describe("an owner's language", () => {
 		await as(english, () => m.locale.setLocale("es"));
 		assert.equal((await readUser(english)).locale, "es");
 		await as(english, () => m.locale.setLocale("de"));
-		assert.equal((await readUser(english)).locale, "es", "only a language Mailfast has");
+		assert.equal((await readUser(english)).locale, "es", "only a language Biplamail has");
 		await as(english, () => m.locale.setLocale("en"));
 		assert.equal((await readUser(english)).locale, "en");
 	});
@@ -90,7 +90,7 @@ describe("an owner's language", () => {
 			path: "/",
 		});
 		const [email] = platformEmails.slice(before).filter(({ to }) => to.includes("owner-alerts@example.com"));
-		assert.equal(email.subject, "[Mailfast] Queja de spam");
+		assert.equal(email.subject, "[Biplamail] Queja de spam");
 		assert.match(email.text, /^Queja de spam\nreader@example\.org marcó un email como spam\. Los contactos quedan bloqueados\.\n/);
 		const notification = await m.Notification.findOne({ accountId: user.accountId, key: "complaints" }).lean();
 		assert.equal(notification.title, "Spam complaint", "kept in English: the dashboard says it in its own language");

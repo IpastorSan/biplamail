@@ -53,7 +53,7 @@ test("no email address or credential reaches a line", async () => {
 		log.info("activity", `New sign-in | ${secrets.email} | IP 198.51.100.1`);
 		log.error("signin", `Code for ${secrets.email} failed`, new Error(`Rejected ${secrets.email} with ${secrets.apiKey}`));
 		log.warn("billing", "Keys", { stripe: secrets.stripe, note: `${secrets.webhook} ${secrets.resend} ${secrets.telegram} ${secrets.jwt} ${secrets.random} /o/${secrets.open}` });
-		log.info("oauth", "Callback", { url: "https://mailfast.example.com/cb?code=abc123&state=xyz&next=%2F", authorization: "Bearer abc.def", token: "short", nested: { password: "hunter2" } });
+		log.info("oauth", "Callback", { url: "https://biplamail.example.com/cb?code=abc123&state=xyz&next=%2F", authorization: "Bearer abc.def", token: "short", nested: { password: "hunter2" } });
 	});
 	const text = lines.map(({ args }) => args.join(" ")).join("\n");
 	for (const [name, secret] of Object.entries(secrets)) assert.ok(!text.includes(secret), name);
@@ -70,7 +70,7 @@ test("ids stay readable: ObjectIds, UUIDs and hostnames are not secrets", async 
 });
 
 test("lines inside a context carry its route, request id and account, nested contexts add to it", async () => {
-	const request = new Request("https://mailfast.example.com/api/jobs/send-batch?x=1", { headers: { "upstash-message-id": "msg_1" } });
+	const request = new Request("https://biplamail.example.com/api/jobs/send-batch?x=1", { headers: { "upstash-message-id": "msg_1" } });
 	const lines = await capture(() =>
 		withRequestLog(request, () =>
 			withLogContext({ accountId: "6b1015ae3da31f7eba47f91b" }, async () => {
@@ -84,7 +84,7 @@ test("lines inside a context carry its route, request id and account, nested con
 	assert.equal(line.requestId, "msg_1");
 	assert.equal(line.accountId, "6b1015ae3da31f7eba47f91b");
 	assert.equal(line.msg, "Could not republish the batch", "fields never replace the message");
-	const [generated] = await capture(() => withRequestLog(new Request("https://mailfast.example.com/api/health"), () => log.error("x", "y")));
+	const [generated] = await capture(() => withRequestLog(new Request("https://biplamail.example.com/api/health"), () => log.error("x", "y")));
 	assert.match(JSON.parse(generated.args[0]).requestId, /^[0-9a-f-]{36}$/);
 });
 

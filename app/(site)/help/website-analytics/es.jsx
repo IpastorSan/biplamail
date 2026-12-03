@@ -17,7 +17,7 @@ export default function WebsiteAnalyticsEs() {
 			<h2 id="add">Añadir una herramienta</h2>
 			<p>
 				La <Link href={getHelpHref("website")}>web</Link> de tu newsletter puede cargar Google Analytics, Google Tag Manager y el
-				píxel de Meta, para que veas sus visitas, de dónde vienen y quién se suscribe en las herramientas que ya usas. Mailfast
+				píxel de Meta, para que veas sus visitas, de dónde vienen y quién se suscribe en las herramientas que ya usas. Biplamail
 				añade a tu web el código de cada herramienta: solo necesita su ID.
 				{hasOwnHost && (
 					<>
@@ -196,7 +196,7 @@ export default function WebsiteAnalyticsEs() {
 					</p>
 					<p>
 						Código propio admite etiquetas <code>{"<script>"}</code>, <code>{"<style>"}</code>, <code>{"<link>"}</code> y{" "}
-						<code>{"<noscript>"}</code>, con direcciones que empiecen por <code>https://</code>. Mailfast lo revisa mientras
+						<code>{"<noscript>"}</code>, con direcciones que empiecen por <code>https://</code>. Biplamail lo revisa mientras
 						escribes y al guardar, y te dice qué línea corregir, como una etiqueta sin cerrar, texto fuera de una etiqueta o un
 						error de JavaScript. Algunas cosas van en otro sitio:
 					</p>
@@ -250,7 +250,7 @@ export default function WebsiteAnalyticsEs() {
 			<p>
 				Sale cuando alguien se suscribe con el formulario de tu web o con su ventana emergente. Con la{" "}
 				<Link href={getHelpHref("newsletters", "confirm-signups")}>doble confirmación</Link> activada, eso es al rellenar el
-				formulario, antes de hacer clic en el enlace de su email. Mailfast envía solo el evento, sin su dirección de email. El{" "}
+				formulario, antes de hacer clic en el enlace de su email. Biplamail envía solo el evento, sin su dirección de email. El{" "}
 				<Link href={getHelpHref("website", "form-on-your-site")}>formulario en tu propia web</Link> no lo envía.
 			</p>
 

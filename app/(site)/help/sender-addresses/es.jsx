@@ -91,7 +91,7 @@ export default function SenderAddressesEs() {
 			<h2 id="dns-checks">Cuando un registro cambia</h2>
 			<p>
 				Tu proveedor de email comprueba tus registros para verificar el dominio, y puede que no se entere si alguno cambia más
-				tarde. Por eso Mailfast también los revisa: cuando haces clic en Comprobar ahora, cada día una vez verificado el dominio,
+				tarde. Por eso Biplamail también los revisa: cuando haces clic en Comprobar ahora, cada día una vez verificado el dominio,
 				y antes de un email de prueba o de un envío si no los ha mirado en la última hora.
 			</p>
 			<p>

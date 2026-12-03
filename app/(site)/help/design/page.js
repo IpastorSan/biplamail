@@ -14,7 +14,7 @@ export const generateMetadata = () => getHelpPageMetadata("design");
 export default async function DesignPage() {
 	if ((await getLocale()) === "es") return <DesignEs />;
 
-	const [mailfast, ...presets] = THEME_PRESETS;
+	const [biplamail, ...presets] = THEME_PRESETS;
 
 	return (
 		<ArticleHelp slug="design">
@@ -31,12 +31,12 @@ export default async function DesignPage() {
 				<Link href={getHelpHref("getting-started", "first-issue")}>Getting started</Link>
 			</p>
 			<p>
-				There are {THEME_PRESETS.length}: {mailfast.name}, the black and white look newsletters start with, then{" "}
+				There are {THEME_PRESETS.length}: {biplamail.name}, the black and white look newsletters start with, then{" "}
 				{presets.map(({ name }) => name).join(", ")}.
 			</p>
 			<FigureHelp
 				src="/help/design/themes.webp"
-				alt="The Design page's themes, each showing the newsletter's website and an email in it, with Mailfast in use."
+				alt="The Design page's themes, each showing the newsletter's website and an email in it, with Biplamail in use."
 				caption="Themes on the Design page"
 			/>
 

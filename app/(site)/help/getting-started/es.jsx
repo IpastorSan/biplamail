@@ -20,7 +20,7 @@ export default function GettingStartedEs() {
 			<h2 id="sign-in">Iniciar sesión</h2>
 			<p>
 				{isGoogleEnabled() ? "Inicia sesión con Google o con tu email: " : "Inicia sesión con tu email: "}
-				Mailfast te envía un código para que lo escribas. Cada código sirve una sola vez y dura 5 minutos, así que no hay
+				Biplamail te envía un código para que lo escribas. Cada código sirve una sola vez y dura 5 minutos, así que no hay
 				contraseña que recordar.
 				{!isCloud() && " En este servidor, solo pueden iniciar sesión las direcciones que ha permitido su administrador."}
 				{isCloud() &&
@@ -28,14 +28,14 @@ export default function GettingStartedEs() {
 			</p>
 
 			<h2 id="setup">Configura tu newsletter</h2>
-			<p>La primera vez que inicias sesión, Mailfast te pregunta cuatro cosas:</p>
+			<p>La primera vez que inicias sesión, Biplamail te pregunta cuatro cosas:</p>
 			<ul>
 				<li>El nombre de tu newsletter.</li>
 				<li>De qué trata, en una línea, que aparece bajo su nombre en tu formulario de alta y en tu web. Puedes saltártelo.</li>
 				<li>De quién es: el nombre que ven tus lectores en su bandeja de entrada.</li>
 				<li>
 					Si ya tienes suscriptores y dónde están ahora
-					{isCloud() ? ", para que Mailfast te sugiera el plan que encaja con un número a la semana" : ""}.
+					{isCloud() ? ", para que Biplamail te sugiera el plan que encaja con un número a la semana" : ""}.
 				</li>
 			</ul>
 			<p>
@@ -64,9 +64,9 @@ export default function GettingStartedEs() {
 				{isCloud() && (
 					<>
 						{" "}
-						Con un plan, esa esquina te ofrece después un email de Mailfast para que lo respondas, y así sus próximos emails
+						Con un plan, esa esquina te ofrece después un email de Biplamail para que lo respondas, y así sus próximos emails
 						lleguen a tu bandeja de entrada.{" "}
-						<Link href={getHelpHref("newsletters", "inbox-check")}>Recibir los emails de Mailfast en tu bandeja de entrada</Link>
+						<Link href={getHelpHref("newsletters", "inbox-check")}>Recibir los emails de Biplamail en tu bandeja de entrada</Link>
 					</>
 				)}
 			</p>
@@ -135,9 +135,9 @@ export default function GettingStartedEs() {
 			<h2 id="sidebar">La barra lateral</h2>
 			<p>
 				La barra lateral muestra las páginas de tu newsletter y luego las de tu cuenta, como la{" "}
-				<LinkApp href="/domains">página Dominios</LinkApp>. El botón junto a Mailfast, arriba del todo, la pliega para que solo
+				<LinkApp href="/domains">página Dominios</LinkApp>. El botón junto a Biplamail, arriba del todo, la pliega para que solo
 				queden sus iconos y tengas más espacio en la página. Plegada, se abre sobre la página mientras tienes el ratón encima y se
-				vuelve a plegar al apartarlo. Para dejarla abierta, haz clic otra vez en ese botón, o en el logo de Mailfast en una
+				vuelve a plegar al apartarlo. Para dejarla abierta, haz clic otra vez en ese botón, o en el logo de Biplamail en una
 				pantalla táctil. Tu navegador recuerda lo que elijas.
 			</p>
 			<p>

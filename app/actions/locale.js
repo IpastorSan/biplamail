@@ -9,7 +9,7 @@ import { log } from "@/lib/log";
 
 const ONE_YEAR = 365 * 24 * 60 * 60;
 
-// The dashboard's language, from the user menu: also the one Mailfast's emails to the user are in. Anyone can call it, so
+// The dashboard's language, from the user menu: also the one Biplamail's emails to the user are in. Anyone can call it, so
 // it never revalidates the server's cache, which would let a script flush every cached archive page: the dashboard reads
 // the cookie on each request, and the menu refreshes its router after it.
 export async function setLocale(locale) {
@@ -19,7 +19,7 @@ export async function setLocale(locale) {
 	return true;
 }
 
-// For what Mailfast emails them outside a request. The cookie already switched the dashboard: a failure here waits for
+// For what Biplamail emails them outside a request. The cookie already switched the dashboard: a failure here waits for
 // the next switch.
 async function keepUserLocale(locale) {
 	try {

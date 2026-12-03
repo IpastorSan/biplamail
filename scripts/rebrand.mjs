@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renames MailCheap to Mailfast in every tracked file, the same way each time, so an upstream checkout run through
+// Renames MailCheap to Biplamail in every tracked file, the same way each time, so an upstream checkout run through
 // it lines up with ours line for line and merges only conflict where the code really differs. See UPSTREAM.md.
 // Usage: node scripts/rebrand.mjs [--check]   (--check lists what would change and exits 1 if anything would)
 import { execFileSync } from "node:child_process";
@@ -20,12 +20,14 @@ const SKIP = new Set([
 // Order matters: the protected upstream references first, then the longest forms.
 const PROTECT = [/github\.com\/marclou\/mailcheap/g, /marclou\/mailcheap/g];
 const RULES = [
-	[/MailCheap/g, "Mailfast"],
-	[/Mailcheap/g, "Mailfast"],
-	[/MAILCHEAP/g, "MAILFAST"],
-	[/mailcheap/g, "mailfast"],
+	// Upstream's domain is mailcheap.ai, ours biplamail.com: written plain or escaped in a regular expression.
+	[/(mailcheap)(\\?\.)ai\b/gi, "$1$2com"],
+	[/MailCheap/g, "Biplamail"],
+	[/Mailcheap/g, "Biplamail"],
+	[/MAILCHEAP/g, "BIPLAMAIL"],
+	[/mailcheap/g, "biplamail"],
 ];
-const RENAMES = [["components/LogoMailcheap.jsx", "components/LogoMailfast.jsx"]];
+const RENAMES = [["components/LogoMailcheap.jsx", "components/LogoBiplamail.jsx"]];
 
 const check = process.argv.includes("--check");
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);

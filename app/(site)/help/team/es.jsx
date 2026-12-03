@@ -12,12 +12,12 @@ export default function TeamEs() {
 			<p>
 				Abre la newsletter, luego su <LinkApp href="/newsletters/team">página Equipo</LinkApp> desde Ajustes, y haz clic en Invitar:
 				su nombre, la dirección a la que va la invitación y su rol, administrador o miembro. Recibe un email con un enlace que sirve
-				durante {INVITATION_DAYS} días. Abre el inicio de sesión de Mailfast con su dirección ya escrita: el código que Mailfast le
-				envía por email le hace entrar y abre la newsletter, con lo que permita su rol. Quien es nuevo en Mailfast recibe una cuenta
+				durante {INVITATION_DAYS} días. Abre el inicio de sesión de Biplamail con su dirección ya escrita: el código que Biplamail le
+				envía por email le hace entrar y abre la newsletter, con lo que permita su rol. Quien es nuevo en Biplamail recibe una cuenta
 				con el nombre que escribiste, que puede cambiar en su página Cuenta.
 			</p>
 			<p>
-				Se une con la dirección a la que invitaste, a la que llega el código: otra dirección es otra cuenta de Mailfast, que no ve
+				Se une con la dirección a la que invitaste, a la que llega el código: otra dirección es otra cuenta de Biplamail, que no ve
 				la newsletter. Si ya tiene la sesión iniciada con otra, cambia a la buena desde la página de la invitación.
 			</p>
 			<p>
@@ -59,7 +59,7 @@ export default function TeamEs() {
 			</p>
 			<p>
 				Lo que guardas tú y lo que guardan los demás nunca se pisa. Si alguien ha guardado desde la última vez que guardaste tú,
-				Mailfast trae sus cambios a tu borrador, párrafo a párrafo, y guarda los de los dos: cada uno sigue escribiendo donde está.
+				Biplamail trae sus cambios a tu borrador, párrafo a párrafo, y guarda los de los dos: cada uno sigue escribiendo donde está.
 				Si los dos cambiáis el mismo párrafo, se queda lo último que se escribió. Deshacer deshace tus cambios, no los suyos. Una
 				newsletter sin equipo guarda como siempre.
 			</p>

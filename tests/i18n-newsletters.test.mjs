@@ -35,7 +35,7 @@ describe("the settings overview's words", () => {
 	const newsletter = {
 		name: "Notas",
 		slug: "notas",
-		fromEmail: "hola@notas.mailfast.ai",
+		fromEmail: "hola@notas.biplamail.com",
 		postalAddress: "Calle Mayor 1, Madrid",
 		requireConfirmation: false,
 		welcome: { enabled: true },
@@ -43,7 +43,7 @@ describe("the settings overview's words", () => {
 		archiveEnabled: true,
 		signupForm: { enabled: true, allowedDomains: ["example.com", "example.org"] },
 	};
-	const context = { sharedDomain: "mailfast.ai", appUrl: "https://mailfast.ai", hasSentIssue: true, hasPlan: true };
+	const context = { sharedDomain: "biplamail.com", appUrl: "https://biplamail.com", hasSentIssue: true, hasPlan: true };
 
 	test("in Spanish", () => {
 		const t = createT("es", "newsletters.summary");
@@ -51,17 +51,17 @@ describe("the settings overview's words", () => {
 		assert.equal(summary.signups.text, "Doble opt-in desactivado");
 		assert.equal(summary.cleanup.text, "Activada · tras 8 números ignorados");
 		assert.equal(summary.form.text, "Activado · example.com +1");
-		assert.equal(summary.website.text, "Publicada · notas.mailfast.ai");
+		assert.equal(summary.website.text, "Publicada · notas.biplamail.com");
 		assert.equal(getTeamSummary([{ joinedAt: new Date() }, {}], t).text, "1 persona · 1 invitación");
 	});
 
 	test("in English by default, as the API and the other tests have them", () => {
 		assert.equal(getSettingsSummary({ newsletter, ...context }).form.text, "On · example.com +1");
 		assert.equal(getTeamSummary([]).text, "Just you · invite up to 5 people");
-		const changes = getSlugChanges({ slug: "nuevas", savedSlug: "notas", isShared: false, sharedDomain: "mailfast.ai", appUrl: "https://mailfast.ai" });
+		const changes = getSlugChanges({ slug: "nuevas", savedSlug: "notas", isShared: false, sharedDomain: "biplamail.com", appUrl: "https://biplamail.com" });
 		assert.equal(changes.at(-1), "You can change the slug 3 times a day");
 		const spanish = getSlugChanges(
-			{ slug: "nuevas", savedSlug: "notas", isShared: false, sharedDomain: "mailfast.ai", appUrl: "https://mailfast.ai" },
+			{ slug: "nuevas", savedSlug: "notas", isShared: false, sharedDomain: "biplamail.com", appUrl: "https://biplamail.com" },
 			{ t: createT("es", "newsletters.slugChanges"), format: createLocaleFormat("es") }
 		);
 		assert.match(spanish[0], /^Tu web pasa a /);

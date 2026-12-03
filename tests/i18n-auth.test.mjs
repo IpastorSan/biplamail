@@ -70,12 +70,12 @@ describe("the sign-in code email", () => {
 
 		await as(visitor, () => signin.sendSigninCode(null, form({ email: "codigo@example.com" })));
 		const spanish = platformEmails.at(-1);
-		assert.match(spanish.subject, /^\d{6} es tu código de Mailfast$/);
+		assert.match(spanish.subject, /^\d{6} es tu código de Biplamail$/);
 		assert.match(spanish.text, /^Tu código para iniciar sesión es \d{6}\. Caduca en 5 minutos\./);
 
 		const english = { jar: new Map([[LOCALE_COOKIE, "en"]]), ip: "198.51.100.232" };
 		await as(english, () => signin.sendSigninCode(null, form({ email: "code@example.com" })));
-		assert.match(platformEmails.at(-1).subject, /^\d{6} is your Mailfast code$/);
+		assert.match(platformEmails.at(-1).subject, /^\d{6} is your Biplamail code$/);
 		assert.match(platformEmails.at(-1).text, /^Your sign-in code is \d{6}\. It expires in 5 minutes\.\n\nIf you didn't ask for it, you can ignore this email\.$/);
 	});
 });

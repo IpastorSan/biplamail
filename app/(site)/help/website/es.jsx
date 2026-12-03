@@ -69,7 +69,7 @@ export default function WebsiteEs() {
 					</p>
 					<ol>
 						<li>
-							<strong>Apunta a Mailfast</strong>: un registro CNAME que lleva a Mailfast a quien visita tu subdominio.
+							<strong>Apunta a Biplamail</strong>: un registro CNAME que lleva a Biplamail a quien visita tu subdominio.
 						</li>
 						<li>
 							<strong>Demuestra que es tuyo</strong>: un registro TXT que solo recibe tu cuenta, para que nadie más pueda
@@ -77,7 +77,7 @@ export default function WebsiteEs() {
 						</li>
 						{isCloud() && (
 							<li>
-								<strong>La comprobación de Vercel</strong>: solo cuando tu dominio ya se usa con Vercel, donde funciona Mailfast.
+								<strong>La comprobación de Vercel</strong>: solo cuando tu dominio ya se usa con Vercel, donde funciona Biplamail.
 								Pide un registro TXT más.
 							</li>
 						)}
@@ -98,7 +98,7 @@ export default function WebsiteEs() {
 					<p>
 						No quites el registro CNAME: sin él, tu web y los enlaces de tus emails dejan de funcionar, y la tarjeta te lo
 						avisa. Una newsletter tiene un dominio cada vez. Si lo quitas, tu web y los enlaces de tus próximos emails vuelven a
-						donde estaban. Los enlaces de los emails ya enviados siguen funcionando mientras el subdominio apunte a Mailfast.
+						donde estaban. Los enlaces de los emails ya enviados siguen funcionando mientras el subdominio apunte a Biplamail.
 					</p>
 				</>
 			)}
@@ -120,7 +120,7 @@ export default function WebsiteEs() {
 			<p>
 				La página, su tarjeta en tu web y sus vistas previas al compartir el enlace, en X, en LinkedIn o en un mensaje, muestran
 				el asunto del número, su texto de vista previa y su primera imagen. En la tarjeta En tu web del paso de envío, elige otra
-				de sus imágenes, sube una o usa la tarjeta que dibuja Mailfast con el título, y dale a la página un título y una
+				de sus imágenes, sube una o usa la tarjeta que dibuja Biplamail con el título, y dale a la página un título y una
 				descripción propios: un asunto pensado para la bandeja de entrada puede tener un título pensado para la web. Si los dejas
 				vacíos, se quedan el asunto y el texto de vista previa. Cuando varios números empiezan con la misma imagen, como un
 				banner, sus tarjetas en tu web muestran la tarjeta dibujada, salvo que elijas esa imagen para ellos.
@@ -224,7 +224,7 @@ export default function WebsiteEs() {
 			<ul>
 				<li>
 					<strong>Agente de IA</strong>: unas instrucciones para el agente de IA que construye tu web, como Cursor, Claude Code,
-					Codex o Lovable. Le explican qué es Mailfast y le dan el script y el formulario HTML, con cuándo encaja cada uno, para
+					Codex o Lovable. Le explican qué es Biplamail y le dan el script y el formulario HTML, con cuándo encaja cada uno, para
 					que elija el que va con tu web y añada ahí el formulario. Al terminar, te recuerda lo que falta: activar el formulario,
 					si está desactivado, y poner tu web en Dónde funciona.
 				</li>

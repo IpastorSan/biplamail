@@ -11,7 +11,7 @@ export default function AccountEs() {
 		<ArticleHelp slug="account">
 			<h2 id="sign-in">Iniciar sesión</h2>
 			<p>
-				Inicias sesión {isGoogleEnabled() ? "con Google, o " : ""}con un código que Mailfast envía a tu dirección. La dirección no se
+				Inicias sesión {isGoogleEnabled() ? "con Google, o " : ""}con un código que Biplamail envía a tu dirección. La dirección no se
 				puede cambiar. Tu nombre y tu foto están en la <LinkApp href="/account">página Cuenta</LinkApp>, que se abre desde el menú
 				de abajo de la barra lateral, junto con
 				{isCloud() ? " tu plan y" : ""} la eliminación de tu cuenta. Sin foto, el dashboard muestra tu Gravatar o, si no, el logo
@@ -47,7 +47,7 @@ export default function AccountEs() {
 				</li>
 			</ul>
 			<p>
-				Luego haz clic en Eliminar cuenta y escribe el código que Mailfast te envía por email. Tu cuenta se detiene al momento: se
+				Luego haz clic en Eliminar cuenta y escribe el código que Biplamail te envía por email. Tu cuenta se detiene al momento: se
 				cierra tu sesión en todas partes, se revocan tus claves de API, se desconectan las apps conectadas, no se envía nada y tus
 				webs dejan de estar en línea.
 			</p>

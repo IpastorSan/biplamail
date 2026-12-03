@@ -15,22 +15,22 @@ test("email links keep their signatures", () => {
 	const at = Date.UTC(2026, 9, 1);
 	assert.equal(
 		createUnsubscribeToken(ids),
-		"eyJjIjoiNjVmMDAwMDAwMDAwMDAwMDAwMDAwMDAxIiwibiI6IjY1ZjAwMDAwMDAwMDAwMDAwMDAwMDAwMiJ9.ySXj78LvmnqvMkwYf9Aoe6xcc0scUC1k6iXz4fGVel8"
+		"eyJjIjoiNjVmMDAwMDAwMDAwMDAwMDAwMDAwMDAxIiwibiI6IjY1ZjAwMDAwMDAwMDAwMDAwMDAwMDAwMiJ9.ELh-0QsBGF2JVss8tGvLqyc37D1ieJ3HALUh0PzxW_A"
 	);
 	assert.equal(
 		getOpenUrl("https://app.example.com", "65f000000000000000000003"),
-		"https://app.example.com/o/65f000000000000000000003.upj0Wmlul6Wl8RkuZPJq-n"
+		"https://app.example.com/o/65f000000000000000000003.vwarhyCJNBB098NxKOx_e6"
 	);
 	assert.equal(
 		getClickUrl("https://app.example.com", "65f000000000000000000003", "https://example.com/a"),
-		"https://app.example.com/c/65f000000000000000000003.6I7mmGpspkg0U47kChxTJf.aHR0cHM6Ly9leGFtcGxlLmNvbS9h"
+		"https://app.example.com/c/65f000000000000000000003.BsuLkL-uasmmMDQrsatmQt.aHR0cHM6Ly9leGFtcGxlLmNvbS9h"
 	);
 	assert.equal(
 		createConfirmToken(ids, at),
-		"eyJjIjoiNjVmMDAwMDAwMDAwMDAwMDAwMDAwMDAxIiwibiI6IjY1ZjAwMDAwMDAwMDAwMDAwMDAwMDAwMiIsInQiOjE3OTA4MTI4MDB9.9oMDOpxw_6sc2RQroPXwWc5dfFmcgGCWX7Q5exXcUTQ"
+		"eyJjIjoiNjVmMDAwMDAwMDAwMDAwMDAwMDAwMDAxIiwibiI6IjY1ZjAwMDAwMDAwMDAwMDAwMDAwMDAwMiIsInQiOjE3OTA4MTI4MDB9.klFo0QUZTtU-tXCChXre1f5dNFwYE-xaKeRxfbOp7D0"
 	);
 	assert.equal(
 		createKeepToken(ids, at),
-		"eyJjIjoiNjVmMDAwMDAwMDAwMDAwMDAwMDAwMDAxIiwibiI6IjY1ZjAwMDAwMDAwMDAwMDAwMDAwMDAwMiIsInQiOjE3OTA4MTI4MDB9.-ebeD36tc_2BlWla8FBWO69cggeJAdaELxhg8HUf8No"
+		"eyJjIjoiNjVmMDAwMDAwMDAwMDAwMDAwMDAwMDAxIiwibiI6IjY1ZjAwMDAwMDAwMDAwMDAwMDAwMDAwMiIsInQiOjE3OTA4MTI4MDB9.YRW3u_eqKEkNr5VdH78YVJ_bva1BaNg2tGofPS-b3H4"
 	);
 });

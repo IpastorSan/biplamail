@@ -18,7 +18,7 @@ let admin;
 let nextId = 0;
 let visitor = 0;
 
-const isWelcomeNotice = ({ subject }) => subject.startsWith("[Mailfast] Welcome emails paused");
+const isWelcomeNotice = ({ subject }) => subject.startsWith("[Biplamail] Welcome emails paused");
 
 async function callTool(key, name, args = {}) {
 	const request = new Request("http://localhost:3000/mcp", {
@@ -53,7 +53,7 @@ async function addNewsletter(user, { requireConfirmation = false } = {}) {
 					name: `${user.slug} news`,
 					slug: user.slug,
 					language: "en",
-					fromEmail: `hello@${user.slug}.mailfastmail.com`,
+					fromEmail: `hello@${user.slug}.biplamailmail.com`,
 					postalAddress: "1 Main St, Paris",
 					archiveEnabled: "on",
 					welcomeSubject: "Welcome aboard",
@@ -147,7 +147,7 @@ describe("when welcome emails pause", () => {
 		assert.equal(areWelcomeEmailsPaused({ ...account, limitOverrides: { emailsPerMonth: 30_000 } }, now), false, "an admin's numbers win");
 		assert.equal(areWelcomeEmailsPaused(account, addMonths(start, 1)), false, "the next month starts over before it's stored");
 		assert.equal(areWelcomeEmailsPaused({ ...account, subscriptionStatus: "canceled" }, now), false, "without a plan nothing sends anyway");
-		assert.equal(await withEnv({ MAILFAST_CLOUD: "" }, () => areWelcomeEmailsPaused(account, now)), false);
+		assert.equal(await withEnv({ BIPLAMAIL_CLOUD: "" }, () => areWelcomeEmailsPaused(account, now)), false);
 
 	});
 });
@@ -168,7 +168,7 @@ describe("signup limits by plan", () => {
 		await sentEarlier(100, 0);
 		const emailsBefore = platformEmails.length;
 		assert.equal(await signUp("REST API", user, "past-starter@example.org"), null, "Starter's 100 went out");
-		const alert = platformEmails.slice(emailsBefore).find(({ subject }) => subject === "[Mailfast] Signup emails capped");
+		const alert = platformEmails.slice(emailsBefore).find(({ subject }) => subject === "[Biplamail] Signup emails capped");
 		assert.ok(alert.text.includes("Over 100 welcome and confirmation emails for welcome-cap news in 10 minutes. New signups get none until it slows down. Bigger plans send more."));
 
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { plan: "growth" } });
@@ -269,7 +269,7 @@ describe("the owner", () => {
 		const [notice] = notices;
 		const current = await usage(user);
 		assert.deepEqual(notice.to, ["notice@example.com"]);
-		assert.equal(notice.subject, "[Mailfast] Welcome emails paused: you've used this month's 2 emails");
+		assert.equal(notice.subject, "[Biplamail] Welcome emails paused: you've used this month's 2 emails");
 		const { supportChatPath } = m.siteExtensions;
 		assert.equal(
 			notice.text,

@@ -6,7 +6,7 @@ import { localizePath } from "@/lib/i18n/links";
 import { getLanguageAlternates } from "@/lib/site";
 import { siteExtensions } from "@/lib/site-extensions";
 
-// The app domain's pages: the docs, the help center, and on Mailfast Cloud its marketing site's, each in every
+// The app domain's pages: the docs, the help center, and on Biplamail Cloud its marketing site's, each in every
 // language, with its address in the others. Archive hosts get their own sitemap.xml (proxy.js).
 export default function sitemap() {
 	const appUrl = getAppUrl();

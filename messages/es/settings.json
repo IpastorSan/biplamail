@@ -194,12 +194,12 @@
 		"connectedApps": "Apps conectadas",
 		"agents": {
 			"title": "Lleva tu newsletter con tu agente de IA",
-			"text": "Conecta Mailfast a tu agente de IA. Escribe, programa y envía por ti.",
+			"text": "Conecta Biplamail a tu agente de IA. Escribe, programa y envía por ti.",
 			"reference": "Referencia de la API"
 		}
 	},
 	"tableConnectedApps": {
-		"empty": "ChatGPT, Claude y Grok Bot se conectan con tu sesión de Mailfast en lugar de una clave. Añade esta URL a la app, <link>paso a paso</link>.",
+		"empty": "ChatGPT, Claude y Grok Bot se conectan con tu sesión de Biplamail en lugar de una clave. Añade esta URL a la app, <link>paso a paso</link>.",
 		"copyUrl": "Copiar URL",
 		"app": "App",
 		"connected": "Conectada",
@@ -301,7 +301,7 @@
 	"cardSubscription": {
 		"noPlan": "Sin plan",
 		"pastDue": "Falló tu último pago. Actualiza tu tarjeta en facturación para seguir enviando.",
-		"free": "Plan {plan} gratis de Mailfast",
+		"free": "Plan {plan} gratis de Biplamail",
 		"ends": "Termina el {date}",
 		"price": "{price} al {interval, select, year {año} other {mes}}",
 		"notBilled": "Sin cobros mientras esté bloqueada",

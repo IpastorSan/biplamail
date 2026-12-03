@@ -62,7 +62,7 @@ export async function sendSigninCode(_state, formData) {
 	return { email };
 }
 
-// Mailfast Cloud takes anyone, and codes that bounce cost the reputation every later code goes out on; a self-hosted
+// Biplamail Cloud takes anyone, and codes that bounce cost the reputation every later code goes out on; a self-hosted
 // server's allowlist already decides who gets one. value: what the email field shows again, to fix.
 async function getAddressProblem(t, email) {
 	const suggestion = getEmailSuggestion(email);

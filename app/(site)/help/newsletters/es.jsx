@@ -49,7 +49,7 @@ export default function NewslettersEs() {
 						? ` Tu dirección compartida (hello@slug.${sharedDomain}) y tu web (slug.${sharedDomain}) dependen de él, así que si lo cambias, cambian con él.`
 						: " La dirección de tu web depende de él."}
 					{hasOwnHost && " Una web en tu propio dominio se queda donde está."}{" "}
-					Mailfast se reserva algunos nombres, como www, api o mail. Una cuenta puede cambiar de slug como mucho{" "}
+					Biplamail se reserva algunos nombres, como www, api o mail. Una cuenta puede cambiar de slug como mucho{" "}
 					{SLUG_CHANGES.limit} veces {formatWindow(SLUG_CHANGES.window)}.
 				</li>
 				<li>
@@ -82,7 +82,7 @@ export default function NewslettersEs() {
 				<li>
 					<strong>Dirección postal</strong>: aparece en el pie de cada email, como piden las leyes contra el spam.{" "}
 					{isCloud()
-						? "Hasta que pongas la tuya, los emails llevan la dirección de la empresa de Mailfast. Si la guardas vacía, los emails esperan hasta que añadas una."
+						? "Hasta que pongas la tuya, los emails llevan la dirección de la empresa de Biplamail. Si la guardas vacía, los emails esperan hasta que añadas una."
 						: "Si la guardas vacía, los emails esperan hasta que añadas una."}
 				</li>
 			</ul>
@@ -113,7 +113,7 @@ export default function NewslettersEs() {
 				previa y contenido, con tus palabras o en el idioma de tus lectores, en el mismo{" "}
 				<Link href={getHelpHref("writing", "editor")}>editor</Link> que tus números. Mantén su botón: cada suscriptor nuevo recibe
 				en él su propio enlace, y su barra de herramientas dice que confirma su suscripción. Si lo quitas, Añadir el botón lo
-				recupera, y Usar el email de serie vuelve al de Mailfast. Vista previa lo muestra tal como lo reciben.
+				recupera, y Usar el email de serie vuelve al de Biplamail. Vista previa lo muestra tal como lo reciben.
 				{isCloud() && (
 					<>
 						{" "}
@@ -205,7 +205,7 @@ export default function NewslettersEs() {
 				<>
 					<h2 id="notifications" data-cloud>Notificaciones</h2>
 					<p>
-						Lo que Mailfast te envía por email sobre la newsletter, que eliges en su{" "}
+						Lo que Biplamail te envía por email sobre la newsletter, que eliges en su{" "}
 						<LinkApp href="/newsletters/notifications">página Notificaciones</LinkApp>. Con un plan de pago, es un resumen de sus
 						cifras cada lunes a las {SUMMARY_HOUR}:00, en tu hora: quién se ha apuntado y quién se ha ido frente a la semana
 						anterior, tu total, los suscriptores nuevos de las últimas {SUMMARY_BARS.weekly} semanas, y las aperturas y los clics
@@ -229,12 +229,12 @@ export default function NewslettersEs() {
 						cifras.
 					</p>
 
-					<h2 id="inbox-check" data-cloud>Recibir los emails de Mailfast en tu bandeja de entrada</h2>
+					<h2 id="inbox-check" data-cloud>Recibir los emails de Biplamail en tu bandeja de entrada</h2>
 					<p>
-						Mailfast solo te escribe sobre tu cuenta, como una campaña que te necesita o tu resumen, nunca para hacer publicidad.
+						Biplamail solo te escribe sobre tu cuenta, como una campaña que te necesita o tu resumen, nunca para hacer publicidad.
 						Para que esos emails no acaben en spam, cuando tienes un plan y la lista de primeros pasos de tu newsletter está
 						cerrada o completa, una tarjeta abajo a la derecha del <LinkApp href="/">dashboard</LinkApp> te envía un email de
-						Mailfast: respóndelo con cualquier cosa, y tu aplicación de correo dejará los siguientes emails de Mailfast en tu
+						Biplamail: respóndelo con cualquier cosa, y tu aplicación de correo dejará los siguientes emails de Biplamail en tu
 						bandeja de entrada. Si llega a spam, márcalo también como no spam.
 					</p>
 					<p>

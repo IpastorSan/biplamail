@@ -147,7 +147,7 @@ const DATA_FIELDS = {
 	"a position in the caller's own list, which its query stays in": ["cursor"],
 	"where a contact signed up from, which the caller says": ["ip"],
 };
-// Data fields whose description says ID, and aren't one of Mailfast's.
+// Data fields whose description says ID, and aren't one of Biplamail's.
 const OUTSIDE_IDS = new Set(["analytics.googleAnalytics", "analytics.googleTagManager", "analytics.metaPixel"]);
 
 const REFUSED = ["not_found", "forbidden"];
@@ -560,14 +560,14 @@ const ROUTES = {
 	"app/api/cron/postmaster/route.js": "needs CRON_SECRET, takes no ID",
 	"app/api/embed/[id]/route.js": "a newsletter's public signup form, which anyone may post to by design, from the sites its owner lists",
 	"app/api/health/route.js": "takes nothing",
-	"app/api/jobs/assess-account/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/check-first-send/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/import-contacts/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/purge-account/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/resume-send/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/send-batch/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/send-scheduled/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
-	"app/api/jobs/send-summary/route.js": "QStash-signed: the IDs come from Mailfast's own queue",
+	"app/api/jobs/assess-account/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/check-first-send/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/import-contacts/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/purge-account/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/resume-send/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/send-batch/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/send-scheduled/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
+	"app/api/jobs/send-summary/route.js": "QStash-signed: the IDs come from Biplamail's own queue",
 	"app/api/mcp/route.js": "MCP: every action, covered above",
 	"app/api/summary/unsubscribe/route.js": COVERED,
 	"app/api/unsubscribe/route.js": COVERED,
@@ -576,8 +576,8 @@ const ROUTES = {
 	"app/api/v1/openapi.json/route.js": "the public API document",
 	"app/api/v1/[...path]/route.js": "REST: every action, covered above",
 	"app/api/views/route.js": "a public page's view, counted for whoever reads it",
-	"app/api/webhooks/postshiba/route.js": "signed by PostShiba: events of the messages Mailfast sent",
-	"app/api/webhooks/ses/route.js": "signed by Amazon SNS: events of the messages Mailfast sent",
+	"app/api/webhooks/postshiba/route.js": "signed by PostShiba: events of the messages Biplamail sent",
+	"app/api/webhooks/ses/route.js": "signed by Amazon SNS: events of the messages Biplamail sent",
 	"app/api/webhooks/ses-tenants/route.js": "signed by Amazon SNS: events of SES tenants",
 	"app/api/webhooks/stripe/route.js": "signed by Stripe",
 	"app/api/website-code/route.js": "a newsletter's public website code, answered only on its own domain",

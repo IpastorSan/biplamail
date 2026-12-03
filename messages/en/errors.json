@@ -138,7 +138,7 @@
 		"format": "Enter a domain like example.com",
 		"reserved": "This domain can't be added",
 		"alreadyAdded": "{domain} is already added",
-		"otherAccount": "{domain} is used by another Mailfast account",
+		"otherAccount": "{domain} is used by another Biplamail account",
 		"inUse": "A campaign is sending or scheduled from {domain}. Wait until it's sent or cancel it first.",
 		"notVerifiedYet": "{domain} isn't verified yet",
 		"addFailed": "Adding the domain failed, try again in a minute",
@@ -180,7 +180,7 @@
 		"name": "Name is required",
 		"nameMissing": "Name your newsletter",
 		"slugFormat": "Slug can only use lowercase letters, numbers and dashes",
-		"slugReserved": "{slug} is reserved for Mailfast, pick another slug",
+		"slugReserved": "{slug} is reserved for Biplamail, pick another slug",
 		"slugTaken": "This slug is already used",
 		"slugChanges": "You can change slugs {limit} times {window}. Try again later.",
 		"image": "Image must be an https:// link or a path like /logos/name.webp",
@@ -234,7 +234,7 @@
 	"sending": {
 		"off": "Sending is off"
 	},
-	"platformEmailOff": "This server can't send Mailfast's own emails",
+	"platformEmailOff": "This server can't send Biplamail's own emails",
 	"notifications": {
 		"noOwner": "The account has no owner to email"
 	},
@@ -250,7 +250,7 @@
 		"notAnAddress": "to: {value} isn't an email address"
 	},
 	"team": {
-		"noPlatformEmail": "This server can't send Mailfast's own emails, so it can't send invitations",
+		"noPlatformEmail": "This server can't send Biplamail's own emails, so it can't send invitations",
 		"ownAddress": "That's your own address: you already have this newsletter",
 		"alreadyMember": "{email} is already on this newsletter's team: change their role instead",
 		"full": "A newsletter's team has {max} people at most. Remove someone to invite someone else.",
@@ -385,15 +385,15 @@
 		"reserved": "This domain can't be used",
 		"subdomain": "Use a subdomain, like {host}",
 		"off": "This server doesn't put websites on your own domain",
-		"taken": "{host} is already used by another Mailfast newsletter",
-		"onVercel": "{host} is used by another site on Vercel, where Mailfast runs. Remove it there, then check again.",
+		"taken": "{host} is already used by another Biplamail newsletter",
+		"onVercel": "{host} is used by another site on Vercel, where Biplamail runs. Remove it there, then check again.",
 		"connectFailed": "Couldn't connect {host} yet. Try again later.",
 		"addFirst": "Add a domain for the website first",
 		"oneAtATime": "Remove {host} first: a newsletter has one domain at a time",
 		"none": "The newsletter has no website domain"
 	},
 	"review": {
-		"pending": "Mailfast reviews new accounts before their first campaign goes out. You can write, import and send test emails meanwhile, and we'll email you once it's approved.",
+		"pending": "Biplamail reviews new accounts before their first campaign goes out. You can write, import and send test emails meanwhile, and we'll email you once it's approved.",
 		"rejected": "This account wasn't approved to send{hasReason, select, yes {: {reason}} other {}}. Chat with us if you think it's a mistake.",
 		"rejectedAutomatically": "Our automatic review didn't approve this account to send. Chat with us to ask for a person to review it.",
 		"probation": "New accounts send up to {limit, number} campaign emails in {hours} hours for now, and {left, number} are left: this send needs {recipients, number}. Send it to fewer contacts, or later."

@@ -48,7 +48,7 @@ export default function PlansEs() {
 
 			<h2 id="emails">Qué cuenta como email</h2>
 			<p>
-				Cada email que Mailfast envía por ti: números, emails de última oportunidad, emails de prueba y emails de bienvenida y de
+				Cada email que Biplamail envía por ti: números, emails de última oportunidad, emails de prueba y emails de bienvenida y de
 				confirmación. Un número enviado a {formatNumber(1000)} suscriptores son {formatNumber(1000)} emails. La cuenta vuelve a
 				empezar cada mes, el día en que empezó tu plan. La <LinkApp href="/billing">página de facturación</LinkApp> y el{" "}
 				<LinkApp href="/">resumen</LinkApp> muestran cuántos has usado.
@@ -114,14 +114,14 @@ export default function PlansEs() {
 
 			<h2 id="review">Revisión de cuentas nuevas</h2>
 			<p>
-				Los emails de todos los clientes comparten la reputación de envío de Mailfast, así que revisamos cada cuenta nueva antes de
+				Los emails de todos los clientes comparten la reputación de envío de Biplamail, así que revisamos cada cuenta nueva antes de
 				que salga su primera campaña. Mientras tanto puedes configurar tu newsletter, escribir,
 				importar tus contactos y enviar emails de prueba, y las altas reciben sus emails de bienvenida y de confirmación, hasta{" "}
 				{formatNumber(REVIEW_SIGNUP_EMAILS.welcome)} y {formatNumber(REVIEW_SIGNUP_EMAILS.confirmation)} al día. Te llega un email
 				cuando se decide.
 			</p>
 			<p>
-				Cuando llega tu primera importación, una revisión automática lee lo que Mailfast ha medido de tu cuenta, como el tipo de
+				Cuando llega tu primera importación, una revisión automática lee lo que Biplamail ha medido de tu cuenta, como el tipo de
 				direcciones de tu lista y si tu web responde, nunca las direcciones en sí, junto con la descripción de tu newsletter y tu
 				primer número. Puede aprobar tu cuenta con tope diario, o no aprobarla cuando las señales de una lista recogida sin
 				consentimiento son claras. Todo lo que no está claro lo decide una persona. Si después, con el tope diario o en los{" "}

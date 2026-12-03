@@ -91,10 +91,10 @@
 			"fromDomain": "Dominio del remitente",
 			"addDomainFirst": "Añade antes un dominio",
 			"postalAddress": "Dirección postal",
-			"postalDefault": "Se usa la dirección de Mailfast por defecto. Cámbiala por la tuya cuando quieras.",
+			"postalDefault": "Se usa la dirección de Biplamail por defecto. Cámbiala por la tuya cuando quieras.",
 			"postalShown": "Aparece en el pie de cada email. Las leyes antispam la exigen.",
 			"postalMissing": "Aparece en el pie de cada email. Las leyes antispam la exigen, así que los envíos la esperan.",
-			"useMailfastAddress": "Usar la dirección de Mailfast",
+			"useBiplamailAddress": "Usar la dirección de Biplamail",
 			"postalPlaceholder": "Empresa, calle, ciudad, país",
 			"sharedHint": "La dirección compartida sigue al slug y no hay que configurarla. Las respuestas van al autor de abajo, o al email de tu cuenta.",
 			"sendFrom": "Enviar desde {domain}",
@@ -142,7 +142,7 @@
 			"switchLabel": "Limpieza de la lista",
 			"intro": "Deja de enviar a los contactos que dejaron de abrir, salvo que respondan a un email de última oportunidad. Cada vez que envías un número, los contactos que ignoraron los últimos {issues} números y no dieron señales de vida en {days} días lo reciben en su lugar. Un clic en su botón los mantiene. Quien no responda antes de un envío {lastChanceDays} días después pasa a inactivo: no se da de baja ni se borra, y vuelve si se suscribe de nuevo.",
 			"ignoredIssues": "Números ignorados",
-			"ignoredIssuesHint": "Seguidos, contando desde el primer número que envió Mailfast",
+			"ignoredIssuesHint": "Seguidos, contando desde el primer número que envió Biplamail",
 			"quietFor": "Sin actividad",
 			"quietForHint": "Días desde la última apertura, clic o alta",
 			"days": "días",
@@ -157,7 +157,7 @@
 			"stoppedTitle": "Parados por su dominio",
 			"noMailServer": "Sin servidor de correo",
 			"spamDomain": "Dominio de spam",
-			"stoppedIntro": "Mailfast revisa los dominios de tus contactos en segundo plano.",
+			"stoppedIntro": "Biplamail revisa los dominios de tus contactos en segundo plano.",
 			"stoppedSpam": "Los contactos de un dominio de spam conocido dejan de recibir números al momento.",
 			"stoppedNoMail": "Los de un dominio que no puede recibir email paran tras dos comprobaciones con un día de diferencia, y vuelven a recibir números cuando puede."
 		},
@@ -205,7 +205,7 @@
 		},
 		"builtIn": "Usar el email predeterminado",
 		"review": {
-			"inReview": "En revisión: una persona de Mailfast revisa este email antes de enviarlo, normalmente en unas horas. Hasta entonces, {instead}.",
+			"inReview": "En revisión: una persona de Biplamail revisa este email antes de enviarlo, normalmente en unas horas. Hasta entonces, {instead}.",
 			"refused": "Este email no se puede enviar{hasNote, select, yes {: {note}} other {}}. Hasta que lo cambies, {instead}."
 		}
 	},
@@ -230,7 +230,7 @@
 		"sentToHint": "La dirección con la que inicias sesión.",
 		"daily": "Cada mañana a las {hour}:00, en tu hora, con las cifras de ayer. Los días sin novedades no hay email.",
 		"weekly": "Cada lunes a las {hour}:00, en tu hora: los suscriptores de la semana pasada y tu último número.",
-		"off": "Mailfast no te enviará resúmenes de esta newsletter.",
+		"off": "Biplamail no te enviará resúmenes de esta newsletter.",
 		"options": {
 			"daily": "Diario",
 			"weekly": "Semanal",
@@ -241,7 +241,7 @@
 		"live": "Tu web ya está en tu dominio",
 		"addRecords": "Añade los registros DNS de abajo y luego comprueba.",
 		"isLive": "{host} está activo",
-		"notPointing": "{host} ya no apunta a Mailfast. Vuelve a añadir su registro CNAME.",
+		"notPointing": "{host} ya no apunta a Biplamail. Vuelve a añadir su registro CNAME.",
 		"notYet": "Aún faltan algunos registros. Los cambios de DNS pueden tardar unas horas.",
 		"title": "Tu propio dominio",
 		"intro": "Pon tu web y los enlaces de tus emails en un subdominio tuyo, como news.example.com.",
@@ -253,18 +253,18 @@
 		"removed": "{host} quitado",
 		"removeLabel": "Quitar {host}",
 		"removeTitle": "¿Quitar {host}?",
-		"removeLive": "Tu web y los enlaces de tus próximos emails vuelven a {sharedAddress}. Los enlaces de los emails ya enviados siguen funcionando mientras {host} apunte a Mailfast.",
+		"removeLive": "Tu web y los enlaces de tus próximos emails vuelven a {sharedAddress}. Los enlaces de los emails ya enviados siguen funcionando mientras {host} apunte a Biplamail.",
 		"removeLater": "Puedes volver a añadirlo más tarde.",
 		"status": {
 			"found": "Encontrado",
 			"waiting": "Esperando al DNS",
 			"notFound": "No encontrado",
 			"live": "Activo",
-			"notPointing": "No apunta a Mailfast"
+			"notPointing": "No apunta a Biplamail"
 		},
 		"steps": {
 			"cname": {
-				"title": "Apunta a Mailfast",
+				"title": "Apunta a Biplamail",
 				"description": "Pone tu web y los enlaces de tus emails en {host}.",
 				"descriptionLive": "Mantén este registro: pone tu web y los enlaces de tus emails en {host}."
 			},
@@ -274,7 +274,7 @@
 			},
 			"vercel": {
 				"title": "Comprobación de Vercel",
-				"description": "{zone} también se usa en Vercel, donde funciona Mailfast, así que Vercel pide también este registro."
+				"description": "{zone} también se usa en Vercel, donde funciona Biplamail, así que Vercel pide también este registro."
 			}
 		}
 	},
@@ -481,19 +481,19 @@
 		"sampleEssay": "Un [ensayo sobre hacer menos cosas](https://example.com) al que siempre vuelvo, y **una cosa que volvería a hacer**."
 	},
 	"agentPrompt": {
-		"intro": "Añade a mi web el formulario de suscripción de mi newsletter, {name}. Quien se suscriba ahí entra en mi lista de Mailfast ({appUrl}), la app de newsletters que uso.",
+		"intro": "Añade a mi web el formulario de suscripción de mi newsletter, {name}. Quien se suscriba ahí entra en mi lista de Biplamail ({appUrl}), la app de newsletters que uso.",
 		"where": "Ponlo donde te diga. Si no te lo he dicho, ponlo donde lo vean los lectores, como el pie de página o el final de un artículo, y dime dónde ha quedado.",
 		"twoVersions": "Tiene dos versiones: elige la que encaje con mi web.",
-		"scriptOnly": "Solo funciona en las webs que puse en Mailfast ({sites}), así que usa el script: un formulario HTML sencillo no puede demostrar en qué web está.",
+		"scriptOnly": "Solo funciona en las webs que puse en Biplamail ({sites}), así que usa el script: un formulario HTML sencillo no puede demostrar en qué web está.",
 		"scriptTitle": "Script",
-		"script": "El formulario con el diseño de mi newsletter, en un marco que se ajusta a su contenido. Lo que cambie en Mailfast llega a la web solo. Pon esta etiqueta en el HTML de la página, donde vaya el formulario: lo añade justo después de ella.",
+		"script": "El formulario con el diseño de mi newsletter, en un marco que se ajusta a su contenido. Lo que cambie en Biplamail llega a la web solo. Pon esta etiqueta en el HTML de la página, donde vaya el formulario: lo añade justo después de ella.",
 		"frameworks": "En React, Next.js, Vue o Svelte, una etiqueta script dentro de un componente no añade el formulario donde está. Muestra en su lugar el marco que añade:",
 		"height": "Luego ajusta su altura con los mensajes que envía a la página, {message}, comprobando que vienen de {origin}.",
 		"htmlTitle": "HTML",
-		"html": "Un formulario sencillo que funciona sin JavaScript y usa la fuente de mi web. Cambia su estilo para que encaje con la web, pero mantén su action, su method y los nombres de los campos, y deja vacío el campo oculto website: solo lo rellenan los bots. Tras una suscripción, abre una página de Mailfast que cuenta qué ha pasado, con un enlace de vuelta. Para quedarte en la página, envía los mismos campos con fetch y la cabecera Accept: application/json. Responde {ok}, donde pending significa que el lector confirma antes por email, o {error} para mostrarlo.",
+		"html": "Un formulario sencillo que funciona sin JavaScript y usa la fuente de mi web. Cambia su estilo para que encaje con la web, pero mantén su action, su method y los nombres de los campos, y deja vacío el campo oculto website: solo lo rellenan los bots. Tras una suscripción, abre una página de Biplamail que cuenta qué ha pasado, con un enlace de vuelta. Para quedarte en la página, envía los mismos campos con fetch y la cabecera Accept: application/json. Responde {ok}, donde pending significa que el lector confirma antes por email, o {error} para mostrarlo.",
 		"docsTitle": "Documentación",
 		"docsForm": "Cómo funciona el formulario: {url}",
-		"docsAgents": "La documentación de Mailfast para agentes de IA: {url}",
+		"docsAgents": "La documentación de Biplamail para agentes de IA: {url}",
 		"todoTitle": "Cuando termines, recuérdame lo que me falta",
 		"todoTurnOn": "Activar «{setting}» en {url} y guardar. Hasta entonces, el formulario dice que las altas están cerradas.",
 		"todoPlan": "Elegir un plan en {url}: el formulario recibe altas en cuanto tenga uno.",

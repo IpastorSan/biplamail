@@ -138,7 +138,7 @@
 		"format": "Escribe un dominio como example.com",
 		"reserved": "Este dominio no se puede añadir",
 		"alreadyAdded": "{domain} ya está añadido",
-		"otherAccount": "{domain} lo usa otra cuenta de Mailfast",
+		"otherAccount": "{domain} lo usa otra cuenta de Biplamail",
 		"inUse": "Hay una campaña enviándose o programada desde {domain}. Espera a que se envíe o cancélala antes.",
 		"notVerifiedYet": "{domain} aún no está verificado",
 		"addFailed": "No se ha podido añadir el dominio, inténtalo de nuevo en un minuto",
@@ -180,7 +180,7 @@
 		"name": "El nombre es obligatorio",
 		"nameMissing": "Ponle nombre a tu newsletter",
 		"slugFormat": "El slug solo puede tener minúsculas, números y guiones",
-		"slugReserved": "{slug} está reservado para Mailfast, elige otro slug",
+		"slugReserved": "{slug} está reservado para Biplamail, elige otro slug",
 		"slugTaken": "Este slug ya está en uso",
 		"slugChanges": "Puedes cambiar el slug {limit} veces {window}. Inténtalo más tarde.",
 		"image": "La imagen debe ser un enlace https:// o una ruta como /logos/name.webp",
@@ -234,7 +234,7 @@
 	"sending": {
 		"off": "El envío está desactivado"
 	},
-	"platformEmailOff": "Este servidor no puede enviar los emails propios de Mailfast",
+	"platformEmailOff": "Este servidor no puede enviar los emails propios de Biplamail",
 	"notifications": {
 		"noOwner": "La cuenta no tiene propietario al que escribir"
 	},
@@ -250,7 +250,7 @@
 		"notAnAddress": "{value} no es una dirección de email"
 	},
 	"team": {
-		"noPlatformEmail": "Este servidor no puede enviar los emails propios de Mailfast, así que no puede enviar invitaciones",
+		"noPlatformEmail": "Este servidor no puede enviar los emails propios de Biplamail, así que no puede enviar invitaciones",
 		"ownAddress": "Esa es tu propia dirección: ya tienes esta newsletter",
 		"alreadyMember": "{email} ya está en el equipo de esta newsletter: cambia su rol",
 		"full": "El equipo de una newsletter tiene como mucho {max} personas. Quita a alguien para invitar a otra persona.",
@@ -385,15 +385,15 @@
 		"reserved": "Este dominio no se puede usar",
 		"subdomain": "Usa un subdominio, como {host}",
 		"off": "Este servidor no pone webs en tu propio dominio",
-		"taken": "{host} ya lo usa otra newsletter de Mailfast",
-		"onVercel": "{host} lo usa otro sitio en Vercel, donde funciona Mailfast. Quítalo de allí y vuelve a comprobarlo.",
+		"taken": "{host} ya lo usa otra newsletter de Biplamail",
+		"onVercel": "{host} lo usa otro sitio en Vercel, donde funciona Biplamail. Quítalo de allí y vuelve a comprobarlo.",
 		"connectFailed": "Aún no se ha podido conectar {host}. Inténtalo más tarde.",
 		"addFirst": "Añade antes un dominio para la web",
 		"oneAtATime": "Quita antes {host}: una newsletter tiene un dominio a la vez",
 		"none": "La newsletter no tiene dominio para la web"
 	},
 	"review": {
-		"pending": "Mailfast revisa las cuentas nuevas antes de que salga su primera campaña. Mientras tanto puedes escribir, importar y enviar emails de prueba, y te escribiremos en cuanto se apruebe.",
+		"pending": "Biplamail revisa las cuentas nuevas antes de que salga su primera campaña. Mientras tanto puedes escribir, importar y enviar emails de prueba, y te escribiremos en cuanto se apruebe.",
 		"rejected": "Esta cuenta no se ha aprobado para enviar{hasReason, select, yes {: {reason}} other {}}. Escríbenos por el chat si crees que es un error.",
 		"rejectedAutomatically": "Nuestra revisión automática no ha aprobado esta cuenta para enviar. Escríbenos por el chat para pedir que la revise una persona.",
 		"probation": "Por ahora las cuentas nuevas envían hasta {limit, number} emails de campaña cada {hours} horas, y quedan {left, number}: este envío necesita {recipients, number}. Envíalo a menos contactos, o más tarde."

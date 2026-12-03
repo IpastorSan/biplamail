@@ -9,9 +9,9 @@ import { activate, anonymous, as, catchRedirect, form, listPlanPrices, mockStrip
 // The public side of the app on every server: where / sends signed-out visitors, which paths open without a session,
 // the plan buttons' way through sign-in to Checkout, the header's plane, and what the pages, the sitemap, robots.txt
 // and the web manifest tell search engines and browsers.
-// Mailfast Cloud's marketing site adds to it through the site extensions (tests/marketing/site.test.mjs).
+// Biplamail Cloud's marketing site adds to it through the site extensions (tests/marketing/site.test.mjs).
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const SITE_URL = "https://mailfast.ai";
+const SITE_URL = "https://biplamail.com";
 const CHECKOUT = "/billing/checkout?plan=growth&interval=year";
 // The companies that send the emails.
 const PROVIDERS = /Amazon|\bAWS\b|\bSES\b|PostShiba|Resend/;
@@ -43,7 +43,7 @@ function outcome(response) {
 // The public layout's metadata for a page asked at path, as the proxy passes it on.
 async function siteMetadata(path, locale = "es") {
 	const { generateMetadata } = await importFile("app/(site)/layout.js");
-	return runWithRequest({ headers: { "x-mailfast-locale": locale, "x-mailfast-path": path } }, () => generateMetadata());
+	return runWithRequest({ headers: { "x-biplamail-locale": locale, "x-biplamail-path": path } }, () => generateMetadata());
 }
 
 function cookieOf(user) {
@@ -224,7 +224,7 @@ describe("plan buttons", () => {
 		assert.equal(url, CHECKOUT);
 		assert.equal(await as(user, () => catchRedirect(checkout(url))), "https://checkout.stripe.com/c/pay/cs_test_site");
 		const created = calls.find(({ path }) => path === "/v1/checkout/sessions").body;
-		assert.equal(created.get("line_items[0][price]"), "price_mailfast_growth_yearly");
+		assert.equal(created.get("line_items[0][price]"), "price_biplamail_growth_yearly");
 		assert.equal(created.get("customer_email"), "plan-button@example.com");
 	});
 
@@ -324,22 +324,22 @@ describe("search engines", () => {
 		assert.ok(folders.includes("/campaigns") && folders.includes("/billing"));
 		for (const path of [...folders, "/admin", "/api/", "/mcp", "/welcome", "/oauth/"]) assert.ok(rules.disallow.includes(path), `${path} is crawlable`);
 
-		// Sign-in stays crawlable: Mailfast Cloud's is indexed, and search engines read a self-hosted server's noindex.
+		// Sign-in stays crawlable: Biplamail Cloud's is indexed, and search engines read a self-hosted server's noindex.
 		const publicPaths = [...m.siteExtensions.publicPages, ...m.docs.DOC_PAGES.map(({ href }) => href), ...helpPaths(), "/signin"];
 		for (const path of publicPaths) {
 			assert.ok(!rules.disallow.some((rule) => path.startsWith(rule)), `${path} is blocked`);
 		}
 	});
 
-	// People look for Mailfast Cloud's sign-in by name; links to it carry ?next=, which the canonical address leaves out.
-	test("sign-in is indexed on Mailfast Cloud, at one address, and stays out of search on a self-hosted server", async () => {
+	// People look for Biplamail Cloud's sign-in by name; links to it carry ?next=, which the canonical address leaves out.
+	test("sign-in is indexed on Biplamail Cloud, at one address, and stays out of search on a self-hosted server", async () => {
 		const { generateMetadata } = await importFile("app/signin/page.js");
-		assert.deepEqual(await withEnv({ MAILFAST_CLOUD: "true", APP_URL: SITE_URL }, () => generateMetadata()), {
+		assert.deepEqual(await withEnv({ BIPLAMAIL_CLOUD: "true", APP_URL: SITE_URL }, () => generateMetadata()), {
 			title: "Sign in",
 			robots: { index: true, follow: true },
 			alternates: { canonical: `${SITE_URL}/signin` },
 		});
-		assert.deepEqual(await withEnv({ MAILFAST_CLOUD: "" }, () => generateMetadata()), { title: "Sign in" });
+		assert.deepEqual(await withEnv({ BIPLAMAIL_CLOUD: "" }, () => generateMetadata()), { title: "Sign in" });
 		assert.deepEqual((await importFile("app/signin/layout.js")).metadata.robots, { index: false, follow: false }, "which its layout keeps out");
 	});
 
@@ -357,7 +357,7 @@ describe("search engines", () => {
 		for (const path of paths) {
 			const { file, metadata } = await readPage(path);
 			const title = await resolveTitle(file, metadata.title);
-			assert.match(title, /Mailfast/, `${path}: ${title}`);
+			assert.match(title, /Biplamail/, `${path}: ${title}`);
 			assert.ok(metadata.description?.length >= 50 && metadata.description.length <= 200, `${path}: ${metadata.description}`);
 			// A page's openGraph or alternates would replace its layouts' whole: the share image, the page's address
 			// and its other languages with them.
@@ -375,7 +375,7 @@ describe("search engines", () => {
 		const metadata = await siteMetadata("/help");
 		assert.equal(metadata.metadataBase.href, new URL("/", m.config.getAppUrl()).href);
 		assert.deepEqual(metadata.robots, { index: true, follow: true });
-		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Mailfast", locale: "es_ES", url: "/help" });
+		assert.deepEqual(metadata.openGraph, { type: "website", siteName: "Biplamail", locale: "es_ES", url: "/help" });
 		assert.equal(metadata.twitter.card, "summary_large_image");
 		assert.deepEqual((await importFile("app/(app)/layout.js")).metadata.robots, { index: false, follow: false }, "the app's own pages stay out of search");
 	});
@@ -402,7 +402,7 @@ describe("search engines", () => {
 		const response = (await importFile("app/site.webmanifest/route.js")).GET();
 		assert.equal(response.headers.get("content-type"), "application/manifest+json");
 		const manifest = await response.json();
-		assert.equal(manifest.name, "Mailfast");
+		assert.equal(manifest.name, "Biplamail");
 		assert.equal(manifest.start_url, "/");
 		assert.deepEqual(manifest.icons.map(({ sizes }) => sizes), ["192x192", "512x512"]);
 		for (const { src, sizes, type } of manifest.icons) {

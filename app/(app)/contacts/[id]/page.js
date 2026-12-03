@@ -216,7 +216,7 @@ export default async function ContactPage({ params, searchParams }) {
 								</Property>
 								{contact.confirmedAt && <Property label={t("confirmed")}>{formatDate(contact.confirmedAt, timeZone)}</Property>}
 								<Property label={t("lastClick")}>{formatDate(contact.lastClickAt, timeZone) ?? <TextEmpty label={t("never")} />}</Property>
-								{hasImportedNumbers(contact.imported) && <Property label={t("beforeMailfast")}>{describeImported(contact.imported, i18n)}</Property>}
+								{hasImportedNumbers(contact.imported) && <Property label={t("beforeBiplamail")}>{describeImported(contact.imported, i18n)}</Property>}
 							</dl>
 						</section>
 
@@ -572,10 +572,10 @@ function getInbox(email) {
 	return { domain, label: domain };
 }
 
-// A rate of the emails Mailfast sent them, else the one an import brought from their previous platform.
+// A rate of the emails Biplamail sent them, else the one an import brought from their previous platform.
 function getRateCard(part, sent, importedRate, { t, formatNumber, formatRate }) {
 	if (sent > 0) return { value: formatRate(part, sent, 0), detail: t("ofSent", { part: formatNumber(part), sent: formatNumber(sent) }) };
-	if (Number.isFinite(importedRate)) return { value: formatRate(Math.round(importedRate * 100), 100, 0), detail: t("beforeMailfast") };
+	if (Number.isFinite(importedRate)) return { value: formatRate(Math.round(importedRate * 100), 100, 0), detail: t("beforeBiplamail") };
 	return { value: null, detail: t("noEmails") };
 }
 

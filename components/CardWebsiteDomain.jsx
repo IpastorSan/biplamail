@@ -191,5 +191,5 @@ const STATUS_KEYS = {
 	"Waiting for DNS": "waiting",
 	"Not found": "notFound",
 	Live: "live",
-	"Not pointing at Mailfast": "notPointing",
+	"Not pointing at Biplamail": "notPointing",
 };

@@ -4,9 +4,9 @@ import { activate, anonymous, as, callApi, catchRedirect, form, platformEmails, 
 import { sent, state } from "./stubs/ses.mjs";
 import { dnsRecords } from "./stubs/dns-broker.mjs";
 
-// Mailfast Cloud shares its own domain: the dashboard on mailfast.ai, Mailfast's subdomains next to it (www, r,
-// cdn...), and each newsletter's archive and shared address on <slug>.mailfast.ai, the same site.
-const APP_URL = "https://mailfast.ai";
+// Biplamail Cloud shares its own domain: the dashboard on biplamail.com, Biplamail's subdomains next to it (www, r,
+// cdn...), and each newsletter's archive and shared address on <slug>.biplamail.com, the same site.
+const APP_URL = "https://biplamail.com";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 let app;
 let m;
@@ -66,7 +66,7 @@ function slugsOf(user) {
 }
 
 before(async () => {
-	app = await startTestApp({ APP_URL, SHARED_DOMAIN: "mailfast.ai" });
+	app = await startTestApp({ APP_URL, SHARED_DOMAIN: "biplamail.com" });
 	m = {
 		proxy: (await import("../proxy.js")).proxy,
 		NextRequest: (await import("next/server")).NextRequest,
@@ -89,49 +89,49 @@ before(async () => {
 after(() => app?.stop());
 
 describe("hosts", () => {
-	test("mailfast.ai, www and Mailfast's other subdomains are the app; <slug>.mailfast.ai is the newsletter's archive", async () => {
+	test("biplamail.com, www and Biplamail's other subdomains are the app; <slug>.biplamail.com is the newsletter's archive", async () => {
 		const resolve = m.hostRouting.resolveArchiveHost;
 		const appHosts = [
-			"mailfast.ai",
-			"Mailfast.ai:443",
-			"www.mailfast.ai",
-			"r.mailfast.ai",
-			"send.r.mailfast.ai",
-			"cdn.mailfast.ai",
-			"api.mailfast.ai",
-			"mcp.mailfast.ai",
-			"admin.mailfast.ai",
+			"biplamail.com",
+			"Biplamail.com:443",
+			"www.biplamail.com",
+			"r.biplamail.com",
+			"send.r.biplamail.com",
+			"cdn.biplamail.com",
+			"api.biplamail.com",
+			"mcp.biplamail.com",
+			"admin.biplamail.com",
 			"localhost:3000",
-			"mailfast-git-main-marc-lou.vercel.app",
+			"biplamail-git-main-marc-lou.vercel.app",
 		];
 		for (const host of appHosts) assert.deepEqual(await resolve(host), { isArchiveHost: false, slug: null }, host);
-		assert.deepEqual(await resolve("weekly.mailfast.ai"), { isArchiveHost: true, slug: "weekly" });
-		assert.deepEqual(await resolve("Field-Notes.Mailfast.ai:443"), { isArchiveHost: true, slug: "field-notes" });
-		assert.deepEqual(await resolve("a.weekly.mailfast.ai"), { isArchiveHost: true, slug: null }, "one label deep");
+		assert.deepEqual(await resolve("weekly.biplamail.com"), { isArchiveHost: true, slug: "weekly" });
+		assert.deepEqual(await resolve("Field-Notes.Biplamail.com:443"), { isArchiveHost: true, slug: "field-notes" });
+		assert.deepEqual(await resolve("a.weekly.biplamail.com"), { isArchiveHost: true, slug: null }, "one label deep");
 	});
 
 	test("the app answers on its own hosts, and an archive host only opens the archive and its links", async () => {
-		// Signed out, / is the marketing site's landing page where Mailfast Cloud has one, else sign-in.
+		// Signed out, / is the marketing site's landing page where Biplamail Cloud has one, else sign-in.
 		const { landingPath } = m.siteExtensions;
-		for (const url of [`${APP_URL}/`, "https://www.mailfast.ai/", "https://api.mailfast.ai/"]) {
+		for (const url of [`${APP_URL}/`, "https://www.biplamail.com/", "https://api.biplamail.com/"]) {
 			assert.deepEqual(outcome(await visit(url)), landingPath ? { rewrite: landingPath } : { status: 307 }, url);
 		}
 		assert.deepEqual(outcome(await visit(`${APP_URL}/signin`)), { next: true });
 
-		assert.deepEqual(outcome(await visit("https://weekly.mailfast.ai/")), { rewrite: "/archive/weekly" });
-		assert.deepEqual(outcome(await visit("https://weekly.mailfast.ai/p/first-issue")), { rewrite: "/archive/weekly/p/first-issue" });
-		assert.deepEqual(outcome(await visit("https://weekly.mailfast.ai/unsubscribe?token=t")), { next: true });
+		assert.deepEqual(outcome(await visit("https://weekly.biplamail.com/")), { rewrite: "/archive/weekly" });
+		assert.deepEqual(outcome(await visit("https://weekly.biplamail.com/p/first-issue")), { rewrite: "/archive/weekly/p/first-issue" });
+		assert.deepEqual(outcome(await visit("https://weekly.biplamail.com/unsubscribe?token=t")), { next: true });
 		for (const path of ["/signin", "/api/auth/get-session", "/api/uploads", "/campaigns", "/mcp", "/api/v1/newsletters"]) {
-			assert.deepEqual(outcome(await visit(`https://weekly.mailfast.ai${path}`)), { status: 404 }, path);
+			assert.deepEqual(outcome(await visit(`https://weekly.biplamail.com${path}`)), { status: 404 }, path);
 		}
-		assert.equal(m.archiveHosts.getArchiveHostUrl("/archive/weekly/p/first-issue", ""), "https://weekly.mailfast.ai/p/first-issue");
+		assert.equal(m.archiveHosts.getArchiveHostUrl("/archive/weekly/p/first-issue", ""), "https://weekly.biplamail.com/p/first-issue");
 	});
 });
 
 describe("reserved slugs", () => {
-	test("the dashboard, the REST API and MCP refuse a slug Mailfast keeps, on create and on update", async () => {
+	test("the dashboard, the REST API and MCP refuse a slug Biplamail keeps, on create and on update", async () => {
 		const user = await customer("reserved@example.com", "reserved-news");
-		const refused = (slug) => ({ code: "validation_failed", message: `${slug} is reserved for Mailfast, pick another slug` });
+		const refused = (slug) => ({ code: "validation_failed", message: `${slug} is reserved for Biplamail, pick another slug` });
 		const save = (fields) => as(user, () => m.newsletters.saveNewsletter(null, form({ name: "Notes", postalAddress: "1 Main St, Paris", ...fields })));
 
 		assert.deepEqual(await save({ slug: "www" }), { error: refused("www").message });
@@ -147,10 +147,10 @@ describe("reserved slugs", () => {
 		assert.deepEqual(JSON.parse(viaMcp.content[0].text).error, refused("mail"));
 
 		assert.deepEqual(await slugsOf(user), ["reserved-news"]);
-		for (const slug of ["www", "cdn", "r", "api", "mail"]) assert.equal(hasRecordsFor(`${slug}.mailfast.ai`), false, slug);
+		for (const slug of ["www", "cdn", "r", "api", "mail"]) assert.equal(hasRecordsFor(`${slug}.biplamail.com`), false, slug);
 	});
 
-	test("a slug made from the name skips the ones Mailfast keeps", async () => {
+	test("a slug made from the name skips the ones Biplamail keeps", async () => {
 		const user = await signIn("blog@example.com");
 		assert.equal(await as(user, () => catchRedirect(m.welcome.completeOnboarding(null, form({ name: "Blog" })))), "/");
 		await activate(user);
@@ -162,41 +162,41 @@ describe("reserved slugs", () => {
 });
 
 describe("shared addresses", () => {
-	test("hello@<slug>.mailfast.ai, with its records from the DNS helper and its links on the newsletter's host", async () => {
+	test("hello@<slug>.biplamail.com, with its records from the DNS helper and its links on the newsletter's host", async () => {
 		const user = await customer("weekly@example.com", "weekly");
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(newsletter.fromEmail, "hello@weekly.mailfast.ai");
+		assert.equal(newsletter.fromEmail, "hello@weekly.biplamail.com");
 		const records = newsletter.sharedSender.dnsRecordIds.map((id) => dnsRecords.get(id));
 		assert.deepEqual(
 			records.map(({ slug, type, name }) => [slug, type, name]),
 			[
-				["weekly", "CNAME", "tok1._domainkey.weekly.mailfast.ai"],
-				["weekly", "CNAME", "tok2._domainkey.weekly.mailfast.ai"],
-				["weekly", "CNAME", "tok3._domainkey.weekly.mailfast.ai"],
-				["weekly", "MX", "bounce.weekly.mailfast.ai"],
-				["weekly", "TXT", "bounce.weekly.mailfast.ai"],
-				["weekly", "CNAME", "weekly.mailfast.ai"],
+				["weekly", "CNAME", "tok1._domainkey.weekly.biplamail.com"],
+				["weekly", "CNAME", "tok2._domainkey.weekly.biplamail.com"],
+				["weekly", "CNAME", "tok3._domainkey.weekly.biplamail.com"],
+				["weekly", "MX", "bounce.weekly.biplamail.com"],
+				["weekly", "TXT", "bounce.weekly.biplamail.com"],
+				["weekly", "CNAME", "weekly.biplamail.com"],
 			]
 		);
 
 		const id = await draft(user);
 		assert.deepEqual(await as(user, () => m.campaigns.sendTestCampaign(id)), { ok: true });
 		const email = sent.at(-1);
-		assert.equal(email.from, "hello@weekly.mailfast.ai");
-		assert.match(email.html, /https:\/\/weekly\.mailfast\.ai\/c\//);
-		assert.match(email.headers["List-Unsubscribe"], /^<https:\/\/weekly\.mailfast\.ai\/api\/unsubscribe\?token=/);
-		assert.equal(email.headers["Feedback-ID"], `${id}:mc-${user.accountId}:test:mailfast`, "SES sends Mailfast's own as it is");
+		assert.equal(email.from, "hello@weekly.biplamail.com");
+		assert.match(email.html, /https:\/\/weekly\.biplamail\.com\/c\//);
+		assert.match(email.headers["List-Unsubscribe"], /^<https:\/\/weekly\.biplamail\.com\/api\/unsubscribe\?token=/);
+		assert.equal(email.headers["Feedback-ID"], `${id}:mc-${user.accountId}:test:biplamail`, "SES sends Biplamail's own as it is");
 	});
 
-	test("a slug saved before Mailfast kept it gets no sending subdomain, and the one of its old slug goes", async () => {
+	test("a slug saved before Biplamail kept it gets no sending subdomain, and the one of its old slug goes", async () => {
 		const user = await customer("legacy@example.com", "legacy-news");
 		const { sharedSender: old } = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { slug: "r", fromEmail: "hello@r.mailfast.ai" } });
+		await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { slug: "r", fromEmail: "hello@r.biplamail.com" } });
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).lean();
 
 		assert.equal(await m.sharedSender.syncSharedSender({ account: user.account, newsletter }), null);
-		assert.equal(state.identities.has("r.mailfast.ai"), false);
-		assert.equal(hasRecordsFor("r.mailfast.ai"), false);
+		assert.equal(state.identities.has("r.biplamail.com"), false);
+		assert.equal(hasRecordsFor("r.biplamail.com"), false);
 		assert.equal(state.identities.has(old.domain), false);
 		assert.equal(hasRecordsFor(old.domain), false);
 	});
@@ -204,7 +204,7 @@ describe("shared addresses", () => {
 	test("when two plan starts set up the same address at once, the run that loses finds it set up and doesn't alert", async () => {
 		const user = await customer("race@example.com", "race-news");
 		const stored = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Mailfast] Shared address not set up").length;
+		const alerts = () => platformEmails.filter(({ subject }) => subject === "[Biplamail] Shared address not set up").length;
 		const before = alerts();
 		state.failNext = { name: "createDomainIdentity", error: new Error("500 Internal Server Error") };
 
@@ -217,7 +217,7 @@ describe("shared addresses", () => {
 	test("a new slug whose records the DNS helper refuses leaves nothing at the provider, and a later save sets it up", async () => {
 		const user = await customer("refused@example.com", "refused-old");
 		const { sharedSender: old } = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		dnsRecords.set("rec_by_hand", { id: "rec_by_hand", slug: "by-hand", type: "CNAME", name: "refused-new.mailfast.ai", value: "cname.vercel-dns.com" });
+		dnsRecords.set("rec_by_hand", { id: "rec_by_hand", slug: "by-hand", type: "CNAME", name: "refused-new.biplamail.com", value: "cname.vercel-dns.com" });
 		const save = () =>
 			as(user, () =>
 				m.newsletters.saveNewsletter(null, form({ id: user.newsletterId, name: "Refused", slug: "refused-new", postalAddress: "1 Main St, Paris", archiveEnabled: "on" }))
@@ -225,33 +225,33 @@ describe("shared addresses", () => {
 
 		assert.equal((await save()).ok, true, "the newsletter is saved either way");
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.deepEqual([newsletter.slug, newsletter.fromEmail, newsletter.sharedSender], ["refused-new", "hello@refused-new.mailfast.ai", undefined]);
-		assert.equal(state.identities.has("refused-new.mailfast.ai"), false, "the domain is taken back at the provider");
-		assert.deepEqual([...dnsRecords.values()].filter(({ name }) => name.endsWith("refused-new.mailfast.ai")).map(({ id }) => id), ["rec_by_hand"]);
+		assert.deepEqual([newsletter.slug, newsletter.fromEmail, newsletter.sharedSender], ["refused-new", "hello@refused-new.biplamail.com", undefined]);
+		assert.equal(state.identities.has("refused-new.biplamail.com"), false, "the domain is taken back at the provider");
+		assert.deepEqual([...dnsRecords.values()].filter(({ name }) => name.endsWith("refused-new.biplamail.com")).map(({ id }) => id), ["rec_by_hand"]);
 		assert.equal(state.identities.has(old.domain), false);
 		assert.equal(hasRecordsFor(old.domain), false);
 		assert.ok(
-			platformEmails.some(({ subject, text }) => subject === "[Mailfast] Shared address not set up" && text.includes("refused-new.mailfast.ai")),
+			platformEmails.some(({ subject, text }) => subject === "[Biplamail] Shared address not set up" && text.includes("refused-new.biplamail.com")),
 			"the admins hear of it"
 		);
 
 		dnsRecords.delete("rec_by_hand");
 		assert.equal((await save()).ok, true);
 		const { sharedSender } = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(sharedSender.domain, "refused-new.mailfast.ai");
-		assert.ok(state.identities.has("refused-new.mailfast.ai"));
+		assert.equal(sharedSender.domain, "refused-new.biplamail.com");
+		assert.ok(state.identities.has("refused-new.biplamail.com"));
 		assert.ok(sharedSender.dnsRecordIds.every((id) => dnsRecords.get(id)?.slug === "refused-new"));
 	});
 });
 
 describe("sessions", () => {
-	test("the session cookie is host-only, and Better Auth trusts mailfast.ai's origin alone", async () => {
+	test("the session cookie is host-only, and Better Auth trusts biplamail.com's origin alone", async () => {
 		const context = await (await m.auth.getAuth()).$context;
 		const { name, attributes } = context.authCookies.sessionToken;
 		assert.equal(name, "__Secure-better-auth.session_token");
 		assert.deepEqual([attributes.domain, attributes.httpOnly, attributes.secure, attributes.sameSite], [undefined, true, true, "lax"]);
 		assert.deepEqual(context.trustedOrigins, [APP_URL]);
-		for (const origin of ["https://weekly.mailfast.ai", "https://www.mailfast.ai", "http://mailfast.ai"]) assert.equal(context.isTrustedOrigin(origin), false, origin);
+		for (const origin of ["https://weekly.biplamail.com", "https://www.biplamail.com", "http://biplamail.com"]) assert.equal(context.isTrustedOrigin(origin), false, origin);
 	});
 
 	test("an archive page's requests to the app carry the cookie, and the app refuses them", async () => {
@@ -273,7 +273,7 @@ describe("sessions", () => {
 		context.skipOriginCheck = false;
 		try {
 			console.error = () => {};
-			assert.equal((await signOut("https://weekly.mailfast.ai")).status, 403);
+			assert.equal((await signOut("https://weekly.biplamail.com")).status, 403);
 			console.error = error;
 			const signedOut = await signOut(APP_URL);
 			assert.equal(signedOut.status, 200);

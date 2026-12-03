@@ -12,7 +12,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 // The inbox check at the dashboard's bottom right, where the get-started panel was (lib/inbox-check.js): an email from
-// Mailfast to reply to, so its next ones reach the inbox. Closing it, or Done once it's sent, hides it for the open
+// Biplamail to reply to, so its next ones reach the inbox. Closing it, or Done once it's sent, hides it for the open
 // newsletter for good.
 export default function CardInboxCheck({ newsletterId }) {
 	const t = useT("compose.cardInboxCheck");

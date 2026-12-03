@@ -33,7 +33,7 @@ async function watchErrors(run) {
 async function renderPage(path, locale) {
 	const { default: Page } = await import(`../${HELP_DIR}/${path ? `${path}/` : ""}page.js`);
 	const { result, errors } = await watchErrors(() =>
-		runWithRequest({ headers: { "x-mailfast-locale": locale } }, async () =>
+		runWithRequest({ headers: { "x-biplamail-locale": locale } }, async () =>
 			renderToStaticMarkup(createElement(ProviderI18n, { locale, messages: getMessages(locale) }, await Page()))
 		)
 	);
@@ -41,15 +41,15 @@ async function renderPage(path, locale) {
 	return result;
 }
 
-// Runs code on Mailfast Cloud ("true") or a self-hosted server (""), and puts the setting back after.
+// Runs code on Biplamail Cloud ("true") or a self-hosted server (""), and puts the setting back after.
 async function withCloud(cloud, run) {
-	const previous = process.env.MAILFAST_CLOUD;
-	process.env.MAILFAST_CLOUD = cloud;
+	const previous = process.env.BIPLAMAIL_CLOUD;
+	process.env.BIPLAMAIL_CLOUD = cloud;
 	try {
 		return await run();
 	} finally {
-		if (previous === undefined) delete process.env.MAILFAST_CLOUD;
-		else process.env.MAILFAST_CLOUD = previous;
+		if (previous === undefined) delete process.env.BIPLAMAIL_CLOUD;
+		else process.env.BIPLAMAIL_CLOUD = previous;
 	}
 }
 
@@ -70,13 +70,13 @@ describe("the help center's frame", () => {
 
 	test("/help is in Spanish, and in English at /en/help, its links in the same language", async () => {
 		const spanish = await renderPage("", "es");
-		assert.match(spanish, /<h1[^>]*>Cómo funciona Mailfast<\/h1>/);
+		assert.match(spanish, /<h1[^>]*>Cómo funciona Biplamail<\/h1>/);
 		assert.match(spanish, /Preguntas frecuentes/);
 		assert.match(spanish, /href="\/help\/sending"[^>]*>.*?Enviar y programar/s);
 		assert.match(spanish, /href="\/docs"/);
 
 		const english = await renderPage("", "en");
-		assert.match(english, /<h1[^>]*>How Mailfast works<\/h1>/);
+		assert.match(english, /<h1[^>]*>How Biplamail works<\/h1>/);
 		assert.match(english, /href="\/en\/help\/sending"[^>]*>.*?Sending and scheduling/s);
 		assert.match(english, /href="\/en\/docs"/);
 		assert.doesNotMatch(english, /href="\/help/, "every link to the help center stays in English");
@@ -133,7 +133,7 @@ describe("the help center's articles", () => {
 		assert.match(english, /<strong>Engaged<\/strong>: opened in the last 30 days\./);
 	});
 
-	// On Mailfast Cloud and on a self-hosted server, which leaves out the cloud-only articles and the cloud-only parts.
+	// On Biplamail Cloud and on a self-hosted server, which leaves out the cloud-only articles and the cloud-only parts.
 	test("each Spanish article has the English one's sections, links and screenshots, in the same order, each screenshot in its language", async () => {
 		for (const cloud of ["true", ""]) {
 			await withCloud(cloud, async () => {

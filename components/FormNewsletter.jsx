@@ -58,7 +58,7 @@ const IMAGE_PREVIEW_PATTERN = /^(https:\/\/\S+\.\S{2,}\/\S+|\/\S+\.\w{3,4})$/;
 // switches back to how the page opened and dropped what an error refused. Discard goes back to what the newsletter has
 // saved. welcomePause: the notice to show while the month's emails are used up and welcome emails are skipped.
 // signupReviews: whether the content check holds the saved welcome, confirmation or last-chance email
-// (lib/signup-email-review.js), never why. isCloud: Mailfast Cloud, whose plans count the confirmation and welcome
+// (lib/signup-email-review.js), never why. isCloud: Biplamail Cloud, whose plans count the confirmation and welcome
 // emails among their monthly emails.
 // defaultPostalAddress: what its emails print until it has its own (lib/postal-address.js); the editor's checks link
 // to the field with #postal-address. hasArchiveHost: the server hosts websites on customers' own subdomains, and
@@ -348,7 +348,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 										onClick={() => set("postalAddress", defaultPostalAddress)}
 										className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors duration-150 hover:decoration-foreground"
 									>
-										{t("useMailfastAddress")}
+										{t("useBiplamailAddress")}
 									</button>
 								</>
 							)}

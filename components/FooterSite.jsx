@@ -10,7 +10,7 @@ import { siteExtensions } from "@/lib/site-extensions";
 import { cn } from "@/lib/utils";
 
 // A self-hosted server keeps the link to the source: the AGPL asks it to offer its users the code it runs. On
-// Mailfast Cloud the marketing site's columns, credit and company take its place. Links stay in the page's language.
+// Biplamail Cloud the marketing site's columns, credit and company take its place. Links stay in the page's language.
 export default async function FooterSite() {
 	const locale = await getLocale();
 	const t = await getT("public.footer");
@@ -66,7 +66,7 @@ function getSelfHostedFooter(t) {
 		tagline: t("tagline"),
 		columns: [
 			{
-				title: "Mailfast",
+				title: "Biplamail",
 				links: [
 					{ href: "/help", label: t("help") },
 					{ href: "/docs", label: t("docs") },

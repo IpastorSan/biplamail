@@ -77,7 +77,7 @@
 			"planEnded": {
 				"title": "Tu plan ha terminado",
 				"blocked": "Tu cuenta lleva {days} días bloqueada, así que hemos terminado su plan, que no se ha cobrado mientras tanto. Tus newsletters, contactos y campañas se conservan, y puedes elegir un plan de nuevo cuando se desbloquee.",
-				"refunded": "El banco de tu tarjeta ha marcado como no autorizado un pago de {amount, number, ::currency/USD .00} a Mailfast, así que lo hemos devuelto y hemos terminado el plan que pagaba. Tus newsletters, contactos y campañas se conservan. Si hiciste tú este pago, escríbenos por el chat."
+				"refunded": "El banco de tu tarjeta ha marcado como no autorizado un pago de {amount, number, ::currency/USD .00} a Biplamail, así que lo hemos devuelto y hemos terminado el plan que pagaba. Tus newsletters, contactos y campañas se conservan. Si hiciste tú este pago, escríbenos por el chat."
 			},
 			"domainDns": {
 				"title": "Se han detenido los envíos desde {domain}",
@@ -89,7 +89,7 @@
 			},
 			"rejected": {
 				"title": "Un número no se puede enviar",
-				"acceptableUse": "No cumple la política de uso aceptable de Mailfast."
+				"acceptableUse": "No cumple la política de uso aceptable de Biplamail."
 			},
 			"signupEmailRejected": {
 				"title": "Tu email {kind, select, confirmation {de confirmación} welcome {de bienvenida} other {de última oportunidad}} no se puede enviar",
@@ -168,17 +168,17 @@
 			},
 			"accountRejected": {
 				"title": "Tu cuenta no se ha aprobado",
-				"detail": "{reason}Mailfast no puede enviar emails desde esta cuenta.",
+				"detail": "{reason}Biplamail no puede enviar emails desde esta cuenta.",
 				"action": "Si crees que es un error, responde a este email o escríbenos por el chat.",
 				"automatic": "Nuestra revisión automática ha encontrado señales de que tu lista no se recogió con el consentimiento de tus lectores, como los nombres de los archivos que has importado o el tipo de direcciones que contienen. ",
 				"automaticAction": "Ha sido una decisión automática: puedes pedir que la revise una persona respondiendo a este email o escribiéndonos por el chat."
 			}
 		},
 		"inboxCheck": {
-			"subject": "Responde para que los emails de Mailfast lleguen a tu bandeja de entrada",
+			"subject": "Responde para que los emails de Biplamail lleguen a tu bandeja de entrada",
 			"reply": "Responde a este email con lo que sea, como «recibido».",
-			"why": "Así tu app de correo sabe que quieres los emails de Mailfast, y los importantes llegan a tu bandeja de entrada en vez de a spam: una campaña que te necesita, un problema con tu dominio, tu resumen.",
-			"noMarketing": "Mailfast solo te escribe sobre tu cuenta, nunca publicidad.",
+			"why": "Así tu app de correo sabe que quieres los emails de Biplamail, y los importantes llegan a tu bandeja de entrada en vez de a spam: una campaña que te necesita, un problema con tu dominio, tu resumen.",
+			"noMarketing": "Biplamail solo te escribe sobre tu cuenta, nunca publicidad.",
 			"spam": "¿Lo has encontrado en spam? Márcalo también como no spam."
 		},
 		"summary": {
@@ -240,7 +240,7 @@
 			"untitled": "Sin título",
 			"openDashboard": "Abrir el dashboard",
 			"footer": {
-				"why": "Recibes este resumen {schedule} porque los resúmenes de {name} están activados en Mailfast.",
+				"why": "Recibes este resumen {schedule} porque los resúmenes de {name} están activados en Biplamail.",
 				"change": "<change>Cambia la frecuencia</change> o <off>desactívalo</off>.",
 				"changeText": "Cambia la frecuencia o desactívalo"
 			}

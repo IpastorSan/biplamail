@@ -33,7 +33,7 @@ export default function SendingEs() {
 					los lectores de cada <Link href={getHelpHref("writing", "sections")}>sección</Link>: una cuyo segmento se eliminó espera
 					hasta que elijas quién la ve;
 				</li>
-				<li>el enlace para darse de baja, que Mailfast añade a cada número escrito en el editor;</li>
+				<li>el enlace para darse de baja, que Biplamail añade a cada número escrito en el editor;</li>
 				<li>que pese menos de 100 KB, porque Gmail corta los emails más largos;</li>
 				<li>
 					una dirección postal, que se pone en los <LinkApp href="/newsletters/sender">ajustes de la newsletter</LinkApp>;
@@ -54,7 +54,7 @@ export default function SendingEs() {
 			</p>
 			<ul>
 				<li>
-					una <Link href={getHelpHref("writing", "first-name")}>etiqueta de personalización</Link> que Mailfast no rellena, como
+					una <Link href={getHelpHref("writing", "first-name")}>etiqueta de personalización</Link> que Biplamail no rellena, como
 					una de otra plataforma, que sale tal como está escrita;
 				</li>
 				<li>
@@ -88,7 +88,7 @@ export default function SendingEs() {
 					<p>
 						Algunas costumbres suelen mandar los emails a spam: un asunto en mayúsculas, una ristra de exclamaciones, frases como
 						«100 % gratis» o «actúa ya», un asunto que empieza por Re: sin ser una respuesta, o un acortador de enlaces como
-						bit.ly. Cuando envías o programas un número que tiene alguna, Mailfast te muestra antes los consejos: las palabras de
+						bit.ly. Cuando envías o programas un número que tiene alguna, Biplamail te muestra antes los consejos: las palabras de
 						las que hablan, resaltadas, qué cambiar y un botón para editarlas. Cámbialas, o envíalo o prográmalo tal como está. La
 						mayoría de los números no tienen ninguno y salen directamente. Un número solo para la web no llega a ninguna bandeja de
 						entrada, así que tampoco recibe consejos.
@@ -211,7 +211,7 @@ export default function SendingEs() {
 				enviado, enviado está. Reanudar envía el resto, después de volver a revisar tu cuenta.
 			</p>
 			<p>
-				Mailfast pausa un envío por su cuenta cuando demasiados de sus emails rebotan, se marcan como spam o Gmail los rechaza.{" "}
+				Biplamail pausa un envío por su cuenta cuando demasiados de sus emails rebotan, se marcan como spam o Gmail los rechaza.{" "}
 				<Link href={getHelpHref("deliverability", "pauses")}>Rebotes, quejas y pausas</Link>
 			</p>
 
@@ -224,7 +224,7 @@ export default function SendingEs() {
 						desde entonces. Nunca lee tus contactos ni los emails de tus autores. Casi todos los números salen directamente.
 					</p>
 					<p>
-						Cuando un número parece claramente dañino, su envío espera y su página dice En revisión: una persona de Mailfast lo
+						Cuando un número parece claramente dañino, su envío espera y su página dice En revisión: una persona de Biplamail lo
 						mira, normalmente en unas horas, y luego lo envía tal como lo escribiste o te explica por qué no puede salir. La
 						campana del dashboard te avisa cuando está en revisión y cuando ya va de camino.{" "}
 						<Link href="/acceptable-use">Política de uso aceptable</Link>
@@ -239,7 +239,7 @@ export default function SendingEs() {
 						Si uno parece claramente dañino, la página <LinkApp href="/newsletters/welcome">Email de bienvenida</LinkApp>,{" "}
 						<LinkApp href="/newsletters/signups">Confirmar altas</LinkApp> o{" "}
 						<LinkApp href="/newsletters/cleanup">Limpieza de la lista</LinkApp> dice En revisión hasta que lo mira una persona de
-						Mailfast. Mientras tanto, salen en su lugar los emails de confirmación y de última oportunidad de Mailfast, y los
+						Biplamail. Mientras tanto, salen en su lugar los emails de confirmación y de última oportunidad de Biplamail, y los
 						suscriptores nuevos no reciben email de bienvenida. Si no puede salir, recibes un email que explica por qué, y si lo
 						cambias se vuelve a revisar.
 					</p>

@@ -22,15 +22,15 @@ import {
 	scaleSignupLimit,
 } from "../lib/plans.js";
 
-// Plans and the paywall are Mailfast Cloud's; the last test is a self-hosted server.
-process.env.MAILFAST_CLOUD = "true";
+// Plans and the paywall are Biplamail Cloud's; the last test is a self-hosted server.
+process.env.BIPLAMAIL_CLOUD = "true";
 
 function selfHosted(run) {
-	process.env.MAILFAST_CLOUD = "";
+	process.env.BIPLAMAIL_CLOUD = "";
 	try {
 		return run();
 	} finally {
-		process.env.MAILFAST_CLOUD = "true";
+		process.env.BIPLAMAIL_CLOUD = "true";
 	}
 }
 
@@ -51,18 +51,18 @@ test("the six plans match the spec: prices, emails a month and subscribers, year
 });
 
 test("Stripe lookup keys name the plan and the interval, both ways", () => {
-	assert.equal(getLookupKey("growth", "month"), "mailfast_growth_monthly");
-	assert.equal(getLookupKey("scale", "year"), "mailfast_scale_yearly");
-	assert.equal(getLookupKey("max", "month"), "mailfast_max_monthly");
-	assert.deepEqual(parseLookupKey("mailfast_max_yearly"), { plan: "max", interval: "year" });
-	assert.equal(getLookupKey("ultra", "year"), "mailfast_ultra_yearly");
-	assert.deepEqual(parseLookupKey("mailfast_ultra_monthly"), { plan: "ultra", interval: "month" });
+	assert.equal(getLookupKey("growth", "month"), "biplamail_growth_monthly");
+	assert.equal(getLookupKey("scale", "year"), "biplamail_scale_yearly");
+	assert.equal(getLookupKey("max", "month"), "biplamail_max_monthly");
+	assert.deepEqual(parseLookupKey("biplamail_max_yearly"), { plan: "max", interval: "year" });
+	assert.equal(getLookupKey("ultra", "year"), "biplamail_ultra_yearly");
+	assert.deepEqual(parseLookupKey("biplamail_ultra_monthly"), { plan: "ultra", interval: "month" });
 	for (const plan of PLANS) {
 		for (const interval of ["month", "year"]) {
 			assert.deepEqual(parseLookupKey(getLookupKey(plan.id, interval)), { plan: plan.id, interval });
 		}
 	}
-	for (const key of [null, "", "growth_monthly", "mailfast_enterprise_monthly", "mailfast_pro_weekly", "mailfast_pro_monthly_v2"]) {
+	for (const key of [null, "", "growth_monthly", "biplamail_enterprise_monthly", "biplamail_pro_weekly", "biplamail_pro_monthly_v2"]) {
 		assert.equal(parseLookupKey(key), null, String(key));
 	}
 	assert.equal(readInterval("year"), "year");
@@ -177,13 +177,13 @@ test("Ultra sends 5,000,000 emails a month to up to 2,500,000 subscribers: a wee
 	assert.ok(Math.ceil(1_160_000 * 4.33) > getAccountLimits(account).emails, "not to 1,160,000");
 });
 
-test("self-hosted, without MAILFAST_CLOUD: no paywall, no plan limits, every account active unless blocked", () => {
+test("self-hosted, without BIPLAMAIL_CLOUD: no paywall, no plan limits, every account active unless blocked", () => {
 	for (const value of [undefined, "", "false", "1", "TRUE"]) {
-		if (value === undefined) delete process.env.MAILFAST_CLOUD;
-		else process.env.MAILFAST_CLOUD = value;
-		assert.equal(hasActiveSubscription({}), true, `MAILFAST_CLOUD=${value}`);
+		if (value === undefined) delete process.env.BIPLAMAIL_CLOUD;
+		else process.env.BIPLAMAIL_CLOUD = value;
+		assert.equal(hasActiveSubscription({}), true, `BIPLAMAIL_CLOUD=${value}`);
 	}
-	process.env.MAILFAST_CLOUD = "true";
+	process.env.BIPLAMAIL_CLOUD = "true";
 
 	selfHosted(() => {
 		for (const status of [undefined, "canceled", "unpaid"]) assert.equal(hasActiveSubscription({ subscriptionStatus: status }), true, String(status));
@@ -198,7 +198,7 @@ test("self-hosted, without MAILFAST_CLOUD: no paywall, no plan limits, every acc
 		const huge = { account: {}, emailsSent: 50_000_000, queued: 1_000_000, recipients: 2_000_000, activeContacts: 3_000_000 };
 		assert.equal(getPlanLimitProblem(huge), null);
 	});
-	assert.equal(getAccountSendProblem({}).code, ERROR_CODES.subscriptionRequired, "back on Mailfast Cloud");
+	assert.equal(getAccountSendProblem({}).code, ERROR_CODES.subscriptionRequired, "back on Biplamail Cloud");
 });
 
 test("signup limits grow with the plan, from Starter's; a self-hosted server gets the largest plan's", () => {

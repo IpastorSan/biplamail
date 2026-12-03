@@ -2,13 +2,13 @@
 	"metadata": {
 		"title": "Help",
 		"titleTemplate": "%s · {appName} help",
-		"description": "How Mailfast works, in plain words: your newsletter, contacts, writing and sending, and your account.",
+		"description": "How Biplamail works, in plain words: your newsletter, contacts, writing and sending, and your account.",
 		"articleTitle": "{title} · {appName} help"
 	},
 	"index": {
 		"metadataTitle": "Help · {appName}",
-		"metadataDescription": "How Mailfast works, in plain words: setting up your newsletter, contacts and imports, writing and sending issues, bounces and complaints, plans and your account.",
-		"title": "How Mailfast works",
+		"metadataDescription": "How Biplamail works, in plain words: setting up your newsletter, contacts and imports, writing and sending issues, bounces and complaints, plans and your account.",
+		"title": "How Biplamail works",
 		"intro": "Plain answers about your newsletter, your contacts, writing and sending issues, and your account. Building with the REST API or MCP? See the <link>API and MCP docs</link>.",
 		"questions": "Common questions",
 		"readMore": "Read more"
@@ -16,7 +16,7 @@
 	"questions": {
 		"warmUp": {
 			"question": "Why do some Gmail readers get my issue the next day?",
-			"answer": "Gmail is careful with the first emails from a new domain. So on its first day, Mailfast sends an issue to its first {gmailFirstDay} Gmail readers, and the others get it the next day. Readers on other inboxes get it right away, and a domain of your own you already send newsletters with isn't held back."
+			"answer": "Gmail is careful with the first emails from a new domain. So on its first day, Biplamail sends an issue to its first {gmailFirstDay} Gmail readers, and the others get it the next day. Readers on other inboxes get it right away, and a domain of your own you already send newsletters with isn't held back."
 		},
 		"pause": {
 			"question": "Why did my campaign pause?",
@@ -40,7 +40,7 @@
 		},
 		"emailCount": {
 			"question": "What counts as an email?",
-			"answer": "Every email Mailfast sends for you: issues, test emails, and welcome and confirmation emails. The count starts over every month, on the day your plan started."
+			"answer": "Every email Biplamail sends for you: issues, test emails, and welcome and confirmation emails. The count starts over every month, on the day your plan started."
 		}
 	},
 	"groups": {
@@ -54,92 +54,92 @@
 		"getting-started": {
 			"title": "Getting started",
 			"summary": "Sign in, set up your newsletter, choose its design, send your first issue and follow its numbers on the overview.",
-			"description": "How to start with Mailfast: sign in, set up your newsletter, choose its design, add your subscribers, send your first issue and follow its numbers on the overview."
+			"description": "How to start with Biplamail: sign in, set up your newsletter, choose its design, add your subscribers, send your first issue and follow its numbers on the overview."
 		},
 		"newsletters": {
 			"title": "Newsletter settings",
 			"summary": "Name, sender, website, signups and the emails new subscribers get.",
-			"description": "Mailfast newsletter settings: name and address, sender and postal address, website, confirmed opt-in, welcome email and list cleanup."
+			"description": "Biplamail newsletter settings: name and address, sender and postal address, website, confirmed opt-in, welcome email and list cleanup."
 		},
 		"sender-addresses": {
 			"title": "Sender addresses and domains",
 			"summary": "Send from the shared address, or from your own domain once its DNS records are in, and what happens when one changes.",
-			"description": "Send your Mailfast newsletter from the shared address with no setup, or from your own domain: its DKIM, return path and DMARC records, step by step, and the daily check of them."
+			"description": "Send your Biplamail newsletter from the shared address with no setup, or from your own domain: its DKIM, return path and DMARC records, step by step, and the daily check of them."
 		},
 		"website": {
 			"title": "Website and signups",
 			"summary": "Each newsletter's website, its issue pages, and how people sign up.",
-			"description": "Every Mailfast newsletter gets a website with a page for each issue and a signup form, plus confirmed opt-in, welcome emails and signup forms on your own site."
+			"description": "Every Biplamail newsletter gets a website with a page for each issue and a signup form, plus confirmed opt-in, welcome emails and signup forms on your own site."
 		},
 		"website-analytics": {
 			"title": "Website analytics",
 			"summary": "Google Analytics, Tag Manager, the Meta pixel and your own code on your website: where each ID is and how to check it works.",
-			"description": "Add Google Analytics 4, Google Tag Manager, a Meta pixel or any other tool's code to your Mailfast newsletter's website: where to find each ID, the event each signup sends, and how to check it works."
+			"description": "Add Google Analytics 4, Google Tag Manager, a Meta pixel or any other tool's code to your Biplamail newsletter's website: where to find each ID, the event each signup sends, and how to check it works."
 		},
 		"team": {
 			"title": "Team members",
 			"summary": "Invite people to a newsletter as admins or members, what each can do, writing a draft together, and removing them.",
-			"description": "Work on a Mailfast newsletter with your team: invite up to {maxTeamMembers} people as admins or members, what each role can do, how invitations work, writing a draft together, and removing someone."
+			"description": "Work on a Biplamail newsletter with your team: invite up to {maxTeamMembers} people as admins or members, what each role can do, how invitations work, writing a draft together, and removing someone."
 		},
 		"design": {
 			"title": "Design and themes",
 			"summary": "Pick a theme for your website and emails, then change its colors, fonts and shapes.",
-			"description": "Mailfast newsletter themes: the presets for your website and emails, and how to change their colors, fonts, heading weight, corners, shadows, spacing and email alignment."
+			"description": "Biplamail newsletter themes: the presets for your website and emails, and how to change their colors, fonts, heading weight, corners, shadows, spacing and email alignment."
 		},
 		"contacts": {
 			"title": "Contacts",
 			"summary": "Statuses, selecting many at once, each contact's page, first names, tags and fields, segments, the ways to add people, exports and deleting.",
-			"description": "How contacts work in Mailfast: statuses, selecting many at once, each contact's page with their emails and clicks, first names, tags and fields, segments, adding people, exports and deleting."
+			"description": "How contacts work in Biplamail: statuses, selecting many at once, each contact's page with their emails and clicks, first names, tags and fields, segments, adding people, exports and deleting."
 		},
 		"importing-contacts": {
 			"title": "Importing contacts",
 			"summary": "Bring your list from another platform as a CSV file, with names, tags and fields, and what the import leaves out.",
-			"description": "Import subscribers into Mailfast from Substack, beehiiv, Mailchimp, Kit or any CSV file: the columns it reads, names, tags and fields, and the addresses it leaves out and how to bring some back."
+			"description": "Import subscribers into Biplamail from Substack, beehiiv, Mailchimp, Kit or any CSV file: the columns it reads, names, tags and fields, and the addresses it leaves out and how to bring some back."
 		},
 		"list-cleanup": {
 			"title": "List cleanup",
 			"summary": "What happens to contacts who stop opening: a last-chance email, then dormant.",
-			"description": "Mailfast's list cleanup: contacts who ignore your issues for months get one last-chance email, and stop getting issues if they don't answer it."
+			"description": "Biplamail's list cleanup: contacts who ignore your issues for months get one last-chance email, and stop getting issues if they don't answer it."
 		},
 		"writing": {
 			"title": "Writing an issue",
 			"summary": "The editor, the author, pictures, buttons, HTML blocks, moving and deleting blocks, names and fields, sections for some readers, the footer, the preview and test emails.",
-			"description": "Write a newsletter issue in Mailfast's editor: its author, formatting, pictures, buttons, HTML blocks, moving blocks, each reader's name and fields, sections for some readers, the preview and tests."
+			"description": "Write a newsletter issue in Biplamail's editor: its author, formatting, pictures, buttons, HTML blocks, moving blocks, each reader's name and fields, sections for some readers, the preview and tests."
 		},
 		"sending": {
 			"title": "Sending and scheduling",
 			"summary": "The checks before sending, email, web or both, send now or later, who gets it, first sends in steps and reports.",
-			"description": "Send or schedule a Mailfast campaign by email, on the website or both: the checks it runs first, who gets it, new contacts in steps, pausing a send, and the report of who opened and clicked."
+			"description": "Send or schedule a Biplamail campaign by email, on the website or both: the checks it runs first, who gets it, new contacts in steps, pausing a send, and the report of who opened and clicked."
 		},
 		"warm-up": {
 			"title": "Sending pace",
 			"summary": "Why new contacts go in steps, why a new domain's Gmail readers can get a send the next day, and what happens when Gmail asks to slow down.",
-			"description": "How Mailfast keeps your newsletter out of spam: new contacts in steps, a new domain's Gmail readers over two days, and a pause when Gmail asks to slow down."
+			"description": "How Biplamail keeps your newsletter out of spam: new contacts in steps, a new domain's Gmail readers over two days, and a pause when Gmail asks to slow down."
 		},
 		"deliverability": {
 			"title": "Bounces, complaints and pauses",
 			"summary": "What bounces and spam complaints do, when a send pauses, when an account is blocked, and a test in spam.",
-			"description": "How Mailfast handles bounces and spam complaints: the rates that pause a campaign or block an account, what to check when a test lands in spam, and how to keep yours low."
+			"description": "How Biplamail handles bounces and spam complaints: the rates that pause a campaign or block an account, what to check when a test lands in spam, and how to keep yours low."
 		},
 		"plans": {
 			"title": "Plans and billing",
 			"summary": "What counts as an email and a subscriber, the monthly limits, the review of new accounts, and changing or canceling.",
-			"description": "Mailfast plans and billing: what counts as an email and as a subscriber, what happens at the limit, what works without a plan, the review of new accounts, and changing or canceling a plan."
+			"description": "Biplamail plans and billing: what counts as an email and as a subscriber, what happens at the limit, what works without a plan, the review of new accounts, and changing or canceling a plan."
 		},
 		"api-and-ai": {
 			"title": "API and AI assistants",
 			"summary": "Run everything from code, or from ChatGPT, Claude and other assistants.",
-			"description": "Use Mailfast from code with the REST API, or from ChatGPT, Claude, Grok Bot, Claude Code, Codex and Cursor through its MCP server: API keys and connected apps."
+			"description": "Use Biplamail from code with the REST API, or from ChatGPT, Claude, Grok Bot, Claude Code, Codex and Cursor through its MCP server: API keys and connected apps."
 		},
 		"account": {
 			"title": "Your account",
 			"summary": "Signing in, connected apps, and deleting or restoring your account.",
-			"description": "Your Mailfast account: signing in, the apps connected to it, and deleting it or restoring it within 30 days."
+			"description": "Your Biplamail account: signing in, the apps connected to it, and deleting it or restoring it within 30 days."
 		},
 		"notifications": {
 			"title": "Notifications",
 			"summary": "The bell in the dashboard: what needs you, like a paused campaign, and news, like a finished import.",
-			"description": "Mailfast's notifications: the bell in the dashboard shows what needs you, like a paused campaign or a blocked account, and news, like a finished import or a campaign sent."
+			"description": "Biplamail's notifications: the bell in the dashboard shows what needs you, like a paused campaign or a blocked account, and news, like a finished import or a campaign sent."
 		}
 	},
 	"article": {

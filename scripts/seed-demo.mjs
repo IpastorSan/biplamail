@@ -6,7 +6,7 @@
 //
 //   node --env-file=.env.local scripts/seed-demo.mjs [--out sessions.json]
 //
-// It empties the database first, so it only runs on one whose name ends in "demo", like mongodb://…/mailfast-demo.
+// It empties the database first, so it only runs on one whose name ends in "demo", like mongodb://…/biplamail-demo.
 // es: "La Despensa" (Spanish), demo@example.com. en: "Field Notes" (English), demo.en@example.com. Every address is
 // @example.com and every name made up. Pictures load from DEMO_IMAGES_HOST below. --out writes each language's
 // session cookie, for a browser.
@@ -339,7 +339,7 @@ async function seedDemo(locale, demo, { secret, now }) {
 		signupForm: { enabled: true, layout: "card" },
 		analytics: { googleAnalytics: "G-7KM2Q9X4LP", googleTagManager: "GTM-W3N8R6T", metaPixel: "1094728361540286" },
 		customCode: '<script async src="https://static.getclicky.com/101234567.js"></script>',
-		theme: { preset: "mailfast", lightColors: { accent: "#3f6b4f" } },
+		theme: { preset: "biplamail", lightColors: { accent: "#3f6b4f" } },
 		getStarted: { dismissedAt: ago(150 * DAY), themeChosenAt: ago(150 * DAY) },
 		notifications: { summary: "weekly" },
 		dismissedNudges: { inboxCheck: ago(100 * DAY) },

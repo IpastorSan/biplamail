@@ -4,7 +4,7 @@ import { reportRequestError, startErrorReporting } from "./lib/error-reporting.j
 // Runs once when a server starts, before it takes requests. Builds skip it, so they need no secrets.
 export function register() {
 	const problems = getConfigProblems();
-	if (problems.length > 0) throw new Error(`Mailfast can't start. ${problems.join(" ")}`);
+	if (problems.length > 0) throw new Error(`Biplamail can't start. ${problems.join(" ")}`);
 	if (process.env.NEXT_RUNTIME === "nodejs") return startErrorReporting();
 }
 

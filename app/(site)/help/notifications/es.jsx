@@ -31,7 +31,7 @@ export default function NotificationsEs() {
 			<h2 id="what">Qué aparece</h2>
 			<ul>
 				<li>
-					<strong>Lo que te necesita</strong>, que Mailfast también te envía por email: una campaña en pausa, tu cuenta bloqueada,
+					<strong>Lo que te necesita</strong>, que Biplamail también te envía por email: una campaña en pausa, tu cuenta bloqueada,
 					un dominio que dejó de enviar, rebotes o quejas que suben demasiado, una queja de spam, altas en pausa tras una avalancha,
 					un envío programado que no empezó, y un número o un email de alta que no se puede enviar.
 				</li>
@@ -59,7 +59,7 @@ export default function NotificationsEs() {
 			<p>
 				<Link href="/docs/api#list-notifications">List notifications</Link> devuelve las mismas notificaciones, con la página de la
 				que trata cada una. mark_notifications_read las marca como leídas, como al abrir la campana, y clear_notifications las
-				borra, como Borrar todas. Un asistente de IA conectado a Mailfast puede decirte qué te necesita.{" "}
+				borra, como Borrar todas. Un asistente de IA conectado a Biplamail puede decirte qué te necesita.{" "}
 				<Link href={getHelpHref("api-and-ai")}>API y asistentes de IA</Link>
 			</p>
 		</ArticleHelp>
