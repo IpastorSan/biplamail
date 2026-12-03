@@ -4,7 +4,8 @@
 //
 // 1. A demo server: a database seeded with scripts/seed-demo.mjs (which says how), scripts/demo-images served for its
 //    pictures, and the app on it (next start), self-hosted, with SENDING_ENABLED=true, SHARED_DOMAIN=biplamail.net and
-//    ARCHIVE_CNAME_TARGET set, so sends, websites and their custom code show as they do for people.
+//    ARCHIVE_CNAME_TARGET set, so sends, websites and their custom code show as they do for people. Set
+//    ALLOWED_EMAILS=@example.com too, or the self-hosted server sends the seed's sessions back to sign-in.
 // 2. In a browser signed in with the seed's session cookie for the language, with biplamail-locale set to it (es or en) and
 //    the newsletter cookie to its newsletter, open each figure's page below and bring it to what the figure shows.
 //    Zooming the page (html { zoom: 1.25 }) keeps the text sharp in a 16:10 capture of the part that matters.
