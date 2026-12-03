@@ -3,7 +3,7 @@
 // that turns a capture into the 1600×1000 WebP the article loads, <name>.webp in Spanish and <name>.en.webp in English.
 //
 // 1. A demo server: a database seeded with scripts/seed-demo.mjs (which says how), scripts/demo-images served for its
-//    pictures, and the app on it (next start), self-hosted, with SENDING_ENABLED=true, SHARED_DOMAIN=biplamail.com and
+//    pictures, and the app on it (next start), self-hosted, with SENDING_ENABLED=true, SHARED_DOMAIN=biplamail.net and
 //    ARCHIVE_CNAME_TARGET set, so sends, websites and their custom code show as they do for people.
 // 2. In a browser signed in with the seed's session cookie for the language, with biplamail-locale set to it (es or en) and
 //    the newsletter cookie to its newsletter, open each figure's page below and bring it to what the figure shows.
