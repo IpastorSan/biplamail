@@ -98,9 +98,9 @@ test("the author page is a profile with the photo, bio and social profiles", () 
 });
 
 test("the archive home shares a generated card and canonicalizes to its domain's root", () => {
-	process.env.SHARED_DOMAIN = "biplamailmail.com";
+	process.env.SHARED_DOMAIN = "biplamail.net";
 	const { metadata: shared } = getHomeSeo(newsletter, APP);
-	assert.equal(shared.alternates.canonical, "https://field-notes.biplamailmail.com/", "without a subdomain of its own, the shared one");
+	assert.equal(shared.alternates.canonical, "https://field-notes.biplamail.net/", "without a subdomain of its own, the shared one");
 	const { metadata, jsonLd } = getHomeSeo({ ...newsletter, archiveHost: "news.example.com" }, APP);
 	assert.equal(metadata.alternates.canonical, "https://news.example.com/");
 	assert.equal(metadata.openGraph.images[0].url, "https://biplamail.test/archive/field-notes/og");

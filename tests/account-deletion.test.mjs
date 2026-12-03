@@ -523,7 +523,7 @@ describe("the purge", () => {
 				assert.deepEqual(await as(user, () => m.domains.addDomainAction(null, form({ domain: "ps-delete.dev" }))), { ok: true, domain: "ps-delete.dev" });
 				const { tenantId } = (await m.Account.findById(user.accountId).lean()).postshiba;
 				const tenantDomains = () => [...fake.state.domains.values()].filter((domain) => domain.tenant_id === tenantId).map(({ name }) => name).sort();
-				assert.deepEqual(tenantDomains(), ["ps-delete-news.biplamailmail.com", "ps-delete.dev"]);
+				assert.deepEqual(tenantDomains(), ["ps-delete-news.biplamail.net", "ps-delete.dev"]);
 				await cancelPlan(user);
 
 				await deleteAccount(user);

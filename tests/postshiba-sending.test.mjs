@@ -778,7 +778,7 @@ describe("the shared address on PostShiba", () => {
 		await activate(user);
 		await createNewsletter(user, "ps-shared");
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		const subdomain = "ps-shared.biplamailmail.com";
+		const subdomain = "ps-shared.biplamail.net";
 		assert.equal(newsletter.fromEmail, `hello@${subdomain}`);
 		const atPostshiba = fake.state.domains.get(newsletter.sharedSender.providerDomainId);
 		assert.equal(atPostshiba.name, subdomain);
@@ -798,7 +798,7 @@ describe("the shared address on PostShiba", () => {
 		const { body } = fake.state.sends.at(-1);
 		assert.equal(body.from, `"Jane" <hello@${subdomain}>`);
 		assert.equal(body.reply_to, "ps-shared@example.com", "replies go to the owner");
-		assert.match(body.headers["List-Unsubscribe"], /^<https:\/\/ps-shared\.biplamailmail\.com\/api\/unsubscribe\?token=/);
+		assert.match(body.headers["List-Unsubscribe"], /^<https:\/\/ps-shared\.biplamail\.net\/api\/unsubscribe\?token=/);
 		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).sharedSender.verified, true);
 	});
 
@@ -807,13 +807,13 @@ describe("the shared address on PostShiba", () => {
 		const before = { tenants: fake.state.tenants.size, domains: fake.state.domains.size, records: dnsRecords.size };
 		await createNewsletter(user, "ps-early");
 		let newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(newsletter.fromEmail, "hello@ps-early.biplamailmail.com");
+		assert.equal(newsletter.fromEmail, "hello@ps-early.biplamail.net");
 		assert.equal(newsletter.sharedSender?.domain, undefined);
 		assert.deepEqual({ tenants: fake.state.tenants.size, domains: fake.state.domains.size, records: dnsRecords.size }, before);
 
 		await m.billing.applySubscription(await loadAccount(user), subscription("ps-early"));
 		newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(newsletter.sharedSender.domain, "ps-early.biplamailmail.com");
+		assert.equal(newsletter.sharedSender.domain, "ps-early.biplamail.net");
 		assert.equal(fake.state.domains.get(newsletter.sharedSender.providerDomainId).tenant_id, (await loadAccount(user)).postshiba.tenantId);
 		assert.equal(newsletter.sharedSender.dnsRecordIds.length, 3);
 	});
@@ -828,9 +828,9 @@ describe("the shared address on PostShiba", () => {
 		fake.state.isDnsVisible = false;
 		try {
 			const id = await draft(user);
-			assert.match((await as(user, () => m.campaigns.sendTestCampaign(id))).error, /hello@ps-waiting.biplamailmail.com is still being set up/);
+			assert.match((await as(user, () => m.campaigns.sendTestCampaign(id))).error, /hello@ps-waiting.biplamail.net is still being set up/);
 			const { sharedSender } = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-			assert.equal(sharedSender.domain, "ps-waiting.biplamailmail.com", "set up again by the send");
+			assert.equal(sharedSender.domain, "ps-waiting.biplamail.net", "set up again by the send");
 			assert.equal(sharedSender.verified, false);
 
 			fake.state.isDnsVisible = true;
@@ -838,7 +838,7 @@ describe("the shared address on PostShiba", () => {
 			await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { "sharedSender.checkedAt": new Date(Date.now() - 120_000) } });
 			assert.deepEqual(await as(user, () => m.campaigns.sendTestCampaign(id)), { ok: true });
 
-			await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { fromEmail: "hello@ps-shared.biplamailmail.com" } });
+			await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { fromEmail: "hello@ps-shared.biplamail.net" } });
 			assert.match((await as(user, () => m.campaigns.sendTestCampaign(id))).error, /The shared address for this newsletter is hello@ps-waiting/, "never another account's");
 		} finally {
 			fake.state.isDnsVisible = true;

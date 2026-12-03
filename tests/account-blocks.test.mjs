@@ -55,7 +55,7 @@ async function customer(email, { contacts = 2, isFree = false } = {}) {
 				form({
 					name: `${slug} news`,
 					slug,
-					fromEmail: `hello@${slug}.biplamailmail.com`,
+					fromEmail: `hello@${slug}.biplamail.net`,
 					postalAddress: "1 Main St, Paris",
 					archiveEnabled: "on",
 					welcomeEnabled: "on",

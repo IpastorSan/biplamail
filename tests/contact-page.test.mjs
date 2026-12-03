@@ -462,7 +462,7 @@ describe("the contact page and its data", () => {
 	});
 
 	test("bounces, complaints, imports, the list cleanup and the never-email list keep their changes too", async () => {
-		const user = await customer("history-causes@example.com", { fromEmail: "hello@history-causes.biplamailmail.com" });
+		const user = await customer("history-causes@example.com", { fromEmail: "hello@history-causes.biplamail.net" });
 		const make = (email, fields = {}) =>
 			m.Contact.create({ accountId: user.accountId, newsletterId: user.newsletterId, email, status: "active", source: "website", ...fields });
 		const [bounced, complained, imported, skipped] = await Promise.all(

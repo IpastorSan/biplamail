@@ -172,7 +172,7 @@ describe("a send Gmail refuses as unsolicited", () => {
 		assert.equal(telegram.length, 1);
 		assert.match(telegram[0].text, /Gmail refuses a campaign as unsolicited/);
 		const alert = await adminAlert(send);
-		assert.match(alert.occurrences[0].detail, new RegExp(`^refused-list \\(refused-list\\.biplamailmail\\.com\\), account ${send.accountId}, campaign ${send.campaignId}: Gmail refusal rate`));
+		assert.match(alert.occurrences[0].detail, new RegExp(`^refused-list \\(refused-list\\.biplamail\\.net\\), account ${send.accountId}, campaign ${send.campaignId}: Gmail refusal rate`));
 
 		await refuse(send, 1, { messages: [await m.Message.findOne({ accountId: send.accountId, _id: again._id }).lean()] });
 		assert.equal((await campaignOf(send)).stats.refused, 11, "the same refusal delivered twice counts once");

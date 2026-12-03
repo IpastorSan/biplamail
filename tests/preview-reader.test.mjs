@@ -76,7 +76,7 @@ describe("picking a contact to preview as", () => {
 	async function newsletter(owner, slug) {
 		const url = await as(owner, () =>
 			catchRedirect(
-				m.newsletters.saveNewsletter(null, form({ name: slug, slug, fromName: "Field notes", fromEmail: `hello@${slug}.biplamailmail.com`, postalAddress: "1 Main St, Paris" }))
+				m.newsletters.saveNewsletter(null, form({ name: slug, slug, fromName: "Field notes", fromEmail: `hello@${slug}.biplamail.net`, postalAddress: "1 Main St, Paris" }))
 			)
 		);
 		return url.split("/").at(-1);

@@ -226,7 +226,7 @@ describe("Gmail's readers on a new domain", () => {
 		assert.equal((await m.warmup.getSenderWarmup(account, newsletter, "news.old-brand.example")).days, 0, "its parent domain is old");
 		assert.equal((await m.warmup.getSenderWarmup(account, newsletter, "news.fresh-brand.example")).days, 1, "registered 5 days ago");
 		assert.equal((await m.warmup.getSenderWarmup(account, newsletter, "unknown-brand.example")).days, 1, "no registry has it: not proven older");
-		assert.equal((await m.warmup.getSenderWarmup(account, newsletter, "brand-new.biplamailmail.com")).days, 1, "a new shared subdomain");
+		assert.equal((await m.warmup.getSenderWarmup(account, newsletter, "brand-new.biplamail.net")).days, 1, "a new shared subdomain");
 		mockRdap(() => {
 			throw new Error("asked again");
 		});

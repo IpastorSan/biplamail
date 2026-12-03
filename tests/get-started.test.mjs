@@ -42,7 +42,7 @@ async function addNewsletter(user, slug) {
 		catchRedirect(
 			m.newsletters.saveNewsletter(
 				null,
-				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamailmail.com`, postalAddress: "1 Main St, Paris" })
+				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamail.net`, postalAddress: "1 Main St, Paris" })
 			)
 		)
 	);

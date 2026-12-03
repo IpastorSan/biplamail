@@ -77,15 +77,15 @@ test("newsletter changes land on the saved settings, and the shared address foll
 	const saved = toNewsletterSettings({
 		name: "Weekly",
 		slug: "weekly",
-		fromEmail: "weekly@biplamailmail.com",
+		fromEmail: "weekly@biplamail.net",
 		welcome: { enabled: true, subject: "Hi", markdown: "Hello" },
 	});
 	const merged = mergeNewsletterSettings(saved, { slug: "letters", welcome: { subject: "Welcome" } });
 	assert.deepEqual(merged.welcome, { enabled: true, subject: "Welcome", previewText: "", format: "markdown", markdown: "Hello", html: "" });
-	assert.equal(applySharedAddress(merged, "biplamailmail.com").fromEmail, "hello@letters.biplamailmail.com");
-	assert.equal(applySharedAddress({ ...merged, fromEmail: "hello@weekly.biplamailmail.com" }, "biplamailmail.com").fromEmail, "hello@letters.biplamailmail.com");
-	assert.equal(applySharedAddress({ ...merged, fromEmail: "hi@own.dev" }, "biplamailmail.com").fromEmail, "hi@own.dev");
-	assert.equal(getNewsletterProblem(applySharedAddress(merged, "biplamailmail.com")), null);
+	assert.equal(applySharedAddress(merged, "biplamail.net").fromEmail, "hello@letters.biplamail.net");
+	assert.equal(applySharedAddress({ ...merged, fromEmail: "hello@weekly.biplamail.net" }, "biplamail.net").fromEmail, "hello@letters.biplamail.net");
+	assert.equal(applySharedAddress({ ...merged, fromEmail: "hi@own.dev" }, "biplamail.net").fromEmail, "hi@own.dev");
+	assert.equal(getNewsletterProblem(applySharedAddress(merged, "biplamail.net")), null);
 	assert.equal(getNewsletterProblem({ ...merged, cleanup: { issues: 1 } }), "Ignored issues should be a whole number from 2 to 100");
 	assert.equal(getNewsletterProblem({ ...merged, socialLinks: ["http://x.com/me"] }), "http://x.com/me is not an https:// link");
 });
@@ -99,7 +99,7 @@ test("a slug can't be a subdomain Biplamail uses or keeps", () => {
 });
 
 test("new newsletters start with confirmed opt-in and the built-in confirmation email", () => {
-	const created = applySharedAddress(mergeNewsletterSettings(toNewsletterSettings(null), { name: "Fresh", slug: "fresh" }), "biplamailmail.com");
+	const created = applySharedAddress(mergeNewsletterSettings(toNewsletterSettings(null), { name: "Fresh", slug: "fresh" }), "biplamail.net");
 	assert.equal(created.requireConfirmation, true);
 	assert.equal(getNewsletterProblem(created), null, "no confirmation email of its own: the built-in one");
 	assert.equal(toNewsletterSettings({ name: "Old", slug: "old" }).requireConfirmation, false, "saved newsletters keep theirs");

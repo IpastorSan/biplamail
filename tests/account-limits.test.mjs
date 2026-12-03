@@ -137,10 +137,10 @@ describe("slugs", () => {
 		assert.deepEqual(await callTool(user.key, "update_newsletter", { id: user.newsletterId, slug: "slug-e" }), { error: { code: "rate_limited", message: limited } });
 
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).lean();
-		assert.deepEqual([newsletter.slug, newsletter.fromEmail, newsletter.sharedSender.domain], ["slug-d", "hello@slug-d.biplamailmail.com", "slug-d.biplamailmail.com"]);
+		assert.deepEqual([newsletter.slug, newsletter.fromEmail, newsletter.sharedSender.domain], ["slug-d", "hello@slug-d.biplamail.net", "slug-d.biplamail.net"]);
 		for (const slug of ["slug-a", "slug-b", "slug-c"]) {
-			assert.equal(state.identities.has(`${slug}.biplamailmail.com`), false, slug);
-			assert.ok(![...dnsRecords.values()].some(({ name }) => name.endsWith(`${slug}.biplamailmail.com`)), slug);
+			assert.equal(state.identities.has(`${slug}.biplamail.net`), false, slug);
+			assert.ok(![...dnsRecords.values()].some(({ name }) => name.endsWith(`${slug}.biplamail.net`)), slug);
 		}
 
 		assert.equal((await save({ slug: "slug-d", name: "Renamed" })).ok, true, "a save that keeps the slug doesn't count");

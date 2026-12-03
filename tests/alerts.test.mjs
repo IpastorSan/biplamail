@@ -193,7 +193,7 @@ describe("delivery", () => {
 				accountId: null,
 				key: "shared-sender-failed:format",
 				title: "Shared address not set up",
-				detail: 'news.biplamailmail.com (account 1): PostShiba answered 422 <b>"taken"</b> & more.',
+				detail: 'news.biplamail.net (account 1): PostShiba answered 422 <b>"taken"</b> & more.',
 				action: "The newsletter's next save or send tries again.",
 				path: "/admin",
 			});
@@ -201,7 +201,7 @@ describe("delivery", () => {
 			assert.equal(sent.length, 1);
 			const { text, ...request } = sent[0];
 			assert.deepEqual(request, { token: TELEGRAM.TELEGRAM_BOT_TOKEN, chat_id: TELEGRAM.TELEGRAM_CHAT_ID, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
-			const lines = ["news.biplamailmail.com (account 1): PostShiba answered 422 <b>\"taken\"</b> & more.", "The newsletter's next save or send tries again.", "http://localhost:3000/admin"];
+			const lines = ["news.biplamail.net (account 1): PostShiba answered 422 <b>\"taken\"</b> & more.", "The newsletter's next save or send tries again.", "http://localhost:3000/admin"];
 			assert.equal(text, `<b>Biplamail</b> · Shared address not set up\n\n${lines.map(escapeTelegramHtml).join("\n")}`);
 			const [email] = toAdmins(platformEmails.slice(before.emails));
 			assert.equal(email.subject, "[Biplamail] Shared address not set up");
@@ -523,13 +523,13 @@ describe("what alerts", () => {
 			assert.deepEqual(firstLines(telegramMessages.slice(before.telegram)), ["<b>Biplamail</b> · DNS helper at its daily cap"], "once for both");
 			assert.deepEqual(toAdmins(platformEmails.slice(before.emails)).map(({ subject }) => subject), ["[Biplamail] DNS helper at its daily cap"]);
 			const waiting = (await m.Alert.find({ accountId: null, key: /^shared-sender-waiting:/ }).lean()).map(({ occurrences }) => occurrences.at(-1));
-			for (const domain of ["dns-cap.biplamailmail.com", "dns-cap-two.biplamailmail.com"]) {
+			for (const domain of ["dns-cap.biplamail.net", "dns-cap-two.biplamail.net"]) {
 				const occurrence = waiting.find(({ detail }) => detail.startsWith(`${domain} `));
 				assert.deepEqual([occurrence?.emailed, occurrence?.telegram], [false, false], `${domain} named on the admin page`);
 			}
 
 			await quietly(async () => {
-				failNextPublish({ status: 403, message: "CNAME dns-own.biplamailmail.com isn't a shared address record of dns-own", helperProblem: null });
+				failNextPublish({ status: 403, message: "CNAME dns-own.biplamail.net isn't a shared address record of dns-own", helperProblem: null });
 				await save(third, "dns-own");
 			});
 			assert.deepEqual(firstLines(telegramMessages.slice(-1)), ["<b>Biplamail</b> · Shared address not set up"], "a slug's own problem reaches Telegram itself");

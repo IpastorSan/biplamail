@@ -315,7 +315,7 @@ describe("sending through the API", () => {
 		assert.equal((await api(user.key, "POST", "/domains", { domain: "checks-api.dev" })).status, 201);
 		assert.equal((await api(user.key, "PATCH", `/newsletters/${user.slug}`, { fromEmail: "hi@checks-api.dev" })).status, 200, "a domain it added");
 		assert.match(assertError(await api(user.key, "POST", `/campaigns/${id}/send`), 422, "sender_not_allowed"), /isn't verified yet/);
-		await api(user.key, "PATCH", `/newsletters/${user.slug}`, { fromEmail: `hello@${user.slug}.biplamailmail.com` });
+		await api(user.key, "PATCH", `/newsletters/${user.slug}`, { fromEmail: `hello@${user.slug}.biplamail.net` });
 
 		assert.match(assertError(await api(user.key, "POST", `/campaigns/${id}/send`), 402, "plan_limit_emails"), /needs 3 emails/);
 		await m.accounts.setLimitOverrides(user.accountId, { emailsPerMonth: 100, subscribers: 2 });
@@ -590,7 +590,7 @@ describe("newsletters and images", () => {
 		});
 		assert.equal(updated.body.replyTo, "me@example.org");
 		assert.equal(updated.body.postalAddress, "1 Main St, Paris");
-		assert.equal(updated.body.fromEmail, `hello@${user.slug}.biplamailmail.com`);
+		assert.equal(updated.body.fromEmail, `hello@${user.slug}.biplamail.net`);
 		assertError(await api(user.key, "PATCH", `/newsletters/${user.slug}`, { cleanup: { issues: 1 } }), 400, "validation_failed");
 		for (const name of ["Second", "Third"]) assert.equal((await api(user.key, "POST", "/newsletters", { name })).status, 201, name);
 		const fourth = assertError(await api(user.key, "POST", "/newsletters", { name: "Fourth" }), 409, "conflict");
@@ -615,7 +615,7 @@ describe("newsletters and images", () => {
 			accountId: user.accountId,
 			name: "No cleanup field",
 			slug: "no-cleanup-field",
-			fromEmail: "hello@no-cleanup-field.biplamailmail.com",
+			fromEmail: "hello@no-cleanup-field.biplamail.net",
 			createdAt: now,
 			updatedAt: now,
 		});

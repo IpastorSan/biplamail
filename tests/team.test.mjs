@@ -17,7 +17,7 @@ const ids = {};
 async function createNewsletter(user, { name, slug }) {
 	const url = await as(user, () =>
 		catchRedirect(
-			m.newsletters.saveNewsletter(null, form({ name, slug, fromName: name, fromEmail: `hello@${slug}.biplamailmail.com`, postalAddress: "1 Main St, Paris" }))
+			m.newsletters.saveNewsletter(null, form({ name, slug, fromName: name, fromEmail: `hello@${slug}.biplamail.net`, postalAddress: "1 Main St, Paris" }))
 		)
 	);
 	return url.split("/").at(-1);

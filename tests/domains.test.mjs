@@ -172,8 +172,8 @@ describe("from addresses", () => {
 	test("newsletters default to the shared address on their own subdomain, set up with its DNS records; replies go to the owner", async () => {
 		const user = await customer("shared@example.com", "shared-news");
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(newsletter.fromEmail, "hello@shared-news.biplamailmail.com");
-		const subdomain = "shared-news.biplamailmail.com";
+		assert.equal(newsletter.fromEmail, "hello@shared-news.biplamail.net");
+		const subdomain = "shared-news.biplamail.net";
 		assert.deepEqual(
 			calls.findLast((call) => call.name === "createDomainIdentity").args,
 			{ domain: subdomain, configurationSet: `mc-${user.accountId}`, mailFromDomain: `bounce.${subdomain}` }
@@ -196,32 +196,32 @@ describe("from addresses", () => {
 		const id = await draft(user);
 		assert.deepEqual(await as(user, () => m.campaigns.sendTestCampaign(id)), { ok: true });
 		const email = sent.at(-1);
-		assert.equal(email.from, "hello@shared-news.biplamailmail.com");
+		assert.equal(email.from, "hello@shared-news.biplamail.net");
 		assert.equal(email.replyTo, "shared@example.com");
 		assert.equal(email.tenantName, `mc-${user.accountId}`);
 		assert.equal(email.configurationSet, `mc-${user.accountId}`);
-		assert.match(email.html, /https:\/\/shared-news\.biplamailmail\.com\/c\//, "tracked links on the shared subdomain");
-		assert.match(email.headers["List-Unsubscribe"], /^<https:\/\/shared-news\.biplamailmail\.com\/api\/unsubscribe\?token=/);
+		assert.match(email.html, /https:\/\/shared-news\.biplamail\.net\/c\//, "tracked links on the shared subdomain");
+		assert.match(email.headers["List-Unsubscribe"], /^<https:\/\/shared-news\.biplamail\.net\/api\/unsubscribe\?token=/);
 		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).sharedSender.verified, true, "SES found the records");
 	});
 
 	test("the shared address follows the slug, its old subdomain goes, and it can't be another newsletter's", async () => {
 		const user = await customer("slug-follow@example.com", "first-slug");
 		const first = (await m.Newsletter.findOne({ accountId: user.accountId }).lean()).sharedSender;
-		assert.equal((await saveFrom(user, "second-slug", "hello@first-slug.biplamailmail.com")).ok, true);
+		assert.equal((await saveFrom(user, "second-slug", "hello@first-slug.biplamail.net")).ok, true);
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(newsletter.fromEmail, "hello@second-slug.biplamailmail.com");
-		assert.equal(newsletter.sharedSender.domain, "second-slug.biplamailmail.com");
-		assert.equal(state.identities.has("first-slug.biplamailmail.com"), false, "the old subdomain is free for anyone");
-		assert.equal(state.associations.get(`mc-${user.accountId}`).has("identity/first-slug.biplamailmail.com"), false);
+		assert.equal(newsletter.fromEmail, "hello@second-slug.biplamail.net");
+		assert.equal(newsletter.sharedSender.domain, "second-slug.biplamail.net");
+		assert.equal(state.identities.has("first-slug.biplamail.net"), false, "the old subdomain is free for anyone");
+		assert.equal(state.associations.get(`mc-${user.accountId}`).has("identity/first-slug.biplamail.net"), false);
 		assert.ok(first.dnsRecordIds.every((recordId) => !dnsRecords.has(recordId)), "and so are its DNS records");
-		assert.ok(state.identities.has("second-slug.biplamailmail.com"));
+		assert.ok(state.identities.has("second-slug.biplamail.net"));
 
 		const other = await customer("slug-taker@example.com", "first-slug");
-		assert.equal((await m.Newsletter.findOne({ accountId: other.accountId }).lean()).sharedSender.domain, "first-slug.biplamailmail.com");
-		assert.ok(state.associations.get(`mc-${other.accountId}`).has("identity/first-slug.biplamailmail.com"), "in the new owner's tenant");
-		assert.equal((await saveFrom(user, "second-slug", "hello@first-slug.biplamailmail.com")).ok, true);
-		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).fromEmail, "hello@second-slug.biplamailmail.com", "rewritten to its own");
+		assert.equal((await m.Newsletter.findOne({ accountId: other.accountId }).lean()).sharedSender.domain, "first-slug.biplamail.net");
+		assert.ok(state.associations.get(`mc-${other.accountId}`).has("identity/first-slug.biplamail.net"), "in the new owner's tenant");
+		assert.equal((await saveFrom(user, "second-slug", "hello@first-slug.biplamail.net")).ok, true);
+		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).fromEmail, "hello@second-slug.biplamail.net", "rewritten to its own");
 	});
 
 	test("before the provider's keys are in, the shared address waits without an alert; once they are, a failure alerts the admins", async () => {
@@ -229,13 +229,13 @@ describe("from addresses", () => {
 		const before = { alerts: alerts(), calls: calls.length };
 		const user = await withEnv({ SES_ACCESS_KEY_ID: "", SES_SECRET_ACCESS_KEY: "" }, () => customer("no-provider@example.com", "no-provider"));
 		const waiting = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
-		assert.equal(waiting.fromEmail, "hello@no-provider.biplamailmail.com", "saved with its shared address");
+		assert.equal(waiting.fromEmail, "hello@no-provider.biplamail.net", "saved with its shared address");
 		assert.equal(waiting.sharedSender, undefined);
 		assert.equal(calls.slice(before.calls).some(({ name }) => name === "createDomainIdentity"), false, "nothing tried at SES");
 		assert.equal(alerts(), before.alerts, "no alert");
 
-		assert.equal((await saveFrom(user, "no-provider", "hello@no-provider.biplamailmail.com")).ok, true);
-		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).sharedSender.domain, "no-provider.biplamailmail.com", "set up once the keys are in");
+		assert.equal((await saveFrom(user, "no-provider", "hello@no-provider.biplamail.net")).ok, true);
+		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).sharedSender.domain, "no-provider.biplamail.net", "set up once the keys are in");
 
 		state.failNext = { name: "createDomainIdentity", error: new Error("SES didn't answer") };
 		const error = console.error;
@@ -297,8 +297,8 @@ describe("own domains", () => {
 		const email = sent.at(-1);
 		assert.equal(email.from, "hi@owner-mail.com");
 		assert.equal(email.tenantName, `mc-${user.accountId}`);
-		assert.match(email.html, /https:\/\/owner-news\.biplamailmail\.com\/c\//);
-		assert.match(email.headers["List-Unsubscribe"], /^<https:\/\/owner-news\.biplamailmail\.com\/api\/unsubscribe/);
+		assert.match(email.html, /https:\/\/owner-news\.biplamail\.net\/c\//);
+		assert.match(email.headers["List-Unsubscribe"], /^<https:\/\/owner-news\.biplamail\.net\/api\/unsubscribe/);
 	});
 
 	test("an address or a link pasted as the domain adds the domain alone, from the dashboard and the API", async () => {
@@ -394,7 +394,7 @@ describe("own domains", () => {
 		const card = /shared-card still sends from the shared address/;
 
 		const empty = await pageHtml();
-		assert.match(empty, /hello@shared-card\.biplamailmail\.com/, "the shared address and how it's doing");
+		assert.match(empty, /hello@shared-card\.biplamail\.net/, "the shared address and how it's doing");
 		assert.doesNotMatch(empty, senderLink, "nothing pulls away from adding a domain");
 
 		await as(user, () => m.domains.addDomainAction(null, form({ domain: "shared-card.dev" })));
@@ -406,7 +406,7 @@ describe("own domains", () => {
 		const verified = await pageHtml();
 		assert.match(verified, card);
 		assert.ok(verified.includes(`href="${getSenderPath({ newsletterId: user.newsletterId, domainId: String(domain._id) })}"`), "with the verified domain picked");
-		assert.doesNotMatch(verified, /hello@shared-card\.biplamailmail\.com/, "the card takes its row's place");
+		assert.doesNotMatch(verified, /hello@shared-card\.biplamail\.net/, "the card takes its row's place");
 
 		await switchTo(user, domain, "hi");
 		const switched = await pageHtml();
@@ -419,7 +419,7 @@ describe("own domains", () => {
 		await as(user, () => m.domains.addDomainAction(null, form({ domain: "pending-mail.com" })));
 		const pending = await m.Domain.findOne({ accountId: user.accountId, domain: "pending-mail.com" }).lean();
 		assert.deepEqual(await switchTo(user, pending, "hi"), { error: "pending-mail.com isn't verified yet" });
-		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).fromEmail, "hello@switch-pending.biplamailmail.com");
+		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).fromEmail, "hello@switch-pending.biplamail.net");
 
 		const other = await customer("switch-other@example.com", "switch-other");
 		const theirs = await addVerifiedDomain(other, "their-mail.com");
@@ -576,7 +576,7 @@ describe("hosts", () => {
 		const user = await customer("hosts@example.com", "hosts-news");
 		assert.deepEqual(await addLiveWebsiteDomain(user, "letters.hosts.dev"), { ok: true, live: true });
 		const resolve = m.hostRouting.resolveArchiveHost;
-		assert.deepEqual(await resolve("hosts-news.biplamailmail.com"), { isArchiveHost: true, slug: "hosts-news" });
+		assert.deepEqual(await resolve("hosts-news.biplamail.net"), { isArchiveHost: true, slug: "hosts-news" });
 		assert.deepEqual(await resolve("Letters.Hosts.dev:443"), { isArchiveHost: true, slug: "hosts-news" });
 		assert.deepEqual(await resolve("unknown.example.net"), { isArchiveHost: true, slug: null });
 		assert.deepEqual(await resolve("localhost:3000"), { isArchiveHost: false, slug: null });
@@ -584,6 +584,6 @@ describe("hosts", () => {
 
 		// Unsubscribe and tracking keep working after the plan ends.
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { subscriptionStatus: "canceled" } });
-		assert.deepEqual(await resolve("hosts-news.biplamailmail.com"), { isArchiveHost: true, slug: "hosts-news" });
+		assert.deepEqual(await resolve("hosts-news.biplamail.net"), { isArchiveHost: true, slug: "hosts-news" });
 	});
 });

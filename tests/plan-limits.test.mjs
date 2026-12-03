@@ -33,7 +33,7 @@ async function setup(email, { emails, subscribers, contacts, welcome = false }) 
 				form({
 					name: `${slug} news`,
 					slug,
-					fromEmail: `hello@${slug}.biplamailmail.com`,
+					fromEmail: `hello@${slug}.biplamail.net`,
 					postalAddress: "1 Main St, Paris",
 					archiveEnabled: "on",
 					...(welcome && { welcomeEnabled: "on", welcomeSubject: "Welcome", welcomeContent: "Thanks for joining." }),

@@ -78,7 +78,7 @@ async function customer(email, { contacts = 5, isReviewed = false } = {}) {
 		catchRedirect(
 			m.newsletters.saveNewsletter(
 				null,
-				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamailmail.com`, postalAddress: "1 Main St, Paris", archiveEnabled: "on" })
+				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamail.net`, postalAddress: "1 Main St, Paris", archiveEnabled: "on" })
 			)
 		)
 	);

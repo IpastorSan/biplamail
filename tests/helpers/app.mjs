@@ -129,7 +129,7 @@ export async function startTestApp(env = {}) {
 		STRIPE_WEBHOOK_SECRET: "whsec_test_biplamail",
 		ADMIN_EMAILS: "admin@example.com",
 		BLOB_READ_WRITE_TOKEN: "blob-test",
-		SHARED_DOMAIN: "biplamailmail.com",
+		SHARED_DOMAIN: "biplamail.net",
 		ARCHIVE_CNAME_TARGET: "cname.biplamail.com",
 		SES_AWS_ACCOUNT_ID: "111122223333",
 		SES_ACCESS_KEY_ID: "test-ses-key-id",

@@ -4,14 +4,14 @@ import { getArchiveHostUrl, getArchiveUrls, getLinkBaseUrl, getNewsletterHost, g
 import { getShareLinks, getSocialPlatform, parseSocialLinks } from "../lib/social.js";
 
 test("app-domain archive paths move to the newsletter's shared subdomain", () => {
-	const shared = "biplamailmail.com";
+	const shared = "biplamail.net";
 	const cases = [
-		["/archive/weekly", "", "https://weekly.biplamailmail.com/"],
-		["/archive/weekly/", "", "https://weekly.biplamailmail.com/"],
-		["/archive/weekly/p/my-issue", "?ref=x", "https://weekly.biplamailmail.com/p/my-issue?ref=x"],
-		["/archive/monthly/authors/jane-doe", "", "https://monthly.biplamailmail.com/authors/jane-doe"],
-		["/archive/monthly/sitemap", "", "https://monthly.biplamailmail.com/sitemap.xml"],
-		["/archive/monthly/robots", "", "https://monthly.biplamailmail.com/robots.txt"],
+		["/archive/weekly", "", "https://weekly.biplamail.net/"],
+		["/archive/weekly/", "", "https://weekly.biplamail.net/"],
+		["/archive/weekly/p/my-issue", "?ref=x", "https://weekly.biplamail.net/p/my-issue?ref=x"],
+		["/archive/monthly/authors/jane-doe", "", "https://monthly.biplamail.net/authors/jane-doe"],
+		["/archive/monthly/sitemap", "", "https://monthly.biplamail.net/sitemap.xml"],
+		["/archive/monthly/robots", "", "https://monthly.biplamail.net/robots.txt"],
 	];
 	for (const [pathname, search, expected] of cases) assert.equal(getArchiveHostUrl(pathname, search, shared), expected, pathname);
 	assert.equal(getArchiveHostUrl("/archive/weekly/p/x", "", null), null, "without SHARED_DOMAIN the archive stays on the app");
@@ -19,20 +19,20 @@ test("app-domain archive paths move to the newsletter's shared subdomain", () =>
 });
 
 test("shared subdomains map to newsletter slugs, one label deep", () => {
-	const shared = "biplamailmail.com";
-	assert.equal(getSlugForSharedHost("Weekly.Biplamailmail.com:443", shared), "weekly");
-	assert.equal(getSlugForSharedHost("a.b.biplamailmail.com", shared), null);
-	assert.equal(getSlugForSharedHost("biplamailmail.com", shared), null);
+	const shared = "biplamail.net";
+	assert.equal(getSlugForSharedHost("Weekly.biplamail.net:443", shared), "weekly");
+	assert.equal(getSlugForSharedHost("a.b.biplamail.net", shared), null);
+	assert.equal(getSlugForSharedHost("biplamail.net", shared), null);
 	assert.equal(getSlugForSharedHost("weekly.example.com", shared), null);
-	assert.equal(getSlugForSharedHost("weekly.biplamailmail.com", null), null);
+	assert.equal(getSlugForSharedHost("weekly.biplamail.net", null), null);
 });
 
 test("a newsletter's host is its verified archive subdomain, else its shared subdomain, else the app", () => {
-	const shared = "biplamailmail.com";
+	const shared = "biplamail.net";
 	assert.equal(getNewsletterHost({ slug: "weekly", archiveHost: "news.example.com" }, shared), "news.example.com");
-	assert.equal(getNewsletterHost({ slug: "weekly" }, shared), "weekly.biplamailmail.com");
+	assert.equal(getNewsletterHost({ slug: "weekly" }, shared), "weekly.biplamail.net");
 	assert.equal(getNewsletterHost({ slug: "weekly" }, null), null);
-	assert.equal(getLinkBaseUrl({ slug: "weekly" }, { sharedDomain: shared, appUrl: "https://app.test" }), "https://weekly.biplamailmail.com");
+	assert.equal(getLinkBaseUrl({ slug: "weekly" }, { sharedDomain: shared, appUrl: "https://app.test" }), "https://weekly.biplamail.net");
 	assert.equal(getLinkBaseUrl({ slug: "weekly" }, { sharedDomain: null, appUrl: "https://app.test" }), "https://app.test");
 });
 

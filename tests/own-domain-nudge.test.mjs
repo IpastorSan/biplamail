@@ -77,7 +77,7 @@ async function customer(email) {
 	const user = await signIn(email);
 	const slug = email.split("@")[0];
 	const url = await as(user, () =>
-		catchRedirect(m.newsletters.saveNewsletter(null, form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamailmail.com`, postalAddress: "1 Main St, Paris" })))
+		catchRedirect(m.newsletters.saveNewsletter(null, form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamail.net`, postalAddress: "1 Main St, Paris" })))
 	);
 	user.newsletterId = url.split("/").at(-1);
 	return user;

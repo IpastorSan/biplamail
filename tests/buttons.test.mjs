@@ -287,7 +287,7 @@ describe("buttons through the API", () => {
 		const apiKeys = await import("../app/(app)/api-keys/actions.js");
 		user = await signIn("buttons@example.com");
 		await activate(user);
-		const fields = { name: "Buttons", slug: "buttons", fromName: "Field notes", fromEmail: "hello@buttons.biplamailmail.com", postalAddress: "1 Main St, Paris" };
+		const fields = { name: "Buttons", slug: "buttons", fromName: "Field notes", fromEmail: "hello@buttons.biplamail.net", postalAddress: "1 Main St, Paris" };
 		user.newsletterId = (await as(user, () => catchRedirect(newsletters.saveNewsletter(null, form(fields))))).split("/").at(-1);
 		await addAuthor(user);
 		user.key = (await as(user, () => apiKeys.createApiKey(null, form({ name: "Agent", level: "full" })))).key;

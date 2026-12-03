@@ -22,6 +22,8 @@ const PROTECT = [/github\.com\/marclou\/mailcheap/g, /marclou\/mailcheap/g];
 const RULES = [
 	// Upstream's domain is mailcheap.ai, ours biplamail.com: written plain or escaped in a regular expression.
 	[/(mailcheap)(\\?\.)ai\b/gi, "$1$2com"],
+	// Upstream's shared sending domain is mailcheapmail.com, ours biplamail.net.
+	[/mailcheapmail(\\?\.)com\b/gi, "biplamail$1net"],
 	[/MailCheap/g, "Biplamail"],
 	[/Mailcheap/g, "Biplamail"],
 	[/MAILCHEAP/g, "BIPLAMAIL"],

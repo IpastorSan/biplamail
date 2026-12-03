@@ -53,7 +53,7 @@ async function addNewsletter(user, { requireConfirmation = false } = {}) {
 					name: `${user.slug} news`,
 					slug: user.slug,
 					language: "en",
-					fromEmail: `hello@${user.slug}.biplamailmail.com`,
+					fromEmail: `hello@${user.slug}.biplamail.net`,
 					postalAddress: "1 Main St, Paris",
 					archiveEnabled: "on",
 					welcomeSubject: "Welcome aboard",

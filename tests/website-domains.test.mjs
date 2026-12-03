@@ -21,7 +21,7 @@ import { sent } from "./stubs/ses.mjs";
 
 // A newsletter's website on a subdomain of the customer's: its CNAME points it at Biplamail, a TXT record only that
 // account can know proves it's theirs, and on Biplamail Cloud the DNS helper puts it on the app's Vercel project.
-const SHARED_DOMAIN = "biplamailmail.com";
+const SHARED_DOMAIN = "biplamail.net";
 let app;
 let m;
 
@@ -96,7 +96,7 @@ describe("rules", () => {
 		for (const host of ["news.example.com", "www.example.com", "read.news.example.co.uk"]) assert.equal(getWebsiteHostProblem(host, options), null, host);
 		assert.equal(getWebsiteHostProblem("example.com", options), "Use a subdomain, like news.example.com");
 		assert.equal(getWebsiteHostProblem("example.co.uk", options), "Use a subdomain, like news.example.co.uk");
-		for (const host of ["weekly.biplamailmail.com", "news.biplamail.com", "x.vercel.app", "news.postshiba.com"]) {
+		for (const host of ["weekly.biplamail.net", "news.biplamail.com", "x.vercel.app", "news.postshiba.com"]) {
 			assert.equal(getWebsiteHostProblem(host, options), "This domain can't be used", host);
 		}
 		for (const host of ["", "news", "news..example.com", "news.example.com:8443", "203.0.113.7"]) {
