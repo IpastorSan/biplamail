@@ -17,7 +17,7 @@ import { findInvitation } from "@/lib/team";
 import { JOIN_PATH, readJoinToken } from "@/lib/team-rules";
 import { toSafeNextPath } from "@/lib/validation";
 
-// People search for Mailfast Cloud's sign-in by name, so search engines may list it there, as one address whatever
+// People search for Biplamail Cloud's sign-in by name, so search engines may list it there, as one address whatever
 // the query its links carry. A self-hosted server's stays out of search like the rest of its dashboard.
 export async function generateMetadata() {
 	const title = (await getT("auth.signin"))("metaTitle");

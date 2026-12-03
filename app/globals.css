@@ -59,7 +59,7 @@
 }
 
 :root {
-  /* Mailfast: ink navy text, orange for actions (#DB360A keeps white text at 4.6:1), the brighter #FF4A1C for the
+  /* Biplamail: ink navy text, orange for actions (#DB360A keeps white text at 4.6:1), the brighter #FF4A1C for the
      brand's marks, lime only for what's live or going up. */
   --brand: oklch(0.666 0.224 34.3);
   --brand-soft: oklch(0.958 0.022 42.6);
@@ -164,7 +164,7 @@
   input[type="radio"]:not(:disabled) {
     cursor: pointer;
   }
-  /* Search fields clear with Mailfast's own cross (components/InputSearch.jsx). */
+  /* Search fields clear with Biplamail's own cross (components/InputSearch.jsx). */
   input[type="search"]::-webkit-search-cancel-button {
     appearance: none;
   }
@@ -222,7 +222,7 @@ html:has([data-campaign-steps]) {
 }
 
 /* The dashboard's bottom right corner. Where SupportChat (components/SiteExtensions.jsx) renders [data-support-chat],
-   Mailfast Cloud's support chat keeps its button there, 54px wide: 14px from the edges under 480px wide, 24px from the
+   Biplamail Cloud's support chat keeps its button there, 54px wide: 14px from the edges under 480px wide, 24px from the
    right and 20px from the bottom above. The get-started pill, 40px high, and a save bar, 56px high, sit on its center
    line; the pill ends 12px to its left, --chat-clearance from the edge, and so does a save bar that would reach that
    far. Without the chat, the pill takes the corner. */
@@ -987,7 +987,7 @@ html:has([data-campaign-steps]):not(:has([data-sidebar-expanded])) {
     border-top-color: var(--ring);
   }
 }
-/* Mailfast: a campaign that's sending (ProgressSending), lime stripes racing across its bar. */
+/* Biplamail: a campaign that's sending (ProgressSending), lime stripes racing across its bar. */
 .progress-sending {
   background: repeating-linear-gradient(-55deg, var(--spark) 0 6px, oklch(0.86 0.2 124.4) 6px 12px);
   background-size: 200% 100%;

@@ -20,8 +20,8 @@ export default function ApiAndAiEs() {
 
 			<h2 id="ai-assistants">Asistentes de IA</h2>
 			<p>
-				ChatGPT, Claude y Grok Bot se conectan con tu inicio de sesión: añade Mailfast en el asistente y apruébalo en la página de
-				Mailfast. Claude Code, Codex y Cursor se conectan con una clave de API. A partir de ahí, tu asistente puede escribir
+				ChatGPT, Claude y Grok Bot se conectan con tu inicio de sesión: añade Biplamail en el asistente y apruébalo en la página de
+				Biplamail. Claude Code, Codex y Cursor se conectan con una clave de API. A partir de ahí, tu asistente puede escribir
 				borradores, enviarte pruebas, programar números y leer tus estadísticas. Un envío a tu lista no se puede deshacer, así que
 				antes te pregunta. En ChatGPT, OpenAI solo deja que las apps hagan cambios en sus planes Business, Enterprise y Edu.{" "}
 				<Link href="/docs/mcp">Mira cómo se configura cada asistente</Link>.
@@ -34,7 +34,7 @@ export default function ApiAndAiEs() {
 			<h2 id="api-keys">Claves de API</h2>
 			<p>
 				Crea claves en la <LinkApp href="/api-keys">página Claves de API</LinkApp>. Una clave se muestra una sola vez: cópiala en
-				ese momento, porque Mailfast solo guarda una huella de ella.
+				ese momento, porque Biplamail solo guarda una huella de ella.
 			</p>
 			<ul>
 				<li>

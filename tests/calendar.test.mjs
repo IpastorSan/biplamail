@@ -8,7 +8,7 @@ import { fromDayKey, moveDay, toDayKey } from "../lib/calendar.js";
 import { ProviderI18n } from "../lib/i18n/client.js";
 import { getMessages } from "../lib/i18n/messages.js";
 
-// Date fields pick a day on Mailfast's calendar instead of the browser's date input, and still take and send the
+// Date fields pick a day on Biplamail's calendar instead of the browser's date input, and still take and send the
 // YYYY-MM-DD keys that contacts' fields, segments and free plans read.
 
 test("a day key names one real day, and comes back the same", () => {

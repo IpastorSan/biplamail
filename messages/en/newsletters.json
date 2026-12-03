@@ -91,10 +91,10 @@
 			"fromDomain": "From domain",
 			"addDomainFirst": "Add a domain first",
 			"postalAddress": "Postal address",
-			"postalDefault": "Mailfast's address is used by default. Replace it with yours anytime.",
+			"postalDefault": "Biplamail's address is used by default. Replace it with yours anytime.",
 			"postalShown": "Shown in the footer of every email. Anti-spam laws require one.",
 			"postalMissing": "Shown in the footer of every email. Anti-spam laws require one, so sending waits for it.",
-			"useMailfastAddress": "Use Mailfast's address",
+			"useBiplamailAddress": "Use Biplamail's address",
 			"postalPlaceholder": "Company name, street, city, country",
 			"sharedHint": "The shared address follows the slug and needs no setup. Replies go to the author below, or to your account email.",
 			"sendFrom": "Send from {domain}",
@@ -142,7 +142,7 @@
 			"switchLabel": "List cleanup",
 			"intro": "Stops sending to contacts who stopped opening, unless they answer a last-chance email. Each time you send an issue, contacts who ignored the last {issues} issues and showed no sign of life for {days} days get it instead. A click on its button keeps them. Anyone who doesn't answer by a send {lastChanceDays} days later becomes dormant: not unsubscribed, not deleted, and back if they sign up again.",
 			"ignoredIssues": "Ignored issues",
-			"ignoredIssuesHint": "In a row, counting from the first issue Mailfast sent",
+			"ignoredIssuesHint": "In a row, counting from the first issue Biplamail sent",
 			"quietFor": "Quiet for",
 			"quietForHint": "Days since the last open, click or signup",
 			"days": "days",
@@ -157,7 +157,7 @@
 			"stoppedTitle": "Stopped for their domain",
 			"noMailServer": "No mail server",
 			"spamDomain": "Spam domain",
-			"stoppedIntro": "Mailfast checks your contacts' domains in the background.",
+			"stoppedIntro": "Biplamail checks your contacts' domains in the background.",
 			"stoppedSpam": "Contacts on a known spam domain stop getting issues at once.",
 			"stoppedNoMail": "Contacts on one that can't receive email stop after two checks a day apart, and get issues again once it can."
 		},
@@ -205,7 +205,7 @@
 		},
 		"builtIn": "Use the built-in email",
 		"review": {
-			"inReview": "In review: a person at Mailfast checks this email before it goes out, usually within a few hours. Until then, {instead}.",
+			"inReview": "In review: a person at Biplamail checks this email before it goes out, usually within a few hours. Until then, {instead}.",
 			"refused": "This email can't be sent{hasNote, select, yes {: {note}} other {}}. Until you change it, {instead}."
 		}
 	},
@@ -230,7 +230,7 @@
 		"sentToHint": "The address you sign in with.",
 		"daily": "Every morning at {hour} AM, your time, with yesterday's numbers. Days with no news are skipped.",
 		"weekly": "Every Monday at {hour} AM, your time: last week's subscribers and your latest issue.",
-		"off": "Mailfast won't send you summaries of this newsletter.",
+		"off": "Biplamail won't send you summaries of this newsletter.",
 		"options": {
 			"daily": "Daily",
 			"weekly": "Weekly",
@@ -241,7 +241,7 @@
 		"live": "Your website is live on your domain",
 		"addRecords": "Add the DNS records below, then check.",
 		"isLive": "{host} is live",
-		"notPointing": "{host} doesn't point at Mailfast anymore. Add its CNAME record back.",
+		"notPointing": "{host} doesn't point at Biplamail anymore. Add its CNAME record back.",
 		"notYet": "Some records aren't there yet. DNS changes can take up to a few hours.",
 		"title": "Your own domain",
 		"intro": "Put your website and the links in your emails on a subdomain of yours, like news.example.com.",
@@ -253,18 +253,18 @@
 		"removed": "{host} removed",
 		"removeLabel": "Remove {host}",
 		"removeTitle": "Remove {host}?",
-		"removeLive": "Your website and the links in your next emails go back to {sharedAddress}. Links in emails you already sent keep working while {host} points at Mailfast.",
+		"removeLive": "Your website and the links in your next emails go back to {sharedAddress}. Links in emails you already sent keep working while {host} points at Biplamail.",
 		"removeLater": "You can add it again later.",
 		"status": {
 			"found": "Found",
 			"waiting": "Waiting for DNS",
 			"notFound": "Not found",
 			"live": "Live",
-			"notPointing": "Not pointing at Mailfast"
+			"notPointing": "Not pointing at Biplamail"
 		},
 		"steps": {
 			"cname": {
-				"title": "Points to Mailfast",
+				"title": "Points to Biplamail",
 				"description": "Puts your website and the links in your emails on {host}.",
 				"descriptionLive": "Keep this record: it puts your website and the links in your emails on {host}."
 			},
@@ -274,7 +274,7 @@
 			},
 			"vercel": {
 				"title": "Vercel's check",
-				"description": "{zone} is also used on Vercel, where Mailfast runs, so Vercel asks for this record too."
+				"description": "{zone} is also used on Vercel, where Biplamail runs, so Vercel asks for this record too."
 			}
 		}
 	},
@@ -481,19 +481,19 @@
 		"sampleEssay": "An [essay on doing fewer things](https://example.com) that I keep coming back to, and **one thing I'd do again**."
 	},
 	"agentPrompt": {
-		"intro": "Add the signup form of my newsletter, {name}, to my website. Whoever signs up there joins my list on Mailfast ({appUrl}), the newsletter app I use.",
+		"intro": "Add the signup form of my newsletter, {name}, to my website. Whoever signs up there joins my list on Biplamail ({appUrl}), the newsletter app I use.",
 		"where": "Put it where I ask. If I didn't say, put it where readers will see it, like the footer or the end of a post, and tell me where it went.",
 		"twoVersions": "It comes in two versions: pick the one that fits my site.",
-		"scriptOnly": "It only works on the sites I listed in Mailfast ({sites}), so use the script: a plain HTML form can't prove which site it's on.",
+		"scriptOnly": "It only works on the sites I listed in Biplamail ({sites}), so use the script: a plain HTML form can't prove which site it's on.",
 		"scriptTitle": "Script",
-		"script": "The form in my newsletter's design, in a frame that fits its content. What I change in Mailfast reaches the site on its own. Put this tag in the page's HTML where the form goes: it adds the form right after itself.",
+		"script": "The form in my newsletter's design, in a frame that fits its content. What I change in Biplamail reaches the site on its own. Put this tag in the page's HTML where the form goes: it adds the form right after itself.",
 		"frameworks": "In React, Next.js, Vue or Svelte, a script tag in a component doesn't add the form where it sits. Render the frame it adds instead:",
 		"height": "Then set its height from the messages it posts to the page, {message}, checking they come from {origin}.",
 		"htmlTitle": "HTML",
-		"html": "A plain form that works without JavaScript and takes my site's font. Restyle it to match the site, but keep its action, method and field names, and leave the hidden website field empty: only bots fill it in. After a signup, it opens a Mailfast page that says what happened, with a link back. To stay on the page instead, post the same fields with fetch and the header Accept: application/json. It answers {ok}, where pending means the reader confirms by email first, or {error} to show.",
+		"html": "A plain form that works without JavaScript and takes my site's font. Restyle it to match the site, but keep its action, method and field names, and leave the hidden website field empty: only bots fill it in. After a signup, it opens a Biplamail page that says what happened, with a link back. To stay on the page instead, post the same fields with fetch and the header Accept: application/json. It answers {ok}, where pending means the reader confirms by email first, or {error} to show.",
 		"docsTitle": "Docs",
 		"docsForm": "How the form works: {url}",
-		"docsAgents": "Mailfast's docs for AI agents: {url}",
+		"docsAgents": "Biplamail's docs for AI agents: {url}",
 		"todoTitle": "When you're done, remind me to",
 		"todoTurnOn": "Turn on {setting} at {url}, then save. Until then, the form says signups are closed.",
 		"todoPlan": "Pick a plan at {url}: the form takes signups once I have one.",

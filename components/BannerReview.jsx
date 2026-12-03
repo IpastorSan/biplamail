@@ -2,7 +2,7 @@ import { Hourglass } from "lucide-react";
 import LinkHelp from "@/components/LinkHelp";
 import { getT } from "@/lib/i18n/server";
 
-// Across the top of every dashboard page while Mailfast Cloud reviews a new account (lib/account-review.js): its
+// Across the top of every dashboard page while Biplamail Cloud reviews a new account (lib/account-review.js): its
 // campaigns wait, and everything else works.
 export default async function BannerReview() {
 	const t = await getT("editor.bannerReview");

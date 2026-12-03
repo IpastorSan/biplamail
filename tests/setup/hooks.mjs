@@ -35,7 +35,7 @@ const STUBS = {
 	"@/lib/i18n/fallback": stub("i18n-fallback.mjs"),
 };
 
-// Mailfast Cloud's marketing site extends the shared pages through this module where its file exists, as in
+// Biplamail Cloud's marketing site extends the shared pages through this module where its file exists, as in
 // next.config.mjs. The open source has none, so the default stays.
 const SITE_EXTENSIONS = { "@/lib/site-extensions": "lib/marketing/site-extensions.js" };
 

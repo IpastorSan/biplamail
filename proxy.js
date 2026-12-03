@@ -125,7 +125,7 @@ export async function proxy(request) {
 
 	// Only whether a session cookie is there: pages, actions and routes check the session itself.
 	const hasSession = Boolean(getSessionCookie(request));
-	// Mailfast Cloud's marketing site (site extensions): its landing page shows at / to signed-out visitors, rendered
+	// Biplamail Cloud's marketing site (site extensions): its landing page shows at / to signed-out visitors, rendered
 	// at landingPath, which never shows in the address bar. A self-hosted server has none of its pages.
 	// Public pages are Spanish at their path and English under /en/; the rest of the app has no prefix, so /en/<path>
 	// goes back to <path>.

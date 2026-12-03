@@ -3,9 +3,9 @@
 // that turns a capture into the 1600×1000 WebP the article loads, <name>.webp in Spanish and <name>.en.webp in English.
 //
 // 1. A demo server: a database seeded with scripts/seed-demo.mjs (which says how), scripts/demo-images served for its
-//    pictures, and the app on it (next start), self-hosted, with SENDING_ENABLED=true, SHARED_DOMAIN=mailfast.ai and
+//    pictures, and the app on it (next start), self-hosted, with SENDING_ENABLED=true, SHARED_DOMAIN=biplamail.com and
 //    ARCHIVE_CNAME_TARGET set, so sends, websites and their custom code show as they do for people.
-// 2. In a browser signed in with the seed's session cookie for the language, with mailfast-locale set to it (es or en) and
+// 2. In a browser signed in with the seed's session cookie for the language, with biplamail-locale set to it (es or en) and
 //    the newsletter cookie to its newsletter, open each figure's page below and bring it to what the figure shows.
 //    Zooming the page (html { zoom: 1.25 }) keeps the text sharp in a 16:10 capture of the part that matters.
 // 3. node scripts/help-screenshots.mjs <capture.png> <figure> <es|en>, like contacts/tags: it crops the capture to 16:10
@@ -36,7 +36,7 @@ export const FIGURES = {
 	"contacts/fields": { path: "/contacts", shows: "Fields open: the six fields and a new one's name and type." },
 	"contacts/segment": { path: "/contacts/segments/{segment}", shows: "The engaged segment's cards and contacts." },
 	"contacts/add-contacts": { path: "/contacts", shows: "Add contacts open." },
-	"design/themes": { path: "/newsletters/design", shows: "The themes, Mailfast in use." },
+	"design/themes": { path: "/newsletters/design", shows: "The themes, Biplamail in use." },
 	"importing-contacts/check": { path: "/contacts", shows: "Add contacts › Import a CSV with a beehiiv export picked: its preview and columns." },
 	"importing-contacts/left-out": { path: "/contacts", shows: "The import banner with Left out open." },
 	"newsletters/settings": { path: "/newsletters", shows: "The settings overview." },
@@ -81,7 +81,7 @@ export async function convertCapture(capture, figure, locale) {
 	return file;
 }
 
-// The summary email as Mailfast sends it, for a week with 46 new subscribers and eight weeks of bars. Its links lead
+// The summary email as Biplamail sends it, for a week with 46 new subscribers and eight weeks of bars. Its links lead
 // to appUrl, whose icon it shows.
 async function writeSummaryEmails(folder, appUrl = "http://localhost:3000") {
 	registerHooks({

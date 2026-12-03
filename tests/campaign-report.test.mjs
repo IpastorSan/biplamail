@@ -308,7 +308,7 @@ test("as its send goes out, a pause that lifts by itself included, and for a whi
 			.seconds;
 	assert.equal(await refreshOf({ status: "sending" }), REFRESH_SECONDS);
 	assert.equal(await refreshOf({ status: "paused", pauseCode: "rate_limited" }), REFRESH_SECONDS, "Gmail's slowing down lifts by itself");
-	assert.equal(await refreshOf({ status: "paused", pauseCode: "content_review" }), REFRESH_SECONDS, "and so does Mailfast's review");
+	assert.equal(await refreshOf({ status: "paused", pauseCode: "content_review" }), REFRESH_SECONDS, "and so does Biplamail's review");
 	assert.equal(await refreshOf({ status: "paused" }), undefined, "a pause its owner clicked waits for them");
 	assert.equal(await refreshOf({ status: "paused", pauseCode: "high_rates" }), undefined);
 	assert.equal(await refreshOf({ status: "paused", pauseCode: "content_rejected" }), undefined);

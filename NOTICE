@@ -1,12 +1,12 @@
-Mailfast
-Copyright (C) 2026 the Mailfast contributors
+Biplamail
+Copyright (C) 2026 the Biplamail contributors
 
-Mailfast is a modified version of MailCheap, https://github.com/marclou/mailcheap
+Biplamail is a modified version of MailCheap, https://github.com/marclou/mailcheap
 Copyright (C) 2026 Marc Lou
 Licensed under the GNU Affero General Public License v3.0 (see LICENSE).
 
 Changes from MailCheap, starting at upstream commit 281026b (2026-11-06):
-- Renamed to Mailfast throughout (scripts/rebrand.mjs), with a new logo, palette and type.
+- Renamed to Biplamail throughout (scripts/rebrand.mjs), with a new logo, palette and type.
 - Light mode for the dashboard.
 - Dashboard in Spanish (default) and English.
 - Patched dependencies for published security advisories.

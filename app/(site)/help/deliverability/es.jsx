@@ -16,7 +16,7 @@ export default function DeliverabilityEs() {
 			<h2 id="bounces">Rebotes</h2>
 			<p>
 				Un rebote duro significa que la dirección no existe o no puede recibir emails. El contacto pasa a rebotado y no vuelve a
-				recibir ningún email, y Mailfast recuerda la dirección para todos los remitentes durante 180 días. Un rebote blando, como un
+				recibir ningún email, y Biplamail recuerda la dirección para todos los remitentes durante 180 días. Un rebote blando, como un
 				buzón lleno, es temporal y no cambia nada.
 			</p>
 
@@ -55,7 +55,7 @@ export default function DeliverabilityEs() {
 				Por encima del {formatPercent(block.bounceRate)} de rebotes duros (al menos {block.minBounces}) o del{" "}
 				{formatPercent(block.complaintRate)} de quejas (al menos {block.minComplaints}), se bloquea toda la cuenta. También una
 				cuenta cuyo email llega a una trampa de spam, una dirección que solo existe en listas compradas, extraídas de webs o
-				antiguas. Mailfast suma además los envíos de cada cuenta de los últimos {ACCOUNT_CHECK_DAYS} días, así que también suman
+				antiguas. Biplamail suma además los envíos de cada cuenta de los últimos {ACCOUNT_CHECK_DAYS} días, así que también suman
 				los envíos que, uno a uno, se quedan justo por debajo de los niveles
 				{isCloud() && ", igual que una tasa de spam alta según Gmail"}.
 			</p>
@@ -123,7 +123,7 @@ export default function DeliverabilityEs() {
 			</ul>
 			{isCloud() && (
 				<p>
-					Mailfast publica cada día las tasas de entrega, rebote y spam de sus clientes en la{" "}
+					Biplamail publica cada día las tasas de entrega, rebote y spam de sus clientes en la{" "}
 					<Link href="/open">página de entregabilidad</Link>.
 				</p>
 			)}

@@ -21,7 +21,7 @@ const accountSchema = new mongoose.Schema(
 		currentPeriodStart: { type: Date },
 		currentPeriodEnd: { type: Date },
 		cancelAt: { type: Date },
-		// When Mailfast paused the plan's billing because the account is blocked (lib/billing-pause.js): Stripe keeps the
+		// When Biplamail paused the plan's billing because the account is blocked (lib/billing-pause.js): Stripe keeps the
 		// subscription active and voids its renewals until unblocking resumes it. A pause set by hand in Stripe isn't here.
 		billingPausedAt: { type: Date },
 		// While the hourly check ends the plan of an account blocked too long (lib/billing-pause.js): unblocking waits
@@ -57,7 +57,7 @@ const accountSchema = new mongoose.Schema(
 		// The last time an admin unblocked it: the bounces and complaints of the emails sent before, and Gmail's data on the
 		// days up to then, don't block it again.
 		unblockedAt: { type: Date },
-		// Mailfast Cloud's review of a new account before its campaigns go out (lib/account-review.js), apart from its
+		// Biplamail Cloud's review of a new account before its campaigns go out (lib/account-review.js), apart from its
 		// billing and its blocks: without a state it's from before the review, and approved (lib/account-review-rules.js).
 		// reason: what its owner reads when it's rejected. decidedBy: the admin's email, or what decided it. dailyLimit: the
 		// campaign emails a day on probation, instead of PROBATION's. signals: what the review read about the account.
@@ -164,7 +164,7 @@ const accountSchema = new mongoose.Schema(
 			checklistDismissedAt: { type: Date },
 			checklistFinishedAt: { type: Date },
 		},
-		// The changelog entries, by id, its owner closed the dashboard's what's new card on: Mailfast Cloud's WhatsNew
+		// The changelog entries, by id, its owner closed the dashboard's what's new card on: Biplamail Cloud's WhatsNew
 		// site extension (components/SiteExtensions.jsx) only lists the others.
 		changelog: {
 			seen: { type: [String], default: undefined },

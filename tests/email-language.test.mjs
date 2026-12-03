@@ -12,7 +12,7 @@ import { TeamRoleContext } from "../lib/use-team-role.js";
 import { prefillWelcome } from "../lib/welcome-content.js";
 
 process.env.BETTER_AUTH_SECRET ||= "test-secret-for-email-language";
-process.env.APP_URL ||= "https://mailfast.test";
+process.env.APP_URL ||= "https://biplamail.test";
 
 // Every email a newsletter sends is in its language, whatever the dashboard's: the footer, the links around the issue
 // and the built-in emails. Text its owner wrote stays as written.

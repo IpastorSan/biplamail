@@ -6,7 +6,7 @@ import { withEnv } from "./helpers/app.mjs";
 import { startMongo } from "./helpers/mongo.mjs";
 
 const STRONG = { BETTER_AUTH_SECRET: "s".repeat(32), SUPPRESSION_HASH_KEY: "k".repeat(32) };
-const CLOUD = { ...STRONG, MAILFAST_CLOUD: "true", STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x", RESEND_API_KEY: "re_x" };
+const CLOUD = { ...STRONG, BIPLAMAIL_CLOUD: "true", STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x", RESEND_API_KEY: "re_x" };
 
 let mongo;
 let GET;
@@ -31,7 +31,7 @@ function check({ ip = `198.51.100.${++address}`, host = "localhost:3000", token 
 }
 
 test("healthy: 200 with the database up, never cached, and no version", () =>
-	withEnv({ ...STRONG, MAILFAST_CLOUD: "", HEALTH_TOKEN: "h".repeat(32) }, async () => {
+	withEnv({ ...STRONG, BIPLAMAIL_CLOUD: "", HEALTH_TOKEN: "h".repeat(32) }, async () => {
 		const response = await check();
 		assert.equal(response.status, 200);
 		assert.equal(response.headers.get("cache-control"), "no-store");
@@ -43,11 +43,11 @@ test("healthy: 200 with the database up, never cached, and no version", () =>
 	}));
 
 test("the version only with HEALTH_TOKEN in x-health-token", async () => {
-	await withEnv({ ...STRONG, MAILFAST_CLOUD: "", HEALTH_TOKEN: "h".repeat(32) }, async () => {
+	await withEnv({ ...STRONG, BIPLAMAIL_CLOUD: "", HEALTH_TOKEN: "h".repeat(32) }, async () => {
 		const body = await (await check({ token: "h".repeat(32) })).json();
 		assert.match(body.version, /^\d+\.\d+\.\d+$/);
 	});
-	await withEnv({ ...STRONG, MAILFAST_CLOUD: "", HEALTH_TOKEN: "" }, async () => {
+	await withEnv({ ...STRONG, BIPLAMAIL_CLOUD: "", HEALTH_TOKEN: "" }, async () => {
 		assert.equal((await (await check({ token: "anything" })).json()).version, undefined);
 	});
 });
@@ -73,7 +73,7 @@ test("one address checking too often is refused", () =>
 	}));
 
 test("the proxy lets it through without a session on any host, even one it would look up in the database", async () => {
-	for (const host of ["localhost:3000", "mailfast:3000", "news.example.com"]) {
+	for (const host of ["localhost:3000", "biplamail:3000", "news.example.com"]) {
 		const response = await proxy(new NextRequest(`http://${host}/api/health`, { headers: { host } }));
 		assert.equal(response.headers.get("x-middleware-next"), "1", host);
 	}

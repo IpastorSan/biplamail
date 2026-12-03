@@ -161,7 +161,7 @@ describe("the settings pages in Spanish", () => {
 		free.jar.set(LOCALE_COOKIE, "es");
 		assert.deepEqual(await as(free, () => m.account.sendDeletionCode()), { sent: true });
 		const { subject, text } = platformEmails.findLast(({ to }) => to.includes(free.email));
-		assert.match(subject, /^\d{6} es tu código para eliminar tu cuenta de Mailfast$/);
+		assert.match(subject, /^\d{6} es tu código para eliminar tu cuenta de Biplamail$/);
 		assert.match(text, /Caduca en 5 minutos\.\n\nSi no lo has pedido, no lo compartas/);
 		assert.deepEqual(await as(free, () => m.account.deleteAccount(null, form({ email: "otra@example.com", code: "123456" }))), {
 			error: "Escribe tu dirección de email para confirmar",

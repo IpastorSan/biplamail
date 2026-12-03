@@ -27,7 +27,7 @@ export default async function ApiAndAiPage() {
 
 			<h2 id="ai-assistants">AI assistants</h2>
 			<p>
-				ChatGPT, Claude and Grok Bot connect with your sign-in: add Mailfast in the assistant, then approve it on Mailfast&apos;s
+				ChatGPT, Claude and Grok Bot connect with your sign-in: add Biplamail in the assistant, then approve it on Biplamail&apos;s
 				page. Claude Code, Codex and Cursor connect with an API key. Your assistant can then write drafts, send you tests, schedule
 				issues and read your stats. Sending to your list can&apos;t be undone, so it asks you first. In ChatGPT, OpenAI lets apps make
 				changes only on its Business, Enterprise and Edu plans. <Link href="/docs/mcp">See the setup for each assistant</Link>.
@@ -40,7 +40,7 @@ export default async function ApiAndAiPage() {
 
 			<h2 id="api-keys">API keys</h2>
 			<p>
-				Create keys on the <LinkApp href="/api-keys">API keys page</LinkApp>. A key is shown once: copy it then, since Mailfast only
+				Create keys on the <LinkApp href="/api-keys">API keys page</LinkApp>. A key is shown once: copy it then, since Biplamail only
 				keeps a fingerprint of it.
 			</p>
 			<ul>

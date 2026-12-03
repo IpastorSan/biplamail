@@ -6,7 +6,7 @@ import { ERROR_CODES, getAccountSendProblem, getReviewSendProblem, getSendingSta
 import { PROBATION, REVIEW_SIGNUP_EMAILS } from "../lib/config.js";
 import { activate, addAuthor, as, callApi, catchRedirect, form, platformEmails, signIn, startTestApp } from "./helpers/app.mjs";
 
-// Mailfast Cloud's review of new accounts (lib/account-review.js): what each state lets through, on every surface.
+// Biplamail Cloud's review of new accounts (lib/account-review.js): what each state lets through, on every surface.
 
 function withEnv(values, run) {
 	const saved = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
@@ -23,7 +23,7 @@ function withEnv(values, run) {
 
 describe("review rules", () => {
 	test("a self-hosted server has no review: its accounts start approved and stay so, whatever is stored", () => {
-		withEnv({ MAILFAST_CLOUD: "" }, () => {
+		withEnv({ BIPLAMAIL_CLOUD: "" }, () => {
 			assert.equal(getInitialReview().state, "approved");
 			for (const state of ["pending_review", "probation", "rejected"]) {
 				const account = { review: { state, reason: "Spam" } };
@@ -33,8 +33,8 @@ describe("review rules", () => {
 		});
 	});
 
-	test("on Mailfast Cloud a new account waits, and one from before the review counts as approved", () => {
-		withEnv({ MAILFAST_CLOUD: "true" }, () => {
+	test("on Biplamail Cloud a new account waits, and one from before the review counts as approved", () => {
+		withEnv({ BIPLAMAIL_CLOUD: "true" }, () => {
 			const review = getInitialReview(new Date("2026-12-02T10:00:00Z"));
 			assert.equal(review.state, "pending_review");
 			assert.deepEqual(review.queuedAt, new Date("2026-12-02T10:00:00Z"));
@@ -45,7 +45,7 @@ describe("review rules", () => {
 	});
 
 	test("in review stops campaigns; probation caps them; rejected stops every email", () => {
-		withEnv({ MAILFAST_CLOUD: "true" }, () => {
+		withEnv({ BIPLAMAIL_CLOUD: "true" }, () => {
 			const pending = { review: { state: "pending_review" } };
 			assert.equal(getReviewSendProblem({ account: pending }).code, ERROR_CODES.accountInReview);
 			assert.equal(getSendingStatus({ ...pending, subscriptionStatus: "active" }).id, process.env.SENDING_ENABLED === "true" ? "inReview" : "off");
@@ -78,7 +78,7 @@ async function customer(email, { contacts = 5, isReviewed = false } = {}) {
 		catchRedirect(
 			m.newsletters.saveNewsletter(
 				null,
-				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.mailfastmail.com`, postalAddress: "1 Main St, Paris", archiveEnabled: "on" })
+				form({ name: `${slug} news`, slug, fromEmail: `hello@${slug}.biplamail.net`, postalAddress: "1 Main St, Paris", archiveEnabled: "on" })
 			)
 		)
 	);
@@ -143,7 +143,7 @@ before(async () => {
 
 after(() => app?.stop());
 
-describe("the account review on Mailfast Cloud", () => {
+describe("the account review on Biplamail Cloud", () => {
 	test("a new account enters the queue, and the admins hear of it", async () => {
 		const user = await signIn("newcomer@example.com", { isReviewed: false });
 		const account = await loadAccount(user);
@@ -183,7 +183,7 @@ describe("the account review on Mailfast Cloud", () => {
 		assert.equal(account.review.state, "approved");
 		assert.equal(account.review.decidedBy, "admin@example.com");
 		assert.deepEqual(account.review.history.map(({ state }) => state), ["pending_review", "approved"]);
-		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Your account is approved"]);
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Biplamail] Your account is approved"]);
 		assert.equal((await decide(user.accountId, { state: "approved" })).error, "Already approved");
 
 		const sent = await callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: {} });
@@ -277,7 +277,7 @@ describe("the account review on Mailfast Cloud", () => {
 		await sentEarlier(user, "welcome", REVIEW_SIGNUP_EMAILS.welcome - 1);
 		const since = platformEmails.length;
 		assert.deepEqual(await signUp(user, "over@example.org"), { skipped: "account in review" });
-		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Welcome emails paused for today"]);
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Biplamail] Welcome emails paused for today"]);
 		const alert = await m.Alert.findOne({ accountId: null, key: `review-signups:${user.accountId}` }).lean();
 		assert.equal(alert?.title, "Account in review taking many signups");
 
@@ -301,7 +301,7 @@ describe("the account review on Mailfast Cloud", () => {
 		assert.equal((await signUp(user, "third@example.org")).sent, 1);
 		const since = platformEmails.length;
 		assert.deepEqual(await signUp(user, "fourth@example.org"), { skipped: "probation limit" });
-		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Welcome emails paused for today"]);
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Biplamail] Welcome emails paused for today"]);
 	});
 
 	test("rejected: blocked with its reason everywhere, only the review lifts it", async () => {
@@ -309,16 +309,16 @@ describe("the account review on Mailfast Cloud", () => {
 		const id = await draft(user);
 		assert.equal((await decide(user.accountId, { state: "rejected", reason: "" })).error, "Give a reason: its owner reads it");
 
-		// Its owner reads Mailfast in Spanish.
+		// Its owner reads Biplamail in Spanish.
 		await mongoose.connection.db.collection("users").updateOne({ _id: user.userId }, { $set: { locale: "es" } });
 		const since = platformEmails.length;
 		assert.equal((await decide(user.accountId, { state: "rejected", reason: "Purchased list" })).ok, true);
 		const account = await loadAccount(user);
 		assert.deepEqual([account.status, account.pausedBy, account.review.state, account.review.reason], ["paused", "review", "rejected", "Purchased list"]);
 		const emails = emailsTo(user, since);
-		assert.deepEqual(emails.map(({ subject }) => subject), ["[Mailfast] Tu cuenta no se ha aprobado"]);
-		assert.match(emails[0].text, /Purchased list\. Mailfast no puede enviar emails desde esta cuenta\./);
-		assert.equal(platformEmails.slice(since).filter(({ subject }) => subject === "[Mailfast] Account blocked").length, 0, "the block alerts nobody");
+		assert.deepEqual(emails.map(({ subject }) => subject), ["[Biplamail] Tu cuenta no se ha aprobado"]);
+		assert.match(emails[0].text, /Purchased list\. Biplamail no puede enviar emails desde esta cuenta\./);
+		assert.equal(platformEmails.slice(since).filter(({ subject }) => subject === "[Biplamail] Account blocked").length, 0, "the block alerts nobody");
 
 		const rest = await callApi("POST", `/api/v1/campaigns/${id}/send`, { key: user.key, body: {} });
 		assert.equal(rest.status, 403);

@@ -31,8 +31,8 @@ class JarSpy extends Map {
 
 // readerToken: the link's token, which the proxy passes on to the page's root layout.
 function asEnglishVisitor(run, readerToken) {
-	const jar = new JarSpy([["mailfast-locale", "en"]]);
-	const headers = { "x-mailfast-locale": "en", ...(readerToken && { "x-mailfast-reader-token": readerToken }) };
+	const jar = new JarSpy([["biplamail-locale", "en"]]);
+	const headers = { "x-biplamail-locale": "en", ...(readerToken && { "x-biplamail-reader-token": readerToken }) };
 	return runWithRequest({ jar, headers }, async () => ({ html: await run(), reads: jar.reads }));
 }
 
@@ -144,11 +144,11 @@ describe("the pages emails link to", () => {
 	});
 
 	test("their root layout takes the language from the link the proxy passes on, never from the visitor's", async () => {
-		const response = await m.proxy(new m.NextRequest(`http://localhost:3000/unsubscribe?token=${unsubscribe(es)}`, { headers: { "x-mailfast-reader-token": "forged" } }));
-		assert.equal(response.headers.get("x-middleware-request-x-mailfast-reader-token"), unsubscribe(es));
+		const response = await m.proxy(new m.NextRequest(`http://localhost:3000/unsubscribe?token=${unsubscribe(es)}`, { headers: { "x-biplamail-reader-token": "forged" } }));
+		assert.equal(response.headers.get("x-middleware-request-x-biplamail-reader-token"), unsubscribe(es));
 
 		const layout = (token, cookie = "en") =>
-			runWithRequest({ jar: new Map([["mailfast-locale", cookie]]), headers: { "x-mailfast-reader-token": token } }, async () =>
+			runWithRequest({ jar: new Map([["biplamail-locale", cookie]]), headers: { "x-biplamail-reader-token": token } }, async () =>
 				render(await m.unsubscribeLayout({ children: null }))
 			);
 		assert.match(await layout(unsubscribe(es)), /^<html lang="es"/);

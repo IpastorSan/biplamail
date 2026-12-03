@@ -5,7 +5,7 @@ import { switchAccount } from "@/app/join/actions";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import ButtonSignout from "@/components/ButtonSignout";
 import FormJoinTeam from "@/components/FormJoinTeam";
-import LogoMailfast from "@/components/LogoMailfast";
+import LogoBiplamail from "@/components/LogoBiplamail";
 import { Button } from "@/components/ui/button";
 import { isDeletionPending } from "@/lib/account-state";
 import { getCurrentAccount } from "@/lib/auth";
@@ -82,7 +82,7 @@ function Invalid({ t }) {
 	return (
 		<main className="flex min-h-dvh items-center justify-center px-4 py-16">
 			<div className="flex w-full max-w-xs flex-col items-center gap-3 text-center animate-enter">
-				<LogoMailfast className="size-10" />
+				<LogoBiplamail className="size-10" />
 				<h1 className="text-lg font-semibold tracking-tight">{t("invalidTitle")}</h1>
 				<p className="text-sm text-pretty text-muted-foreground">
 					{t("invalidBody")}

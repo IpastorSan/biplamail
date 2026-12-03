@@ -53,7 +53,7 @@ export default async function PlansPage() {
 
 			<h2 id="emails">What counts as an email</h2>
 			<p>
-				Every email Mailfast sends for you: issues, last-chance emails, test emails, and welcome and confirmation emails. An issue
+				Every email Biplamail sends for you: issues, last-chance emails, test emails, and welcome and confirmation emails. An issue
 				sent to 1,000 subscribers is 1,000 emails. The count starts over every month, on the day your plan started. The{" "}
 				<LinkApp href="/billing">billing page</LinkApp> and the <LinkApp href="/">overview</LinkApp> show how many you&apos;ve used.
 			</p>
@@ -115,13 +115,13 @@ export default async function PlansPage() {
 
 			<h2 id="review">New account review</h2>
 			<p>
-				Every customer&apos;s emails share Mailfast&apos;s sending reputation, so we look at each new account before its first campaign
+				Every customer&apos;s emails share Biplamail&apos;s sending reputation, so we look at each new account before its first campaign
 				goes out. Meanwhile you can set up your newsletter, write, import your contacts and send test emails,
 				and signups get their welcome and confirmation emails, up to {formatNumber(REVIEW_SIGNUP_EMAILS.welcome)} and{" "}
 				{formatNumber(REVIEW_SIGNUP_EMAILS.confirmation)} a day. You get an email when it&apos;s decided.
 			</p>
 			<p>
-				Once your first import is in, an automatic review reads what Mailfast measured about your account, like the kinds of
+				Once your first import is in, an automatic review reads what Biplamail measured about your account, like the kinds of
 				addresses in your list and whether your website answers, never the addresses themselves, along with your
 				newsletter&apos;s description and first issue. It can approve your account with a daily cap, or not approve it when the
 				signs of a list collected without consent are clear. Anything less clear waits for a person. If you later import a much

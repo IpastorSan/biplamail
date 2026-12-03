@@ -17,7 +17,7 @@ export async function generateMetadata() {
 	return { title: (await getT("newsletters.sections"))("notifications") };
 }
 
-// What Mailfast emails its owner about the open newsletter, a card for each kind. A self-hosted server sends none of
+// What Biplamail emails its owner about the open newsletter, a card for each kind. A self-hosted server sends none of
 // them: its settings have no such page.
 export default async function NotificationsPage() {
 	if (!isCloud()) redirect(SETTINGS_PATH);
@@ -45,7 +45,7 @@ export default async function NotificationsPage() {
 	);
 }
 
-// Mailfast as the preview shows the sender, the way the inbox will.
+// Biplamail as the preview shows the sender, the way the inbox will.
 function getSummarySender() {
 	const from = getEmailFrom() ?? "";
 	return { name: APP_NAME, fromName: APP_NAME, fromEmail: /<([^>]+)>/.exec(from)?.[1] ?? from, imageUrl: "/icon-192.png" };

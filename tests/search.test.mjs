@@ -86,7 +86,7 @@ test("an article's sections come with their ids and the words a reader sees", ()
 
 test("the index has every article's sections and the docs' endpoints; a self-hosted server leaves out cloud-only articles", async () => {
 	const selfHosted = await buildSearchIndex({ locale: "en", env: {}, appUrl: "https://mail.example.com" });
-	const cloud = await buildSearchIndex({ locale: "en", env: { MAILFAST_CLOUD: "true" }, appUrl: "https://mailfast.ai" });
+	const cloud = await buildSearchIndex({ locale: "en", env: { BIPLAMAIL_CLOUD: "true" }, appUrl: "https://biplamail.com" });
 	for (const entry of cloud) {
 		assert.ok(["help", "api"].includes(entry.group) && entry.title && entry.href.startsWith("/"), JSON.stringify(entry));
 	}

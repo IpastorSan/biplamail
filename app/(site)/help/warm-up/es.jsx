@@ -22,7 +22,7 @@ export default function WarmupEs() {
 			<h2 id="why">Por qué un envío no siempre sale de golpe</h2>
 			<p>
 				Gmail, Yahoo y Outlook deciden qué llega a la bandeja de entrada según lo que han visto de cada remitente: cuántos de sus
-				emails rebotan, cuánta gente los marca como spam y lo rápido que crece su volumen. Mailfast envía de forma que tu newsletter
+				emails rebotan, cuánta gente los marca como spam y lo rápido que crece su volumen. Biplamail envía de forma que tu newsletter
 				les caiga bien, para que tus emails lleguen a la bandeja de entrada.
 			</p>
 			<p>
@@ -62,14 +62,14 @@ export default function WarmupEs() {
 			<h2 id="new-domain">Un dominio nuevo y Gmail</h2>
 			<p>
 				Gmail desconfía de los primeros emails de un dominio que no conoce, y retiene los que llegan demasiado rápido. Por eso, el
-				primer día de un dominio nuevo, Mailfast envía el número a sus primeros {formatNumber(SENDER_WARMUP.gmailFirstDay)} lectores
+				primer día de un dominio nuevo, Biplamail envía el número a sus primeros {formatNumber(SENDER_WARMUP.gmailFirstDay)} lectores
 				de Gmail, y los demás lo reciben al día siguiente. Los lectores de otras bandejas de entrada lo reciben enseguida.
 			</p>
 			<p>Un dominio es nuevo cuando es:</p>
 			<ul>
 				{sharedDomain && (
 					<li>
-						la dirección que Mailfast da a tu newsletter, como <code>tu-newsletter.{sharedDomain}</code>, en su primer día de
+						la dirección que Biplamail da a tu newsletter, como <code>tu-newsletter.{sharedDomain}</code>, en su primer día de
 						envíos;
 					</li>
 				)}
@@ -85,7 +85,7 @@ export default function WarmupEs() {
 			<h2 id="gmail">Cuando Gmail pide ir más despacio</h2>
 			<p>
 				A veces Gmail sigue viendo raros los emails de un dominio. Entonces los retiene y pide al remitente que vaya más despacio.
-				Seguir enviando lo empeoraría, así que Mailfast pausa los envíos de ese dominio durante {hours(BACKOFF.hours)} y te avisa por
+				Seguir enviando lo empeoraría, así que Biplamail pausa los envíos de ese dominio durante {hours(BACKOFF.hours)} y te avisa por
 				email. Después siguen solos: Gmail recibe la mitad de los emails que el dominio le envió el día anterior, repartidos a lo
 				largo del día, y el doble cada día siguiente, durante {days(BACKOFF.days)}. Reanudar antes, o pasar a otro dominio, también
 				espera esas horas.

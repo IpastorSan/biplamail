@@ -336,7 +336,7 @@ export default function WritingEs() {
 				Cada email termina con su pie, que el editor muestra bajo tu número: por qué lo reciben los lectores, con el nombre de tu
 				newsletter, el enlace para darse de baja y tu dirección postal, que piden las leyes contra el spam. Va en todos los emails
 				y no se puede quitar.
-				{isCloud() && " Hasta que pongas tu propia dirección, es la dirección de la empresa de Mailfast."}
+				{isCloud() && " Hasta que pongas tu propia dirección, es la dirección de la empresa de Biplamail."}
 			</p>
 			<p>
 				Editar nombre y Editar dirección, debajo, abren los ajustes de tu newsletter en otra pestaña: su nombre en la{" "}

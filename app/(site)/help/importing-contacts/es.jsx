@@ -71,7 +71,7 @@ export default function ImportingContactsEs() {
 			</ul>
 			<h2 id="check">Revisa antes de importar</h2>
 			<p>
-				Cuando eliges el archivo, Mailfast muestra los primeros contactos tal como quedarán en tu lista (email, nombre, estado,
+				Cuando eliges el archivo, Biplamail muestra los primeros contactos tal como quedarán en tu lista (email, nombre, estado,
 				etiquetas y campos), con el número de filas. Debajo, cada columna muestra algunos de sus valores y adónde van, en palabras
 				sencillas: Email, Nombre, Estado, Fecha de suscripción, Etiquetas, uno de tus campos, un campo nuevo o No importar.
 			</p>
@@ -81,7 +81,7 @@ export default function ImportingContactsEs() {
 				caption="Revisar un archivo antes de importarlo"
 			/>
 			<p>
-				Las columnas que Mailfast ha reconocido aparecen plegadas en Reconocidas, y puedes seguir cambiándolas. En Para revisar
+				Las columnas que Biplamail ha reconocido aparecen plegadas en Reconocidas, y puedes seguir cambiándolas. En Para revisar
 				están las columnas que van a un campo nuevo (cada campo personalizado, y de dónde vinieron los lectores: la fuente,
 				el canal, la campaña y la URL de referencia de beehiiv, como texto, número o fecha según sus valores) y las que se quedan
 				fuera, como los ids de la plataforma, planes, ingresos, contadores y dispositivos. El nombre sale de First Name,
@@ -134,7 +134,7 @@ export default function ImportingContactsEs() {
 				<li>los duplicados del archivo, y las direcciones de dominios que no pueden recibir emails;</li>
 				<li>quienes se dieron de baja, rebotaron o se quejaron de spam antes, aunque los hayas eliminado después;</li>
 				<li>
-					las direcciones que Mailfast sabe que no pueden recibir emails, porque rebotaron o cayeron en una trampa de spam con
+					las direcciones que Biplamail sabe que no pueden recibir emails, porque rebotaron o cayeron en una trampa de spam con
 					cualquier remitente.
 				</li>
 			</ul>
@@ -159,7 +159,7 @@ export default function ImportingContactsEs() {
 			<p>
 				Las demás se quedan fuera, porque tus emails no llegarían a alguien que los quiere: dominios mal escritos, trampas de spam
 				y dominios de spam, dominios que no pueden recibir emails, y quienes se dieron de baja, rebotaron o se quejaron de spam
-				antes. Las direcciones no válidas, los duplicados y las direcciones que Mailfast sabe que no pueden recibir emails solo se
+				antes. Las direcciones no válidas, los duplicados y las direcciones que Biplamail sabe que no pueden recibir emails solo se
 				cuentan. Recuperar una la vuelve a revisar como al añadir un contacto, así que una dirección que no puede recibir emails, o
 				que se dio de baja desde entonces, sigue fuera.
 			</p>

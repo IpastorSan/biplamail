@@ -181,7 +181,7 @@ export default function ContactsEs() {
 			</p>
 			<p>
 				Su país sale de donde se suscribió o confirmó o, si entró de otra forma, como una importación, de donde hizo clic por
-				primera vez en un enlace de tus emails, y el globo de su página lo ilumina. Mailfast lo lee de su conexión y solo guarda
+				primera vez en un enlace de tus emails, y el globo de su página lo ilumina. Biplamail lo lee de su conexión y solo guarda
 				el país, nunca la dirección. Las aperturas nunca lo dan, porque las bandejas de entrada cargan las imágenes desde sus
 				propios servidores.
 				{!isCloud() && " En un servidor propio, los países necesitan Vercel, que indica el país de cada visitante."}
@@ -422,13 +422,13 @@ export default function ContactsEs() {
 					<strong>Dar de baja</strong> deja de enviarle cualquier email.
 				</li>
 				<li>
-					<strong>Volver a suscribir</strong> recupera a alguien que se dio de baja. Hazlo solo si te lo pidió: Mailfast te pide
+					<strong>Volver a suscribir</strong> recupera a alguien que se dio de baja. Hazlo solo si te lo pidió: Biplamail te pide
 					confirmarlo y guarda quién lo hizo y cuándo. Quien se dio de baja no se puede marcar como inactivo, así que solo vuelve
 					de esta forma o suscribiéndose de nuevo.
 				</li>
 				<li>
 					<strong>Eliminar contacto</strong> lo borra con sus fechas y su actividad, y no se puede deshacer. De quien se dio de
-					baja, rebotó o se quejó de spam, Mailfast guarda una huella de la dirección, para que añadirla de nuevo nunca le
+					baja, rebotó o se quejó de spam, Biplamail guarda una huella de la dirección, para que añadirla de nuevo nunca le
 					envíe emails. Cualquier otro se puede volver a añadir como un contacto nuevo.
 				</li>
 			</ul>
@@ -454,12 +454,12 @@ export default function ContactsEs() {
 
 			<h2 id="undeliverable">Direcciones a las que nadie llega</h2>
 			<p>
-				Cuando una dirección tiene un rebote duro o resulta ser una trampa de spam, Mailfast la recuerda para todos los remitentes:
+				Cuando una dirección tiene un rebote duro o resulta ser una trampa de spam, Biplamail la recuerda para todos los remitentes:
 				las importaciones y las altas la dejan fuera, y los envíos se la saltan y muestran el contacto como rebotado. Una dirección
 				rebotada se recuerda 180 días; una trampa de spam, para siempre.
 			</p>
 			<p>
-				Mailfast también comprueba en segundo plano que los dominios de tus contactos pueden recibir emails. Los contactos de uno
+				Biplamail también comprueba en segundo plano que los dominios de tus contactos pueden recibir emails. Los contactos de uno
 				que no puede aparecen como rebotados, con la marca &ldquo;Sin servidor de correo&rdquo;, y vuelven solos en cuanto puede.
 				{showSpamList &&
 					" Los contactos de un dominio de spam conocido aparecen como rebotados, con la marca “Dominio de spam”, salvo que alguna vez abrieran o hicieran clic."}{" "}

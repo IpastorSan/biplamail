@@ -251,15 +251,15 @@
 		"label": "{names} también {count, plural, one {está} other {están}} en este borrador"
 	},
 	"cardInboxCheck": {
-		"title": "Recibe los emails de Mailfast en tu bandeja de entrada",
-		"description": "Mailfast solo te escribe cuando importa, como una campaña que te necesita o tu resumen. Nunca publicidad.",
+		"title": "Recibe los emails de Biplamail en tu bandeja de entrada",
+		"description": "Biplamail solo te escribe cuando importa, como una campaña que te necesita o tu resumen. Nunca publicidad.",
 		"sentTo": "Enviado a {email}",
 		"done": "(hecho)",
 		"reply": "Respóndelo con cualquier cosa, como «recibido»",
 		"replyHint": "¿No está en tu bandeja de entrada? Búscalo en spam y márcalo como no spam.",
 		"sendAgain": "Enviar de nuevo",
 		"sendYourself": "Envíate un email",
-		"sendYourselfHint": "De Mailfast, a la dirección con la que inicias sesión.",
+		"sendYourselfHint": "De Biplamail, a la dirección con la que inicias sesión.",
 		"sendMe": "Envíame un email",
 		"replyAnything": "Respóndelo con cualquier cosa",
 		"dismiss": "Descartar"

@@ -45,17 +45,17 @@ export default function ListCleanupEs() {
 
 			<h2 id="last-chance-email">El email de última oportunidad</h2>
 			<p>
-				El email de última oportunidad de Mailfast pregunta si aún quieren tu newsletter, y lleva su nombre. En la{" "}
+				El email de última oportunidad de Biplamail pregunta si aún quieren tu newsletter, y lleva su nombre. En la{" "}
 				<LinkApp href="/newsletters/cleanup">página Limpieza de la lista</LinkApp> puedes escribir tu propio asunto, texto de vista
 				previa y contenido, con tus palabras o en el idioma de tus lectores, en el mismo{" "}
 				<Link href={getHelpHref("writing", "editor")}>editor</Link> que tus números. Conserva su botón: cada contacto recibe en él
 				su propio enlace, y su barra de herramientas dice Los mantiene en tu lista. Si lo quitas, Añadir el botón lo recupera, y
-				Usar el email predeterminado vuelve al de Mailfast. Vista previa lo muestra tal como lo reciben.
+				Usar el email predeterminado vuelve al de Biplamail. Vista previa lo muestra tal como lo reciben.
 			</p>
 			{isCloud() && (
 				<p>
 					Como los números, pasa la <Link href={getHelpHref("sending", "content-check")}>revisión del contenido</Link> cuando lo
-					guardas: mientras está en revisión, los contactos fríos reciben el de Mailfast.
+					guardas: mientras está en revisión, los contactos fríos reciben el de Biplamail.
 				</p>
 			)}
 
@@ -68,7 +68,7 @@ export default function ListCleanupEs() {
 
 			<h2 id="domains">{showSpamList ? "Dominios de spam y dominios sin correo" : "Dominios que no pueden recibir emails"}</h2>
 			<p>
-				Aparte de la limpieza, Mailfast comprueba en segundo plano que los dominios de tus contactos pueden recibir emails, cada
+				Aparte de la limpieza, Biplamail comprueba en segundo plano que los dominios de tus contactos pueden recibir emails, cada
 				dominio una vez al mes más o menos, en todas las newsletters y sin activar nada. Un dominio que ya no existe, o que no tiene
 				servidor de correo, haría rebotar todos los emails. Cuando dos comprobaciones con un día de diferencia coinciden, sus
 				contactos dejan de recibir números y aparecen como rebotados, con la marca &ldquo;Sin servidor de correo&rdquo;. No se
@@ -94,7 +94,7 @@ export default function ListCleanupEs() {
 				<LinkApp href="/newsletters/cleanup">sección Limpieza de la lista</LinkApp> de los{" "}
 				<Link href={getHelpHref("newsletters", "list-cleanup")}>ajustes de la newsletter</Link>, desactívala o cambia cuándo un
 				contacto está frío: de {CLEANUP_LIMITS.minIssues} a {CLEANUP_LIMITS.maxIssues} números ignorados, contando desde el primer
-				número que Mailfast le envió, y de {CLEANUP_LIMITS.minDays} a {CLEANUP_LIMITS.maxDays} días sin actividad. Una newsletter
+				número que Biplamail le envió, y de {CLEANUP_LIMITS.minDays} a {CLEANUP_LIMITS.maxDays} días sin actividad. Una newsletter
 				semanal puede bajar los días. El <Link href={getHelpHref("list-cleanup", "last-chance-email")}>email de última oportunidad</Link>{" "}
 				también está ahí, mientras la limpieza esté activada.
 			</p>

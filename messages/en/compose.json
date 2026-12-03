@@ -251,15 +251,15 @@
 		"label": "{names} {count, plural, one {is} other {are}} on this draft too"
 	},
 	"cardInboxCheck": {
-		"title": "Get Mailfast's emails in your inbox",
-		"description": "Mailfast only emails you when it matters, like a campaign that needs you or your summary. Never marketing.",
+		"title": "Get Biplamail's emails in your inbox",
+		"description": "Biplamail only emails you when it matters, like a campaign that needs you or your summary. Never marketing.",
 		"sentTo": "Sent to {email}",
 		"done": "(done)",
 		"reply": "Reply to it with anything, like “got it”",
 		"replyHint": "Not in your inbox? Look in spam and mark it as not spam.",
 		"sendAgain": "Send again",
 		"sendYourself": "Send yourself an email",
-		"sendYourselfHint": "From Mailfast, to the address you sign in with.",
+		"sendYourselfHint": "From Biplamail, to the address you sign in with.",
 		"sendMe": "Send me an email",
 		"replyAnything": "Reply to it with anything",
 		"dismiss": "Dismiss"

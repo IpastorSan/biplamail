@@ -5,8 +5,8 @@ import { DOC_PAGES } from "@/lib/docs/llms";
 import { getEndpointGroups } from "@/lib/docs/reference";
 
 export const metadata = {
-	title: { default: "API and MCP", template: "%s · Mailfast API and MCP" },
-	description: "The Mailfast REST API and MCP server: every action of the dashboard, from code or an AI assistant.",
+	title: { default: "API and MCP", template: "%s · Biplamail API and MCP" },
+	description: "The Biplamail REST API and MCP server: every action of the dashboard, from code or an AI assistant.",
 };
 
 export default function DocsLayout({ children }) {

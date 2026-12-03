@@ -32,7 +32,7 @@ function failedRequestEvent() {
 		},
 		request: {
 			method: "POST",
-			url: `https://mailfast.example.com/unsubscribe?token=${CONTACT_TOKEN}&email=jane%40example.com`,
+			url: `https://biplamail.example.com/unsubscribe?token=${CONTACT_TOKEN}&email=jane%40example.com`,
 			query_string: `token=${CONTACT_TOKEN}`,
 			cookies: { "better-auth.session_token": "s3ss10n-t0k3n" },
 			data: { email: "jane@example.com", firstName: "Jane" },
@@ -66,8 +66,8 @@ describe("error report scrubbing", () => {
 					{
 						stacktrace: {
 							frames: [
-								{ filename: `https://mailfast.example.com/unsubscribe?token=${CONTACT_TOKEN}`, abs_path: "https://mailfast.example.com/confirm?token=abc", lineno: 1 },
-								{ filename: "https://mailfast.example.com/o/6a0000000000000000000001.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx", lineno: 2 },
+								{ filename: `https://biplamail.example.com/unsubscribe?token=${CONTACT_TOKEN}`, abs_path: "https://biplamail.example.com/confirm?token=abc", lineno: 1 },
+								{ filename: "https://biplamail.example.com/o/6a0000000000000000000001.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx", lineno: 2 },
 							],
 						},
 					},
@@ -75,9 +75,9 @@ describe("error report scrubbing", () => {
 			},
 		});
 		const [inline, open] = event.exception.values[0].stacktrace.frames;
-		assert.equal(inline.filename, "https://mailfast.example.com/unsubscribe?token=[filtered]");
-		assert.equal(inline.abs_path, "https://mailfast.example.com/confirm?token=[filtered]");
-		assert.equal(open.filename, "https://mailfast.example.com/o/[token]");
+		assert.equal(inline.filename, "https://biplamail.example.com/unsubscribe?token=[filtered]");
+		assert.equal(inline.abs_path, "https://biplamail.example.com/confirm?token=[filtered]");
+		assert.equal(open.filename, "https://biplamail.example.com/o/[token]");
 	});
 
 	test("open and click tracking tokens are masked in text", () => {
@@ -94,7 +94,7 @@ describe("error report scrubbing", () => {
 		assert.equal(event.user, undefined);
 		assert.deepEqual(event.request, {
 			method: "POST",
-			url: "https://mailfast.example.com/unsubscribe?token=[filtered]&email=[filtered]",
+			url: "https://biplamail.example.com/unsubscribe?token=[filtered]&email=[filtered]",
 			headers: { "User-Agent": "Mozilla/5.0" },
 		});
 		assert.equal(event.message, "Could not send to [email]");

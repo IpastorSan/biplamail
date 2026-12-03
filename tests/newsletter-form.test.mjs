@@ -12,14 +12,14 @@ import {
 
 // The settings form's save bar shows while the form has unsaved changes: what saving would send, against what the
 // newsletter has saved.
-const sharedDomain = "mailfastmail.com";
+const sharedDomain = "biplamail.net";
 const newsletter = {
 	_id: "n1",
 	name: "Field notes",
 	slug: "field-notes",
 	language: "en",
 	fromName: "Jane",
-	fromEmail: "hello@field-notes.mailfastmail.com",
+	fromEmail: "hello@field-notes.biplamail.net",
 	postalAddress: "1 Main St, Paris",
 	requireConfirmation: true,
 	welcome: { enabled: false, subject: "", previewText: "", markdown: "" },
@@ -75,7 +75,7 @@ test("a welcome email saved on while signups confirm shows off, as it doesn't go
 });
 
 test("the shared address follows the slug; an own domain keeps its address", () => {
-	assert.equal(getDraftFromEmail({ ...saved, slug: "notes" }, sharedDomain), "hello@notes.mailfastmail.com");
+	assert.equal(getDraftFromEmail({ ...saved, slug: "notes" }, sharedDomain), "hello@notes.biplamail.net");
 	assert.equal(hasChanges({ ...saved, slug: "notes" }), true);
 	assert.equal(hasChanges({ ...saved, fromLocal: "jane" }), false, "the shared address takes no name");
 
@@ -84,7 +84,7 @@ test("the shared address follows the slug; an own domain keeps its address", () 
 	assert.deepEqual([draft.fromLocal, draft.fromDomain], ["jane", "example.com"]);
 	assert.equal(getDraftFromEmail(draft, sharedDomain), "jane@example.com");
 	const removed = getNewsletterDraft({ newsletter: ownDomain, domains: [], sharedDomain });
-	assert.equal(getDraftFromEmail(removed, sharedDomain), "hello@field-notes.mailfastmail.com", "a domain the account removed falls back to the shared address");
+	assert.equal(getDraftFromEmail(removed, sharedDomain), "hello@field-notes.biplamail.net", "a domain the account removed falls back to the shared address");
 });
 
 test("the postal address starts as the one emails print: the newsletter's own, else the default, unless it was cleared", () => {
@@ -100,9 +100,9 @@ test("the postal address starts as the one emails print: the newsletter's own, e
 test("a new slug says what it moves: the shared address and the website, whose old pages go while sent links stay", () => {
 	const changes = (fields) => getSlugChanges({ slug: "notes", savedSlug: "field-notes", isShared: true, sharedDomain, appUrl: "https://app.example.com", ...fields });
 	assert.deepEqual(changes(), [
-		"Sends from hello@notes.mailfastmail.com",
-		"Your website moves to https://notes.mailfastmail.com",
-		"Pages at https://field-notes.mailfastmail.com stop working, Read online links in sent issues included. Unsubscribe and tracked links in sent emails keep working.",
+		"Sends from hello@notes.biplamail.net",
+		"Your website moves to https://notes.biplamail.net",
+		"Pages at https://field-notes.biplamail.net stop working, Read online links in sent issues included. Unsubscribe and tracked links in sent emails keep working.",
 		"You can change the slug 3 times a day",
 	]);
 	assert.equal(changes({ isShared: false }).length, 3, "an own sending domain keeps its address");

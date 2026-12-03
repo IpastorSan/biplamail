@@ -367,7 +367,7 @@ describe("an account's notifications", () => {
 
 	test("the bell says each kind in the dashboard's language, the API in English, and an old one as it was stored", async () => {
 		const user = await customer("bell-language@example.com");
-		const spanish = { ...user, jar: new Map([...user.jar, ["mailfast-locale", "es"]]) };
+		const spanish = { ...user, jar: new Map([...user.jar, ["biplamail-locale", "es"]]) };
 		const { ownerText } = await import("../lib/owner-text.js");
 		const name = "bell-language news";
 		const contactsPath = `/newsletters/${user.newsletterId}?next=%2Fcontacts`;

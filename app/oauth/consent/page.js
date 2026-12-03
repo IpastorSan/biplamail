@@ -4,7 +4,7 @@ import { AppWindow, ArrowLeftRight, Check } from "lucide-react";
 import { switchAccount } from "@/app/oauth/consent/actions";
 import ButtonSignout from "@/components/ButtonSignout";
 import FormConsent from "@/components/FormConsent";
-import LogoMailfast from "@/components/LogoMailfast";
+import LogoBiplamail from "@/components/LogoBiplamail";
 import { SiteAnalytics } from "@/components/SiteExtensions";
 import { hasActiveSubscription, isDeletionPending } from "@/lib/account-state";
 import { getCurrentAccount } from "@/lib/auth";
@@ -43,7 +43,7 @@ export default async function ConsentPage({ searchParams }) {
 							<AppWindow className="size-5" />
 						</span>
 						<ArrowLeftRight className="size-4" />
-						<LogoMailfast className="size-10" />
+						<LogoBiplamail className="size-10" />
 					</div>
 					<div className="flex flex-col gap-1">
 						<h1 className="text-lg font-semibold tracking-tight text-balance">{t("title", { client: client.name })}</h1>
@@ -113,7 +113,7 @@ function Expired({ t }) {
 	return (
 		<main className="flex min-h-dvh items-center justify-center px-4 py-16">
 			<div className="flex w-full max-w-xs flex-col items-center gap-3 text-center animate-enter">
-				<LogoMailfast className="size-10" />
+				<LogoBiplamail className="size-10" />
 				<h1 className="text-lg font-semibold tracking-tight">{t("expiredTitle")}</h1>
 				<p className="text-sm text-pretty text-muted-foreground">{t("expiredBody")}</p>
 			</div>

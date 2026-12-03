@@ -20,7 +20,7 @@ import { activate, as, catchRedirect, form, mockOpenAI, openaiRequests, platform
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
 
-// Mailfast Cloud's automatic assessment of new accounts (lib/account-assessment.js): hard rules, then the AI within its
+// Biplamail Cloud's automatic assessment of new accounts (lib/account-assessment.js): hard rules, then the AI within its
 // limits, else the human queue. The model is stubbed: no test reaches OpenAI.
 
 const zeros = { invalid: 0, duplicate: 0, typo: 0, trap: 0, role: 0, disposable: 0, spamDomain: 0, suppressed: 0, undeliverable: 0, noMail: 0 };
@@ -199,7 +199,7 @@ describe("the fixture accounts", () => {
 		assert.deepEqual([review.state, review.decidedBy], ["probation", "ai"]);
 		assert.deepEqual(review.assessment.reasons, ["A small list without risk signals, from a website that answers"]);
 		assert.deepEqual(review.history.at(-1).reasons, review.assessment.reasons);
-		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Your account is approved"]);
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Biplamail] Your account is approved"]);
 	});
 
 	test("a creator without a website goes to probation when the AI is sure, its score and reasons kept", async () => {
@@ -230,7 +230,7 @@ describe("the fixture accounts", () => {
 		assert.deepEqual(account.review.history.at(-1).reasons, ["Import file names say cold", "Its list: Role addresses, Mostly companies"]);
 
 		const [email] = emailsTo(user, since);
-		assert.equal(email.subject, "[Mailfast] Your account wasn't approved");
+		assert.equal(email.subject, "[Biplamail] Your account wasn't approved");
 		assert.match(email.text, /Our automatic review found signs that your list wasn't collected with your readers' consent/);
 		assert.match(email.text, /This was an automatic decision: you can ask for a person to review it by replying to this email/);
 		const spanish = translateOwnerText(ownerText("alerts.accountRejected.automaticAction"), "es");
@@ -391,7 +391,7 @@ describe("when it runs", () => {
 
 	test("a self-hosted server assesses nothing", async () => {
 		const user = await fixture(FIXTURES.cleanCreator);
-		const result = await withEnv({ MAILFAST_CLOUD: "" }, () => m.assessment.runAssessment({ accountId: user.accountId }));
+		const result = await withEnv({ BIPLAMAIL_CLOUD: "" }, () => m.assessment.runAssessment({ accountId: user.accountId }));
 		assert.deepEqual(result, { skipped: "self-hosted" });
 		assert.equal((await loadReview(user)).assessment, undefined);
 	});
@@ -526,7 +526,7 @@ describe("again after a later import, on the probation the assessment chose", ()
 		assert.deepEqual(account.review.assessment.trigger, "reimport");
 		assert.equal(account.review.history.at(-1).reasons[0], "It imported 5,000 more addresses after its assessment (300 then)");
 		assert.ok(account.review.history.at(-1).reasons.includes("Import file names say apollo"));
-		assert.equal(emailsTo(user, since)[0].subject, "[Mailfast] Your account wasn't approved");
+		assert.equal(emailsTo(user, since)[0].subject, "[Biplamail] Your account wasn't approved");
 		assert.deepEqual(await m.assessment.runAssessment(job.body), { skipped: "not waiting" }, "a second delivery does nothing");
 	});
 
@@ -549,7 +549,7 @@ describe("again after a later import, on the probation the assessment chose", ()
 		const review = await loadReview(user);
 		assert.deepEqual([review.state, review.decidedBy, review.history.at(-1).state], ["pending_review", "ai", "pending_review"]);
 		const [email] = emailsTo(user, since);
-		assert.equal(email.subject, "[Mailfast] Your campaigns wait for a new review");
+		assert.equal(email.subject, "[Biplamail] Your campaigns wait for a new review");
 		assert.match(email.text, /You imported a large list, or one with addresses that need a closer look/);
 		assert.match(translateOwnerText(ownerText("alerts.accountInReview.import"), "es"), /Has importado una lista grande/);
 		const alert = await m.Alert.findOne({ accountId: null, key: `account-back-in-review:${user.accountId}` }).lean();

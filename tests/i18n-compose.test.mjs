@@ -75,7 +75,7 @@ test("a test's recipients and the inbox check speak Spanish", () => {
 	assert.ok(inSpanish(createElement(Recipients)).includes("a@example.com y b@example.com | a@example.com y 2 más"));
 
 	const card = inSpanish(createElement(CardInboxCheck, { newsletterId: "65f1c0ffee00000000000001" }));
-	for (const words of ["Recibe los emails de Mailfast en tu bandeja de entrada", ">Envíame un email<", 'aria-label="Descartar"']) {
+	for (const words of ["Recibe los emails de Biplamail en tu bandeja de entrada", ">Envíame un email<", 'aria-label="Descartar"']) {
 		assert.ok(card.includes(words), words);
 	}
 	noKeys(card);

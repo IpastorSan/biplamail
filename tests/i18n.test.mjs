@@ -66,7 +66,7 @@ describe("the request's locale", () => {
 
 	test("comes from the proxy's header first, then the cookie, and ignores what isn't a locale", async () => {
 		assert.equal(await inSpanish(getLocale), "es");
-		assert.equal(await runWithRequest({ headers: { "x-mailfast-locale": "en" }, jar: new Map([[LOCALE_COOKIE, "es"]]) }, getLocale), "en");
+		assert.equal(await runWithRequest({ headers: { "x-biplamail-locale": "en" }, jar: new Map([[LOCALE_COOKIE, "es"]]) }, getLocale), "en");
 		assert.equal(await runWithRequest({ jar: new Map([[LOCALE_COOKIE, "fr"]]) }, getLocale), "en");
 	});
 

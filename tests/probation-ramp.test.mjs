@@ -142,7 +142,7 @@ describe("the probation ramp", () => {
 		await m.ramp.rampProbation();
 		review = await loadReview(user);
 		assert.deepEqual([review.state, review.decidedBy, review.reason], ["approved", "auto", "3 healthy sends on probation, 3000 emails"]);
-		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Mailfast] Your account is approved"]);
+		assert.deepEqual(emailsTo(user, since).map(({ subject }) => subject), ["[Biplamail] Your account is approved"]);
 		assert.match(emailsTo(user, since)[0].text, /up to your plan's limits now/);
 	});
 
@@ -167,7 +167,7 @@ describe("the probation ramp", () => {
 		assert.ok(review.queuedAt >= review.decidedAt);
 		assert.ok((await m.review.listReviewQueue()).some(({ _id }) => _id.equals(user.accountId)));
 		const [email] = emailsTo(user, since);
-		assert.equal(email.subject, "[Mailfast] Your campaigns wait for a new review");
+		assert.equal(email.subject, "[Biplamail] Your campaigns wait for a new review");
 		assert.match(email.text, /Your latest campaign had a bounce rate of 3\.00% \(limit on a new account: 2\.00%\)/);
 		const alert = await m.Alert.findOne({ accountId: null, key: `account-back-in-review:${user.accountId}` }).lean();
 		assert.match(alert.occurrences.at(-1).detail, /Bounce rate of 3\.00%/);
@@ -186,7 +186,7 @@ describe("the probation ramp", () => {
 		await m.ramp.rampProbation();
 		assert.equal((await loadReview(user)).state, "pending_review");
 		const [email] = emailsTo(user, since);
-		assert.equal(email.subject, "[Mailfast] Tus campañas esperan una nueva revisión");
+		assert.equal(email.subject, "[Biplamail] Tus campañas esperan una nueva revisión");
 		assert.match(email.text, /una tasa de apertura del 0,50\s?%/);
 	});
 
@@ -231,12 +231,12 @@ describe("the probation ramp", () => {
 	test("an admin never sends an account back to review, and a self-hosted server has no ramp", async () => {
 		const user = await onProbation("ramp-only@example.com");
 		assert.equal((await decide(user, { state: "pending_review" })).error, "Approve, put on probation or reject");
-		const saved = process.env.MAILFAST_CLOUD;
-		process.env.MAILFAST_CLOUD = "";
+		const saved = process.env.BIPLAMAIL_CLOUD;
+		process.env.BIPLAMAIL_CLOUD = "";
 		try {
 			assert.deepEqual(await m.ramp.rampProbation(), { skipped: "self-hosted" });
 		} finally {
-			process.env.MAILFAST_CLOUD = saved;
+			process.env.BIPLAMAIL_CLOUD = saved;
 		}
 	});
 });

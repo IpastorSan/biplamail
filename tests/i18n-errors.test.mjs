@@ -290,7 +290,7 @@ describe("the English helpers write", () => {
 			"<script>document.write('x')</script>",
 			`<script>${"<script></script>".repeat(60)}`,
 		].map((code) => readCustomCode(code).problem.message),
-		...["nope", "mailfast.example", "example.com"].map((host) => getWebsiteHostProblem(host, { sharedDomain: "mailfast.example", appHost: "app.mailfast.example" })),
+		...["nope", "biplamail.example", "example.com"].map((host) => getWebsiteHostProblem(host, { sharedDomain: "biplamail.example", appHost: "app.biplamail.example" })),
 		...["<p>lorem ipsum</p>", "<p>&lt;b&gt;hi&lt;/b&gt;</p>", "<p>[x](https://a.com)</p>", "<p>**bold**</p>", "<p># Title</p>"].map((html) => findContentWarnings(html)[0].message),
 	];
 
@@ -336,8 +336,8 @@ describe("the English helpers write", () => {
 			"An import takes 50,000 rows at most",
 			"500 rows at most per request",
 			"Only the emails this server allows can sign in: add jane@example.com to ALLOWED_EMAILS first",
-			"news.example.com is already used by another Mailfast newsletter",
-			"news.example.com is used by another site on Vercel, where Mailfast runs. Remove it there, then check again.",
+			"news.example.com is already used by another Biplamail newsletter",
+			"news.example.com is used by another site on Vercel, where Biplamail runs. Remove it there, then check again.",
 			"Couldn't connect news.example.com yet. Try again later.",
 			"Remove news.example.com first: a newsletter has one domain at a time",
 			"Custom code, line 3: this script has a JavaScript error: Unexpected token ')'.",
